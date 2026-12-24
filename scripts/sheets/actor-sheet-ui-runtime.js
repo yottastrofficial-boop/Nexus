@@ -49,6 +49,14 @@ async function persistComponentField(sheet, id, field, value) {
   return true;
 }
 
+function applySlot(node, name, ui, state = "idle") {
+  if (!node) return;
+  node.dataset.nexusUiSlot = name;
+  node.dataset.variant = ui.appearance.variant;
+  node.dataset.size = ui.appearance.size;
+  node.dataset.state = state;
+}
+
 function createLabel(documentRef, text) {
   const label = documentRef.createElement("span");
   label.className = "nexus-sheet-ui-label";
@@ -69,6 +77,7 @@ function renderControl(sheet, component, card, content, documentRef) {
   card.dataset.nexusUiType = component.type;
   card.dataset.variant = ui.appearance.variant;
   card.dataset.size = ui.appearance.size;
+  card.dataset.state = disabled ? "disabled" : "idle";
   card.classList.add("nexus-sheet-ui-runtime");
   content.replaceChildren();
 
@@ -78,7 +87,9 @@ function renderControl(sheet, component, card, content, documentRef) {
     button.className = "nexus-sheet-ui-button";
     button.dataset.sheetUiAction = "click";
     button.disabled = disabled;
-    button.textContent = labelText;
+    const buttonLabel = createLabel(documentRef, labelText);
+    applySlot(buttonLabel, "label", ui, disabled ? "disabled" : "idle");
+    button.append(buttonLabel);
     button.setAttribute("aria-label", labelText);
     button.addEventListener("pointerdown", event => event.stopPropagation());
     button.addEventListener("click", event => {
@@ -102,7 +113,10 @@ function renderControl(sheet, component, card, content, documentRef) {
     if (component.type === "switch") input.setAttribute("role", "switch");
     input.setAttribute("aria-label", labelText);
     input.addEventListener("pointerdown", event => event.stopPropagation());
-    label.append(input, createLabel(documentRef, labelText));
+    const labelTextNode = createLabel(documentRef, labelText);
+    applySlot(input, "control", ui, disabled ? "disabled" : (input.checked ? "checked" : "unchecked"));
+    applySlot(labelTextNode, "label", ui);
+    label.append(input, labelTextNode);
     content.append(label);
     return;
   }
@@ -114,6 +128,8 @@ function renderControl(sheet, component, card, content, documentRef) {
     const select = documentRef.createElement("select");
     select.className = "nexus-sheet-ui-control";
     select.dataset.sheetUiControl = "value";
+    applySlot(label.querySelector(".nexus-sheet-ui-label"), "label", ui);
+    applySlot(select, "control", ui, disabled ? "disabled" : (value ? "selected" : "empty"));
     select.disabled = disabled;
     const placeholder = documentRef.createElement("option");
     placeholder.value = "";
@@ -125,6 +141,7 @@ function renderControl(sheet, component, card, content, documentRef) {
       node.value = option.value;
       node.textContent = option.label;
       node.disabled = option.disabled;
+      applySlot(node, "option", ui, option.disabled ? "disabled" : "idle");
       select.append(node);
     }
     select.value = String(value ?? "");
@@ -140,14 +157,22 @@ function renderControl(sheet, component, card, content, documentRef) {
     const details = documentRef.createElement("details");
     details.className = "nexus-sheet-ui-accordion";
     details.open = component.ui?.expanded === true || props.initiallyExpanded === true;
+    applySlot(details, "item", ui, details.open ? "expanded" : "collapsed");
     const summary = documentRef.createElement("summary");
-    summary.textContent = labelText;
+    const title = createLabel(documentRef, labelText);
+    applySlot(summary, "trigger", ui, details.open ? "expanded" : "collapsed");
+    applySlot(title, "title", ui);
+    summary.append(title);
     summary.addEventListener("pointerdown", event => event.stopPropagation());
     const panel = documentRef.createElement("div");
     panel.className = "nexus-sheet-ui-accordion-content";
     panel.textContent = String(props.description || props.helperText || "Conteúdo da seção.");
+    applySlot(panel, "content", ui);
     details.append(summary, panel);
     details.addEventListener("toggle", () => {
+      const state = details.open ? "expanded" : "collapsed";
+      details.dataset.state = state;
+      summary.dataset.state = state;
       void persistComponentField(sheet, component.id, "expanded", details.open);
     });
     content.append(details);
@@ -174,6 +199,9 @@ export function renderSheetUIComponents(sheet, root) {
     const component = getComponent(sheet, card?.dataset.id);
     if (!component) return;
     const value = control.type === "checkbox" ? control.checked : String(control.value ?? "");
+    const state = control.disabled ? "disabled" : control.type === "checkbox" ? (value ? "checked" : "unchecked") : (value ? "selected" : "empty");
+    card.dataset.state = state;
+    control.dataset.state = state;
     void persistComponentField(sheet, component.id, "value", value).catch(error => {
       console.error("NEXUS | Não foi possível salvar o valor do componente.", error);
       globalThis.ui?.notifications?.error?.("Não foi possível salvar o valor deste componente.");
@@ -191,5 +219,8 @@ export function refreshSheetUIComponents(sheet, root) {
     const value = getBoundValue(sheet, component);
     if (control.type === "checkbox") control.checked = value === true;
     else control.value = String(value ?? "");
+    const state = control.disabled ? "disabled" : control.type === "checkbox" ? (control.checked ? "checked" : "unchecked") : (control.value ? "selected" : "empty");
+    card.dataset.state = state;
+    control.dataset.state = state;
   });
 }
