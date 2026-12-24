@@ -1,7 +1,7 @@
 import { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES } from "./design-constants.js";
 import { THEME_TOKENS } from "./theme.js";
 import { validateDesignCss, validateSheetUIComponentCss } from "./design-custom-css.js";
-import { SHEET_UI_COMPONENTS } from "./sheet-ui-components.js";
+import { SHEET_UI_COMPONENTS, SHEET_UI_COMPONENT_RUNTIME_TYPES } from "./sheet-ui-components.js";
 
 export const DESIGN_PROFILE_SCHEMA_VERSION = 5;
 export const DESIGN_PROFILE_FORMAT = "NEXUS-DESIGN/5";
@@ -80,8 +80,8 @@ export function createDefaultDesignProfile(themeId = DEFAULT_DESIGN_THEME) {
     palette: Object.fromEntries(DESIGN_PROFILE_PALETTE_KEYS.map(key => [key, theme[key]])),
     components: createDefaultComponentStyles(theme),
     customCss: Object.fromEntries(Object.keys(DESIGN_COMPONENT_CATEGORIES).map(key => [key, ""])),
-    componentStyles: Object.fromEntries(Object.keys(SHEET_UI_COMPONENTS).map(type => [type, ""])),
-    componentOptions: Object.fromEntries(Object.keys(SHEET_UI_COMPONENTS).map(type => [type, { variant: "standard", size: "medium" }])),
+    componentStyles: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => [type, ""])),
+    componentOptions: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => [type, { variant: "standard", size: "medium" }])),
     typography: {
       family: theme.fontFamily ?? "Inter",
       baseSize: 13,
@@ -167,12 +167,12 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
     palette,
     components,
     customCss,
-    componentStyles: Object.fromEntries(Object.keys(SHEET_UI_COMPONENTS).map(type => {
+    componentStyles: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => {
       const rawCss = sourceVersion >= 5 && isRecord(source.componentStyles) ? source.componentStyles[type] : "";
       const checked = validateSheetUIComponentCss(type, typeof rawCss === "string" ? rawCss : "");
       return [type, checked.valid ? checked.css : ""];
     })),
-    componentOptions: Object.fromEntries(Object.keys(SHEET_UI_COMPONENTS).map(type => {
+    componentOptions: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => {
       const rawOptions = sourceVersion >= 5 && isRecord(source.componentOptions) && isRecord(source.componentOptions[type])
         ? source.componentOptions[type] : {};
       return [type, {
@@ -271,6 +271,7 @@ export function importDesignTheme(payload) {
       cssErrors.push("Componente desconhecido no tema: " + type);
       continue;
     }
+    if (SHEET_UI_COMPONENTS[type].renderer !== "catalog") continue;
     const result = validateSheetUIComponentCss(type, css);
     if (!result.valid) cssErrors.push(type + ": " + result.error);
   }
