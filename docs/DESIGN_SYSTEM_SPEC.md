@@ -130,6 +130,8 @@ Temas externos usam o pacote \`NEXUS-THEME/1\`, exportado/importado como JSON. O
 
 O suporte a código externo significa **CSS declarativo validado**, não execução de JavaScript, HTML arbitrário, módulos, scripts remotos ou carregamento de URLs externas. O CSS usa a gramática de slots NEXUS e propriedades visuais permitidas. Isso evita que um tema externo registre listeners, leia dados do Actor, substitua templates ou execute código dentro do Foundry. Temas de terceiros devem ser tratados como conteúdo não confiável e importados somente por meio do pacote validado.
 
+Variáveis CSS próprias também são permitidas quando usam o prefixo `--nexus-user-`, por exemplo `--nexus-user-accent`. Elas ficam limitadas ao escopo do componente e podem ser consumidas com `var()` por suas regras visuais.
+
 Seletores adicionais para variantes e dimensões:
 
 - \`:scope:variant(outlined) { ... }\`
