@@ -231,6 +231,27 @@ export function createNexusDesktopWindowController({
       attached.set(key, { element: instance.element, controller });
       const signal = controller.signal;
       const header = instance.element.querySelector(".window-header");
+      if (!instance.element.querySelector(".nexus-desktop-resize-handles")) {
+        const resizeLayer = documentRef.createElement("div");
+        resizeLayer.className = "nexus-desktop-resize-handles";
+        for (const direction of ["n", "s", "e", "w", "ne", "nw", "se", "sw"]) {
+          const handle = documentRef.createElement("button");
+          handle.type = "button";
+          handle.className = "nexus-desktop-resize-handle " + direction;
+          handle.dataset.desktopResize = direction;
+          handle.setAttribute("aria-label", "Redimensionar janela " + direction);
+          handle.addEventListener("pointerdown", event => {
+            event.preventDefault();
+            event.stopPropagation();
+            const geometry = readGeometry(instance);
+            if (!geometry) return;
+            resizeState = { direction, startX: event.clientX, startY: event.clientY, geometry };
+            instance.bringToFront?.();
+          }, { signal });
+          resizeLayer.append(handle);
+        }
+        instance.element.append(resizeLayer);
+      }
       if (header && !header.querySelector(".nexus-desktop-window-controls")) {
         const controls = documentRef.createElement("div");
         controls.className = "nexus-desktop-window-controls";
@@ -264,11 +285,35 @@ export function createNexusDesktopWindowController({
         else header.append(controls);
       }
       let pointer = null;
+      let resizeState = null;
+      documentRef.addEventListener("pointermove", event => {
+        if (!resizeState) return;
+        const { direction, startX, startY, geometry } = resizeState;
+        const dx = event.clientX - startX;
+        const dy = event.clientY - startY;
+        let { left, top, width, height } = geometry;
+        if (direction.includes("e")) width = clamp(geometry.width + dx, 260, Math.max(260, windowRef.innerWidth - geometry.left - 8));
+        if (direction.includes("s")) height = clamp(geometry.height + dy, 180, Math.max(180, windowRef.innerHeight - geometry.top - 8));
+        if (direction.includes("w")) {
+          width = clamp(geometry.width - dx, 260, Math.max(260, geometry.left + geometry.width - 8));
+          left = geometry.left + geometry.width - width;
+        }
+        if (direction.includes("n")) {
+          height = clamp(geometry.height - dy, 180, Math.max(180, geometry.top + geometry.height - 8));
+          top = geometry.top + geometry.height - height;
+        }
+        applyGeometry(instance, { left, top, width, height });
+      }, { signal, capture: true });
       header?.addEventListener("pointerdown", event => {
         if (event.target?.closest?.("button, input, select, a")) return;
         pointer = { x: event.clientX, y: event.clientY };
       }, { signal });
       documentRef.addEventListener("pointerup", event => {
+        if (resizeState) {
+          resizeState = null;
+          void saveGeometry(key, instance, { open: true, minimized: false });
+          return;
+        }
         if (!pointer) return;
         const moved = Math.abs(event.clientX - pointer.x) + Math.abs(event.clientY - pointer.y) > 4;
         pointer = null;
