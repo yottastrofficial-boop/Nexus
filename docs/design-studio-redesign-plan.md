@@ -9,8 +9,9 @@ A interface atual organiza a edição em abas horizontais (Paleta, Componentes, 
 O código já contém recursos que devem ser preservados e reorganizados, não reescritos sem necessidade:
 - Perfis globais e locais, escopos Campanha/Meu usuário, rascunho, prévia, salvar/descartar e restauração.
 - Presets, paleta global, tipografia, densidade, raios, acessibilidade e diagnósticos de contraste.
-- Personalização de cinco categorias gerais de interface e de cada tipo do catálogo de componentes.
-- CSS validado por categoria e por componente, importação/exportação de perfil/tema e Biblioteca de Aparências.
+- Personalização de cinco categorias gerais de interface e dos 62 tipos com renderizador independente do catálogo.
+- CSS validado por categoria e por tipo de componente, importação/exportação de perfil/tema e Biblioteca de Aparências.
+- Campo de texto e tabela legados permanecem nos renderizadores especializados da ficha; não são tratados como componentes do novo runtime.
 - Catálogo de componentes, variantes, tamanhos e renderizadores de demonstração.
 
 Problemas estruturais a resolver:
@@ -85,14 +86,18 @@ A seleção no painel direito muda o conjunto de controles mostrado abaixo da pr
 - [x] Manter seleção de componente à esquerda e remover a seleção duplicada da navegação direita.
 - [x] Colocar variante/tamanho em Estilos e CSS específico do componente na categoria CSS.
 - [x] Exibir apenas os controles da categoria selecionada, mantendo a prévia do componente visível.
-- [x] Integrar editor CSS contextual com validação e atualização ao vivo.
-- [x] Remover cartões duplicados e prévias repetidas.
+- [x] Integrar editor CSS contextual por tipo e por categoria, com validação e atualização ao vivo.
+- [x] Corrigir o handler do CSS global por categoria, que estava presente no template mas não era processado pelo controlador.
+- [x] Remover cartões duplicados, prévias repetidas e regras CSS antigas da galeria/abas horizontais.
 
 ### Etapa D — Temas e operações globais
 - [x] Galeria de presets no editor central e Biblioteca de Aparências na seção Temas e cores.
 - [x] Aplicação global do preset com opção de preservar ou redefinir variantes e CSS específicos por componente.
 - [x] Edição global da paleta e restauração independente das cores do preset.
-- [x] Aplicação local de variante, tamanho e CSS ao tipo de componente selecionado.
+- [x] Aplicação de variante e tamanho padrão por tipo, preservando sobreposições explícitas de cada instância.
+- [x] Emissão das regras CSS de todas as variantes/tamanhos; a seleção efetiva do runtime decide qual regra se aplica.
+- [x] CSS por tipo limitado aos 62 componentes com renderizador independente; campo de texto e tabela legados continuam com seus renderizadores especializados.
+- [ ] Editor e runtime de CSS individual por instância, caso permaneça como requisito; atualmente a personalização local se limita a variante e tamanho.
 
 ### Etapa E — Revisão e homologação
 - Executar suíte completa e validar pacote.
