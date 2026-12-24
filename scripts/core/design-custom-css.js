@@ -128,7 +128,9 @@ export function validateSheetUIComponentCss(type, source) {
   return parseSheetComponentCss(type, source);
 }
 
-export function buildSheetUIComponentCss(componentStyles = {}, componentOptions = {}) {
+export function buildSheetUIComponentCss(componentStyles = {}, _componentOptions = {}) {
+  // Keep the second argument for compatibility with existing callers. Variant/size
+  // selectors are emitted for every supported state; instance overrides decide which apply.
   const output = [];
   for (const [type, source] of Object.entries(componentStyles ?? {})) {
     const definition = getSheetUIComponent(type);
@@ -146,9 +148,6 @@ export function buildSheetUIComponentCss(componentStyles = {}, componentOptions 
         target += ' [data-nexus-ui-slot="' + slotMatch[1] + '"]';
         if (slotMatch[2]) target += ":" + slotMatch[2];
         if (slotMatch[3]) target += '[data-state="' + slotMatch[3] + '"]';
-        const selected = componentOptions[type] ?? {};
-        if (slotMatch[4] && (selected.variant ?? "standard") !== slotMatch[4]) continue;
-        if (slotMatch[5] && (selected.size ?? "medium") !== slotMatch[5]) continue;
         if (slotMatch[4]) target += '[data-variant="' + slotMatch[4] + '"]';
         if (slotMatch[5]) target += '[data-size="' + slotMatch[5] + '"]';
       } else {
@@ -156,9 +155,6 @@ export function buildSheetUIComponentCss(componentStyles = {}, componentOptions 
         if (rootMatch[1]) target += ":" + rootMatch[1];
         if (rootMatch[2]) target += rootMatch[2];
         if (rootMatch[3]) target += '[data-state="' + rootMatch[3] + '"]';
-        const selected = componentOptions[type] ?? {};
-        if (rootMatch[4] && (selected.variant ?? "standard") !== rootMatch[4]) continue;
-        if (rootMatch[5] && (selected.size ?? "medium") !== rootMatch[5]) continue;
         if (rootMatch[4]) target += '[data-variant="' + rootMatch[4] + '"]';
         if (rootMatch[5]) target += '[data-size="' + rootMatch[5] + '"]';
       }
