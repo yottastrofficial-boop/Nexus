@@ -483,6 +483,43 @@ export function createDesignStudioApplicationClass({
           await this.render({ force: true });
           return;
         }
+        if (action === "export-theme") {
+          const blob = new Blob([exportDesignTheme(this._draft)], { type: "application/json;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "nexus-theme-" + this._draft.preset + ".json";
+          link.click();
+          globalThis.setTimeout?.(() => URL.revokeObjectURL(url), 1000);
+          return;
+        }
+        if (action === "import-theme") {
+          const input = document.createElement("input");
+          input.type = "file";
+          input.accept = ".json,application/json";
+          input.hidden = true;
+          const cleanupInput = () => input.remove();
+          input.addEventListener("cancel", cleanupInput, { once: true });
+          input.addEventListener("change", async () => {
+            const file = input.files?.[0];
+            if (!file) { cleanupInput(); return; }
+            try {
+              if (file.size > 256 * 1024) throw new RangeError("O pacote de tema excede 256 KB.");
+              this._draft = importDesignTheme(await file.text());
+              this._dirty = true;
+              this._applyPreview();
+              await this.render({ force: true });
+              globalThis.ui?.notifications?.info?.("Tema externo carregado para pré-visualização. Salve-o para aplicar.");
+            } catch (error) {
+              globalThis.ui?.notifications?.error?.("Tema externo recusado: " + error.message);
+            } finally {
+              cleanupInput();
+            }
+          }, { once: true });
+          try { document.body.append(input); input.click(); }
+          catch (error) { cleanupInput(); throw error; }
+          return;
+        }
         if (action === "export") {
           const blob = new Blob([exportDesignProfile(this._draft)], { type: "application/json;charset=utf-8" });
           const url = URL.createObjectURL(blob);
