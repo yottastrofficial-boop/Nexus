@@ -30,7 +30,7 @@ Para instalar a última versão estável, use o manifesto:
 
 https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json
 
-O manifesto permanece vinculado à última release publicada. Uma nova versão só fica disponível para instalação depois que o pacote correspondente é publicado e confirmado.
+O manifesto permanece vinculado à última release publicada. A versão 1.0.0.264 só fica disponível para instalação depois que seu pacote é publicado e confirmado pelo fluxo automatizado.
 A publicação estável é concluída pelo fluxo automatizado após a validação do pacote e a confirmação do arquivo `nexus.zip`; o manifesto é sincronizado somente depois dessa confirmação.
 
 
