@@ -73,6 +73,7 @@ assert.match(template, /data-design-component-item=/);
 assert.match(template, /data-design-component-search/);
 assert.match(studio, /data-design-customization/);
 assert.match(studio, /data-design-component-search/);
+assert.match(studio, /runtimeOnly: true/);
 assert.doesNotMatch(studio, /data-design-component-select/);
 assert.ok(studio.includes("this._selectedComponentType = nextType"));
 assert.match(menuFoundation, /Design Studio three-panel workspace/);
