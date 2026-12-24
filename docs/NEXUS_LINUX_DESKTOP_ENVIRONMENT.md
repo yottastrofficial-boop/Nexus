@@ -48,4 +48,4 @@ Esses módulos devem ser avaliados e reutilizados. Não criar outro gerenciador 
 
 ## Critério de aceite
 
-A primeira etapa funcional não estará concluída até que o usuário consiga selecionar um perfil, fechar e reabrir o Foundry sem perder a preferência, abrir e mover múltiplos painéis sem conflitos de foco e restaurar o layout padrão. Testes automatizados não substituem homologação visual e funcional no Foundry.
+A etapa visual inicial estará concluída quando os cinco perfis e as preferências independentes estiverem cobertos por testes e forem homologados no Foundry V14.360. A etapa de ambiente desktop funcional continua pendente até que o usuário consiga minimizar/restaurar janelas, controlar foco e empilhamento, lembrar posição e tamanho, encaixar painéis e restaurar o layout padrão. Testes automatizados não substituem homologação visual e funcional no Foundry.
