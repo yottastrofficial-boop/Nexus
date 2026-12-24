@@ -26,9 +26,11 @@ class FakeElement {
     this._classes = new Set(String(value).split(/\s+/).filter(Boolean));
   }
   get className() { return [...this._classes].join(" "); }
-  append(child) {
-    child.parentElement = this;
-    this.children.push(child);
+  append(...children) {
+    for (const child of children) {
+      child.parentElement = this;
+      this.children.push(child);
+    }
   }
   replaceChildren(...children) {
     for (const child of this.children) child.parentElement = null;
