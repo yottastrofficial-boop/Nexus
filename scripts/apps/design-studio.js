@@ -319,6 +319,8 @@ export function createDesignStudioApplicationClass({
           this._draft.componentOptions ??= {};
           this._draft.componentOptions[type] ??= { variant: "standard", size: "medium" };
           this._draft.componentOptions[type][key] = componentOption.value;
+          const preview = this.element?.querySelector('.nexus-ui-component[data-nexus-ui-type="' + type + '"]');
+          if (preview) preview.dataset[key === "variant" ? "variant" : "size"] = componentOption.value;
           this._dirty = true;
           this._applyPreview();
         }
