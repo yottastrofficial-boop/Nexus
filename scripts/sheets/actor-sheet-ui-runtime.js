@@ -1,6 +1,7 @@
 import { SHEET_UI_COMPONENTS, getSheetUIComponent, normalizeSheetUIComponent } from "../core/sheet-ui-components.js";
 
-const RUNTIME_TYPES = new Set(Object.keys(SHEET_UI_COMPONENTS).filter(type => !["text-field", "table"].includes(type)));
+export const SHEET_UI_RUNTIME_TYPES = new Set(Object.keys(SHEET_UI_COMPONENTS).filter(type => !["text-field", "table"].includes(type)));
+const RUNTIME_TYPES = SHEET_UI_RUNTIME_TYPES;
 const RESERVED_PATH_PARTS = new Set(["__proto__", "prototype", "constructor"]);
 
 export function normalizeSheetUIBoundPath(value) {
@@ -270,6 +271,20 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
     content.append(list); return true;
   }
 
+  if (type === "pagination") {
+    const nav = createUiNode(doc, "nav", "nexus-sheet-ui-pagination");
+    nav.setAttribute("aria-label", label);
+    const page = Math.max(1, Number(value || props.page || 1));
+    const count = Math.max(1, Number(props.pageCount || 1));
+    for (const [caption, next] of [["‹", Math.max(1, page - 1)], [String(page), page], ["›", Math.min(count, page + 1)]]) {
+      const button = createUiNode(doc, "button", "nexus-sheet-ui-button", caption);
+      button.type = "button"; button.disabled = disabled || next === page;
+      button.addEventListener("click", event => { event.stopPropagation(); if (!button.disabled) void persistComponentField(sheet, component.id, "value", next); });
+      nav.append(button);
+    }
+    content.append(nav); return true;
+  }
+
   if (type === "tabs") {
     const tabs = createUiNode(doc, "div", "nexus-sheet-ui-tabs");
     const list = createUiNode(doc, "div", "nexus-sheet-ui-tab-list"); list.setAttribute("role", "tablist");
@@ -445,8 +460,20 @@ export function refreshSheetUIComponents(sheet, root) {
     const control = card.querySelector("[data-sheet-ui-control='value']");
     if (!control || control === root.ownerDocument?.activeElement) return;
     const value = getBoundValue(sheet, component);
-    if (control.type === "checkbox") control.checked = value === true;
-    else control.value = String(value ?? "");
+    if (component.type === "date-range-picker") {
+      const parts = String(value || "").split("|");
+      const start = card.querySelector('[data-range-part="start"]');
+      const end = card.querySelector('[data-range-part="end"]');
+      if (start) start.value = parts[0] || "";
+      if (end) end.value = parts[1] || "";
+    } else if (component.type === "checkbox-group" || component.type === "switch-group") {
+      const selected = new Set(Array.isArray(value) ? value.map(String) : []);
+      card.querySelectorAll("input[type='checkbox'][data-sheet-ui-control='value']").forEach(input => { input.checked = selected.has(input.value); });
+    } else if (control.type === "checkbox") control.checked = value === true;
+    else if (control.multiple) {
+      const selected = new Set(Array.isArray(value) ? value.map(String) : []);
+      [...control.options].forEach(option => { option.selected = selected.has(option.value); });
+    } else control.value = String(value ?? "");
     const state = control.disabled ? "disabled" : control.type === "checkbox" ? (control.checked ? "checked" : "unchecked") : (control.value ? "selected" : "empty");
     card.dataset.state = state;
     card.querySelectorAll("[data-nexus-ui-slot]").forEach(slot => { slot.dataset.state = state; });
