@@ -10,6 +10,8 @@ import {
   validateSheetUIComponentCss,
   buildSheetUIComponentCss
 } from "../scripts/core/design-custom-css.js";
+import { NEXUS_COMPONENTS } from "../scripts/core/component-types.js";
+import { normalizeSheetUIBoundPath } from "../scripts/sheets/actor-sheet-ui-runtime.js";
 
 assert.ok(Object.keys(SHEET_UI_COMPONENTS).length >= 40, "The catalog should cover the expected component families.");
 assert.ok(Object.keys(SHEET_UI_COMPONENT_CATEGORIES).length >= 8);
@@ -27,6 +29,16 @@ assert.equal(getSheetUIComponent("accordion").behavior, "disclosure");
 assert.equal(getSheetUIComponent("checkbox").valueKind, "boolean");
 assert.equal(getSheetUIComponent("combobox").behavior, "combobox");
 assert.equal(getSheetUIComponent("not-a-component"), null);
+for (const type of ["button", "checkbox", "switch", "combobox", "accordion"]) {
+  assert.ok(NEXUS_COMPONENTS[type], "Canvas type is registered: " + type);
+  assert.equal(NEXUS_COMPONENTS[type].kind, "sheet-ui");
+  assert.ok(getSheetUIComponent(type), "UI definition exists: " + type);
+}
+assert.equal(normalizeSheetUIBoundPath("system.resources.pv.value"), "resources.pv.value");
+assert.equal(normalizeSheetUIBoundPath("resources.pv.value"), "resources.pv.value");
+assert.equal(normalizeSheetUIBoundPath("system.__proto__.polluted"), "");
+assert.equal(normalizeSheetUIBoundPath("resources[0].value"), "");
+assert.equal(normalizeSheetUIBoundPath(""), "");
 assert.ok(listSheetUIComponents({ category: "selection" }).some(item => item.id === "checkbox"));
 assert.ok(listSheetUIComponents({ query: "acordeão" }).some(item => item.id === "accordion"));
 
