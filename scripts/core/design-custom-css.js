@@ -134,7 +134,7 @@ export function buildSheetUIComponentCss(componentStyles = {}) {
     if (!definition) continue;
     const validated = parseSheetComponentCss(type, source);
     if (!validated.valid || !validated.css) continue;
-    const root = 'html.nexus-design-system :is(.nexus-sheet,.nexus-design-studio).nexus-design-surface .nexus-ui-component[data-nexus-ui-type="' + type + '"]';
+    const root = ':is(html.nexus-design-system .nexus-design-surface .nexus-sheet,html.nexus-design-system .nexus-design-studio.nexus-design-surface) .nexus-ui-component[data-nexus-ui-type="' + type + '"]';
     const re = /([^{}]+)\{([^{}]*)\}/g;
     let match;
     while ((match = re.exec(validated.css))) {
