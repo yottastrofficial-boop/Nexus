@@ -4,6 +4,8 @@ import {
   normalizeDesignProfile,
   exportDesignTheme,
   importDesignTheme,
+  exportDesignThemeCss,
+  importDesignThemeCss,
   DESIGN_PROFILE_SCHEMA_VERSION,
   DESIGN_THEME_PACKAGE_FORMAT
 } from "../scripts/core/design-profile.js";
@@ -20,6 +22,15 @@ assert.deepEqual(profile.componentOptions.checkbox, { variant: "standard", size:
 profile.name = "Tema de teste externo";
 profile.componentStyles.checkbox = ":scope {\n  background-color: #26384b;\n  border-radius: 8px;\n  display: flex;\n  gap: 8px;\n}\n:slot(label) {\n  color: #ffffff;\n}\n:scope:state(checked) {\n  background-color: #315b7d;\n}\n:scope:variant(outlined) {\n  border: 1px solid #78b7e8;\n}\n:scope:size(large) {\n  min-height: 44px;\n}";
 profile.componentOptions.checkbox = { variant: "outlined", size: "large" };
+
+const cssPackage = exportDesignThemeCss(profile);
+assert.match(cssPackage, /@component checkbox/);
+const cssImported = importDesignThemeCss(cssPackage, createDefaultDesignProfile("nexus-dark"));
+assert.equal(cssImported.componentStyles.checkbox, profile.componentStyles.checkbox);
+assert.throws(() => importDesignThemeCss("@import url(https://example.com/theme.css);"), /somente blocos @component/);
+assert.throws(() => importDesignThemeCss("@component unknown { :scope { color: red; } }"), /Componente desconhecido/);
+assert.throws(() => importDesignThemeCss("@component checkbox { body { color: red; } }"), /CSS recusado/);
+assert.throws(() => importDesignThemeCss("@component checkbox { :scope { color: red; }"), /incompleto/);
 
 const packageText = exportDesignTheme(profile);
 const parsed = JSON.parse(packageText);
