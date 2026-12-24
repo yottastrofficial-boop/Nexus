@@ -56,8 +56,8 @@ async function persistComponentField(sheet, id, field, value) {
 function applySlot(node, name, ui, state = "idle") {
   if (!node) return;
   node.dataset.nexusUiSlot = name;
-  node.dataset.variant = ui.appearance.variant;
-  node.dataset.size = ui.appearance.size;
+  if (ui.appearance.variant !== "inherit") node.dataset.variant = ui.appearance.variant;
+  if (ui.appearance.size !== "inherit") node.dataset.size = ui.appearance.size;
   node.dataset.state = state;
 }
 
@@ -79,8 +79,8 @@ function renderControl(sheet, component, card, content, documentRef) {
   const disabled = props.disabled === true;
 
   card.dataset.nexusUiType = component.type;
-  card.dataset.variant = ui.appearance.variant;
-  card.dataset.size = ui.appearance.size;
+  if (ui.appearance.variant !== "inherit") card.dataset.variant = ui.appearance.variant;
+  if (ui.appearance.size !== "inherit") card.dataset.size = ui.appearance.size;
   card.dataset.state = disabled ? "disabled" : "idle";
   card.classList.add("nexus-sheet-ui-runtime");
   content.replaceChildren();
@@ -218,7 +218,7 @@ export function renderSheetUIComponents(sheet, root) {
     const value = control.type === "checkbox" ? control.checked : String(control.value ?? "");
     const state = control.disabled ? "disabled" : control.type === "checkbox" ? (value ? "checked" : "unchecked") : (value ? "selected" : "empty");
     card.dataset.state = state;
-    control.dataset.state = state;
+    card.querySelectorAll("[data-nexus-ui-slot]").forEach(slot => { slot.dataset.state = state; });
     void persistComponentField(sheet, component.id, "value", value).catch(error => {
       console.error("NEXUS | Não foi possível salvar o valor do componente.", error);
       globalThis.ui?.notifications?.error?.("Não foi possível salvar o valor deste componente.");
@@ -238,6 +238,6 @@ export function refreshSheetUIComponents(sheet, root) {
     else control.value = String(value ?? "");
     const state = control.disabled ? "disabled" : control.type === "checkbox" ? (control.checked ? "checked" : "unchecked") : (control.value ? "selected" : "empty");
     card.dataset.state = state;
-    control.dataset.state = state;
+    card.querySelectorAll("[data-nexus-ui-slot]").forEach(slot => { slot.dataset.state = state; });
   });
 }
