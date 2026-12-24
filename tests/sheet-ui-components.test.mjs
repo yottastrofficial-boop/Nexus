@@ -29,6 +29,8 @@ assert.equal(getSheetUIComponent("accordion").behavior, "disclosure");
 assert.equal(getSheetUIComponent("checkbox").valueKind, "boolean");
 assert.equal(getSheetUIComponent("combobox").behavior, "combobox");
 assert.equal(getSheetUIComponent("not-a-component"), null);
+assert.equal(normalizeSheetUIComponent("button").appearance.variant, "inherit");
+assert.equal(normalizeSheetUIComponent("button").appearance.size, "inherit");
 for (const type of ["button", "checkbox", "switch", "combobox", "accordion"]) {
   assert.ok(NEXUS_COMPONENTS[type], "Canvas type is registered: " + type);
   assert.equal(NEXUS_COMPONENTS[type].kind, "sheet-ui");
