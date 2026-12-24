@@ -1,3 +1,12 @@
+## Versão 1.0.0.264 — ambiente desktop inspirado em Linux
+
+- Integra cinco perfis visuais para os painéis flutuantes do Editor: Plasma, GNOME, Cinnamon, XFCE e Tiling.
+- Adiciona preferências locais independentes para densidade, alinhamento dos títulos, posição dos controles, cantos, sombras e cor de destaque, acessíveis nas configurações nativas do Foundry.
+- Implementa minimizar/restaurar, barra de tarefas, maximizar, redimensionamento por bordas e cantos, foco/empilhamento e persistência de geometria por ficha.
+- O perfil Tiling permite encaixe em metades e quadrantes próximos às bordas da tela; ainda não redistribui automaticamente todas as janelas nem oferece docking entre elas.
+- **Validação:** 181/181 arquivos de teste passaram na PR #317; a validação pós-merge encontrou referências documentais de versão, corrigidas nesta atualização. A CI de publicação está sendo repetida.
+- **Pendente:** homologação visual e funcional em instalação real do Foundry VTT 14.360. Testes automatizados não substituem essa etapa.
+
 ## Versão em publicação 1.0.0.263 — padronização e reconstrução dos menus do Editor
 
 - Consolida tokens de cor, geometria e tipografia; padroniza abas, campos, botões, títulos, estados interativos e popups dos menus do Editor e do Estúdio de Aparência.
