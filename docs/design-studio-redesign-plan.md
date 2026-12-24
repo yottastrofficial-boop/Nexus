@@ -9,8 +9,8 @@ A interface atual organiza a edição em abas horizontais (Paleta, Componentes, 
 O código já contém recursos que devem ser preservados e reorganizados, não reescritos sem necessidade:
 - Perfis globais e locais, escopos Campanha/Meu usuário, rascunho, prévia, salvar/descartar e restauração.
 - Presets, paleta global, tipografia, densidade, raios, acessibilidade e diagnósticos de contraste.
-- Personalização de cinco categorias gerais de interface e dos 62 tipos com renderizador independente do catálogo.
-- CSS validado por categoria e por tipo de componente, importação/exportação de perfil/tema e Biblioteca de Aparências.
+- Personalização de cinco categorias gerais de interface, dos 62 tipos com renderizador independente e das instâncias selecionadas no Inspetor.
+- CSS validado por categoria, tipo de componente e instância, importação/exportação de perfil/tema e Biblioteca de Aparências.
 - Campo de texto e tabela legados permanecem nos renderizadores especializados da ficha; não são tratados como componentes do novo runtime.
 - Catálogo de componentes, variantes, tamanhos e renderizadores de demonstração.
 
@@ -95,9 +95,10 @@ A seleção no painel direito muda o conjunto de controles mostrado abaixo da pr
 - [x] Aplicação global do preset com opção de preservar ou redefinir variantes e CSS específicos por componente.
 - [x] Edição global da paleta e restauração independente das cores do preset.
 - [x] Aplicação de variante e tamanho padrão por tipo, preservando sobreposições explícitas de cada instância.
+- [x] Migração dos valores antigos `standard`/`medium` para herança do perfil, preservando escolhas explicitamente diferentes e permitindo novas escolhas explícitas.
 - [x] Emissão das regras CSS de todas as variantes/tamanhos; a seleção efetiva do runtime decide qual regra se aplica.
 - [x] CSS por tipo limitado aos 62 componentes com renderizador independente; campo de texto e tabela legados continuam com seus renderizadores especializados.
-- [ ] Editor e runtime de CSS individual por instância, caso permaneça como requisito; atualmente a personalização local se limita a variante e tamanho.
+- [x] Editor de CSS individual no Inspetor, validado e escopado ao ID da instância.
 
 ### Etapa E — Revisão e homologação
 - Executar suíte completa e validar pacote.
@@ -112,7 +113,7 @@ A seleção no painel direito muda o conjunto de controles mostrado abaixo da pr
 - Selecionar Temas/Cores/Estilos/etc. à direita altera somente o editor central, sem perder a seleção do componente.
 - Aplicar um preset ou editar a paleta global altera o perfil inteiro; a opção de preservação deixa explícito quais exceções por componente permanecem.
 - Sobrescritas locais são preservadas quando a opção correspondente for escolhida.
-- CSS global e CSS de componente são separados, validados e escopados.
+- CSS global por categoria, CSS por tipo e CSS por instância são separados, validados e escopados.
 - Rascunho, prévia, salvar, descartar, importação, exportação e Biblioteca continuam funcionando.
 - Nenhum dado de Actor ou conteúdo de campanha é alterado pela personalização.
 - A aparência segue a direção visual do desenho: três áreas claras, superfícies discretas, poucos contêineres e foco no componente.
