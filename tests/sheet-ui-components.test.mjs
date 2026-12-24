@@ -32,6 +32,8 @@ assert.equal(getSheetUIComponent("statistic").supportsBinding, true);
 assert.equal(getSheetUIComponent("metric").valueKind, "number");
 assert.equal(getSheetUIComponent("list").supportsBinding, true);
 assert.equal(getSheetUIComponent("tree-view").supportsLocalState, true);
+assert.equal(getSheetUIComponent("checkbox-group").supportsBinding, false);
+assert.equal(getSheetUIComponent("multi-select").supportsBinding, false);
 assert.equal(getSheetUIComponent("not-a-component"), null);
 assert.equal(normalizeSheetUIComponent("button").appearance.variant, "inherit");
 assert.equal(normalizeSheetUIComponent("button").appearance.size, "inherit");
