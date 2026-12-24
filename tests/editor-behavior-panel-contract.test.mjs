@@ -71,7 +71,7 @@ assert.doesNotMatch(designSystem, /\.nexus-inspector-empty,\s*\.nexus-behavior-e
 for (const [selector, expected] of [
   [".nexus-interaction-flow {", /border: 0;[\s\S]*?border-bottom:[^;]+;[\s\S]*?background: transparent;/],
   [".nexus-interaction-flow-state {", /border: 0;[\s\S]*?border-radius: 0;[\s\S]*?background: transparent;/],
-  [".nexus-interaction-condition-row {", /border: 0;[\s\S]*?border-bottom:[^;]+;[\s\S]*?background: transparent;/],
+  [".nexus-interaction-condition-row {", /border: 0;[\s\S]*?background: transparent;/], // divisória por linha removida: o espaçamento agrupa as condições
   [".nexus-interaction-action {", /border: 0;[\s\S]*?border-left: 2px solid[\s\S]*?background: transparent;/],
   [".nexus-interaction-action-sequence {", /gap: 0;/],
   [".nexus-interaction-empty-state {", /border: 0;[\s\S]*?background: transparent;/]
