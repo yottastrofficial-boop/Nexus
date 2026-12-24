@@ -4,48 +4,64 @@
 
 Evoluir os painéis do Editor para um ambiente de trabalho com comportamento e linguagem visual de desktop Linux. A referência deixa de ser um conjunto de cartões web e passa a ser um conjunto de janelas e ferramentas independentes, mantendo o Foundry VTT como host.
 
-## Limites desta primeira etapa
+## Limites
 
 - Não redesenhar a ficha, o Canvas ou a Biblioteca.
 - Não substituir ApplicationV2 nem criar um gerenciador paralelo de janelas.
 - Não alterar dados de personagens ou formatos de layout.
-- Não publicar uma release nem atualizar a branch main nesta etapa.
-- Manter os perfis visuais opt-in até existir um seletor de ambiente validado.
+- Manter a preferência do ambiente no escopo do usuário.
+- Não publicar release até concluir CI e homologação no Foundry V14.360.
 
-## Perfis visuais previstos
+## Perfis visuais
 
-| Perfil | Referência | Característica |
+| Perfil | Referência | Direção visual |
 |---|---|---|
-| Plasma | KDE Plasma | Janelas independentes, controles convencionais e alta configurabilidade. |
-| GNOME | GNOME Shell | Cromagem discreta, foco na tarefa e navegação contextual. |
-| Cinnamon | Cinnamon | Desktop clássico, controles explícitos e organização familiar. |
-| XFCE | XFCE | Interface leve, compacta e modular. |
-| Tiling | Gerenciadores tiling | Janelas distribuídas em zonas, com pouco espaço desperdiçado. |
+| Plasma | KDE Plasma | Desktop convencional, controles explícitos e alta configurabilidade. |
+| GNOME | GNOME Shell | Cromagem discreta, títulos centralizados e controles arredondados. |
+| Cinnamon | Cinnamon | Desktop clássico, barra de título tradicional e controles retangulares. |
+| XFCE | XFCE | Interface compacta, plana e de baixa ornamentação. |
+| Tiling | Gerenciadores tiling | Janelas sem sombras, bordas discretas e destaque de foco. |
 
-## Implementação inicial
+Os perfis são selecionados em Configurações do Foundry, na opção **Ambiente do Editor**.
 
-O arquivo `styles/nexus-desktop-environment.css` cria uma camada de cromagem de janela restrita às aplicações NEXUS `.nexus-panel-window` e `.nexus-design-studio`. Os cinco perfis são selecionados pelo atributo `data-nexus-desktop-profile` no elemento raiz.
+## Personalização independente
 
-A camada define altura de barra de título, raio, sombra, fundo, controles de janela e comportamento visual da barra de janelas minimizadas. O perfil é aplicado pela preferência nativa do Foundry. Os perfis agora também diferenciam a apresentação dos controles: Plasma convencional, GNOME arredondado e discreto, Cinnamon clássico, XFCE compacto e Tiling sem sombras com destaque de foco.
+Além do perfil, as configurações nativas permitem ajustar:
 
-## Infraestrutura existente a reutilizar
+- Densidade das janelas: compacta, equilibrada ou espaçosa.
+- Alinhamento dos títulos: à esquerda ou centralizado.
+- Posição dos controles personalizados: à esquerda ou à direita.
+- Formato dos cantos: reto, discreto ou arredondado.
+- Intensidade da sombra: desligada, suave ou marcada.
+- Cor de destaque: cor do perfil, azul, violeta, verde ou âmbar.
 
-O repositório já possui:
-- `scripts/core/workspace-manager.js`: modelo DOM-free para janelas e abas, transferência, agrupamento e serialização.
-- `scripts/core/workspace-session-manager.js`: persistência de sessão por flags do usuário Foundry.
-- `scripts/core/workspace-window-coordinator.js`: coordenação entre janelas lógicas e aplicações host.
+As opções são preferências locais do usuário e são aplicadas imediatamente. A API pública fica em `game.nexus.desktopEnvironment`, com `getProfile()`, `setProfile()`, `getPreferences()`, `setPreferences()` e `apply()`.
 
-Esses módulos devem ser avaliados e reutilizados. Não criar outro gerenciador de janelas antes de mapear os contratos existentes.
+## Funcionalidades implementadas
 
-## Próximas etapas
+A camada visual `styles/nexus-desktop-environment.css` é restrita às janelas NEXUS `.nexus-panel-window` e `.nexus-design-studio`. Não aplica estilos globais às janelas nativas do Foundry.
 
-1. Criar um adaptador de preferências de ambiente com escopo de usuário, validação estrita dos cinco perfis e restauração segura do padrão.
-2. Aplicar a preferência ao documento raiz sem interferir em janelas nativas do Foundry.
-3. Implementar controles de desktop reais: minimizar/restaurar, foco, empilhamento, lembrar posição e tamanho e restaurar disposição.
-4. Explorar layouts encaixáveis e tiling usando o Workspace existente; não simular tiling apenas com CSS.
-5. Separar navegação e conteúdo de cada ferramenta: Camadas como árvore hierárquica; Propriedades como inspetor; Aparência como editor de tema; Comportamento como construtor de regras.
-6. Testar responsividade, teclado, persistência, foco e integração no Foundry V14.360 antes de qualquer release.
+O adaptador `scripts/core/desktop-window-controller.js` conecta os painéis ApplicationV2 ao Workspace existente e oferece:
 
-## Critério de aceite
+- Minimizar e restaurar sem destruir a instância ApplicationV2.
+- Barra de tarefas inferior com uma ação para restaurar cada janela minimizada.
+- Maximizar e retornar à geometria anterior.
+- Redimensionar pelas quatro laterais e quatro cantos, com limites mínimos.
+- Foco e empilhamento usando a aplicação Foundry existente.
+- Persistência de posição, tamanho, estado maximizado e estado minimizado na sessão do usuário, separada por ficha.
+- No perfil Tiling, encaixe por proximidade das bordas da tela: metade esquerda/direita, tela superior e quadrantes.
 
-A etapa visual inicial estará concluída quando os cinco perfis e as preferências independentes estiverem cobertos por testes e forem homologados no Foundry V14.360. A etapa de ambiente desktop funcional continua pendente até que o usuário consiga minimizar/restaurar janelas, controlar foco e empilhamento, lembrar posição e tamanho, encaixar painéis e restaurar o layout padrão. Testes automatizados não substituem homologação visual e funcional no Foundry.
+O modelo de janelas e a persistência reutilizam `workspace-manager.js` e `workspace-session-manager.js`. O adaptador não cria um segundo modelo de identidade de janelas.
+
+## Limitações conhecidas e próxima etapa
+
+- O perfil Tiling oferece encaixe por borda; ainda não é um gerenciador tiling completo com redistribuição automática de todas as janelas.
+- Ainda não há encaixe por arrastar entre janelas, agrupamento em abas ou zonas personalizadas pelo usuário.
+- A posição da barra de tarefas ainda é fixa na parte inferior.
+- A personalização atual usa opções predefinidas; controles numéricos livres e temas de janela personalizados ficam para uma etapa posterior.
+- A integração visual e funcional ainda precisa ser homologada no Foundry V14.360. Os testes automatizados não substituem esse teste real.
+
+## Validação
+
+Os workflows automatizados devem validar pacote, regressões, preferências, controles de janela, redimensionamento e persistência antes de qualquer release. A homologação no Foundry deve conferir os cinco perfis, janelas simultâneas, minimizar/restaurar, maximizar, redimensionar, persistência após recarregar e encaixe Tiling.
+
