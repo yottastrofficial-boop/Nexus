@@ -199,6 +199,17 @@ export function createDesignStudioApplicationClass({
       this._listeners?.abort();
       this._listeners = new AbortController();
       const listenerOptions = { signal: this._listeners.signal };
+      root?.addEventListener("change", event => {
+        const component = event.target?.closest?.(".nexus-ui-component");
+        if (!component || !root.contains(component)) return;
+        if (event.target?.type === "checkbox") component.dataset.state = event.target.checked ? "checked" : "unchecked";
+        else if (event.target?.value) component.dataset.state = "selected";
+        else component.dataset.state = "empty";
+      }, listenerOptions);
+      root?.addEventListener("toggle", event => {
+        const component = event.target?.closest?.(".nexus-ui-component");
+        if (component && root.contains(component) && component.matches("details")) component.dataset.state = component.open ? "open" : "closed";
+      }, { ...listenerOptions, capture: true });
       root?.addEventListener("input", event => this._onProfileInput(event), listenerOptions);
       root?.addEventListener("change", event => this._onProfileChange(event), listenerOptions);
       root?.addEventListener("change", async event => {
