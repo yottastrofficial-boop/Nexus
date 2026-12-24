@@ -14,13 +14,15 @@
   --nexus-desktop-window-border: color-mix(in srgb, var(--nexus-panel-text, #e7edf5) 17%, transparent);
   --nexus-desktop-window-shadow: 0 12px 34px rgb(0 0 0 / 28%);
   --nexus-desktop-titlebar-bg: var(--nexus-panel-surface, #202d3d);
-  --nexus-desktop-window-bg: var(--nexus-panel-bg, #172332);\n  --nexus-desktop-accent: #78b7e8;
+  --nexus-desktop-window-bg: var(--nexus-panel-bg, #172332);
+  --nexus-desktop-accent: #78b7e8;
 }
 
 /* Shared desktop window foundation. */
 html[data-nexus-desktop-profile] :is(.nexus-panel-window, .nexus-design-studio) {
   box-sizing: border-box;
-  border: 1px solid var(--nexus-desktop-window-border);\n  --nexus-menu-space: var(--nexus-desktop-content-space, var(--nexus-space, 8px));
+  border: 1px solid var(--nexus-desktop-window-border);
+  --nexus-menu-space: var(--nexus-desktop-content-space, var(--nexus-space, 8px));
   border-radius: var(--nexus-desktop-window-radius);
   background: var(--nexus-desktop-window-bg);
   box-shadow: var(--nexus-desktop-window-shadow);
@@ -85,7 +87,8 @@ html[data-nexus-desktop-profile="plasma"] :is(.nexus-panel-window, .nexus-design
 html[data-nexus-desktop-profile="gnome"] {
   --nexus-desktop-titlebar-height: 44px;
   --nexus-desktop-window-radius: 11px;
-  --nexus-desktop-window-shadow: 0 18px 48px rgb(0 0 0 / 32%);\n  --nexus-desktop-accent: #8c9eff;
+  --nexus-desktop-window-shadow: 0 18px 48px rgb(0 0 0 / 32%);
+  --nexus-desktop-accent: #8c9eff;
 }
 html[data-nexus-desktop-profile="gnome"] :is(.nexus-panel-window, .nexus-design-studio) .window-header {
   justify-content: center;
@@ -102,7 +105,8 @@ html[data-nexus-desktop-profile="gnome"] :is(.nexus-panel-window, .nexus-design-
 html[data-nexus-desktop-profile="cinnamon"] {
   --nexus-desktop-titlebar-height: 36px;
   --nexus-desktop-window-radius: 5px;
-  --nexus-desktop-window-shadow: 0 8px 24px rgb(0 0 0 / 30%);\n  --nexus-desktop-accent: #78a9d6;
+  --nexus-desktop-window-shadow: 0 8px 24px rgb(0 0 0 / 30%);
+  --nexus-desktop-accent: #78a9d6;
 }
 html[data-nexus-desktop-profile="cinnamon"] :is(.nexus-panel-window, .nexus-design-studio) .window-header {
   background: var(--nexus-panel-surface, #202d3d);
@@ -116,7 +120,8 @@ html[data-nexus-desktop-profile="cinnamon"] :is(.nexus-panel-window, .nexus-desi
 html[data-nexus-desktop-profile="xfce"] {
   --nexus-desktop-titlebar-height: 32px;
   --nexus-desktop-window-radius: 3px;
-  --nexus-desktop-window-shadow: 0 5px 18px rgb(0 0 0 / 24%);\n  --nexus-desktop-accent: #9da8b7;
+  --nexus-desktop-window-shadow: 0 5px 18px rgb(0 0 0 / 24%);
+  --nexus-desktop-accent: #9da8b7;
 }
 html[data-nexus-desktop-profile="xfce"] :is(.nexus-panel-window, .nexus-design-studio) {
   border-radius: 3px;
@@ -133,7 +138,8 @@ html[data-nexus-desktop-profile="xfce"] :is(.nexus-panel-window, .nexus-design-s
 html[data-nexus-desktop-profile="tiling"] {
   --nexus-desktop-titlebar-height: 30px;
   --nexus-desktop-window-radius: 2px;
-  --nexus-desktop-window-shadow: none;\n  --nexus-desktop-accent: #8fbd9b;
+  --nexus-desktop-window-shadow: none;
+  --nexus-desktop-accent: #8fbd9b;
 }
 html[data-nexus-desktop-profile="tiling"] :is(.nexus-panel-window, .nexus-design-studio) {
   border-radius: 2px;
