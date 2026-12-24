@@ -177,7 +177,7 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
 
   if (["accordion", "collapsible", "popover", "dropdown-menu", "dialog", "drawer", "tooltip"].includes(type)) {
     const details = createUiNode(doc, "details", "nexus-sheet-ui-disclosure");
-    details.open = component.ui?.expanded === true || props.initiallyExpanded === true;
+    details.open = Object.hasOwn(component.ui ?? {}, "expanded") ? component.ui.expanded === true : props.initiallyExpanded === true;
     const summary = createUiNode(doc, "summary", "", label);
     const panel = createUiNode(doc, "div", "nexus-sheet-ui-disclosure-content", props.content || helper || "Conteúdo da seção.");
     applySlot(details, "item", ui, details.open ? "expanded" : "collapsed");
