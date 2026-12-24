@@ -73,7 +73,7 @@
         <label class="nexus-design-field">
           <span>Componente</span>
           <select data-design-component-select>
-            {{#each sheetComponentChoices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}} · {{category}}</option>{{/each}}
+            {{#each sheetComponentGroups}}<optgroup label="{{label}}">{{#each components}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</optgroup>{{/each}}
           </select>
         </label>
         <div class="nexus-design-component-summary">
