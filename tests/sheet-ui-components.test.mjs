@@ -11,9 +11,9 @@ import {
   buildSheetUIComponentCss
 } from "../scripts/core/design-custom-css.js";
 import { NEXUS_COMPONENTS } from "../scripts/core/component-types.js";
-import { normalizeSheetUIBoundPath } from "../scripts/sheets/actor-sheet-ui-runtime.js";
+import { normalizeSheetUIBoundPath, SHEET_UI_RUNTIME_TYPES } from "../scripts/sheets/actor-sheet-ui-runtime.js";
 
-assert.ok(Object.keys(SHEET_UI_COMPONENTS).length >= 40, "The catalog should cover the expected component families.");
+assert.ok(Object.keys(SHEET_UI_COMPONENTS).length >= 60, "The catalog should cover the full interface component families.");
 assert.ok(Object.keys(SHEET_UI_COMPONENT_CATEGORIES).length >= 8);
 for (const definition of Object.values(SHEET_UI_COMPONENTS)) {
   assert.equal(definition.id, definition.id.toLowerCase());
@@ -31,16 +31,24 @@ assert.equal(getSheetUIComponent("combobox").behavior, "combobox");
 assert.equal(getSheetUIComponent("not-a-component"), null);
 assert.equal(normalizeSheetUIComponent("button").appearance.variant, "inherit");
 assert.equal(normalizeSheetUIComponent("button").appearance.size, "inherit");
-for (const type of ["button", "checkbox", "switch", "combobox", "accordion"]) {
+for (const [type, definition] of Object.entries(SHEET_UI_COMPONENTS)) {
+  assert.ok(getSheetUIComponent(type), "UI definition exists: " + type);
+  if (["text-field", "table"].includes(type)) continue;
   assert.ok(NEXUS_COMPONENTS[type], "Canvas type is registered: " + type);
   assert.equal(NEXUS_COMPONENTS[type].kind, "sheet-ui");
-  assert.ok(getSheetUIComponent(type), "UI definition exists: " + type);
+  assert.ok(SHEET_UI_RUNTIME_TYPES.has(type), "Runtime is registered: " + type);
+  assert.doesNotThrow(() => normalizeSheetUIComponent(type), "Defaults normalize: " + type);
 }
 assert.equal(normalizeSheetUIBoundPath("system.resources.pv.value"), "resources.pv.value");
 assert.equal(normalizeSheetUIBoundPath("resources.pv.value"), "resources.pv.value");
 assert.equal(normalizeSheetUIBoundPath("system.__proto__.polluted"), "");
 assert.equal(normalizeSheetUIBoundPath("resources[0].value"), "");
 assert.equal(normalizeSheetUIBoundPath(""), "");
+
+assert.equal(normalizeSheetUIComponent("tabs", { value: "inventory" }).value, "inventory");
+assert.equal(normalizeSheetUIComponent("pagination", { value: 3 }).value, 3);
+assert.deepEqual(normalizeSheetUIComponent("checkbox-group", { value: ["a", "b", "a"] }).value, ["a", "b"]);
+assert.equal(normalizeSheetUIComponent("date-range-picker", { value: "2026-01-01|2026-01-31" }).value, "2026-01-01|2026-01-31");
 assert.ok(listSheetUIComponents({ category: "selection" }).some(item => item.id === "checkbox"));
 assert.ok(listSheetUIComponents({ query: "acordeão" }).some(item => item.id === "accordion"));
 
