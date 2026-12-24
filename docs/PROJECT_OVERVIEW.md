@@ -1,3 +1,7 @@
+## Build 1.0.0.264 — ambiente desktop inspirado em Linux
+
+A build 1.0.0.264 integra cinco perfis visuais (Plasma, GNOME, Cinnamon, XFCE e Tiling) às janelas flutuantes do Editor. Inclui preferências locais independentes nas configurações do Foundry, minimizar/restaurar sem destruir ApplicationV2, barra de tarefas, maximização, redimensionamento por bordas e cantos, foco/empilhamento e persistência de geometria por ficha. O perfil Tiling permite encaixe em metades e quadrantes, sem redistribuição automática de todas as janelas. A PR #317 passou com 181/181 arquivos de teste e validação de pacote; a homologação visual e funcional em Foundry VTT 14.360 continua pendente.
+
 ## Build 1.0.0.263 — padronização e reconstrução dos menus do Editor
 
 A build candidata 1.0.0.263 integra a padronização de tokens, abas, campos, títulos, popups e estados interativos, além da reorganização estrutural dos painéis Organização, Configurações, Estrutura de Dados, Propriedades, Comportamento e Aparência Global. O seletor de propriedades foi consolidado e o bloco histórico do inspector foi movido para a fundação dos painéis; as camadas antigas restantes de Propriedades continuam documentadas para consolidação após validação visual. A branch reportou 179/179 arquivos de teste aprovados e `validate-package` com saída 0. A primeira CI pós-merge identificou referências antigas de versão no README, corrigidas nesta atualização. O pacote depende de nova validação e publicação oficial. A homologação manual no Foundry VTT 14.360 continua pendente.
