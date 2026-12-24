@@ -1,6 +1,7 @@
 import {
   createDefaultDesignProfile,
   applyDesignPreset,
+  restoreDesignPalette,
   normalizeDesignProfile,
   getDesignProfileDiagnostics,
   exportDesignProfile,
@@ -521,6 +522,13 @@ export function createDesignStudioApplicationClass({
           design.preview(this._draft);
           this._previewing = true;
           globalThis.ui?.notifications?.info?.("Aparência salva.");
+          await this.render({ force: true });
+          return;
+        }
+        if (action === "restore-palette") {
+          this._draft = restoreDesignPalette(this._draft);
+          this._dirty = true;
+          this._applyPreview();
           await this.render({ force: true });
           return;
         }
