@@ -1862,3 +1862,76 @@ html.nexus-design-system :is(
   outline-offset: 2px;
   border-color: var(--nexus-focus-ring, var(--nexus-ui-accent));
 }
+
+
+/* Functional component-library editor and live component previews. */
+.nexus-design-studio .nexus-design-component-library {
+  display: grid;
+  gap: 12px;
+}
+.nexus-design-studio .nexus-design-component-summary {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-block: 1px solid var(--nexus-ui-border, #465466);
+}
+.nexus-design-studio .nexus-design-component-summary strong { color: var(--nexus-ui-text, #edf2f7); }
+.nexus-design-studio .nexus-design-component-summary span,
+.nexus-design-studio .nexus-design-component-summary small { color: var(--nexus-ui-muted, #a8b4c2); }
+.nexus-design-studio .nexus-design-component-preview {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  background: var(--nexus-ui-surface, #202d3d);
+  border: 1px solid var(--nexus-ui-border, #465466);
+  border-radius: var(--nexus-radius-md, 8px);
+}
+.nexus-design-studio .nexus-ui-component {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  color: var(--nexus-ui-text, #edf2f7);
+  font: inherit;
+}
+.nexus-design-studio .nexus-ui-component [data-nexus-ui-slot="label"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+.nexus-design-studio .nexus-ui-component input,
+.nexus-design-studio .nexus-ui-component button {
+  font: inherit;
+}
+.nexus-design-studio .nexus-ui-component [data-nexus-ui-slot="control"] {
+  accent-color: var(--nexus-ui-accent, #78b7e8);
+}
+.nexus-design-studio .nexus-ui-component details,
+.nexus-design-studio details.nexus-ui-component {
+  display: block;
+}
+.nexus-design-studio details.nexus-ui-component summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.nexus-design-studio details.nexus-ui-component [data-nexus-ui-slot="content"] {
+  padding-block: 10px 2px;
+}
+.nexus-design-studio .nexus-design-component-code {
+  display: grid;
+  gap: 8px;
+}
+.nexus-design-studio .nexus-design-component-code textarea {
+  width: 100%;
+  min-height: 190px;
+  resize: vertical;
+  font-family: var(--nexus-font-mono, ui-monospace, monospace);
+  tab-size: 2;
+}
+.nexus-design-studio .nexus-design-css-error.is-invalid { color: #ef8d8d; }
+.nexus-design-studio .nexus-design-component-library [hidden] { display: none !important; }
