@@ -81,7 +81,15 @@ function renderControl(sheet, component, card, content, documentRef) {
   card.dataset.nexusUiType = component.type;
   if (ui.appearance.variant !== "inherit") card.dataset.variant = ui.appearance.variant;
   if (ui.appearance.size !== "inherit") card.dataset.size = ui.appearance.size;
-  card.dataset.state = disabled ? "disabled" : "idle";
+  const initiallyExpanded = Object.hasOwn(component.ui ?? {}, "expanded")
+    ? component.ui.expanded === true
+    : props.initiallyExpanded === true;
+  const initialState = disabled ? "disabled"
+    : (component.type === "checkbox" || component.type === "switch") ? (value === true ? "checked" : "unchecked")
+      : component.type === "combobox" ? (String(value ?? "") ? "selected" : "empty")
+        : component.type === "accordion" ? (initiallyExpanded ? "expanded" : "collapsed")
+          : "idle";
+  card.dataset.state = initialState;
   card.classList.add("nexus-sheet-ui-runtime");
   content.replaceChildren();
 
@@ -173,7 +181,7 @@ function renderControl(sheet, component, card, content, documentRef) {
   if (component.type === "accordion") {
     const details = documentRef.createElement("details");
     details.className = "nexus-sheet-ui-accordion";
-    details.open = Object.hasOwn(component.ui ?? {}, "expanded") ? component.ui.expanded === true : props.initiallyExpanded === true;
+    details.open = initiallyExpanded;
     applySlot(details, "item", ui, details.open ? "expanded" : "collapsed");
     const summary = documentRef.createElement("summary");
     const title = createLabel(documentRef, labelText);
