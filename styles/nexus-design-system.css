@@ -1955,3 +1955,25 @@ html.nexus-design-system :is(
 .nexus-design-studio .nexus-ui-component[data-size="small"] { font-size: .875em; min-height: 28px; }
 .nexus-design-studio .nexus-ui-component[data-size="medium"] { font-size: 1em; min-height: 34px; }
 .nexus-design-studio .nexus-ui-component[data-size="large"] { font-size: 1.125em; min-height: 42px; }
+
+
+/* Theme variants also reach the matching controls already rendered on sheets. */
+.nexus-design-surface .nexus-sheet .nexus-ui-component[data-variant="outlined"] [data-nexus-ui-slot="control"] {
+  background: transparent;
+  border: 1px solid var(--nexus-field-border, var(--nexus-ui-border, #64748b));
+}
+.nexus-design-surface .nexus-sheet .nexus-ui-component[data-variant="filled"] [data-nexus-ui-slot="control"] {
+  background: var(--nexus-field-bg, var(--nexus-ui-surface, #202d3d));
+  border: 1px solid transparent;
+}
+.nexus-design-surface .nexus-sheet .nexus-ui-component[data-variant="soft"] [data-nexus-ui-slot="control"] {
+  background: color-mix(in srgb, var(--nexus-ui-accent, #78b7e8) 16%, transparent);
+  border: 1px solid transparent;
+}
+.nexus-design-surface .nexus-sheet .nexus-ui-component[data-variant="ghost"] [data-nexus-ui-slot="control"] {
+  background: transparent;
+  border-color: transparent;
+}
+.nexus-design-surface .nexus-sheet .nexus-ui-component[data-size="small"] [data-nexus-ui-slot="control"] { font-size: .875em; min-height: 28px; }
+.nexus-design-surface .nexus-sheet .nexus-ui-component[data-size="medium"] [data-nexus-ui-slot="control"] { font-size: 1em; min-height: 34px; }
+.nexus-design-surface .nexus-sheet .nexus-ui-component[data-size="large"] [data-nexus-ui-slot="control"] { font-size: 1.125em; min-height: 42px; }
