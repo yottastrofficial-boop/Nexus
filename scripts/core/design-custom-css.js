@@ -128,6 +128,35 @@ export function validateSheetUIComponentCss(type, source) {
   return parseSheetComponentCss(type, source);
 }
 
+function compileSheetComponentCss(css, root) {
+  const output = [];
+  const re = /([^{}]+)\{([^{}]*)\}/g;
+  let match;
+  while ((match = re.exec(css))) {
+    const selector = match[1].trim();
+    let target = root;
+    if (selector.startsWith(":slot(")) {
+      const slotMatch = selector.match(/^:slot\(([a-z0-9-]+)\)(?::(hover|focus-visible|active))?(?::state\(([a-z-]+)\))?(?::variant\((standard|outlined|filled|soft|ghost)\))?(?::size\((small|medium|large)\))?$/);
+      if (!slotMatch) continue;
+      target += ' [data-nexus-ui-slot="' + slotMatch[1] + '"]';
+      if (slotMatch[2]) target += ":" + slotMatch[2];
+      if (slotMatch[3]) target += '[data-state="' + slotMatch[3] + '"]';
+      if (slotMatch[4]) target += '[data-variant="' + slotMatch[4] + '"]';
+      if (slotMatch[5]) target += '[data-size="' + slotMatch[5] + '"]';
+    } else {
+      const rootMatch = selector.match(/^:scope(?::(hover|focus-visible|active))?(\.is-active)?(?::state\(([a-z-]+)\))?(?::variant\((standard|outlined|filled|soft|ghost)\))?(?::size\((small|medium|large)\))?$/);
+      if (!rootMatch) continue;
+      if (rootMatch[1]) target += ":" + rootMatch[1];
+      if (rootMatch[2]) target += rootMatch[2];
+      if (rootMatch[3]) target += '[data-state="' + rootMatch[3] + '"]';
+      if (rootMatch[4]) target += '[data-variant="' + rootMatch[4] + '"]';
+      if (rootMatch[5]) target += '[data-size="' + rootMatch[5] + '"]';
+    }
+    output.push(target + " { " + match[2].trim().replace(/\n/g, " ") + " }");
+  }
+  return output;
+}
+
 export function buildSheetUIComponentCss(componentStyles = {}, _componentOptions = {}) {
   // Keep the second argument for compatibility with existing callers. Variant/size
   // selectors are emitted for every supported state; instance overrides decide which apply.
@@ -138,28 +167,26 @@ export function buildSheetUIComponentCss(componentStyles = {}, _componentOptions
     const validated = parseSheetComponentCss(type, source);
     if (!validated.valid || !validated.css) continue;
     const root = ':is(html.nexus-design-system .nexus-design-surface .nexus-sheet,html.nexus-design-system .nexus-design-studio.nexus-design-surface) .nexus-ui-component[data-nexus-ui-type="' + type + '"]';
-    const re = /([^{}]+)\{([^{}]*)\}/g;
-    let match;
-    while ((match = re.exec(validated.css))) {
-      const selector = match[1].trim();
-      let target = root;
-      if (selector.startsWith(":slot(")) {
-        const slotMatch = selector.match(/^:slot\(([a-z0-9-]+)\)(?::(hover|focus-visible|active))?(?::state\(([a-z-]+)\))?(?::variant\((standard|outlined|filled|soft|ghost)\))?(?::size\((small|medium|large)\))?$/);
-        target += ' [data-nexus-ui-slot="' + slotMatch[1] + '"]';
-        if (slotMatch[2]) target += ":" + slotMatch[2];
-        if (slotMatch[3]) target += '[data-state="' + slotMatch[3] + '"]';
-        if (slotMatch[4]) target += '[data-variant="' + slotMatch[4] + '"]';
-        if (slotMatch[5]) target += '[data-size="' + slotMatch[5] + '"]';
-      } else {
-        const rootMatch = selector.match(/^:scope(?::(hover|focus-visible|active))?(\.is-active)?(?::state\(([a-z-]+)\))?(?::variant\((standard|outlined|filled|soft|ghost)\))?(?::size\((small|medium|large)\))?$/);
-        if (rootMatch[1]) target += ":" + rootMatch[1];
-        if (rootMatch[2]) target += rootMatch[2];
-        if (rootMatch[3]) target += '[data-state="' + rootMatch[3] + '"]';
-        if (rootMatch[4]) target += '[data-variant="' + rootMatch[4] + '"]';
-        if (rootMatch[5]) target += '[data-size="' + rootMatch[5] + '"]';
-      }
-      output.push(target + " { " + match[2].trim().replace(/\n/g, " ") + " }");
-    }
+    output.push(...compileSheetComponentCss(validated.css, root));
+  }
+  return output.join("\n");
+}
+
+export function buildSheetUIInstanceCss(components = [], scopeId = "") {
+  const scope = String(scopeId);
+  if (!/^[a-zA-Z0-9_-]{1,80}$/.test(scope) || !Array.isArray(components)) return "";
+  const output = [];
+  for (const component of components) {
+    const type = String(component?.type ?? "");
+    const id = String(component?.id ?? "");
+    const definition = getSheetUIComponent(type);
+    if (!definition || definition.renderer !== "catalog" || !/^[a-zA-Z0-9_-]{1,80}$/.test(id)) continue;
+    const source = component?.ui?.appearance?.customCss;
+    if (typeof source !== "string" || !source.trim()) continue;
+    const validated = parseSheetComponentCss(type, source);
+    if (!validated.valid || !validated.css) continue;
+    const root = '[data-nexus-sheet-ui-scope="' + scope + '"] .nexus-component[data-id="' + id + '"].nexus-ui-component[data-nexus-ui-type="' + type + '"]';
+    output.push(...compileSheetComponentCss(validated.css, root));
   }
   return output.join("\n");
 }
