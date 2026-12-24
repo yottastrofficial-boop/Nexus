@@ -2177,5 +2177,5 @@ html.nexus-design-system :is(
 }
 .nexus-sheet-ui-dialog::backdrop { background: #0009; }
 .nexus-sheet-ui-dialog.is-drawer { width: min(360px, 84vw); height: 100%; max-height: 100%; margin: 0 0 0 auto; border-radius: 0; }
-.nexus-sheet-ui-dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid var(--nexus-border, #52647b); }
-.nexus-sheet-ui-dialog-content { padding: 12px; }
+.nexus-sheet-ui-dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: var(--nexus-space); border-bottom: 1px solid var(--nexus-border, #52647b); }
+.nexus-sheet-ui-dialog-content { padding: calc(var(--nexus-space) * 1.5); }
