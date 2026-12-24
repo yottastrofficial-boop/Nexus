@@ -140,6 +140,24 @@ Seletores adicionais para variantes e dimensões:
 
 Os estados e atributos de variante/tamanho são emitidos pelo runtime do componente; o CSS apenas os apresenta. A validação recusa propriedades de posicionamento e controle de eventos, como \`position\` e \`pointer-events\`.
 
+### Catálogo de componentes e runtime do Canvas
+
+O catálogo semântico atual reúne **64 definições em nove famílias**:
+
+- **Ações:** botões, botões de ícone, grupos de botões e alternadores.
+- **Campos:** texto, texto longo, senha, e-mail, endereço web, busca, número, intervalo, data, período, horário, cor, arquivo e avaliação.
+- **Seleção:** checkbox, grupos de checkbox/interruptores, radio, switch, select, combobox, seleção múltipla e controle segmentado.
+- **Estrutura:** cartões, acordeões, seções recolhíveis, abas, divisores e carrosséis.
+- **Navegação:** breadcrumbs, paginação, etapas, barras de ferramentas e menus.
+- **Dados:** listas, tabelas existentes, árvores, calendários, linhas do tempo, pares chave/valor e comandos.
+- **Feedback:** alertas, callouts, estados vazios, indicadores, progresso, carregamento e skeletons.
+- **Sobreposições:** tooltip, popover, menu suspenso, diálogo e painel lateral.
+- **Exibição:** tipografia, badges, chips, avatares, imagens, estatísticas, métricas e blocos de código.
+
+Cada definição declara categoria, comportamento, tipo de valor, suporte a vínculo, propriedades normalizadas e slots de estilo. As 62 definições novas/independentes têm tipo inserível no Canvas e renderer registrado; o campo de texto e a tabela já existentes continuam usando seus renderizadores especializados para evitar duplicação.
+
+O runtime utiliza elementos nativos do navegador/Foundry, com persistência local no layout, estados, eventos e Inspector compartilhado. Campos com suporte a vínculo gravam pelo serviço central de propriedades do Actor. Componentes compostos podem usar conteúdo e opções configuráveis; CSS externo continua restrito aos slots e propriedades validados. A existência de uma definição no catálogo não significa que toda interação avançada específica (por exemplo, drag-and-drop de uma árvore ou edição de células de tabela) esteja implementada: recursos compostos avançados seguem sendo incrementados e precisam de testes comportamentais próprios.
+
 ### Etapas de implementação
 
 1. Catálogo semântico, schema de propriedades e contrato de slots.
