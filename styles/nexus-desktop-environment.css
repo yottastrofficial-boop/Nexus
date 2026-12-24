@@ -369,3 +369,62 @@ html[data-nexus-desktop-accent] .nexus-desktop-window-control:hover {
 html[data-nexus-desktop-profile="tiling"] :is(.nexus-panel-window, .nexus-design-studio).nexus-window-active {
   outline-color: var(--nexus-desktop-accent, var(--nexus-highlight-color, #78b7e8));
 }
+
+
+/* Native-feeling resize edges for panels whose ApplicationV2 frame stays fixed-size. */
+.nexus-desktop-resize-handles {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.nexus-desktop-resize-handle {
+  position: absolute;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  opacity: 0;
+  pointer-events: auto;
+}
+.nexus-desktop-resize-handle.n,
+.nexus-desktop-resize-handle.s {
+  left: 10px;
+  right: 10px;
+  height: 7px;
+  cursor: ns-resize;
+}
+.nexus-desktop-resize-handle.n { top: 0; }
+.nexus-desktop-resize-handle.s { bottom: 0; }
+.nexus-desktop-resize-handle.e,
+.nexus-desktop-resize-handle.w {
+  top: 10px;
+  bottom: 10px;
+  width: 7px;
+  cursor: ew-resize;
+}
+.nexus-desktop-resize-handle.e { right: 0; }
+.nexus-desktop-resize-handle.w { left: 0; }
+.nexus-desktop-resize-handle.ne,
+.nexus-desktop-resize-handle.nw,
+.nexus-desktop-resize-handle.se,
+.nexus-desktop-resize-handle.sw {
+  width: 13px;
+  height: 13px;
+}
+.nexus-desktop-resize-handle.ne { top: 0; right: 0; cursor: nesw-resize; }
+.nexus-desktop-resize-handle.nw { top: 0; left: 0; cursor: nwse-resize; }
+.nexus-desktop-resize-handle.se { bottom: 0; right: 0; cursor: nwse-resize; }
+.nexus-desktop-resize-handle.sw { bottom: 0; left: 0; cursor: nesw-resize; }
+html[data-nexus-desktop-profile] .nexus-panel-window:hover .nexus-desktop-resize-handle,
+html[data-nexus-desktop-profile] .nexus-panel-window:focus-within .nexus-desktop-resize-handle {
+  opacity: 1;
+}
+html[data-nexus-desktop-profile="tiling"] .nexus-desktop-resize-handle {
+  opacity: .65;
+}
