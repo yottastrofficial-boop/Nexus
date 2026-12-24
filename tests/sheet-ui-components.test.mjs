@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {
   SHEET_UI_COMPONENTS,
   SHEET_UI_COMPONENT_CATEGORIES,
+  SHEET_UI_COMPONENT_RUNTIME_TYPES,
   getSheetUIComponent,
   listSheetUIComponents,
   normalizeSheetUIComponent
@@ -13,7 +14,12 @@ import {
 import { NEXUS_COMPONENTS } from "../scripts/core/component-types.js";
 import { normalizeSheetUIBoundPath, SHEET_UI_RUNTIME_TYPES } from "../scripts/sheets/actor-sheet-ui-runtime.js";
 
-assert.ok(Object.keys(SHEET_UI_COMPONENTS).length >= 60, "The catalog should cover the full interface component families.");
+assert.equal(Object.keys(SHEET_UI_COMPONENTS).length, 64, "The semantic catalog should retain all 64 definitions.");
+assert.equal(SHEET_UI_COMPONENT_RUNTIME_TYPES.length, 62, "Only the 62 independently rendered components belong to the new runtime.");
+assert.equal(getSheetUIComponent("text-field").renderer, "legacy");
+assert.equal(getSheetUIComponent("table").renderer, "legacy");
+assert.equal(listSheetUIComponents({ runtimeOnly: true }).length, 62);
+assert.equal(listSheetUIComponents({ runtimeOnly: true }).some(item => item.id === "text-field" || item.id === "table"), false);
 assert.ok(Object.keys(SHEET_UI_COMPONENT_CATEGORIES).length >= 8);
 for (const definition of Object.values(SHEET_UI_COMPONENTS)) {
   assert.equal(definition.id, definition.id.toLowerCase());
@@ -121,6 +127,7 @@ assert.match(built, /data-nexus-ui-type="combobox"/);
 assert.match(built, /data-nexus-ui-slot="label"/);
 assert.match(built, /data-nexus-ui-slot="option"/);
 assert.doesNotMatch(built, /unknown/);
+assert.doesNotMatch(built, /data-nexus-ui-type="text-field"|data-nexus-ui-type="table"/, "Legacy renderers must not receive selectors from the new runtime.");
 assert.doesNotMatch(built, /body\s*\{/);
 
 console.log("NEXUS sheet UI component catalog and scoped CSS contracts: OK");
