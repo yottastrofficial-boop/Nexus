@@ -16,13 +16,13 @@ O NEXUS não pretende substituir o Foundry VTT: ele utiliza o Foundry como plata
 
 ## Estado do projeto
 
-- **Versão 1.0.0.263:** última versão estável publicada e disponível para instalação.
-- **Próxima etapa em desenvolvimento:** ambiente desktop inspirado em Linux, ainda isolado na PR #317 e não disponível no manifesto estável.
+- **Versão 1.0.0.264:** ambiente desktop inspirado em Linux, com cinco perfis visuais, personalização independente e gerenciamento de janelas.
+- **Homologação:** testes automatizados aprovados; validação visual e funcional em instalação real do Foundry VTT 14.360 continua pendente.
 - **Compatibilidade:** Foundry VTT 14, build 360.
 - **Plataforma-alvo:** Foundry Virtual Tabletop 14, build 360.
 - **Idioma da interface:** português (Brasil).
 
-A versão 1.0.0.263 consolida tokens, campos, abas, popups e a composição estrutural dos painéis Organização, Configurações, Estrutura de Dados, Propriedades, Comportamento e Aparência Global. A homologação visual e funcional no Foundry VTT 14.360 continua pendente e não é substituída pelos testes automatizados.
+A versão 1.0.0.264 acrescenta os ambientes Plasma, GNOME, Cinnamon, XFCE e Tiling às janelas flutuantes do Editor. Inclui preferências independentes, minimizar/restaurar, maximizar, redimensionamento, persistência de geometria e encaixe básico de janelas. A homologação visual e funcional no Foundry VTT 14.360 continua pendente e não é substituída pelos testes automatizados.
 
 ## Instalação
 
