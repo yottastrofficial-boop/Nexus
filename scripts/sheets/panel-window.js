@@ -43,7 +43,7 @@ const createPanelWindowDefaultOptions = () => {
     frame: true,
     positioned: true,
     resizable: false,
-    minimizable: false
+    minimizable: true
   };
   return defaults;
 };

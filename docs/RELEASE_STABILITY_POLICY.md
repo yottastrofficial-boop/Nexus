@@ -1,3 +1,11 @@
+## Atualização de 2026-12-24 — build 1.0.0.265
+
+A build 1.0.0.265 restaura a integração anterior dos painéis do Editor e remove o ambiente desktop introduzido na 1.0.0.264. A versão 1.0.0.263 permanece como referência funcional anterior e a padronização dos menus nela publicada é preservada. A publicação da 1.0.0.265 só será concluída após os testes, a construção do ZIP, a confirmação do asset e a sincronização do manifesto pelo workflow oficial. A homologação visual e funcional no Foundry VTT 14.360 continua pendente.
+
+## Histórico — versão 1.0.0.264 substituída pela 1.0.0.265
+
+A 1.0.0.264 introduziu o ambiente desktop inspirado em Linux pela PR #317. Após regressões visuais e funcionais relatadas durante o uso, a linha foi revertida na 1.0.0.265. O release v1.0.0.264 permanece no histórico de releases, mas deixa de ser a versão recomendada.
+
 ## Atualização de 2026-12-24 — build 1.0.0.264
 
 A `main` integra o ambiente desktop inspirado em Linux pela PR #317. `system.json` declara 1.0.0.264 e aponta para o asset correspondente; `manifest.json` permanece na última versão estável até o workflow validar os testes, construir o ZIP, publicar a release e confirmar o asset. A validação da PR passou com 181/181 arquivos de teste; a CI pós-merge identificou referências documentais de versão que estão sendo corrigidas antes da nova publicação. A homologação visual e funcional no Foundry VTT 14.360 continua pendente e não é substituída pela CI.

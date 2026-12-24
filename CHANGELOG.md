@@ -1,3 +1,11 @@
+## 1.0.0.265 — reversão do ambiente desktop e preparação da biblioteca de componentes
+
+- **Reversão:** remove os perfis Plasma, GNOME, Cinnamon, XFCE e Tiling e o gerenciamento experimental de janelas introduzidos na 1.0.0.264.
+- **Restauração:** recupera a integração anterior dos painéis ApplicationV2 do Editor, sem alterar os subsistemas de ficha, Canvas e Biblioteca além do necessário para retirar o experimento.
+- **Base preservada:** mantém a reconstrução dos menus publicada na 1.0.0.263.
+- **Próxima etapa:** iniciar uma biblioteca de componentes funcionais com apresentação desacoplada da lógica, temas por tokens e personalização por CSS escopado.
+- **Validação:** CI e construção do pacote são gates obrigatórios; homologação visual e funcional no Foundry VTT 14.360 continua pendente.
+
 ## 1.0.0.264 — ambiente desktop inspirado em Linux
 
 - **Perfis visuais:** adiciona cinco ambientes para as janelas do Editor: Plasma, GNOME, Cinnamon, XFCE e Tiling.
