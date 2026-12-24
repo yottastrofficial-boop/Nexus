@@ -2007,7 +2007,7 @@ html.nexus-design-system :is(
 .nexus-sheet-ui-field select {
   width: 100%;
   min-height: 30px;
-  padding: 4px 8px;
+  padding: var(--nexus-space, 8px) calc(var(--nexus-space, 8px) / 2);
   border: 1px solid var(--nexus-border, currentColor);
   border-radius: var(--nexus-radius, 4px);
   background: var(--nexus-input, transparent);
@@ -2017,7 +2017,7 @@ html.nexus-design-system :is(
 .nexus-sheet-ui-button {
   width: 100%;
   min-height: 30px;
-  padding: 5px 10px;
+  padding: calc(var(--nexus-space, 8px) * .625) calc(var(--nexus-space, 8px) * 1.25);
   border: 1px solid var(--nexus-border, currentColor);
   border-radius: var(--nexus-radius, 4px);
   color: var(--nexus-text, inherit);
@@ -2029,7 +2029,7 @@ html.nexus-design-system :is(
 .nexus-sheet-ui-control:disabled { opacity: .55; cursor: not-allowed; }
 .nexus-sheet-ui-accordion { width: 100%; text-align: left; }
 .nexus-sheet-ui-accordion > summary { cursor: pointer; font-weight: 600; }
-.nexus-sheet-ui-accordion-content { padding: 8px 0 0; color: var(--nexus-muted, inherit); }
+.nexus-sheet-ui-accordion-content { padding: var(--nexus-space, 8px) 0 0; color: var(--nexus-muted, inherit); }
  
 .nexus-sheet-ui-inline { position: relative; }
 .nexus-sheet-ui-native-control {
