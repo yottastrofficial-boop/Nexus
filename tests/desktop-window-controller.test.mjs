@@ -161,3 +161,22 @@ test("o perfil Tiling encaixa a janela na zona lateral ao soltar no limite", asy
   });
   assert.equal(f.workspace.getActiveTab("panel-settings").state.maximized, false);
 });
+
+
+test("redimensiona a janela pelas bordas e persiste a nova geometria", async () => {
+  const f = fixture();
+  await f.controller.ready();
+  await f.controller.attach("settings", f.instance);
+  const resizeLayer = f.element.children.find(child => child.classList.contains("nexus-desktop-resize-handles"));
+  assert.ok(resizeLayer);
+  const eastHandle = resizeLayer.children.find(child => child.dataset.desktopResize === "e");
+  assert.ok(eastHandle);
+
+  eastHandle.dispatchEvent("pointerdown", { clientX: 520, clientY: 380 });
+  f.document.dispatchEvent("pointermove", { clientX: 570, clientY: 380 });
+  f.document.dispatchEvent("pointerup", { clientX: 570, clientY: 380 });
+  await settle();
+
+  assert.deepEqual(f.positionCalls.at(-1), { left: 120, top: 80, width: 450, height: 600 });
+  assert.equal(f.workspace.getActiveTab("panel-settings").state.geometry.width, 450);
+});
