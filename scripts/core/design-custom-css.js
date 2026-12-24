@@ -91,6 +91,8 @@ export function buildDesignCustomCss(raw={}){
 // Component-level CSS uses a separate selector grammar. The component
 // registry supplies the only valid slot names; user CSS cannot escape the
 // component root or target another component, the Foundry host, or the page.
+const SHEET_COMPONENT_STYLE_STATES = new Set(["open", "closed", "checked", "unchecked", "selected", "disabled", "invalid", "loading", "pressed", "expanded", "collapsed", "readonly", "busy", "empty"]);
+
 function parseSheetComponentCss(type, source) {
   const definition = getSheetUIComponent(type);
   if (!definition) return { valid: false, css: "", error: "Componente desconhecido." };
@@ -107,10 +109,11 @@ function parseSheetComponentCss(type, source) {
     if (clean.slice(position, match.index).trim()) return { valid: false, css: "", error: "Estrutura CSS inválida." };
     const selector = match[1].trim();
     let validSelector = false;
-    if ([":scope", ":scope:hover", ":scope:focus-visible", ":scope:active", ":scope.is-active"].includes(selector)) validSelector = true;
-    const slotMatch = selector.match(/^:slot\(([a-z0-9-]+)\)(?::(hover|focus-visible|active))?$/);
-    if (slotMatch && slotNames.has(slotMatch[1])) validSelector = true;
-    if (!validSelector) return { valid: false, css: "", error: "Seletor ou slot não permitido: " + selector };
+    const rootMatch = selector.match(/^:scope(?::(hover|focus-visible|active))?(\.is-active)?(?::state\(([a-z-]+)\))?$/);
+    if (rootMatch && (!rootMatch[3] || SHEET_COMPONENT_STYLE_STATES.has(rootMatch[3]))) validSelector = true;
+    const slotMatch = selector.match(/^:slot\(([a-z0-9-]+)\)(?::(hover|focus-visible|active))?(?::state\(([a-z-]+)\))?$/);
+    if (slotMatch && slotNames.has(slotMatch[1]) && (!slotMatch[3] || SHEET_COMPONENT_STYLE_STATES.has(slotMatch[3]))) validSelector = true;
+    if (!validSelector) return { valid: false, css: "", error: "Seletor, estado ou slot não permitido: " + selector };
     const parsed = decls(match[2]);
     if (!parsed.ok) return { valid: false, css: "", error: parsed.error };
     if (parsed.out.length) blocks.push(selector + " {\n  " + parsed.out.join(";\n  ") + ";\n}");
@@ -138,12 +141,15 @@ export function buildSheetUIComponentCss(componentStyles = {}) {
       const selector = match[1].trim();
       let target = root;
       if (selector.startsWith(":slot(")) {
-        const slot = selector.match(/^:slot\(([a-z0-9-]+)\)/)?.[1];
-        target += ' [data-nexus-ui-slot="' + slot + '"]';
-        const state = selector.slice(selector.indexOf(")") + 1);
-        target += state;
+        const slotMatch = selector.match(/^:slot\(([a-z0-9-]+)\)(?::(hover|focus-visible|active))?(?::state\(([a-z-]+)\))?$/);
+        target += ' [data-nexus-ui-slot="' + slotMatch[1] + '"]';
+        if (slotMatch[2]) target += ":" + slotMatch[2];
+        if (slotMatch[3]) target += '[data-state="' + slotMatch[3] + '"]';
       } else {
-        target += selector.slice(":scope".length);
+        const rootMatch = selector.match(/^:scope(?::(hover|focus-visible|active))?(\.is-active)?(?::state\(([a-z-]+)\))?$/);
+        if (rootMatch[1]) target += ":" + rootMatch[1];
+        if (rootMatch[2]) target += rootMatch[2];
+        if (rootMatch[3]) target += '[data-state="' + rootMatch[3] + '"]';
       }
       output.push(target + " { " + match[2].trim().replace(/\n/g, " ") + " }");
     }
