@@ -186,6 +186,7 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
     if (type === "icon-button") {
       const button = createUiNode(doc, "button", "nexus-sheet-ui-button nexus-sheet-ui-icon-button", props.icon || label);
       button.type = "button"; button.disabled = disabled; button.setAttribute("aria-label", props.ariaLabel || label);
+      applySlot(button, "icon", ui, disabled ? "disabled" : "idle");
       button.addEventListener("click", event => { event.stopPropagation(); if (!disabled) void sheet._runComponentAction?.(component.id, "click"); });
       group.append(button);
     } else for (const option of props.options || []) {
@@ -212,16 +213,16 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
 
   if (type === "dialog" || type === "drawer") {
     const trigger = createUiNode(doc, "button", "nexus-sheet-ui-button", label);
-    trigger.type = "button"; trigger.disabled = disabled;
+    trigger.type = "button"; trigger.disabled = disabled; applySlot(trigger, "trigger", ui, disabled ? "disabled" : "idle");
     const dialog = createUiNode(doc, "dialog", type === "drawer" ? "nexus-sheet-ui-dialog is-drawer" : "nexus-sheet-ui-dialog");
     dialog.setAttribute("aria-label", label);
     const header = createUiNode(doc, "header", "nexus-sheet-ui-dialog-header");
-    header.append(createUiNode(doc, "strong", "", label));
+    const title = createUiNode(doc, "strong", "", label); applySlot(header, "header", ui); applySlot(title, "title", ui); header.append(title);
     const close = createUiNode(doc, "button", "nexus-sheet-ui-button", "Fechar");
-    close.type = "button"; close.addEventListener("click", event => { event.stopPropagation(); dialog.close?.(); });
+    close.type = "button"; applySlot(close, "close", ui); close.addEventListener("click", event => { event.stopPropagation(); dialog.close?.(); });
     header.append(close);
     const body = createUiNode(doc, "div", "nexus-sheet-ui-dialog-content", props.content || props.description || helper || "Conteúdo do diálogo.");
-    dialog.append(header, body);
+    applySlot(body, "content", ui); dialog.append(header, body);
     trigger.addEventListener("click", event => {
       event.stopPropagation();
       if (typeof dialog.showModal === "function") dialog.showModal();
@@ -318,6 +319,20 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
     const slotName = ({ badge: "label", chip: "label", alert: "description", divider: "label", typography: "text", spinner: "indicator", skeleton: "shape", card: "content", avatar: props.src ? "image" : "fallback", image: "image", statistic: "value", metric: "value", "empty-state": "description", callout: "content" })[type];
     if (slotName) applySlot(display, slotName, ui);
     content.append(display); return true;
+  }
+
+  if (type === "stepper") {
+    const steps = createUiNode(doc, "ol", "nexus-sheet-ui-stepper");
+    const current = Math.max(0, Number(value || 0));
+    for (const [index, option] of (props.options || []).entries()) {
+      const button = createUiNode(doc, "button", "nexus-sheet-ui-step", option.label);
+      button.type = "button"; button.disabled = disabled || index === current;
+      button.setAttribute("aria-current", index === current ? "step" : "false");
+      applySlot(button, "step", ui, index === current ? "current" : "idle");
+      button.addEventListener("click", event => { event.stopPropagation(); if (!button.disabled) void persistComponentField(sheet, component.id, "value", index); });
+      const item = createUiNode(doc, "li"); item.append(button); steps.append(item);
+    }
+    content.append(steps); return true;
   }
 
   if (["list", "tree-view", "breadcrumb", "stepper"].includes(type)) {
