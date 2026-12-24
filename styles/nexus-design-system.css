@@ -904,13 +904,6 @@ html.nexus-design-system:not([data-nexus-theme="foundry"]) body { color: var(--n
 html.nexus-design-system:not([data-nexus-theme="foundry"]) body :not(#sidebar):not(#sidebar *):not(i):not(svg):not(code):not(pre):not([class*="fa-"]):not([class~="fa"]):not([class~="fas"]):not([class~="far"]):not([class~="fab"]):not([class~="fal"]):not([class~="fad"]):not([class*="icon"]):not([class*="material-symbols"]):not([class*="lucide"]):not(.nexus-library-font-specimen):not(.nexus-library-font-specimen *):not(.nexus-library-theme-window-preview):not(.nexus-library-theme-window-preview *) {
   font-family: var(--nexus-font-family, system-ui, sans-serif) !important;
 }
-html.nexus-design-system .nexus-design-sample-type :is(select, textarea) {
-  width: 100%; min-width: 0; padding: var(--nexus-space, 8px);
-  border:1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b)); border-radius: var(--nexus-menu-radius);
-  color: var(--nexus-panel-text); background: var(--nexus-panel-input); font: inherit;
-}
-html.nexus-design-system .nexus-design-sample-type textarea { resize: none; }
-
 /* Foundry owns icon font selection and glyph rendering. The profile font rule above
    explicitly excludes icon elements/classes, so do not override Font Awesome here. */
 
@@ -934,7 +927,7 @@ html.nexus-design-system .nexus-design-surface :is(button,.button,.ui-control,.c
   border-radius:var(--nexus-component-buttons-radius,var(--nexus-ui-radius));
 }
 html.nexus-design-system .nexus-design-surface :is(button,.button,.ui-control,.control-tool):hover:where(:not(:disabled, [aria-disabled="true"])) { filter:brightness(1.08); }
-html.nexus-design-system .nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-sidebar,.nexus-sidebar-right,.nexus-side-section,.nexus-library-panel,.nexus-design-sample-panel) {
+html.nexus-design-system .nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-sidebar,.nexus-sidebar-right,.nexus-side-section,.nexus-library-panel) {
   color:var(--nexus-component-panels-text,var(--nexus-ui-text));
   background-color:var(--nexus-component-panels-background,var(--nexus-ui-surface));
   border-color:var(--nexus-component-panels-border,var(--nexus-ui-border));
@@ -942,7 +935,7 @@ html.nexus-design-system .nexus-design-surface :is(.nexus-panel-window,.nexus-to
   border-width:var(--nexus-component-panels-border-width,1px);
   border-radius:var(--nexus-component-panels-radius,var(--nexus-ui-radius));
 }
-html.nexus-design-system .nexus-design-surface :is(.nexus-component:not(.is-group-member),.nexus-sheet-element,.nexus-library-card,.nexus-design-sample-container) {
+html.nexus-design-system .nexus-design-surface :is(.nexus-component:not(.is-group-member),.nexus-sheet-element,.nexus-library-card) {
   color:var(--nexus-component-containers-text,var(--nexus-ui-text));
   background-color:var(--nexus-component-containers-background,var(--nexus-ui-surface-raised));
   border-color:var(--nexus-component-containers-border,var(--nexus-ui-border));
