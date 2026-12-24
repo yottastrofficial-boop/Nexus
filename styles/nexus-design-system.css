@@ -2201,3 +2201,19 @@ html.nexus-design-system :is(
 .nexus-sheet-ui-choice input:focus-visible + .nexus-sheet-ui-choice-indicator,
 .nexus-sheet-ui-choice input:focus-visible + .nexus-sheet-ui-switch-track { outline: 2px solid var(--nexus-accent, #78b7e8); outline-offset: 2px; }
 .nexus-sheet-ui-choice.is-switch { min-height: 24px; }
+
+.nexus-sheet-ui-list-select,
+.nexus-sheet-ui-step {
+  display: inline-flex; align-items: center; width: 100%; text-align: start;
+  padding: var(--nexus-space); color: var(--nexus-text, inherit);
+  background: transparent; border: 1px solid transparent; border-radius: var(--nexus-radius, 4px);
+}
+.nexus-sheet-ui-list-select[aria-pressed="true"],
+.nexus-sheet-ui-step[aria-current="step"] {
+  border-color: var(--nexus-accent, #78b7e8); background: var(--nexus-surface, #293747);
+}
+.nexus-sheet-ui-stepper { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.nexus-sheet-ui-stepper li { min-width: 0; flex: 1 1 auto; }
+.nexus-sheet-ui-clear { flex: 0 0 auto; }
+.nexus-sheet-ui-list-select:focus-visible,
+.nexus-sheet-ui-step:focus-visible { outline: 2px solid var(--nexus-accent, #78b7e8); outline-offset: 2px; }
