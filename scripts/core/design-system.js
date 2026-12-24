@@ -178,7 +178,7 @@ export function installNexusDesignSystem({
         });
       }
     });
-    const customCss = [buildDesignCustomCss(resolved.profile.customCss), buildSheetUIComponentCss(resolved.profile.componentStyles, resolved.profile.componentOptions)].filter(Boolean).join("\n");
+    const customCss = [buildDesignCustomCss(resolved.profile.customCss), buildSheetUIComponentCss(resolved.profile.componentStyles)].filter(Boolean).join("\n");
     applyComponentOptions(documentRef, resolved.profile);
     let style = documentRef?.getElementById?.("nexus-design-custom-css");
     if (customCss) { if (!style) { style = documentRef?.createElement?.("style"); if (style) { style.id = "nexus-design-custom-css"; (documentRef?.head ?? root).append?.(style); } } if (style) style.textContent = customCss; } else style?.remove?.();
