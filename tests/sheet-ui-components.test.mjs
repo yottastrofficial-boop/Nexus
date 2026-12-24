@@ -28,6 +28,10 @@ for (const definition of Object.values(SHEET_UI_COMPONENTS)) {
 assert.equal(getSheetUIComponent("accordion").behavior, "disclosure");
 assert.equal(getSheetUIComponent("checkbox").valueKind, "boolean");
 assert.equal(getSheetUIComponent("combobox").behavior, "combobox");
+assert.equal(getSheetUIComponent("statistic").supportsBinding, true);
+assert.equal(getSheetUIComponent("metric").valueKind, "number");
+assert.equal(getSheetUIComponent("list").supportsBinding, true);
+assert.equal(getSheetUIComponent("tree-view").supportsLocalState, true);
 assert.equal(getSheetUIComponent("not-a-component"), null);
 assert.equal(normalizeSheetUIComponent("button").appearance.variant, "inherit");
 assert.equal(normalizeSheetUIComponent("button").appearance.size, "inherit");
@@ -49,6 +53,10 @@ assert.equal(normalizeSheetUIComponent("tabs", { value: "inventory" }).value, "i
 assert.equal(normalizeSheetUIComponent("pagination", { value: 3 }).value, 3);
 assert.deepEqual(normalizeSheetUIComponent("checkbox-group", { value: ["a", "b", "a"] }).value, ["a", "b"]);
 assert.equal(normalizeSheetUIComponent("date-range-picker", { value: "2026-01-01|2026-01-31" }).value, "2026-01-01|2026-01-31");
+assert.equal(normalizeSheetUIComponent("statistic", { value: 42 }).value, 42);
+assert.equal(normalizeSheetUIComponent("metric", { value: 18 }).value, 18);
+assert.equal(normalizeSheetUIComponent("list", { value: "entry-2", props: { selectable: true } }).value, "entry-2");
+
 assert.ok(listSheetUIComponents({ category: "selection" }).some(item => item.id === "checkbox"));
 assert.ok(listSheetUIComponents({ query: "acordeão" }).some(item => item.id === "accordion"));
 
