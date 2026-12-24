@@ -25,7 +25,7 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderSheetUIComponents, refreshSheetUIComponents } from "./actor-sheet-ui-runtime.js";
-import { normalizeSheetUIComponent } from "../core/sheet-ui-components.js";
+import { getSheetUIComponent, normalizeSheetUIComponent } from "../core/sheet-ui-components.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, normalizeGroupSelection, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
 import { buildCanvasStructure, removeCanvasComponentsFromLayout, moveCanvasNode, groupCanvasNodes, moveCanvasNodes, reorderCanvasNodes, ungroupCanvasNodes } from "../core/canvas-structure.js";
@@ -2036,7 +2036,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     const templateKeys = ["customLabel","binding","customBinding","dataPath","text","localValue","placeholder","rows","columns","cells","resourceLabel","backgroundColor","borderColor","borderRadius","opacity","sheetVariant","sheetCode","sheetHint","currentPath","maxPath","sheetLabel","sheetIcon","sheetContent1","sheetContent2","sheetColor","sheetTrackColor","sheetOrientation","previewCurrent","previewMax","attributePreset","tokenImage","headingFontSize","headingFontFamily","fontSize","fontFamily","textAlign","fontWeight","fontStyle","textTransform","letterSpacing","lineHeight","labelPosition","showLabel","contentStyle","headingStyle","actionType","rollFormula","actionPath","proficiencyLevel","proficiencyLabels","imageFit","imagePosition","imageOpacity","tokenFrameMode","tokenFrameSource","tokenFrameColor","tokenFrameWidth","tokenShape","tokenOverlay","tokenBackgroundColor","layerIcon","layerImage","universalCard"];
     for (const key of templateKeys) if (Object.hasOwn(options.template ?? {}, key)) component[key] = clone(options.template[key]);
-    if (["button", "checkbox", "switch", "combobox", "accordion"].includes(type)) {
+    if (getSheetUIComponent(type) && !["text-field", "table"].includes(type)) {
       const templateUI = options.template?.ui && typeof options.template.ui === "object" ? options.template.ui : {};
       component.ui = normalizeSheetUIComponent(type, {
         ...templateUI,
