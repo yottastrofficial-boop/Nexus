@@ -134,6 +134,8 @@
           <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span><select data-nexus-ui-slot="control" multiple size="3"><option>Opção A</option><option>Opção B</option><option>Opção C</option></select></label>
           {{else if (eq selectedSheetComponent.behavior "progress")}}
           <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span><progress data-nexus-ui-slot="track" max="100" value="65"></progress><output data-nexus-ui-slot="value">65%</output></div>
+          {{else if (eq selectedSheetComponent.behavior "press")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="icon">✦</button></div>
           {{else if (eq selectedSheetComponent.behavior "press-group")}}
           <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="item">Opção A</button><button type="button" data-nexus-ui-slot="item">Opção B</button><button type="button" data-nexus-ui-slot="item">Opção C</button></div>
           {{else if (eq selectedSheetComponent.behavior "tabs")}}
@@ -148,6 +150,12 @@
           <details class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="closed" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><summary data-nexus-ui-slot="trigger">Mostrar {{selectedSheetComponent.label}}</summary><div data-nexus-ui-slot="panel">Conteúdo do popover.</div></details>
           {{else if (eq selectedSheetComponent.behavior "tooltip")}}
           <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" title="Dica contextual de exemplo" data-nexus-ui-slot="trigger">Passe o cursor</button></div>
+          {{else if (eq selectedSheetComponent.behavior "calendar")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><input type="date" data-nexus-ui-slot="day"></div>
+          {{else if (eq selectedSheetComponent.behavior "container")}}
+          <article class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><strong data-nexus-ui-slot="title">{{selectedSheetComponent.label}}</strong><p data-nexus-ui-slot="content">Conteúdo do cartão.</p></article>
+          {{else if (eq selectedSheetComponent.behavior "tree")}}
+          <ul class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><li data-nexus-ui-slot="item">Grupo principal<ul data-nexus-ui-slot="children"><li>Subitem A</li><li>Subitem B</li></ul></li></ul>
           {{else if (eq selectedSheetComponent.behavior "navigation")}}
           <nav class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}" aria-label="Prévia de navegação"><button type="button" data-nexus-ui-slot="item">Anterior</button><button type="button" data-nexus-ui-slot="item" aria-current="page">1</button><button type="button" data-nexus-ui-slot="item">Próximo</button></nav>
           {{else if (eq selectedSheetComponent.behavior "collection")}}
