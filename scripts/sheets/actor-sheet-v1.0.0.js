@@ -2046,7 +2046,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       });
       if (Object.hasOwn(templateUI, "expanded")) component.ui.expanded = templateUI.expanded === true;
       component.text ??= COMPONENTS[type].label;
-      component.dataPath = String(options.template?.dataPath ?? "").trim();
+      component.dataPath = getSheetUIComponent(type)?.supportsBinding ? String(options.template?.dataPath ?? "").trim() : "";
     }
     layout.components.push(component);
     layouts[active] = layout;
