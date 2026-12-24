@@ -214,6 +214,7 @@ export function renderSheetUIComponents(sheet, root) {
     if (content) renderControl(sheet, component, card, content, root.ownerDocument ?? document);
   });
 
+  if (!root.dataset || typeof root.addEventListener !== "function") return;
   if (root.dataset.nexusSheetUiRuntimeBound === "true") return;
   root.dataset.nexusSheetUiRuntimeBound = "true";
   root.addEventListener("change", event => {
