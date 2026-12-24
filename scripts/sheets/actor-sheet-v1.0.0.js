@@ -6,6 +6,7 @@ import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core
 import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme, shouldUseLocalTheme } from "../core/theme.js";
 import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { NexusPanelWindow } from "./panel-window.js";
+import { createNexusDesktopWindowController } from "../core/desktop-window-controller.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
 import { resolveInspectorContext } from "./inspector-context.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
@@ -3997,6 +3998,21 @@ if (!hasPath) propertyValueInput.value = "";
     const panelSizes = Object.fromEntries(panelKeys.filter(key => key !== "library").map(key => [key, [400, 600]]));
     this._openAppearancePanels ??= new Set();
     this._nexusPanelWindows ??= new Map();
+    this._nexusDesktopWindowController ??= (() => {
+      const workspaceApi = game.nexus?.workspace;
+      if (!workspaceApi?.createManager || !workspaceApi?.createSessionManager) return null;
+      const workspace = workspaceApi.createManager({ initialWindowId: "editor", initialWindowTitle: "Editor NEXUS" });
+      const session = workspaceApi.createSessionManager(workspace, {
+        workspaceId: `sheet-editor:${this.actor?.uuid ?? this.id}`,
+        namespace: "nexus", flag: "workspaceSessions"
+      });
+      return createNexusDesktopWindowController({
+        workspace, session, documentRef: document, windowRef: window,
+        getProfile: () => game.nexus?.desktopEnvironment?.getProfile?.() ?? "plasma",
+        panelTitles
+      });
+    })();
+    const desktopController = this._nexusDesktopWindowController;
 
     const portal = document.createElement("div");
     portal.className = "nexus-floating-ui";
@@ -4020,6 +4036,7 @@ if (!hasPath) propertyValueInput.value = "";
         <button type="button" class="nexus-floating-add" data-floating-new-layout title="Adicionar página" aria-label="Adicionar página">＋</button>
       </div>`;
     document.body.appendChild(portal);
+    desktopController?.setPortal(portal);
 
     const panels = new Map();
     for (const key of panelKeys) {
@@ -4172,6 +4189,7 @@ if (!hasPath) propertyValueInput.value = "";
     const openPanel = async (key, { focus = true } = {}) => {
       const panel = panels.get(key);
       if (!panel) return;
+      await desktopController?.ready();
       const current = this._nexusPanelWindows.get(key);
       if (current) {
         current.setPanel(panel);
@@ -4182,17 +4200,18 @@ if (!hasPath) propertyValueInput.value = "";
         return;
       }
       const [baseWidth, baseHeight] = panelSizes[key] ?? [420, 560];
-      const width = Math.min(baseWidth, window.innerWidth - 32);
-      const height = Math.min(baseHeight, window.innerHeight - 48);
+      const savedGeometry = desktopController?.getGeometry(key);
+      const width = Math.min(savedGeometry?.width ?? baseWidth, window.innerWidth - 32);
+      const height = Math.min(savedGeometry?.height ?? baseHeight, window.innerHeight - 48);
       const offset = panelKeys.indexOf(key) * 28;
-      const left = Math.min(Math.max(8, Math.round((window.innerWidth - width) / 2 + offset)), Math.max(8, window.innerWidth - width - 8));
-      const top = Math.min(Math.max(8, Math.round((window.innerHeight - height) / 2 + offset)), Math.max(8, window.innerHeight - height - 8));
+      const left = savedGeometry?.left ?? Math.min(Math.max(8, Math.round((window.innerWidth - width) / 2 + offset)), Math.max(8, window.innerWidth - width - 8));
+      const top = savedGeometry?.top ?? Math.min(Math.max(8, Math.round((window.innerHeight - height) / 2 + offset)), Math.max(8, window.innerHeight - height - 8));
       const instance = new NexusPanelWindow({
         sheet: this, key, panel, title: panelTitles[key], width, height, left, top
       });
       this._nexusPanelWindows.set(key, instance);
       this._openAppearancePanels.add(key);
-      instance.render({ force: true }).then(() => {
+      instance.render({ force: true }).then(async () => {
         if (this._nexusPanelWindows.get(key) !== instance) {
           instance.close();
           return;
@@ -4203,6 +4222,8 @@ if (!hasPath) propertyValueInput.value = "";
           return;
         }
         applyScopedTheme(instance.element, this._currentLayout ?? DEFAULT_LAYOUT, { colors: true, windowTokens: true });
+        await desktopController?.attach(key, instance);
+        if (instance.element?.hidden) { syncRailFocus(false); return; }
         // A janela só passa a existir agora: reaplica a seleção atual para que o painel nunca abra vazio.
         if (["component", "behavior", "layers"].includes(key)) this._setSelection($(this.element), [...(this._selectedIds ?? [])]);
         focusPanelWindow(instance);
@@ -4222,7 +4243,8 @@ if (!hasPath) propertyValueInput.value = "";
       syncRailFocus(true);
       const instance = this._nexusPanelWindows.get(key);
       if (instance?.rendered) {
-        focusPanelWindow(instance);
+        if (instance.element?.hidden) await desktopController?.restorePanel(key, instance);
+        else focusPanelWindow(instance);
         syncRailFocus(false);
       } else await openPanel(key);
     };
@@ -4282,14 +4304,24 @@ if (!hasPath) propertyValueInput.value = "";
       document.removeEventListener("pointerdown", onDocumentPointerDown, true);
       document.removeEventListener("focusin", onDocumentFocusIn, true);
       if (!preserveWindows) {
+        desktopController?.dispose();
+        this._nexusDesktopWindowController = null;
         for (const instance of this._nexusPanelWindows.values()) instance.close();
         this._nexusPanelWindows.clear();
       }
       portal.remove();
     };
 
-    // Reassocia os novos painéis renderizados às janelas existentes sem focá-las.
-    for (const key of [...this._openAppearancePanels]) openPanel(key, { focus: false });
+    // Restaura a sessão de janelas do usuário sem alterar o estado da ficha.
+    if (root.dataset.mode === "edit" && desktopController) {
+      void desktopController.ready().then(() => {
+        if (floatingGeneration !== this._nexusFloatingGeneration || !portal.isConnected) return;
+        for (const key of desktopController.getOpenPanelKeys()) this._openAppearancePanels.add(key);
+        for (const key of [...this._openAppearancePanels]) void openPanel(key, { focus: false });
+      });
+    } else if (root.dataset.mode === "edit") {
+      for (const key of [...this._openAppearancePanels]) void openPanel(key, { focus: false });
+    }
     // Actor updates can rerender the sheet while a floating panel is being
     // edited. Restore the panel's stacking order without stealing input focus.
     const activePanelKey = this._activePanelWindowKey;
@@ -4306,6 +4338,7 @@ if (!hasPath) propertyValueInput.value = "";
   }
 
   _onPanelWindowClosed(key, instance) {
+    void this._nexusDesktopWindowController?.onClose(key, instance);
     if (this._nexusPanelWindows?.get(key) === instance) this._nexusPanelWindows.delete(key);
     this._openAppearancePanels?.delete(key);
     if (this._activePanelWindowKey === key) { this._activePanelWindowKey = null; this._interactionState?.setActivePanel(null); }

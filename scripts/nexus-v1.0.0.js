@@ -51,8 +51,10 @@ import { createDesignStudioApplicationClass } from "./apps/design-studio.js";
 import { createDesignLibraryService } from "./core/design-library.js";
 import { getInteractionLibrary } from "./core/interactions.js";
 import { NEXUS_LIBRARY_CATALOG } from "../assets/library/catalog.js";
+import { installNexusDesktopEnvironment } from "./core/desktop-environment.js";
 
 Hooks.once("init", () => {
+  installNexusDesktopEnvironment({ gameRef: game, documentRef: document });
   // Registro próprio do NEXUS; adaptadores pesados serão carregados sob demanda.
   game.nexus ??= {};
   // Workspace Core is domain-agnostic; modules create isolated workspaces through this factory.
