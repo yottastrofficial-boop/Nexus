@@ -186,6 +186,10 @@ export function createDesignStudioApplicationClass({
         warnings: diagnostics.warnings,
         dirty: this._dirty,
         sheetComponentCategories: Object.entries(SHEET_UI_COMPONENT_CATEGORIES).map(([value, label]) => ({ value, label })),
+        sheetComponentGroups: Object.entries(SHEET_UI_COMPONENT_CATEGORIES).map(([value, label]) => ({
+          value, label,
+          components: listSheetUIComponents({ category: value }).map(item => ({ ...item, selected: item.id === this._selectedComponentType }))
+        })),
         sheetComponentChoices: listSheetUIComponents().map(item => ({ ...item, selected: item.id === this._selectedComponentType })),
         selectedSheetComponent: getSheetUIComponent(this._selectedComponentType) ?? getSheetUIComponent("checkbox"),
         selectedComponentOptions: (this._draft.componentOptions ?? {})[this._selectedComponentType] ?? { variant: "standard", size: "medium" },
