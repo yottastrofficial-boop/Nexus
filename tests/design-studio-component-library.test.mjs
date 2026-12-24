@@ -15,8 +15,14 @@ const sheet = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import
 assert.ok(Object.keys(SHEET_UI_COMPONENTS).length >= 60);
 assert.doesNotMatch(template, /data-design-section-panel="component-library"|data-design-component-select/);
 assert.match(template, /data-design-component-option=/);
-assert.match(template, /id="nexus-design-components"[\\s\\S]*?data-design-component-option=/);
-assert.match(template, /id="nexus-design-advanced"[\\s\\S]*?data-design-component-css=/);
+const stylesPanelStart = template.indexOf('data-design-section-panel="components"');
+const cssPanelStart = template.indexOf('data-design-section-panel="advanced"');
+assert.ok(stylesPanelStart >= 0 && cssPanelStart > stylesPanelStart);
+assert.ok(template.indexOf("data-design-component-option=") > stylesPanelStart
+  && template.indexOf("data-design-component-option=") < cssPanelStart,
+  "variant and size controls belong to the Styles category");
+assert.ok(template.indexOf("data-design-component-css=") > cssPanelStart,
+  "component-specific CSS belongs to the CSS category");
 assert.match(template, /data-design-component-css=/);
 assert.match(template, /data-nexus-ui-type="checkbox"/);
 assert.match(template, /data-nexus-ui-type="combobox"/);
@@ -68,7 +74,7 @@ assert.match(template, /data-design-component-search/);
 assert.match(studio, /data-design-customization/);
 assert.match(studio, /data-design-component-search/);
 assert.doesNotMatch(studio, /data-design-component-select/);
-assert.match(studio, /this\\._selectedComponentType = nextType/);
+assert.ok(studio.includes("this._selectedComponentType = nextType"));
 assert.match(menuFoundation, /Design Studio three-panel workspace/);
 
 assert.match(template, /nexus-design-live-preview/);
