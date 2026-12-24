@@ -524,7 +524,7 @@ export function createDesignStudioApplicationClass({
             const file = input.files?.[0];
             if (!file) { cleanupInput(); return; }
             try {
-              if (file.size > 256 * 1024) throw new RangeError("O CSS externo excede 256 KB.");
+              if (file.size > 640 * 1024) throw new RangeError("O CSS externo excede 640 KB.");
               this._draft = importDesignThemeCss(await file.text(), this._draft);
               this._dirty = true;
               this._applyPreview();
@@ -561,7 +561,7 @@ export function createDesignStudioApplicationClass({
             const file = input.files?.[0];
             if (!file) { cleanupInput(); return; }
             try {
-              if (file.size > 256 * 1024) throw new RangeError("O pacote de tema excede 256 KB.");
+              if (file.size > 640 * 1024) throw new RangeError("O pacote de tema excede 640 KB.");
               this._draft = importDesignTheme(await file.text());
               this._dirty = true;
               this._applyPreview();
