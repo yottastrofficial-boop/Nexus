@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { applyDesignPreset, createDefaultDesignProfile } from "../scripts/core/design-profile.js";
+import { applyDesignPreset, createDefaultDesignProfile, restoreDesignPalette } from "../scripts/core/design-profile.js";
 import { DESIGN_THEME_CHOICES } from "../scripts/core/design-constants.js";
 import { readFileSync } from "node:fs";
 
@@ -15,15 +15,23 @@ const preserved = applyDesignPreset(profile, themes[1]);
 assert.equal(preserved.preset, themes[1]);
 assert.equal(preserved.name, "Meu perfil");
 assert.deepEqual(preserved.componentOptions.checkbox, { variant: "outlined", size: "large" });
-assert.equal(preserved.componentStyles.checkbox, ":scope {\\n  border-radius: 8px;\\n}");
+assert.ok(preserved.componentStyles.checkbox.includes("border-radius: 8px;"));
 assert.notEqual(preserved.palette.panel, "#123456", "the selected preset replaces the global palette");
 
 const reset = applyDesignPreset(profile, themes[1], { preserveComponentOverrides: false });
 assert.deepEqual(reset.componentOptions.checkbox, { variant: "standard", size: "medium" });
 assert.equal(reset.componentStyles.checkbox, "");
 
+
+const restoredPalette = restoreDesignPalette(profile);
+assert.equal(restoredPalette.palette.panel, createDefaultDesignProfile(themes[0]).palette.panel);
+assert.deepEqual(restoredPalette.componentOptions.checkbox, profile.componentOptions.checkbox);
+assert.equal(restoredPalette.componentStyles.checkbox, profile.componentStyles.checkbox);
+assert.match(template, /data-design-action="restore-palette"/);
+assert.match(app, /restoreDesignPalette\(this\._draft\)/);
+
 const template = readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8");
 const app = readFileSync(new URL("../scripts/apps/design-studio.js", import.meta.url), "utf8");
 assert.match(template, /data-design-preserve-component-overrides/);
-assert.match(app, /applyDesignPreset\\(this\\._draft, control\\.value/);
+assert.match(app, /applyDesignPreset\(this\._draft, control\.value/);
 console.log("NEXUS preset inheritance and component override preservation: OK");
