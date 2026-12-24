@@ -15,6 +15,8 @@ import { activateActorSheetSkillListeners } from "./actor-sheet-skill-listeners.
 import { activateActorSheetResourceListeners } from "./actor-sheet-resource-listeners.js";
 import { createActorSheetResourceValueEditor } from "./actor-sheet-resource-value-editor.js";
 import { filterLayerEntries } from "./layer-filter.js";
+import { validateSheetUIComponentCss } from "../core/design-custom-css.js";
+import { refreshSheetUIInstanceStyles } from "./actor-sheet-ui-runtime.js";
 
 
 /**
@@ -1038,6 +1040,24 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const node = id ? sheet.element?.querySelector(`.nexus-component[data-id="${CSS.escape(id)}"]`) : null;
       if (!node) return;
       const key = input.dataset.componentSetting, value = input.value;
+      if (key === "uiCustomCss") {
+        const component = getInspectorComponent(input);
+        const result = validateSheetUIComponentCss(component?.type, value);
+        const error = input.closest("[data-sheet-ui-appearance-row]")?.querySelector("[data-sheet-ui-instance-css-error]");
+        if (error) {
+          error.textContent = result.valid
+            ? "CSS válido · aplicado somente a esta instância."
+            : result.error;
+          error.classList.toggle("is-invalid", !result.valid);
+        }
+        if (result.valid && component) {
+          component.ui ??= { type: component.type, props: {}, value: null, appearance: { theme: "inherit", variant: "inherit", size: "inherit", customCss: "" } };
+          component.ui.appearance ??= { theme: "inherit", variant: "inherit", size: "inherit", customCss: "" };
+          component.ui.appearance.customCss = result.css;
+          refreshSheetUIInstanceStyles(sheet, sheet.element ?? html[0]);
+        }
+        return;
+      }
       const styles = { backgroundColor: "--nexus-component-bg", borderColor: "--nexus-component-border", fontSize: "--nexus-component-font-size", fontFamily: "--nexus-component-font-family", textAlign: "--nexus-component-text-align", fontWeight: "--nexus-component-font-weight", fontStyle: "--nexus-component-font-style", textTransform: "--nexus-component-text-transform", letterSpacing: "--nexus-component-letter-spacing", lineHeight: "--nexus-component-line-height" };
       if (styles[key]) node.style.setProperty(styles[key], key === "fontSize" || key === "letterSpacing" ? `${value}${key === "fontSize" ? "px" : "px"}` : value);
       if (key === "borderRadius") node.style.setProperty("--nexus-component-radius", `${value}px`);
@@ -1159,8 +1179,25 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       else if(key==="rows") component.rows=clamp(Number(input.value)||3,1,20);
       else if(key==="columns") component.columns=clamp(Number(input.value)||3,1,12);
       else if(key==="placeholder") component.placeholder=String(input.value).slice(0,100);
+      else if (["uiVariant", "uiSize", "uiCustomCss"].includes(key)) {
+        component.ui ??= { type: component.type, props: {}, value: null, appearance: { theme: "inherit", variant: "inherit", size: "inherit", customCss: "" } };
+        component.ui.appearance ??= { theme: "inherit", variant: "inherit", size: "inherit", customCss: "" };
+        if (key === "uiVariant") component.ui.appearance.variant = ["inherit", "standard", "outlined", "filled", "soft", "ghost"].includes(input.value) ? input.value : "inherit";
+        else if (key === "uiSize") component.ui.appearance.size = ["inherit", "small", "medium", "large"].includes(input.value) ? input.value : "inherit";
+        else {
+          const result = validateSheetUIComponentCss(component.type, input.value);
+          const error = input.closest("[data-sheet-ui-appearance-row]")?.querySelector("[data-sheet-ui-instance-css-error]");
+          if (!result.valid) {
+            if (error) { error.textContent = result.error; error.classList.add("is-invalid"); }
+            return;
+          }
+          component.ui.appearance.customCss = result.css;
+          input.value = result.css;
+          if (error) { error.textContent = "CSS válido · aplicado somente a esta instância."; error.classList.remove("is-invalid"); }
+        }
+      }
       else if (["uiPlaceholder","uiDescription","uiDisabled","uiOptions","uiHelper","uiText","uiMin","uiMax","uiStep","uiRows","uiSource","uiAlt","uiRequired","uiReadOnly","uiSelectable"].includes(key)) {
-        component.ui ??= { type: component.type, props: {}, value: null, appearance: { theme: "inherit", variant: "standard", size: "medium", customCss: "" } };
+        component.ui ??= { type: component.type, props: {}, value: null, appearance: { theme: "inherit", variant: "inherit", size: "inherit", customCss: "" } };
         component.ui.props ??= {};
         if (key === "uiPlaceholder") component.ui.props.placeholder = String(input.value ?? "").slice(0, 120);
         else if (key === "uiDescription") component.ui.props.description = String(input.value ?? "").slice(0, 500);
@@ -1190,7 +1227,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       sheet._componentEditorTargetId = id;
       sheet._selectedIds = new Set([id]);
       restoreEditorViewport();
-      if (["actionType","actionTargetId","rollFormula","actionPath","proficiencyLabel0","proficiencyLabel1","proficiencyLabel2","proficiencyLabel3","uiPlaceholder","uiDescription","uiDisabled","uiOptions","uiHelper","uiText","uiMin","uiMax","uiStep","uiRows","uiSource","uiAlt","uiRequired","uiReadOnly"].includes(key) || (key === "dataPath" && component.type !== "token") || key === "customLabel" || key === "showLabel" || (key === "text" && ["custom-card", "button", "checkbox", "switch", "combobox", "accordion", "typography", "alert", "card", "badge", "chip", "divider"].includes(component.type))) {
+      if (["actionType","actionTargetId","rollFormula","actionPath","proficiencyLabel0","proficiencyLabel1","proficiencyLabel2","proficiencyLabel3","uiVariant","uiSize","uiCustomCss","uiPlaceholder","uiDescription","uiDisabled","uiOptions","uiHelper","uiText","uiMin","uiMax","uiStep","uiRows","uiSource","uiAlt","uiRequired","uiReadOnly"].includes(key) || (key === "dataPath" && component.type !== "token") || key === "customLabel" || key === "showLabel" || (key === "text" && ["custom-card", "button", "checkbox", "switch", "combobox", "accordion", "typography", "alert", "card", "badge", "chip", "divider"].includes(component.type))) {
         await renderSheetIfOpen({ force: true });
         restoreEditorViewport();
         return;
