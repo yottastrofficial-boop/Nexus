@@ -308,6 +308,24 @@ export function listSheetUIComponents({ category = "", query = "", runtimeOnly =
   });
 }
 
+export function normalizeSheetUIAppearance(raw = {}) {
+  const source = isRecord(raw) ? raw : {};
+  const rawVersion = Number(source.schemaVersion ?? 1);
+  const schemaVersion = Number.isInteger(rawVersion) && rawVersion >= 2 ? 2 : 1;
+  const legacyDefaults = schemaVersion < 2;
+  const rawVariant = ["inherit", "standard", "outlined", "filled", "soft", "ghost"].includes(source.variant)
+    ? source.variant : "inherit";
+  const rawSize = ["inherit", "small", "medium", "large"].includes(source.size)
+    ? source.size : "inherit";
+  return {
+    schemaVersion: 2,
+    theme: typeof source.theme === "string" ? source.theme.slice(0, 48) : "inherit",
+    variant: legacyDefaults && rawVariant === "standard" ? "inherit" : rawVariant,
+    size: legacyDefaults && rawSize === "medium" ? "inherit" : rawSize,
+    customCss: typeof source.customCss === "string" ? source.customCss.slice(0, 12000) : ""
+  };
+}
+
 export function normalizeSheetUIComponent(type, raw = {}) {
   const definition = getSheetUIComponent(type);
   if (!definition) throw new TypeError("Componente de interface NEXUS desconhecido: " + String(type));
@@ -325,16 +343,10 @@ export function normalizeSheetUIComponent(type, raw = {}) {
   } else if (valueKind === "multi") value = Array.isArray(value) ? [...new Set(value.map(String))].slice(0, 100) : [];
   else if (valueKind === "single" || valueKind === "text" || valueKind === "date" || valueKind === "time" || valueKind === "color" || valueKind === "file") value = String(value ?? "");
   else value = null;
-  const appearance = isRecord(source.appearance) ? source.appearance : {};
   return {
     type: definition.id,
     props,
     value,
-    appearance: {
-      theme: typeof appearance.theme === "string" ? appearance.theme.slice(0, 48) : "inherit",
-      variant: ["inherit", "standard", "outlined", "filled", "soft", "ghost"].includes(appearance.variant) ? appearance.variant : "inherit",
-      size: ["inherit", "small", "medium", "large"].includes(appearance.size) ? appearance.size : "inherit",
-      customCss: typeof appearance.customCss === "string" ? appearance.customCss.slice(0, 12000) : ""
-    }
+    appearance: normalizeSheetUIAppearance(source.appearance)
   };
 }
