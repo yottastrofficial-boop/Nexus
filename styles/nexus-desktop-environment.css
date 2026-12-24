@@ -303,3 +303,69 @@ html[data-nexus-desktop-profile="tiling"] .nexus-desktop-taskbar-item { border-r
     min-width: 22px;
   }
 }
+
+
+/* User-level appearance preferences layered over each desktop profile. */
+html[data-nexus-desktop-density="compact"] {
+  --nexus-desktop-titlebar-height: 30px;
+  --nexus-desktop-content-space: 5px;
+}
+html[data-nexus-desktop-density="balanced"] {
+  --nexus-desktop-content-space: 8px;
+}
+html[data-nexus-desktop-density="spacious"] {
+  --nexus-desktop-titlebar-height: 46px;
+  --nexus-desktop-content-space: 12px;
+}
+
+html[data-nexus-desktop-title-alignment="center"] :is(.nexus-panel-window, .nexus-design-studio) .window-header {
+  justify-content: center;
+}
+html[data-nexus-desktop-title-alignment="start"] :is(.nexus-panel-window, .nexus-design-studio) .window-title {
+  text-align: start;
+}
+
+html[data-nexus-desktop-controls-side="left"] .nexus-desktop-window-controls {
+  order: -1;
+  margin-inline-start: 0;
+  margin-inline-end: auto;
+  padding-inline-start: 0;
+  padding-inline-end: 5px;
+}
+html[data-nexus-desktop-controls-side="right"] .nexus-desktop-window-controls {
+  order: 1;
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
+
+html[data-nexus-desktop-corners="sharp"] {
+  --nexus-desktop-window-radius: 0px;
+}
+html[data-nexus-desktop-corners="subtle"] {
+  --nexus-desktop-window-radius: 5px;
+}
+html[data-nexus-desktop-corners="rounded"] {
+  --nexus-desktop-window-radius: 12px;
+}
+
+html[data-nexus-desktop-shadow="none"] {
+  --nexus-desktop-window-shadow: none;
+}
+html[data-nexus-desktop-shadow="soft"] {
+  --nexus-desktop-window-shadow: 0 10px 28px rgb(0 0 0 / 26%);
+}
+html[data-nexus-desktop-shadow="strong"] {
+  --nexus-desktop-window-shadow: 0 18px 48px rgb(0 0 0 / 42%);
+}
+
+html[data-nexus-desktop-accent="blue"] { --nexus-desktop-accent: #65a9e8; }
+html[data-nexus-desktop-accent="violet"] { --nexus-desktop-accent: #a78bfa; }
+html[data-nexus-desktop-accent="green"] { --nexus-desktop-accent: #68c49a; }
+html[data-nexus-desktop-accent="amber"] { --nexus-desktop-accent: #e6ad5c; }
+
+html[data-nexus-desktop-accent] .nexus-desktop-window-control:hover {
+  background: color-mix(in srgb, var(--nexus-desktop-accent, var(--nexus-highlight-color, #78b7e8)) 25%, transparent);
+}
+html[data-nexus-desktop-profile="tiling"] :is(.nexus-panel-window, .nexus-design-studio).nexus-window-active {
+  outline-color: var(--nexus-desktop-accent, var(--nexus-highlight-color, #78b7e8));
+}
