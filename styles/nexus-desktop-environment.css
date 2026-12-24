@@ -157,3 +157,149 @@ html[data-nexus-desktop-profile="tiling"] :is(.nexus-panel-window, .nexus-design
     --nexus-desktop-window-radius: 8px;
   }
 }
+
+
+/* Window-manager controls and the minimized-window shelf. */
+html[data-nexus-desktop-profile] :is(.nexus-panel-window, .nexus-design-studio) .window-header {
+  position: relative;
+}
+.nexus-desktop-window-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  padding-inline-start: 5px;
+}
+.nexus-desktop-window-control {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  min-width: 25px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: var(--nexus-panel-muted, #a5b6c9);
+  background: transparent;
+  font: 13px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.nexus-desktop-window-control:hover {
+  color: var(--nexus-panel-text, #edf2f8);
+  background: color-mix(in srgb, var(--nexus-panel-text, white) 12%, transparent);
+}
+.nexus-desktop-taskbar {
+  position: fixed;
+  z-index: 10000;
+  inset: auto auto 12px 50%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 24px);
+  padding: 5px;
+  overflow-x: auto;
+  border: 1px solid var(--nexus-desktop-window-border);
+  border-radius: 8px;
+  background: var(--nexus-desktop-window-bg);
+  box-shadow: 0 8px 26px rgb(0 0 0 / 38%);
+  transform: translateX(-50%);
+}
+.nexus-desktop-taskbar[hidden] { display: none; }
+.nexus-desktop-taskbar-item {
+  flex: 0 0 auto;
+  min-height: 29px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--nexus-panel-text, #edf2f8);
+  background: transparent;
+  font: 11px/1.25 system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nexus-desktop-taskbar-item:hover,
+.nexus-desktop-taskbar-item:focus-visible {
+  background: var(--nexus-panel-hover, #30445a);
+}
+
+/* Plasma: familiar titlebar controls grouped at the right. */
+html[data-nexus-desktop-profile="plasma"] .nexus-desktop-window-controls {
+  gap: 2px;
+}
+html[data-nexus-desktop-profile="plasma"] .nexus-desktop-window-control:hover {
+  background: color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 24%, transparent);
+}
+
+/* GNOME: rounded, compact controls with a centered title and quiet chrome. */
+html[data-nexus-desktop-profile="gnome"] .nexus-desktop-window-controls {
+  gap: 5px;
+  padding-inline-start: 8px;
+}
+html[data-nexus-desktop-profile="gnome"] .nexus-desktop-window-control {
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  min-height: 22px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--nexus-panel-text, white) 9%, transparent);
+}
+html[data-nexus-desktop-profile="gnome"] .nexus-desktop-window-control:hover {
+  background: color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 28%, transparent);
+}
+
+/* Cinnamon: classic rectangular controls and a stronger titlebar edge. */
+html[data-nexus-desktop-profile="cinnamon"] .nexus-desktop-window-control {
+  width: 27px;
+  min-width: 27px;
+  border: 1px solid color-mix(in srgb, var(--nexus-panel-text, white) 13%, transparent);
+  border-radius: 3px;
+}
+html[data-nexus-desktop-profile="cinnamon"] .nexus-desktop-window-controls {
+  gap: 2px;
+}
+
+/* XFCE: compact, flat controls with minimal chrome. */
+html[data-nexus-desktop-profile="xfce"] .nexus-desktop-window-controls { gap: 1px; }
+html[data-nexus-desktop-profile="xfce"] .nexus-desktop-window-control {
+  width: 22px;
+  min-width: 22px;
+  height: 21px;
+  min-height: 21px;
+  border-radius: 2px;
+  font-size: 12px;
+}
+
+/* Tiling: pane edges are the primary structure; snapped windows lose shadows. */
+html[data-nexus-desktop-profile="tiling"] :is(.nexus-panel-window, .nexus-design-studio).nexus-window-active {
+  outline: 2px solid var(--nexus-highlight-color, #78b7e8);
+  outline-offset: -2px;
+}
+html[data-nexus-desktop-profile="tiling"] .nexus-desktop-window-controls {
+  gap: 1px;
+}
+html[data-nexus-desktop-profile="tiling"] .nexus-desktop-window-control {
+  width: 21px;
+  min-width: 21px;
+  height: 20px;
+  min-height: 20px;
+  border-radius: 0;
+}
+html[data-nexus-desktop-profile="tiling"] .nexus-desktop-taskbar {
+  border-radius: 2px;
+  box-shadow: none;
+}
+html[data-nexus-desktop-profile="tiling"] .nexus-desktop-taskbar-item { border-radius: 1px; }
+
+@media (max-width: 640px) {
+  .nexus-desktop-taskbar {
+    inset-inline-start: 12px;
+    max-width: calc(100vw - 24px);
+    transform: none;
+  }
+  .nexus-desktop-window-control {
+    width: 22px;
+    min-width: 22px;
+  }
+}
