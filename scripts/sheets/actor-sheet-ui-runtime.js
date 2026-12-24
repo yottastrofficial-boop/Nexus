@@ -1,6 +1,6 @@
-import { getSheetUIComponent, normalizeSheetUIComponent } from "../core/sheet-ui-components.js";
+import { SHEET_UI_COMPONENTS, getSheetUIComponent, normalizeSheetUIComponent } from "../core/sheet-ui-components.js";
 
-const RUNTIME_TYPES = new Set(["button", "checkbox", "switch", "combobox", "accordion"]);
+const RUNTIME_TYPES = new Set(Object.keys(SHEET_UI_COMPONENTS).filter(type => !["text-field", "table"].includes(type)));
 const RESERVED_PATH_PARTS = new Set(["__proto__", "prototype", "constructor"]);
 
 export function normalizeSheetUIBoundPath(value) {
@@ -27,7 +27,8 @@ async function persistComponentField(sheet, id, field, value) {
   const component = layout?.components?.find(item => String(item.id) === String(id));
   if (!component || !RUNTIME_TYPES.has(component.type)) return false;
 
-  if (field === "value" && component.dataPath) {
+  const definition = getSheetUIComponent(component.type);
+  if (field === "value" && component.dataPath && definition?.supportsBinding && definition.valueKind !== "multi") {
     const path = normalizeSheetUIBoundPath(component.dataPath);
     if (!path) {
       globalThis.ui?.notifications?.warn?.("O vínculo deste controle não é um caminho válido de dados do Actor.");
@@ -36,7 +37,7 @@ async function persistComponentField(sheet, id, field, value) {
     if (typeof sheet._writeSheetUIBoundValue !== "function") {
       throw new Error("O serviço de propriedades do Actor não está disponível para este controle.");
     }
-    const kind = component.type === "checkbox" || component.type === "switch" ? "boolean" : "string";
+    const kind = definition.valueKind === "boolean" ? "boolean" : definition.valueKind === "number" ? "number" : "string";
     await sheet._writeSheetUIBoundValue(component.dataPath, value, kind);
     return true;
   }
@@ -66,6 +67,148 @@ function createLabel(documentRef, text) {
   label.className = "nexus-sheet-ui-label";
   label.textContent = String(text ?? "");
   return label;
+}
+
+
+function createUiNode(doc, tag, className = "", text = null) {
+  const element = doc.createElement(tag);
+  if (className) element.className = className;
+  if (text !== null) element.textContent = String(text);
+  return element;
+}
+
+function renderCatalogControl(sheet, component, content, doc, ui, props, value, disabled, label) {
+  const type = component.type;
+  const helper = String(props.helperText || props.description || "");
+  const wrap = createUiNode(doc, "div", "nexus-sheet-ui-field");
+  const heading = createLabel(doc, label);
+  applySlot(heading, "label", ui);
+  wrap.append(heading);
+  if (helper) wrap.append(createUiNode(doc, "small", "nexus-sheet-ui-helper", helper));
+
+  if (["textarea", "number-field", "slider", "date-picker", "time-picker", "color-picker", "rating"].includes(type)) {
+    const input = doc.createElement(type === "textarea" ? "textarea" : "input");
+    input.dataset.sheetUiControl = "value";
+    if (type !== "textarea") input.type = ({ "number-field": "number", slider: "range", "date-picker": "date", "time-picker": "time", "color-picker": "color", rating: "number" })[type] || "text";
+    input.value = String(value ?? (type === "color-picker" ? "#78b7e8" : ""));
+    if (type === "textarea") { input.rows = Number(props.rows || 4); input.maxLength = Number(props.maxLength || 2000); input.placeholder = String(props.placeholder || ""); }
+    if (["number-field", "slider", "rating"].includes(type)) {
+      input.min = String(props.min ?? 0); input.max = String(props.max ?? (type === "rating" ? 5 : 100));
+      input.step = String(props.step ?? (type === "rating" && props.allowHalf ? .5 : 1));
+    }
+    input.disabled = disabled; input.required = props.required === true;
+    applySlot(input, "control", ui, disabled ? "disabled" : "idle");
+    input.addEventListener("pointerdown", event => event.stopPropagation());
+    wrap.append(input); content.append(wrap); return true;
+  }
+
+  if (["select", "multi-select", "radio", "checkbox-group"].includes(type)) {
+    const options = props.options || [];
+    if (type === "radio" || type === "checkbox-group") {
+      const group = createUiNode(doc, "div", "nexus-sheet-ui-choice-group");
+      group.setAttribute("role", type === "radio" ? "radiogroup" : "group");
+      group.dataset.orientation = props.orientation || "vertical";
+      for (const option of options) {
+        const row = createUiNode(doc, "label", "nexus-sheet-ui-choice");
+        const input = doc.createElement("input");
+        input.type = type === "radio" ? "radio" : "checkbox";
+        input.name = "nexus-ui-" + component.id; input.value = option.value;
+        input.checked = type === "radio" ? String(value ?? "") === option.value : Array.isArray(value) && value.includes(option.value);
+        input.disabled = disabled || option.disabled === true; input.dataset.sheetUiControl = "value";
+        row.append(input, createUiNode(doc, "span", "nexus-sheet-ui-label", option.label)); group.append(row);
+      }
+      wrap.append(group);
+    } else {
+      const select = doc.createElement("select");
+      select.dataset.sheetUiControl = "value"; select.multiple = type === "multi-select";
+      if (select.multiple) select.size = Math.min(6, Math.max(2, options.length));
+      else { const empty = createUiNode(doc, "option", "", props.placeholder || "Selecione…"); empty.value = ""; empty.disabled = true; select.append(empty); }
+      for (const option of options) {
+        const item = createUiNode(doc, "option", "", option.label); item.value = option.value; item.disabled = option.disabled === true; select.append(item);
+      }
+      if (select.multiple) { const selected = new Set(Array.isArray(value) ? value.map(String) : []); [...select.options].forEach(option => { option.selected = selected.has(option.value); }); }
+      else select.value = String(value ?? "");
+      select.disabled = disabled; select.required = props.required === true;
+      applySlot(select, "control", ui, disabled ? "disabled" : "idle");
+      select.addEventListener("pointerdown", event => event.stopPropagation()); wrap.append(select);
+    }
+    content.append(wrap); return true;
+  }
+
+  if (type === "toggle") {
+    const row = createUiNode(doc, "label", "nexus-sheet-ui-inline is-switch");
+    const input = doc.createElement("input"); input.type = "checkbox"; input.checked = value === true;
+    input.disabled = disabled; input.dataset.sheetUiControl = "value"; input.setAttribute("role", "switch");
+    const track = createUiNode(doc, "span", "nexus-sheet-ui-switch-track");
+    track.append(createUiNode(doc, "span", "nexus-sheet-ui-switch-thumb"));
+    const text = createLabel(doc, label); applySlot(text, "label", ui);
+    row.append(input, track, text); content.append(row); return true;
+  }
+
+  if (["collapsible", "popover", "dropdown-menu", "dialog", "drawer", "tooltip"].includes(type)) {
+    const details = createUiNode(doc, "details", "nexus-sheet-ui-disclosure");
+    details.open = component.ui?.expanded === true || props.initiallyExpanded === true;
+    const summary = createUiNode(doc, "summary", "", label);
+    const panel = createUiNode(doc, "div", "nexus-sheet-ui-disclosure-content", props.content || helper || "Conteúdo da seção.");
+    applySlot(details, "item", ui, details.open ? "expanded" : "collapsed");
+    applySlot(summary, "trigger", ui, details.open ? "expanded" : "collapsed");
+    applySlot(panel, "content", ui);
+    details.append(summary, panel);
+    details.addEventListener("toggle", () => {
+      const state = details.open ? "expanded" : "collapsed";
+      details.dataset.state = state; summary.dataset.state = state;
+      void persistComponentField(sheet, component.id, "expanded", details.open);
+    });
+    content.append(details); return true;
+  }
+
+  if (type === "progress") {
+    const progress = doc.createElement("progress");
+    progress.max = Number(props.max || 100); progress.value = Math.max(Number(props.min || 0), Math.min(progress.max, Number(value || 0)));
+    applySlot(progress, "track", ui); wrap.append(progress);
+    if (props.showValue !== false) wrap.append(createUiNode(doc, "small", "nexus-sheet-ui-value", progress.value + " / " + progress.max));
+    content.append(wrap); return true;
+  }
+
+  if (["badge", "chip", "alert", "divider", "typography", "spinner", "skeleton", "card", "avatar", "image"].includes(type)) {
+    const tag = type === "alert" ? "section" : type === "card" ? "article" : type === "divider" ? "div" : type === "typography" ? (["p","span","h1","h2","h3","small"].includes(props.as) ? props.as : "p") : "span";
+    const display = createUiNode(doc, tag, "nexus-sheet-ui-" + type, props.text || label);
+    if (type === "alert") { display.setAttribute("role", "status"); display.dataset.severity = props.severity || "info"; if (helper) display.append(createUiNode(doc, "p", "", helper)); }
+    if (type === "badge" || type === "chip") display.dataset.tone = props.color || "neutral";
+    if (type === "divider") { display.setAttribute("role", "separator"); display.dataset.orientation = props.orientation || "horizontal"; }
+    if (type === "spinner") { display.setAttribute("role", "status"); display.setAttribute("aria-label", props.label || "Carregando"); }
+    if (type === "skeleton") { display.dataset.shape = props.shape || "text"; display.setAttribute("aria-hidden", "true"); }
+    if (type === "card" && props.description) display.append(createUiNode(doc, "p", "", props.description));
+    if ((type === "avatar" || type === "image") && props.src) {
+      const img = doc.createElement("img"); img.src = String(props.src); img.alt = String(props.alt || label); img.loading = "lazy";
+      img.style.objectFit = type === "image" ? (props.fit || "contain") : "cover"; display.replaceChildren(img);
+    }
+    applySlot(display, "content", ui); content.append(display); return true;
+  }
+
+  if (["list", "tree-view", "breadcrumb", "stepper"].includes(type)) {
+    const list = createUiNode(doc, type === "breadcrumb" ? "nav" : "ul", "nexus-sheet-ui-list");
+    if (type === "breadcrumb") list.setAttribute("aria-label", label);
+    for (const option of props.options || []) {
+      const item = createUiNode(doc, "li", "", option.label);
+      if (type === "tree-view") { const details = createUiNode(doc, "details"); details.append(createUiNode(doc, "summary", "", option.label), createUiNode(doc, "div", "", option.description || "")); item.replaceChildren(details); }
+      list.append(item);
+    }
+    content.append(list); return true;
+  }
+
+  if (type === "tabs") {
+    const tabs = createUiNode(doc, "div", "nexus-sheet-ui-tabs");
+    const list = createUiNode(doc, "div", "nexus-sheet-ui-tab-list"); list.setAttribute("role", "tablist");
+    const options = props.options || []; const selected = String(value || options[0]?.value || "");
+    for (const option of options) {
+      const button = createUiNode(doc, "button", "nexus-sheet-ui-tab", option.label); button.type = "button";
+      button.setAttribute("role", "tab"); button.setAttribute("aria-selected", String(option.value === selected));
+      button.addEventListener("click", event => { event.stopPropagation(); void persistComponentField(sheet, component.id, "value", option.value); }); list.append(button);
+    }
+    tabs.append(list, createUiNode(doc, "div", "nexus-sheet-ui-tab-panel", selected)); content.append(tabs); return true;
+  }
+  return false;
 }
 
 function renderControl(sheet, component, card, content, documentRef) {
@@ -178,31 +321,7 @@ function renderControl(sheet, component, card, content, documentRef) {
     return;
   }
 
-  if (component.type === "accordion") {
-    const details = documentRef.createElement("details");
-    details.className = "nexus-sheet-ui-accordion";
-    details.open = initiallyExpanded;
-    applySlot(details, "item", ui, details.open ? "expanded" : "collapsed");
-    const summary = documentRef.createElement("summary");
-    const title = createLabel(documentRef, labelText);
-    applySlot(summary, "trigger", ui, details.open ? "expanded" : "collapsed");
-    applySlot(title, "title", ui);
-    summary.append(title);
-    summary.addEventListener("pointerdown", event => event.stopPropagation());
-    const panel = documentRef.createElement("div");
-    panel.className = "nexus-sheet-ui-accordion-content";
-    panel.textContent = String(props.description || props.helperText || "Conteúdo da seção.");
-    applySlot(panel, "content", ui);
-    details.append(summary, panel);
-    details.addEventListener("toggle", () => {
-      const state = details.open ? "expanded" : "collapsed";
-      details.dataset.state = state;
-      summary.dataset.state = state;
-      void persistComponentField(sheet, component.id, "expanded", details.open);
-    });
-    content.append(details);
-  }
-}
+  renderCatalogControl(sheet, component, content, documentRef, ui, props, value, disabled, labelText);}
 
 export function renderSheetUIComponents(sheet, root) {
   if (!root?.querySelectorAll) return;
@@ -224,8 +343,12 @@ export function renderSheetUIComponents(sheet, root) {
     const card = control.closest(".nexus-component[data-id]");
     const component = getComponent(sheet, card?.dataset.id);
     if (!component) return;
-    const value = control.type === "checkbox" ? control.checked : String(control.value ?? "");
-    const state = control.disabled ? "disabled" : control.type === "checkbox" ? (value ? "checked" : "unchecked") : (value ? "selected" : "empty");
+    let value;
+    if (control.type === "checkbox") value = control.checked;
+    else if (control.multiple) value = [...control.selectedOptions].map(option => option.value);
+    else if (control.type === "number" || control.type === "range") value = Number(control.value);
+    else value = String(control.value ?? "");
+    const state = control.disabled ? "disabled" : control.type === "checkbox" ? (value ? "checked" : "unchecked") : (String(control.value ?? "") ? "selected" : "empty");
     card.dataset.state = state;
     card.querySelectorAll("[data-nexus-ui-slot]").forEach(slot => { slot.dataset.state = state; });
     void persistComponentField(sheet, component.id, "value", value).catch(error => {
