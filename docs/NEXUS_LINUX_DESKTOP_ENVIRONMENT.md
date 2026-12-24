@@ -26,7 +26,7 @@ Evoluir os painéis do Editor para um ambiente de trabalho com comportamento e l
 
 O arquivo `styles/nexus-desktop-environment.css` cria uma camada de cromagem de janela restrita às aplicações NEXUS `.nexus-panel-window` e `.nexus-design-studio`. Os cinco perfis são selecionados pelo atributo `data-nexus-desktop-profile` no elemento raiz.
 
-A camada define altura de barra de título, raio, sombra, fundo e tratamento do cabeçalho. Não altera o conteúdo interno dos painéis e não aplica nenhum perfil automaticamente.
+A camada define altura de barra de título, raio, sombra, fundo, controles de janela e comportamento visual da barra de janelas minimizadas. O perfil é aplicado pela preferência nativa do Foundry. Os perfis agora também diferenciam a apresentação dos controles: Plasma convencional, GNOME arredondado e discreto, Cinnamon clássico, XFCE compacto e Tiling sem sombras com destaque de foco.
 
 ## Infraestrutura existente a reutilizar
 
