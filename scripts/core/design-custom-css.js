@@ -109,9 +109,9 @@ function parseSheetComponentCss(type, source) {
     if (clean.slice(position, match.index).trim()) return { valid: false, css: "", error: "Estrutura CSS inválida." };
     const selector = match[1].trim();
     let validSelector = false;
-    const rootMatch = selector.match(/^:scope(?::(hover|focus-visible|active))?(\.is-active)?(?::state\(([a-z-]+)\))?$/);
+    const rootMatch = selector.match(/^:scope(?::(hover|focus-visible|active))?(\.is-active)?(?::state\(([a-z-]+)\))?(?::variant\((standard|outlined|filled|soft|ghost)\))?(?::size\((small|medium|large)\))?$/);
     if (rootMatch && (!rootMatch[3] || SHEET_COMPONENT_STYLE_STATES.has(rootMatch[3]))) validSelector = true;
-    const slotMatch = selector.match(/^:slot\(([a-z0-9-]+)\)(?::(hover|focus-visible|active))?(?::state\(([a-z-]+)\))?$/);
+    const slotMatch = selector.match(/^:slot\(([a-z0-9-]+)\)(?::(hover|focus-visible|active))?(?::state\(([a-z-]+)\))?(?::variant\((standard|outlined|filled|soft|ghost)\))?(?::size\((small|medium|large)\))?$/);
     if (slotMatch && slotNames.has(slotMatch[1]) && (!slotMatch[3] || SHEET_COMPONENT_STYLE_STATES.has(slotMatch[3]))) validSelector = true;
     if (!validSelector) return { valid: false, css: "", error: "Seletor, estado ou slot não permitido: " + selector };
     const parsed = decls(match[2]);
@@ -141,15 +141,19 @@ export function buildSheetUIComponentCss(componentStyles = {}) {
       const selector = match[1].trim();
       let target = root;
       if (selector.startsWith(":slot(")) {
-        const slotMatch = selector.match(/^:slot\(([a-z0-9-]+)\)(?::(hover|focus-visible|active))?(?::state\(([a-z-]+)\))?$/);
+        const slotMatch = selector.match(/^:slot\(([a-z0-9-]+)\)(?::(hover|focus-visible|active))?(?::state\(([a-z-]+)\))?(?::variant\((standard|outlined|filled|soft|ghost)\))?(?::size\((small|medium|large)\))?$/);
         target += ' [data-nexus-ui-slot="' + slotMatch[1] + '"]';
         if (slotMatch[2]) target += ":" + slotMatch[2];
         if (slotMatch[3]) target += '[data-state="' + slotMatch[3] + '"]';
+        if (slotMatch[4]) target += '[data-variant="' + slotMatch[4] + '"]';
+        if (slotMatch[5]) target += '[data-size="' + slotMatch[5] + '"]';
       } else {
-        const rootMatch = selector.match(/^:scope(?::(hover|focus-visible|active))?(\.is-active)?(?::state\(([a-z-]+)\))?$/);
+        const rootMatch = selector.match(/^:scope(?::(hover|focus-visible|active))?(\.is-active)?(?::state\(([a-z-]+)\))?(?::variant\((standard|outlined|filled|soft|ghost)\))?(?::size\((small|medium|large)\))?$/);
         if (rootMatch[1]) target += ":" + rootMatch[1];
         if (rootMatch[2]) target += rootMatch[2];
         if (rootMatch[3]) target += '[data-state="' + rootMatch[3] + '"]';
+        if (rootMatch[4]) target += '[data-variant="' + rootMatch[4] + '"]';
+        if (rootMatch[5]) target += '[data-size="' + rootMatch[5] + '"]';
       }
       output.push(target + " { " + match[2].trim().replace(/\n/g, " ") + " }");
     }
