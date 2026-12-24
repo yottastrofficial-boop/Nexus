@@ -50,8 +50,8 @@ A seleção no painel direito muda o conjunto de controles mostrado abaixo da pr
 
 ## 3. Temas e personalização global
 - Manter uma galeria de presets padrão como ponto de partida (os temas definidos em DESIGN_THEME_CHOICES).
-- Ação explícita **Aplicar a todos os componentes** para variante/estilo global, respeitando sobrescritas locais.
-- Ação **Aplicar paleta ao sistema** para alterar os tokens globais de uma vez.
+- Selecionar um preset aplica sua base global ao perfil inteiro; variantes e CSS específicos de cada componente permanecem como exceções quando a opção de preservação está ativa.
+- A paleta é global ao perfil; a ação **Restaurar paleta do tema** repõe apenas os tokens de cor do preset, sem descartar outras personalizações.
 - Separar claramente três níveis: tema base, tokens globais e sobrescritas por componente.
 - Definir precedência previsível: valores específicos do componente prevalecem sobre família/categoria; família prevalece sobre tokens globais; tokens globais prevalecem sobre o preset base.
 - Antes de operações globais destrutivas, oferecer confirmação e opção de preservar sobrescritas existentes.
