@@ -2209,3 +2209,369 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-
 }
 .nexus-panel-window .nexus-layer-order-controls button:hover { color:var(--nexus-panel-text, #edf2f8); background:var(--nexus-panel-hover, #30445a); }
 .nexus-panel-window .nexus-layer-order-controls button span { display:none; }
+
+
+/* Shared menu foundation. Kept in this layer so Library and actor-sheet overrides retain cascade ownership. */
+/*
+ * NEXUS Shared Menu Foundation
+ * One restrained visual language for floating editor panels, Library and Design Studio.
+ * Structure and behavior remain owned by each application; this file owns shared presentation.
+ */
+
+html.nexus-design-system :is(
+  .nexus-panel-window,
+  .nexus-library-application,
+  .nexus-design-studio
+) {
+  /* Density follows the active appearance profile without shrinking readable type. */
+  --nexus-menu-space-1: calc(4px * var(--nexus-density-scale, 1));
+  --nexus-menu-space-2: calc(8px * var(--nexus-density-scale, 1));
+  --nexus-menu-space-3: calc(12px * var(--nexus-density-scale, 1));
+  --nexus-menu-space-4: calc(16px * var(--nexus-density-scale, 1));
+  --nexus-menu-space: var(--nexus-space, 8px);
+
+  /* Shared control rhythm: fields, actions and compact utility controls. */
+  --nexus-menu-control-height: clamp(28px, var(--nexus-control-height, 34px), 44px);
+  --nexus-menu-field-height: var(--nexus-menu-control-height);
+  --nexus-menu-button-height: clamp(30px, calc(var(--nexus-menu-control-height) - 2px), 42px);
+  --nexus-menu-compact-height: clamp(26px, calc(var(--nexus-menu-control-height) - 6px), 38px);
+
+  /* Keep the geometry restrained and let the selected theme own the colors. */
+  --nexus-menu-radius: var(--nexus-radius-control, 6px);
+  --nexus-menu-tab-height: 36px;
+  --nexus-menu-tab-gap: 10px;
+  --nexus-menu-tab-padding: 0 4px;
+  --nexus-menu-divider: color-mix(in srgb, var(--nexus-panel-border, #40546b) 64%, transparent);
+  --nexus-menu-hover: color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 7%, transparent);
+  --nexus-menu-selected: color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 12%, transparent);
+  --nexus-menu-focus: var(--nexus-focus-ring, var(--nexus-highlight-color, #78b7e8));
+}
+
+html.nexus-design-system :is(
+  .nexus-panel-window .nexus-menu-panel,
+  .nexus-library-application .nexus-library-panel,
+  .nexus-design-studio-shell
+) {
+  box-sizing: border-box;
+  min-width: 0;
+  color: var(--nexus-panel-text, #edf2f8);
+  font-family: var(--nexus-font-ui, system-ui, sans-serif);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* Labels remain readable; helper text is secondary, not miniature. */
+html.nexus-design-system :is(
+  .nexus-panel-window .nexus-menu-panel,
+  .nexus-library-application .nexus-library-panel,
+  .nexus-design-studio-shell
+) :is(label, .nexus-inspector-field, .nexus-settings-section > label:not(.nexus-check)) {
+  color: var(--nexus-panel-muted, #a5b6c9);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+html.nexus-design-system :is(
+  .nexus-panel-window .nexus-menu-panel,
+  .nexus-library-application .nexus-library-panel,
+  .nexus-design-studio-shell
+) :is(p, small, .hint, .notes, .nexus-panel-description, .nexus-field-hint) {
+  color: var(--nexus-panel-muted, #a5b6c9);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+/* Fields share geometry but retain native input semantics and specialized controls. */
+html.nexus-design-system :is(
+  .nexus-panel-window .nexus-menu-panel,
+  .nexus-library-application .nexus-library-panel,
+  .nexus-design-studio-shell
+) :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea
+) {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--nexus-menu-field-height);
+  padding: var(--nexus-space, 8px);
+  border: 1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b));
+  border-radius: var(--nexus-menu-radius);
+  color: var(--nexus-panel-text, #edf2f8);
+  background: var(--nexus-panel-input, #101b27);
+  box-shadow: none;
+  font: inherit;
+}
+
+html.nexus-design-system :is(
+  .nexus-panel-window .nexus-menu-panel,
+  .nexus-library-application .nexus-library-panel,
+  .nexus-design-studio-shell
+) textarea {
+  min-height: 68px;
+  padding: var(--nexus-space, 8px);
+  resize: vertical;
+}
+
+html.nexus-design-system :is(
+  .nexus-panel-window .nexus-menu-panel,
+  .nexus-library-application .nexus-library-panel,
+  .nexus-design-studio-shell
+) :is(input, select, textarea, button):focus-visible {
+  outline: 2px solid var(--nexus-menu-focus);
+  outline-offset: 2px;
+}
+
+/* Actions are quiet by default; hover and focus communicate interaction without heavy tiles. */
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel button:not(
+  .nexus-inspector-tabs button,
+  .nexus-data-mode button,
+  .nexus-layer-row,
+  .nexus-layer-state,
+  .nexus-layer-order-controls button,
+  .nexus-layer-add-options button,
+  .nexus-field-reset,
+  .nexus-inspector-section-heading button
+) {
+  min-height: var(--nexus-menu-button-height);
+  border-radius: var(--nexus-menu-radius);
+  font-size: 12px;
+  font-weight: 550;
+}
+
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel button:hover:not(
+  .nexus-inspector-tabs button,
+  .nexus-data-mode button,
+  .nexus-layer-row,
+  .nexus-layer-state,
+  .nexus-layer-order-controls button,
+  .nexus-layer-add-options button
+) {
+  border-color: color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 38%, var(--nexus-panel-border, #40546b));
+  background: var(--nexus-menu-hover);
+}
+
+/* One text-first tab treatment across editor tools and the standalone Library. */
+html.nexus-design-system :is(
+  .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode),
+  .nexus-library-application :is(.nexus-library-tabs, .nexus-library-inspector-tabs),
+  .nexus-design-studio .nexus-design-studio-nav
+) {
+  display: flex;
+  align-items: stretch;
+  gap: var(--nexus-menu-tab-gap);
+  min-width: 0;
+  min-height: var(--nexus-menu-tab-height);
+  padding: 0 var(--nexus-menu-space-2);
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 0;
+  border-bottom: 1px solid var(--nexus-menu-divider);
+  border-radius: 0;
+  background: transparent;
+  scrollbar-width: thin;
+}
+
+html.nexus-design-system :is(
+  .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode),
+  .nexus-library-application :is(.nexus-library-tabs, .nexus-library-inspector-tabs),
+  .nexus-design-studio .nexus-design-studio-nav
+) > button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: max-content;
+  min-height: var(--nexus-menu-tab-height);
+  padding: var(--nexus-menu-tab-padding);
+  border: 0;
+  border-radius: 0;
+  color: var(--nexus-panel-muted, #a5b6c9);
+  background: transparent;
+  box-shadow: inset 0 -2px transparent;
+  font: 550 12px/1.2 var(--nexus-font-ui, system-ui, sans-serif);
+  white-space: nowrap;
+}
+
+html.nexus-design-system :is(
+  .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode),
+  .nexus-library-application :is(.nexus-library-tabs, .nexus-library-inspector-tabs),
+  .nexus-design-studio .nexus-design-studio-nav
+) > button:is(.active, .is-active, [aria-selected="true"]) {
+  color: var(--nexus-panel-text, #edf2f8);
+  background: transparent;
+  box-shadow: inset 0 -2px var(--nexus-highlight-color, #78b7e8);
+}
+
+/* Content hierarchy uses spacing and typography first, separators only between major groups. */
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  .nexus-inspector-section,
+  .nexus-settings-section,
+  .nexus-group-inspector-block
+) {
+  min-width: 0;
+  padding: 0 0 var(--nexus-menu-space-3);
+  border: 0;
+  border-bottom: 1px solid var(--nexus-menu-divider);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  .nexus-inspector-subsection,
+  .nexus-inspector-grid,
+  .nexus-data-binding,
+  .nexus-property-value-field
+) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  .nexus-inspector-section-heading,
+  .nexus-group-inspector-heading
+) > :is(h3, h4, h5, strong, span) {
+  color: var(--nexus-panel-text, #edf2f8);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Selected rows use a low-contrast surface and a narrow accent, never inverted colors. */
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  .nexus-layer-row.active,
+  .nexus-settings-section.active,
+  .nexus-property-options button[aria-pressed="true"]
+) {
+  color: var(--nexus-panel-text, #edf2f8);
+  background: var(--nexus-menu-selected);
+  box-shadow: inset 2px 0 var(--nexus-highlight-color, #78b7e8);
+}
+
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  .nexus-layer-row,
+  .nexus-layer-state,
+  .nexus-property-options button
+):hover {
+  background: var(--nexus-menu-hover);
+}
+
+/* Empty states are guidance, not nested cards. */
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  .nexus-inspector-empty,
+  .nexus-alias-empty,
+  .nexus-layer-empty
+) {
+  margin: 0;
+  padding: var(--nexus-menu-space-2) 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--nexus-panel-muted, #a5b6c9);
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+}
+
+/* Popovers and context menus share one restrained floating surface. */
+html.nexus-design-system :is(
+  .nexus-panel-window,
+  .nexus-library-application,
+  .nexus-design-studio
+) :is(.nexus-layer-add-options, .nexus-library-new-menu, .nexus-library-actions-popover, .nexus-context-menu) {
+  border: 1px solid var(--nexus-menu-divider);
+  border-radius: var(--nexus-radius-panel, 8px);
+  color: var(--nexus-panel-text, #edf2f8);
+  background: var(--nexus-panel-surface, #202d3d);
+  box-shadow: var(--nexus-popup-shadow, 0 8px 24px #0008);
+}
+
+html.nexus-design-system :is(
+  .nexus-panel-window,
+  .nexus-library-application,
+  .nexus-design-studio
+) :is(.nexus-layer-add-options, .nexus-library-new-menu, .nexus-library-actions-popover) button {
+  min-height: var(--nexus-menu-button-height);
+  border: 0;
+  border-radius: var(--nexus-radius-control, 6px);
+  color: inherit;
+  background: transparent;
+  font-size: 12px;
+  text-align: left;
+}
+
+html.nexus-design-system :is(
+  .nexus-panel-window,
+  .nexus-library-application,
+  .nexus-design-studio
+) :is(.nexus-layer-add-options, .nexus-library-new-menu, .nexus-library-actions-popover) button:hover {
+  background: var(--nexus-menu-hover);
+}
+
+@media (max-width: 520px) {
+  html.nexus-design-system .nexus-panel-window {
+    max-width: calc(100vw - 12px);
+    max-height: calc(100vh - 12px);
+  }
+  html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-grid, .nexus-alias-card-grid, .nexus-alias-field-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.nexus-design-system :is(
+    .nexus-panel-window,
+    .nexus-library-application,
+    .nexus-design-studio
+  ) * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Design Studio three-panel workspace */
+html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout{display:grid;grid-template-columns:minmax(185px,220px) minmax(360px,1fr) minmax(165px,190px);gap:0;min-height:0;height:100%;overflow:hidden}
+html.nexus-design-system .nexus-design-studio-components,html.nexus-design-system .nexus-design-studio-customizations{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px;overflow:hidden}
+html.nexus-design-system .nexus-design-studio-components{border-inline-end:1px solid var(--nexus-menu-divider)}
+html.nexus-design-system .nexus-design-studio-customizations{border-inline-start:1px solid var(--nexus-menu-divider)}
+html.nexus-design-system .nexus-design-panel-heading{display:grid;gap:3px;margin-bottom:10px}
+html.nexus-design-system .nexus-design-panel-heading strong{font-size:13px;color:var(--nexus-panel-text)}
+html.nexus-design-system .nexus-design-panel-heading small{font-size:11px;color:var(--nexus-panel-muted)}
+html.nexus-design-system .nexus-design-component-search{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+html.nexus-design-system .nexus-design-component-search input{width:100%;min-width:0}
+html.nexus-design-system .nexus-design-component-tree{min-height:0;overflow:auto}
+html.nexus-design-system .nexus-design-component-family{display:grid;gap:2px;margin-bottom:10px}
+html.nexus-design-system .nexus-design-component-family h3{margin:7px 0 3px;color:var(--nexus-panel-muted);font-size:10px;font-weight:700;text-transform:uppercase}
+html.nexus-design-system .nexus-design-component-item{display:flex;width:100%;min-height:28px;padding:5px 8px;border:0;border-radius:4px;color:var(--nexus-panel-text);background:transparent;text-align:start;font:inherit;cursor:pointer}
+html.nexus-design-system .nexus-design-component-item:hover{background:var(--nexus-menu-hover)}
+html.nexus-design-system .nexus-design-component-item.is-active{background:var(--nexus-menu-selected);box-shadow:inset 2px 0 var(--nexus-highlight-color)}
+html.nexus-design-system .nexus-design-component-item[hidden],html.nexus-design-system .nexus-design-component-family[hidden]{display:none}
+html.nexus-design-system .nexus-design-component-global,html.nexus-design-system .nexus-design-panel-footer{display:grid;gap:3px;margin-top:auto;padding-top:10px;border-top:1px solid var(--nexus-menu-divider);font-size:11px;color:var(--nexus-panel-muted)}
+html.nexus-design-system .nexus-design-component-global strong,html.nexus-design-system .nexus-design-panel-footer strong{font-size:12px;color:var(--nexus-panel-text)}
+html.nexus-design-system .nexus-design-customization-nav{display:grid;gap:3px}
+html.nexus-design-system .nexus-design-customization-nav button{display:flex;align-items:center;gap:9px;min-height:34px;padding:6px 8px;border:0;border-radius:4px;color:var(--nexus-panel-muted);background:transparent;text-align:start;font:inherit;cursor:pointer}
+html.nexus-design-system .nexus-design-customization-nav button i{width:16px;text-align:center}
+html.nexus-design-system .nexus-design-customization-nav button:hover{background:var(--nexus-menu-hover);color:var(--nexus-panel-text)}
+html.nexus-design-system .nexus-design-customization-nav button.is-active{background:var(--nexus-menu-selected);box-shadow:inset 2px 0 var(--nexus-highlight-color);color:var(--nexus-panel-text)}
+html.nexus-design-system .nexus-design-studio-editor{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;overflow:hidden;padding:0 20px 18px}
+html.nexus-design-system .nexus-design-studio-editor>[data-design-section-panel]{display:none}
+html.nexus-design-system .nexus-design-studio-editor>[data-design-section-panel].is-current{display:block}
+html.nexus-design-system .nexus-design-live-preview{min-width:0;max-height:260px;overflow:auto;padding:16px 0 14px;border-bottom:1px solid var(--nexus-menu-divider)}
+html.nexus-design-system .nexus-design-live-preview-heading{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;color:var(--nexus-panel-text)}
+html.nexus-design-system .nexus-design-live-preview-heading strong{font-size:13px;font-weight:650}
+html.nexus-design-system .nexus-design-live-preview-heading span{font-size:12px;color:var(--nexus-panel-muted)}
+html.nexus-design-system .nexus-design-live-preview .nexus-design-component-preview{display:grid;gap:10px;margin:0;min-height:100px;padding:0;border:0;border-radius:0;background:transparent}
+html.nexus-design-system .nexus-design-studio-editor>[data-design-section-panel].is-current{min-height:0;overflow:auto;padding-top:16px}
+
+html.nexus-design-system .nexus-design-global-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+html.nexus-design-system .nexus-design-global-actions button{min-height:32px;padding:6px 10px;border:1px solid var(--nexus-panel-border);border-radius:var(--nexus-menu-radius);color:var(--nexus-panel-text);background:transparent;font:inherit;cursor:pointer}
+html.nexus-design-system .nexus-design-global-actions button:hover{background:var(--nexus-menu-hover)}
+@media(max-width:850px){html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout{grid-template-columns:minmax(145px,175px) minmax(260px,1fr)}html.nexus-design-system .nexus-design-studio-customizations{grid-column:1/-1;border-inline-start:0;border-top:1px solid var(--nexus-menu-divider);padding-block:7px}html.nexus-design-system .nexus-design-customization-nav{display:flex;overflow-x:auto}html.nexus-design-system .nexus-design-customization-nav button{flex:0 0 auto}}
+@media(max-width:600px){html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout{grid-template-columns:1fr;overflow:auto}html.nexus-design-system .nexus-design-studio-components{max-height:175px;border-inline-end:0;border-bottom:1px solid var(--nexus-menu-divider)}html.nexus-design-system .nexus-design-studio-customizations{grid-column:auto}html.nexus-design-system .nexus-design-studio-editor{min-height:420px;overflow:hidden;padding:0 12px 12px}}
