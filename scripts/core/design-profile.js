@@ -253,6 +253,49 @@ export function importDesignTheme(payload) {
   return profile;
 }
 
+export function exportDesignThemeCss(raw) {
+  const profile = normalizeDesignProfile(raw);
+  return Object.entries(profile.componentStyles)
+    .filter(([, css]) => css.trim())
+    .map(([type, css]) => "@component " + type + " {\n" + css + "\n}")
+    .join("\n\n") + "\n";
+}
+
+export function importDesignThemeCss(source, baseRaw = null) {
+  const input = String(source ?? "");
+  if (input.length > 256 * 1024) throw new RangeError("O CSS externo excede o limite de 256 KB.");
+  const clean = input.replace(/\/\*[\s\S]*?\*\//g, "").trim();
+  if (!clean) throw new TypeError("O arquivo CSS não contém blocos @component.");
+  const profile = normalizeDesignProfile(baseRaw ?? createDefaultDesignProfile());
+  const styles = { ...profile.componentStyles };
+  const seen = new Set();
+  let position = 0;
+  while (position < clean.length) {
+    while (/\s/.test(clean[position] ?? "")) position++;
+    if (position >= clean.length) break;
+    const header = /^@component\s+([a-z0-9-]+)\s*\{/i.exec(clean.slice(position));
+    if (!header) throw new TypeError("Use somente blocos @component nome { ... } no CSS externo.");
+    const type = header[1].toLowerCase();
+    if (!Object.hasOwn(SHEET_UI_COMPONENTS, type)) throw new TypeError("Componente desconhecido no CSS externo: " + type);
+    if (seen.has(type)) throw new TypeError("Bloco duplicado para o componente: " + type);
+    seen.add(type);
+    const bodyStart = position + header[0].length;
+    let depth = 1, cursor = bodyStart;
+    while (cursor < clean.length && depth > 0) {
+      if (clean[cursor] === "{") depth++;
+      else if (clean[cursor] === "}") depth--;
+      cursor++;
+    }
+    if (depth !== 0) throw new TypeError("Bloco @component incompleto: " + type);
+    const body = clean.slice(bodyStart, cursor - 1).trim();
+    const result = validateSheetUIComponentCss(type, body);
+    if (!result.valid) throw new TypeError("CSS recusado para " + type + ": " + result.error);
+    styles[type] = result.css;
+    position = cursor;
+  }
+  return normalizeDesignProfile({ ...profile, schemaVersion: DESIGN_PROFILE_SCHEMA_VERSION, componentStyles: styles });
+}
+
 export function importDesignProfile(payload) {
   const source = typeof payload === "string" ? payload : JSON.stringify(payload);
   if (source.length > 64 * 1024) throw new RangeError("O perfil excede o limite de 64 KB.");
