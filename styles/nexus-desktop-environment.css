@@ -169,7 +169,7 @@ html[data-nexus-desktop-profile] :is(.nexus-panel-window, .nexus-design-studio) 
   gap: 3px;
   flex: 0 0 auto;
   margin-inline-start: auto;
-  padding-inline-start: 5px;
+  padding-inline-start: calc(var(--nexus-space, 8px) / 2);
 }
 .nexus-desktop-window-control {
   display: grid;
@@ -308,14 +308,14 @@ html[data-nexus-desktop-profile="tiling"] .nexus-desktop-taskbar-item { border-r
 /* User-level appearance preferences layered over each desktop profile. */
 html[data-nexus-desktop-density="compact"] {
   --nexus-desktop-titlebar-height: 30px;
-  --nexus-desktop-content-space: 5px;
+  --nexus-desktop-content-space: calc(var(--nexus-space, 8px) * .625);
 }
 html[data-nexus-desktop-density="balanced"] {
-  --nexus-desktop-content-space: 8px;
+  --nexus-desktop-content-space: var(--nexus-space, 8px);
 }
 html[data-nexus-desktop-density="spacious"] {
   --nexus-desktop-titlebar-height: 46px;
-  --nexus-desktop-content-space: 12px;
+  --nexus-desktop-content-space: calc(var(--nexus-space, 8px) * 1.5);
 }
 
 html[data-nexus-desktop-title-alignment="center"] :is(.nexus-panel-window, .nexus-design-studio) .window-header {
@@ -330,7 +330,7 @@ html[data-nexus-desktop-controls-side="left"] .nexus-desktop-window-controls {
   margin-inline-start: 0;
   margin-inline-end: auto;
   padding-inline-start: 0;
-  padding-inline-end: 5px;
+  padding-inline-end: calc(var(--nexus-space, 8px) / 2);
 }
 html[data-nexus-desktop-controls-side="right"] .nexus-desktop-window-controls {
   order: 1;
