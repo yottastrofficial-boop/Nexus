@@ -122,6 +122,8 @@ assert.equal(validateSheetUIComponentCss("table", ":scope { color: #fff; }").val
 const built = buildSheetUIComponentCss({
   checkbox: ":scope { background-color: #223344; } :slot(label) { color: #ffffff; }",
   combobox: ":slot(option) { background-color: #334455; }",
+  "text-field": ":scope { color: #fff; }",
+  table: ":scope { color: #fff; }",
   unknown: ":scope { color: red; }"
 });
 assert.match(built, /data-nexus-ui-type="checkbox"/);
