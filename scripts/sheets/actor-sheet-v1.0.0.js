@@ -2037,11 +2037,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const templateKeys = ["customLabel","binding","customBinding","dataPath","text","localValue","placeholder","rows","columns","cells","resourceLabel","backgroundColor","borderColor","borderRadius","opacity","sheetVariant","sheetCode","sheetHint","currentPath","maxPath","sheetLabel","sheetIcon","sheetContent1","sheetContent2","sheetColor","sheetTrackColor","sheetOrientation","previewCurrent","previewMax","attributePreset","tokenImage","headingFontSize","headingFontFamily","fontSize","fontFamily","textAlign","fontWeight","fontStyle","textTransform","letterSpacing","lineHeight","labelPosition","showLabel","contentStyle","headingStyle","actionType","rollFormula","actionPath","proficiencyLevel","proficiencyLabels","imageFit","imagePosition","imageOpacity","tokenFrameMode","tokenFrameSource","tokenFrameColor","tokenFrameWidth","tokenShape","tokenOverlay","tokenBackgroundColor","layerIcon","layerImage","universalCard"];
     for (const key of templateKeys) if (Object.hasOwn(options.template ?? {}, key)) component[key] = clone(options.template[key]);
     if (["button", "checkbox", "switch", "combobox", "accordion"].includes(type)) {
+      const templateUI = options.template?.ui && typeof options.template.ui === "object" ? options.template.ui : {};
       component.ui = normalizeSheetUIComponent(type, {
-        props: options.template?.uiProps ?? options.template?.props,
-        value: options.template?.uiValue ?? options.template?.value,
-        appearance: options.template?.uiAppearance ?? options.template?.appearance
+        ...templateUI,
+        props: options.template?.uiProps ?? templateUI.props ?? options.template?.props,
+        value: options.template?.uiValue ?? templateUI.value ?? options.template?.value,
+        appearance: options.template?.uiAppearance ?? templateUI.appearance ?? options.template?.appearance
       });
+      if (Object.hasOwn(templateUI, "expanded")) component.ui.expanded = templateUI.expanded === true;
       component.text ??= COMPONENTS[type].label;
       component.dataPath = String(options.template?.dataPath ?? "").trim();
     }
