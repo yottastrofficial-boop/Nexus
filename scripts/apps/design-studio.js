@@ -92,6 +92,12 @@ export function createDesignStudioApplicationClass({
     }
   };
 
+  const DESIGN_EDIT_STATE_LABELS = Object.freeze({
+    saved: "Salvo",
+    applied: "Prévia aplicada · não salvo",
+    draft: "Rascunho · CSS inválido não aplicado"
+  });
+
   return class NexusDesignStudio extends BaseApplication {
     static get DEFAULT_OPTIONS() {
       // Foundry may normalize nested ApplicationV2 options in-place. Return a
@@ -116,6 +122,58 @@ export function createDesignStudioApplicationClass({
       this._selectedComponentType = "checkbox";
       this._selectedCustomization = "palette";
       this._preserveComponentOverrides = true;
+    }
+
+    // Estados de edição: "saved" (persistido), "applied" (prévia reflete o rascunho,
+    // ainda não salvo) e "draft" (há texto de CSS inválido que a prévia não reflete).
+    get _dirty() { return this._dirtyFlag === true; }
+    set _dirty(value) { this._dirtyFlag = Boolean(value); this._syncEditState(); }
+
+    get _editState() {
+      if (this._invalidCss?.size) return "draft";
+      return this._dirty ? "applied" : "saved";
+    }
+
+    _setCssValidity(key, valid) {
+      this._invalidCss ??= new Set();
+      if (valid) this._invalidCss.delete(key); else this._invalidCss.add(key);
+      this._syncEditState();
+    }
+
+    _clearInvalidCss() {
+      this._invalidCss?.clear();
+      this._syncEditState();
+    }
+
+    _syncEditState() {
+      const root = this.element;
+      if (typeof root?.querySelectorAll !== "function") return;
+      const state = this._editState;
+      root.querySelectorAll("[data-design-edit-state]").forEach(node => {
+        node.dataset.state = state;
+        node.textContent = DESIGN_EDIT_STATE_LABELS[state];
+      });
+      const saveButton = root.querySelector('[data-design-action="save"]');
+      if (saveButton) saveButton.disabled = state === "saved";
+      const discardButton = root.querySelector('[data-design-action="discard"]');
+      if (discardButton) discardButton.disabled = state === "saved";
+    }
+
+    async close(options = {}) {
+      if (!options?.nexusForce && this._editState !== "saved") {
+        const confirm = globalThis.foundry?.applications?.api?.DialogV2?.confirm;
+        if (typeof confirm === "function") {
+          const accepted = await confirm({
+            window: { title: "Fechar sem salvar?" },
+            content: "<p>Há alterações de aparência que ainda não foram salvas. Ao fechar, a prévia será desfeita.</p>",
+            yes: { label: "Fechar e descartar" },
+            no: { label: "Continuar editando" },
+            rejectClose: false
+          });
+          if (!accepted) return this;
+        }
+      }
+      return super.close(options);
     }
 
     _canRender(options) {
@@ -190,6 +248,8 @@ export function createDesignStudioApplicationClass({
         diagnostics,
         warnings: diagnostics.warnings,
         dirty: this._dirty,
+        editState: this._editState,
+        editStateLabel: DESIGN_EDIT_STATE_LABELS[this._editState],
         sheetComponentCategories: Object.entries(SHEET_UI_COMPONENT_CATEGORIES).map(([value, label]) => ({ value, label })),
         sheetComponentGroups: Object.entries(SHEET_UI_COMPONENT_CATEGORIES).map(([value, label]) => ({
           value, label,
@@ -206,6 +266,8 @@ export function createDesignStudioApplicationClass({
     async _onRender(context, options) {
       await super._onRender(context, options);
       const root = this.element;
+      // Os campos são reconstruídos a partir do rascunho válido; texto inválido não sobrevive.
+      this._clearInvalidCss();
       this._listeners?.abort();
       this._listeners = new AbortController();
       const listenerOptions = { signal: this._listeners.signal };
@@ -321,6 +383,7 @@ export function createDesignStudioApplicationClass({
             : result.error;
           error.classList.toggle("is-invalid", !result.valid);
         }
+        this._setCssValidity("category:" + category, result.valid);
         if (!result.valid) return;
         this._draft.customCss ??= {};
         this._draft.customCss[category] = result.css;
@@ -337,6 +400,7 @@ export function createDesignStudioApplicationClass({
           error.textContent = result.valid ? "CSS válido · limitado a este componente." : result.error;
           error.classList.toggle("is-invalid", !result.valid);
         }
+        this._setCssValidity("component:" + type, result.valid);
         if (!result.valid) return;
         this._draft.componentStyles ??= {};
         this._draft.componentStyles[type] = result.css;
@@ -525,6 +589,7 @@ export function createDesignStudioApplicationClass({
           return;
         }
         if (action === "save") {
+          if (this._invalidCss?.size) throw new Error("Há CSS inválido que não foi aplicado. Corrija o texto ou descarte antes de salvar.");
           this._draft = normalizeDesignProfile(this._draft);
           await design.saveProfile(this._draft, this._target);
           this._dirty = false;
@@ -676,6 +741,7 @@ export function createDesignStudioApplicationClass({
       } finally {
         this._busy = false;
         if (button.isConnected) button.disabled = false;
+        this._syncEditState();
       }
     }
 

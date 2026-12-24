@@ -285,7 +285,7 @@
         <button type="button" data-design-customization="advanced" aria-pressed="false"><i class="fa-solid fa-code"></i><span>CSS</span></button>
         <button type="button" data-design-customization="preferences" aria-pressed="false"><i class="fa-solid fa-sliders"></i><span>Preferências</span></button>
       </nav>
-      <div class="nexus-design-panel-footer"><span>Perfil</span><strong>{{profile.name}}</strong><small>{{#if dirty}}Alterações não salvas{{else}}Salvo{{/if}}</small></div>
+      <div class="nexus-design-panel-footer"><span>Perfil</span><strong>{{profile.name}}</strong><small data-design-edit-state data-state="{{editState}}" role="status" aria-live="polite">{{editStateLabel}}</small></div>
     </aside>
 
 

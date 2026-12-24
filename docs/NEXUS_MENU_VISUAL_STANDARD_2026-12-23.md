@@ -96,3 +96,29 @@ Estado: implementado e coberto por testes de contrato. **Não validado visualmen
 4. `nexus-v1.0.0.css` ~2501–2546: bloco de grupo (`nexus-group-inspector-block`) e regra de apresentação, sem `!important`.
 5. `nexus-floating-panels.css`: regras de fundação `html.nexus-design-system …` + a definição única (ex-bloco 1.0.0.61) no fim do arquivo.
 As camadas 1 e 2 redefinem as mesmas propriedades (grid, campo, subseção, h5, reset) entre si e com a fundação. A consolidação exige decidir o vencedor de cada propriedade por `!important` → especificidade → ordem e confirmar o resultado renderizado; por isso **não foi executada sem validação visual**. Proposta: um passo com captura de tela do inspector (todos os temas) antes e depois, removendo primeiro as camadas 1+2 já cobertas pela definição única.
+
+## Lote 5 — revisão estática dos menus e estados de edição do Estúdio (2026-12-24)
+
+Estado: implementado e coberto por testes de contrato. **Sem renderização real (Foundry 14.360 ou navegador); nada aqui está homologado visualmente.**
+
+### Revisão dos menus (auditoria de CSS, sem renderização)
+Foram inspecionadas as regras de `nexus-floating-panels.css` dos painéis Estúdio, Propriedades, Estrutura de Dados, Comportamento e Organização. Inconsistências corrigidas com tokens compartilhados:
+- Raios fora da escala (4px nos itens de componente e na navegação do Estúdio; fallback de 5px em 4 regras) agora usam `--nexus-menu-radius`.
+- Alturas fora da escala: ações da paleta (30px) → compacta; ações do cartão de alias e botão de interação (30px) → altura de botão.
+- Itens de componente e navegação do Estúdio passam a usar as alturas compacta e de controle.
+- Cor fixa `#e5b66d` (4 regras de Comportamento) → `--nexus-state-warning`; a tecla em captura deixou de usar fundo/texto fixos e acompanha o tema.
+- Nenhum `!important` novo (142 no arquivo, igual a antes).
+Mantidos de propósito: linhas densas da lista de camadas (26px) e janela/abas da Biblioteca (fora do escopo).
+
+### Estados de edição do Estúdio
+A prévia é aplicada a cada edição; não há botão Aplicar. Estados:
+| Estado | Condição | Indicador |
+|---|---|---|
+| Salvo | sem alterações pendentes | "Salvo"; Salvar e Descartar desabilitados |
+| Prévia aplicada | prévia reflete o rascunho, ainda não persistido | "Prévia aplicada · não salvo" |
+| Rascunho | há CSS inválido digitado que a prévia não reflete | "Rascunho · CSS inválido não aplicado" |
+- O indicador atualiza ao vivo (antes só mudava ao renderizar e mostrava "Salvo" com alterações pendentes).
+- CSS inválido não altera o último CSS válido; salvar fica bloqueado até corrigir ou descartar.
+- Trocar de categoria ou de componente preserva o rascunho; recarregar os campos descarta apenas o texto inválido.
+- Fechar o Estúdio com alterações pendentes pede confirmação; confirmar desfaz a prévia.
+- Descartar e trocar de destino restauram o perfil salvo e voltam a "Salvo".

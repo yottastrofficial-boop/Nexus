@@ -88,7 +88,8 @@ const dataActionButtons = floating.match(/\.nexus-alias-card-actions button\s*\{
 assert.match(dataSourceLabel, /font-size: var\(--nexus-type-meta, 11px\)/);
 assert.match(dataSourcePath, /font-size: var\(--nexus-type-meta, 11px\)/);
 assert.match(dataActionMeta, /font-size: var\(--nexus-type-meta, 11px\)/);
-assert.match(dataActionButtons, /min-height: 30px/);
+// Altura vem do token compartilhado do botão de menu (padrão visual), não de um 30px local.
+assert.match(dataActionButtons, /min-height: var\(--nexus-menu-button-height\)/);
 assert.match(dataActionButtons, /font-size: var\(--nexus-type-meta, 11px\)/);
 assert.match(floating, /\.nexus-alias-search-status\s*\{[^}]*font-size: var\(--nexus-type-meta, 11px\)/s);
 assert.match(floating, /\.nexus-alias-formula small\s*\{[^}]*font-size: var\(--nexus-type-meta, 11px\)/s);
