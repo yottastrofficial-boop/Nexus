@@ -111,12 +111,12 @@ A validação confere o componente e seus slots antes de compilar os seletores p
 A cascata de aparência deve seguir uma ordem previsível:
 
 1. tokens do tema efetivo;
-2. estilo padrão do tipo de componente;
-3. variante e tamanho escolhidos;
-4. ajustes visuais da instância;
-5. CSS personalizado escopado da instância.
+2. estilos globais da categoria;
+3. variante e tamanho padrão definidos no perfil para o tipo de componente;
+4. variante e tamanho explicitamente definidos na instância;
+5. CSS validado do tipo de componente, condicionado aos estados, variantes e tamanhos emitidos pelo runtime.
 
-Uma alteração de tema atualiza todos os componentes que herdam tokens. Um ajuste individual não modifica o tema global nem outros componentes. Restaurar um componente remove somente suas personalizações locais.
+Uma alteração de tema atualiza todos os componentes que herdam tokens. Uma variante ou tamanho definido na instância prevalece sobre o padrão do perfil, sem alterar outras instâncias. O CSS personalizado disponível no Estúdio é associado ao tipo selecionado e afeta suas instâncias; um editor de CSS individual por instância ainda não faz parte do fluxo atual.
 
 ### Inspiração e adaptação técnica
 
