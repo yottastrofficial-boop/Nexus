@@ -1,3 +1,7 @@
+## Build 1.0.0.265 — reversão do ambiente desktop
+
+A build 1.0.0.265 restaura a integração dos painéis do Editor anterior à PR #317 e remove os perfis de desktop Linux e o controlador experimental de janelas introduzidos na 1.0.0.264. A padronização dos menus publicada na 1.0.0.263 permanece como base. A próxima etapa do Editor é uma biblioteca de componentes funcionais com comportamento independente da camada visual, temas por tokens e personalização CSS isolada. A homologação visual e funcional em Foundry VTT 14.360 continua pendente.
+
 ## Build 1.0.0.264 — ambiente desktop inspirado em Linux
 
 A build 1.0.0.264 integra cinco perfis visuais (Plasma, GNOME, Cinnamon, XFCE e Tiling) às janelas flutuantes do Editor. Inclui preferências locais independentes nas configurações do Foundry, minimizar/restaurar sem destruir ApplicationV2, barra de tarefas, maximização, redimensionamento por bordas e cantos, foco/empilhamento e persistência de geometria por ficha. O perfil Tiling permite encaixe em metades e quadrantes, sem redistribuição automática de todas as janelas. A PR #317 passou com 181/181 arquivos de teste e validação de pacote; a homologação visual e funcional em Foundry VTT 14.360 continua pendente.
