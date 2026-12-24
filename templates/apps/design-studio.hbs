@@ -88,28 +88,28 @@
         <div class="nexus-design-component-preview">
           <div class="nexus-design-preview-heading"><strong>Prévia funcional</strong><span>Controles nativos de demonstração</span></div>
           {{#if (eq selectedSheetComponent.id "checkbox")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="checkbox" data-state="unchecked">
+          <div class="nexus-ui-component" data-nexus-ui-type="checkbox" data-state="unchecked" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
             <label data-nexus-ui-slot="label"><input type="checkbox" data-nexus-ui-slot="control"><span data-nexus-ui-slot="indicator" aria-hidden="true"></span><span>Habilitar opção</span></label>
           </div>
           {{else if (eq selectedSheetComponent.id "switch")}}
-          <label class="nexus-ui-component" data-nexus-ui-type="switch" data-state="unchecked"><input type="checkbox" data-nexus-ui-slot="control" role="switch"><span data-nexus-ui-slot="track"><span data-nexus-ui-slot="thumb"></span></span><span data-nexus-ui-slot="label">Alternar recurso</span></label>
+          <label class="nexus-ui-component" data-nexus-ui-type="switch" data-state="unchecked" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><input type="checkbox" data-nexus-ui-slot="control" role="switch"><span data-nexus-ui-slot="track"><span data-nexus-ui-slot="thumb"></span></span><span data-nexus-ui-slot="label">Alternar recurso</span></label>
           {{else if (eq selectedSheetComponent.id "combobox")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="combobox" data-state="empty">
+          <div class="nexus-ui-component" data-nexus-ui-type="combobox" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
             <label data-nexus-ui-slot="label" for="nexus-component-combobox">Classe do personagem</label>
             <input id="nexus-component-combobox" data-nexus-ui-slot="input" type="text" list="nexus-component-combobox-options" placeholder="Buscar ou selecionar…">
             <datalist id="nexus-component-combobox-options"><option value="Combatente"><option value="Explorador"><option value="Místico"><option value="Especialista"></datalist>
           </div>
           {{else if (eq selectedSheetComponent.id "accordion")}}
-          <details class="nexus-ui-component" data-nexus-ui-type="accordion" data-state="closed">
+          <details class="nexus-ui-component" data-nexus-ui-type="accordion" data-state="closed" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
             <summary data-nexus-ui-slot="trigger"><span data-nexus-ui-slot="title">Detalhes do personagem</span><span data-nexus-ui-slot="icon">⌄</span></summary>
             <div data-nexus-ui-slot="content">Conteúdo expandido do acordeão. O estado aberto pode receber um estilo independente.</div>
           </details>
           {{else if (eq selectedSheetComponent.id "button")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="button" data-state="idle"><button type="button" data-nexus-ui-slot="control">Executar ação</button></div>
+          <div class="nexus-ui-component" data-nexus-ui-type="button" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="control">Executar ação</button></div>
           {{else if (eq selectedSheetComponent.id "text-field")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="text-field" data-state="idle"><label data-nexus-ui-slot="label" for="nexus-component-text">Nome</label><input id="nexus-component-text" data-nexus-ui-slot="control" type="text" placeholder="Digite um nome"></div>
+          <div class="nexus-ui-component" data-nexus-ui-type="text-field" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><label data-nexus-ui-slot="label" for="nexus-component-text">Nome</label><input id="nexus-component-text" data-nexus-ui-slot="control" type="text" placeholder="Digite um nome"></div>
           {{else}}
-          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle"><button type="button" data-nexus-ui-slot="control">{{selectedSheetComponent.label}} · demonstração</button></div>
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="control">{{selectedSheetComponent.label}} · demonstração</button></div>
           {{/if}}
         </div>
         <div class="nexus-design-component-code">
