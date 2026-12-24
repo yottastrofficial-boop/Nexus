@@ -58,6 +58,7 @@ class FakeElement {
   querySelector(selector) {
     if (selector === ".window-header") return this.header ?? null;
     if (selector === ".nexus-desktop-window-controls") return this.children.find(child => child.classList.contains("nexus-desktop-window-controls")) ?? null;
+    if (selector === ".nexus-desktop-resize-handles") return this.children.find(child => child.classList.contains("nexus-desktop-resize-handles")) ?? null;
     return null;
   }
   querySelectorAll() { return []; }
@@ -179,4 +180,22 @@ test("redimensiona a janela pelas bordas e persiste a nova geometria", async () 
 
   assert.deepEqual(f.positionCalls.at(-1), { left: 120, top: 80, width: 450, height: 600 });
   assert.equal(f.workspace.getActiveTab("panel-settings").state.geometry.width, 450);
+});
+
+
+test("redimensiona a janela pelas alças e persiste a nova geometria", async () => {
+  const f = fixture();
+  await f.controller.ready();
+  await f.controller.attach("settings", f.instance);
+  const resizeLayer = f.element.querySelector(".nexus-desktop-resize-handles");
+  assert.ok(resizeLayer);
+  const southeast = resizeLayer.children.find(handle => handle.dataset.desktopResize === "se");
+  southeast.dispatchEvent("pointerdown", { clientX: 520, clientY: 700 });
+  f.document.dispatchEvent("pointermove", { clientX: 620, clientY: 760 });
+  f.document.dispatchEvent("pointerup", { clientX: 620, clientY: 760 });
+  await settle();
+
+  assert.deepEqual(f.workspace.getActiveTab("panel-settings").state.geometry, {
+    left: 120, top: 80, width: 500, height: 660
+  });
 });
