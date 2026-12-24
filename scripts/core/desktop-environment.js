@@ -84,6 +84,7 @@ export function installNexusDesktopEnvironment({
     throw new TypeError("O ambiente desktop exige o serviço de configurações do Foundry.");
   }
 
+  let api = null;
   const settings = ["desktopEnvironment", ...Object.keys(PREFERENCE_CHOICES)];
   for (const key of settings) {
     const registered = gameRef.settings.settings?.get?.(`nexus.${key}`);
@@ -98,11 +99,11 @@ export function installNexusDesktopEnvironment({
       type: String,
       choices: { ...choices },
       default: SETTING_DEFAULTS[key],
-      onChange: () => api.apply()
+      onChange: () => api?.apply()
     });
   }
 
-  const api = {
+  api = {
     profiles: { ...PROFILE_CHOICES },
     choices: Object.fromEntries(Object.entries(PREFERENCE_CHOICES).map(([key, values]) => [key, { ...values }])),
     getPreferences() {
