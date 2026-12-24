@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import {
+  SHEET_UI_COMPONENTS,
+  SHEET_UI_COMPONENT_CATEGORIES,
+  getSheetUIComponent,
+  listSheetUIComponents,
+  normalizeSheetUIComponent
+} from "../scripts/core/sheet-ui-components.js";
+import {
+  validateSheetUIComponentCss,
+  buildSheetUIComponentCss
+} from "../scripts/core/design-custom-css.js";
+
+assert.ok(Object.keys(SHEET_UI_COMPONENTS).length >= 40, "The catalog should cover the expected component families.");
+assert.ok(Object.keys(SHEET_UI_COMPONENT_CATEGORIES).length >= 8);
+for (const definition of Object.values(SHEET_UI_COMPONENTS)) {
+  assert.equal(definition.id, definition.id.toLowerCase());
+  assert.ok(definition.label);
+  assert.ok(SHEET_UI_COMPONENT_CATEGORIES[definition.category], "Unknown category: " + definition.category);
+  assert.ok(definition.slots.length > 0, "Missing style slots: " + definition.id);
+  assert.ok(definition.props.size);
+  assert.ok(definition.props.variant);
+}
+
+assert.equal(getSheetUIComponent("accordion").behavior, "disclosure");
+assert.equal(getSheetUIComponent("checkbox").valueKind, "boolean");
+assert.equal(getSheetUIComponent("combobox").behavior, "combobox");
+assert.equal(getSheetUIComponent("not-a-component"), null);
+assert.ok(listSheetUIComponents({ category: "selection" }).some(item => item.id === "checkbox"));
+assert.ok(listSheetUIComponents({ query: "acordeão" }).some(item => item.id === "accordion"));
+
+const checkbox = normalizeSheetUIComponent("checkbox", {
+  value: "true",
+  props: { disabled: true, size: "invalid", label: "Ativar" },
+  appearance: { variant: "outlined", size: "large", customCss: ":scope { color: #fff; }" }
+});
+assert.equal(checkbox.value, false);
+assert.equal(checkbox.props.disabled, true);
+assert.equal(checkbox.props.size, "medium");
+assert.equal(checkbox.props.label, "Ativar");
+assert.equal(checkbox.appearance.variant, "outlined");
+assert.equal(checkbox.appearance.size, "large");
+
+const combobox = normalizeSheetUIComponent("combobox", {
+  value: "warrior",
+  props: { options: ["Guerreiro", { label: "Mago", value: "mage" }, null] }
+});
+assert.equal(combobox.value, "warrior");
+assert.deepEqual(combobox.props.options, [
+  { id: "0", label: "Guerreiro", value: "Guerreiro", disabled: false },
+  { id: "1", label: "Mago", value: "mage", disabled: false }
+]);
+
+const valid = validateSheetUIComponentCss("checkbox", `:scope {
+  background-color: #223344;
+  border-radius: 8px;
+}
+:slot(control) {
+  border: 1px solid #667788;
+}
+:slot(indicator):focus-visible {
+  outline: 2px solid #ffffff;
+}`);
+assert.equal(valid.valid, true, valid.error);
+assert.match(valid.css, /:slot\(control\)/);
+
+assert.equal(validateSheetUIComponentCss("accordion", ":slot(control) { color: #fff; }").valid, false,
+  "A component cannot style slots that do not belong to it.");
+assert.equal(validateSheetUIComponentCss("checkbox", "body { color: red; }").valid, false);
+assert.equal(validateSheetUIComponentCss("checkbox", ":scope { background: url(https://example.com/a); }").valid, false);
+assert.equal(validateSheetUIComponentCss("checkbox", ":scope { position: fixed; }").valid, false);
+assert.equal(validateSheetUIComponentCss("checkbox", ":scope { pointer-events: none; }").valid, false);
+assert.equal(validateSheetUIComponentCss("checkbox", ":scope { color: #fff !important; }").valid, false);
+assert.equal(validateSheetUIComponentCss("checkbox", ":slot(root) { color: #fff; }").valid, false);
+assert.equal(validateSheetUIComponentCss("unknown", ":scope { color: #fff; }").valid, false);
+
+const built = buildSheetUIComponentCss({
+  checkbox: ":scope { background-color: #223344; } :slot(label) { color: #ffffff; }",
+  combobox: ":slot(option) { background-color: #334455; }",
+  unknown: ":scope { color: red; }"
+});
+assert.match(built, /data-nexus-ui-type="checkbox"/);
+assert.match(built, /data-nexus-ui-type="combobox"/);
+assert.match(built, /data-nexus-ui-slot="label"/);
+assert.match(built, /data-nexus-ui-slot="option"/);
+assert.doesNotMatch(built, /unknown/);
+assert.doesNotMatch(built, /body\s*\{/);
+
+console.log("NEXUS sheet UI component catalog and scoped CSS contracts: OK");
