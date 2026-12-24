@@ -18,6 +18,10 @@ const profile = createDefaultDesignProfile("nexus-dark");
 assert.equal(DESIGN_PROFILE_SCHEMA_VERSION, 5);
 assert.ok(profile.componentStyles.checkbox === "");
 assert.deepEqual(profile.componentOptions.checkbox, { variant: "standard", size: "medium" });
+assert.equal(Object.hasOwn(profile.componentStyles, "text-field"), false);
+assert.equal(Object.hasOwn(profile.componentStyles, "table"), false);
+assert.equal(Object.hasOwn(profile.componentOptions, "text-field"), false);
+assert.equal(Object.hasOwn(profile.componentOptions, "table"), false);
 
 profile.name = "Tema de teste externo";
 profile.componentStyles.checkbox = ":scope {\n  background-color: #26384b;\n  border-radius: 8px;\n  display: flex;\n  gap: 8px;\n}\n:slot(label) {\n  color: #ffffff;\n}\n:scope:state(checked) {\n  background-color: #315b7d;\n}\n:scope:variant(outlined) {\n  border: 1px solid #78b7e8;\n}\n:scope:size(large) {\n  min-height: 44px;\n}";
