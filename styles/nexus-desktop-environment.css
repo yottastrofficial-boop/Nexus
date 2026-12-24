@@ -198,7 +198,7 @@ html[data-nexus-desktop-profile] :is(.nexus-panel-window, .nexus-design-studio) 
   align-items: center;
   gap: 4px;
   max-width: calc(100vw - 24px);
-  padding: 5px;
+  padding: calc(var(--nexus-space, 8px) * .625);
   overflow-x: auto;
   border: 1px solid var(--nexus-desktop-window-border);
   border-radius: 8px;
@@ -210,7 +210,7 @@ html[data-nexus-desktop-profile] :is(.nexus-panel-window, .nexus-design-studio) 
 .nexus-desktop-taskbar-item {
   flex: 0 0 auto;
   min-height: 29px;
-  padding: 4px 10px;
+  padding: calc(var(--nexus-space, 8px) / 2) var(--nexus-space, 8px);
   border: 0;
   border-radius: 5px;
   color: var(--nexus-panel-text, #edf2f8);
@@ -235,7 +235,7 @@ html[data-nexus-desktop-profile="plasma"] .nexus-desktop-window-control:hover {
 /* GNOME: rounded, compact controls with a centered title and quiet chrome. */
 html[data-nexus-desktop-profile="gnome"] .nexus-desktop-window-controls {
   gap: 5px;
-  padding-inline-start: 8px;
+  padding-inline-start: var(--nexus-space, 8px);
 }
 html[data-nexus-desktop-profile="gnome"] .nexus-desktop-window-control {
   width: 22px;
