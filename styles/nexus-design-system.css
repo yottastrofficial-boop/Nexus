@@ -2179,3 +2179,25 @@ html.nexus-design-system :is(
 .nexus-sheet-ui-dialog.is-drawer { width: min(360px, 84vw); height: 100%; max-height: 100%; margin: 0 0 0 auto; border-radius: 0; }
 .nexus-sheet-ui-dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: var(--nexus-space); border-bottom: 1px solid var(--nexus-border, #52647b); }
 .nexus-sheet-ui-dialog-content { padding: calc(var(--nexus-space) * 1.5); }
+
+.nexus-sheet-ui-choice { position: relative; }
+.nexus-sheet-ui-choice input[type="checkbox"],
+.nexus-sheet-ui-choice input[type="radio"] {
+  position: absolute; width: 1px; height: 1px; opacity: 0; clip-path: inset(50%);
+}
+.nexus-sheet-ui-choice-indicator {
+  display: inline-flex; flex: 0 0 16px; width: 16px; height: 16px;
+  align-items: center; justify-content: center;
+  border: 1px solid var(--nexus-border, #52647b); border-radius: 3px;
+}
+.nexus-sheet-ui-choice input[type="radio"] + .nexus-sheet-ui-choice-indicator { border-radius: 50%; }
+.nexus-sheet-ui-choice input:checked + .nexus-sheet-ui-choice-indicator {
+  background: var(--nexus-accent, #78b7e8); border-color: var(--nexus-accent, #78b7e8);
+}
+.nexus-sheet-ui-choice input:checked + .nexus-sheet-ui-choice-indicator::after {
+  content: ""; width: 7px; height: 4px; border-inline-start: 2px solid currentColor;
+  border-bottom: 2px solid currentColor; transform: rotate(-45deg) translateY(-1px);
+}
+.nexus-sheet-ui-choice input:focus-visible + .nexus-sheet-ui-choice-indicator,
+.nexus-sheet-ui-choice input:focus-visible + .nexus-sheet-ui-switch-track { outline: 2px solid var(--nexus-accent, #78b7e8); outline-offset: 2px; }
+.nexus-sheet-ui-choice.is-switch { min-height: 24px; }
