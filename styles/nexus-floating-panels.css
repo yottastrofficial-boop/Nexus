@@ -2532,7 +2532,7 @@ html.nexus-design-system .nexus-design-component-search{display:flex;align-items
 html.nexus-design-system .nexus-design-component-search input{width:100%;min-width:0}
 html.nexus-design-system .nexus-design-component-tree{min-height:0;overflow:auto}
 html.nexus-design-system .nexus-design-component-family{display:grid;gap:2px;margin-bottom:10px}
-html.nexus-design-system .nexus-design-component-family h3{margin:7px 0 3px;color:var(--nexus-panel-muted);font-size:11px;font-weight:700;text-transform:uppercase}
+html.nexus-design-system .nexus-design-component-family h3{margin:7px 0 3px;color:var(--nexus-panel-muted);font-size:11px;font-weight:700}
 html.nexus-design-system .nexus-design-component-item{display:flex;width:100%;min-height:28px;padding:var(--nexus-space, 8px);border:0;border-radius:4px;color:var(--nexus-panel-text);background:transparent;text-align:start;font:inherit;cursor:pointer}
 html.nexus-design-system .nexus-design-component-item:hover{background:var(--nexus-menu-hover)}
 html.nexus-design-system .nexus-design-component-item.is-active{background:var(--nexus-menu-selected);box-shadow:inset 2px 0 var(--nexus-highlight-color)}
