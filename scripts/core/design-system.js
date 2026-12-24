@@ -21,6 +21,24 @@ const CORE_TAB_NAMES = new Set([
 ]);
 const CORE_CONFIGURATION_NAMES = new Set(["SettingsConfig", "UIConfig"]);
 
+const COMPONENT_VARIANTS = new Set(["standard", "outlined", "filled", "soft", "ghost"]);
+const COMPONENT_SIZES = new Set(["small", "medium", "large"]);
+
+/**
+ * Resolves the appearance cascade for one component instance:
+ * instance override > profile default for its type > system fallback.
+ */
+export function resolveSheetUIComponentAppearance(profile, type, instance = {}) {
+  const defaults = profile?.componentOptions?.[type] ?? {};
+  const variant = COMPONENT_VARIANTS.has(instance.variant)
+    ? instance.variant
+    : COMPONENT_VARIANTS.has(defaults.variant) ? defaults.variant : "standard";
+  const size = COMPONENT_SIZES.has(instance.size)
+    ? instance.size
+    : COMPONENT_SIZES.has(defaults.size) ? defaults.size : "medium";
+  return { variant, size };
+}
+
 const knownTheme = (value, themeIds) => {
   const id = String(value ?? "");
   return themeIds.has(id) ? id : DEFAULT_DESIGN_THEME;
@@ -129,12 +147,15 @@ export function installNexusDesignSystem({
     const nodes = [...(scope.matches?.(".nexus-ui-component[data-nexus-ui-type]") ? [scope] : []),
       ...scope.querySelectorAll(".nexus-ui-component[data-nexus-ui-type]")];
     for (const node of nodes) {
-      const options = profile?.componentOptions?.[node.dataset?.nexusUiType] ?? {};
-      node.dataset.variant = ["standard", "outlined", "filled", "soft", "ghost"].includes(options.variant) ? options.variant : "standard";
-      node.dataset.size = ["small", "medium", "large"].includes(options.size) ? options.size : "medium";
+      const appearance = resolveSheetUIComponentAppearance(profile, node.dataset?.nexusUiType, {
+        variant: node.dataset?.nexusInstanceVariant,
+        size: node.dataset?.nexusInstanceSize
+      });
+      node.dataset.variant = appearance.variant;
+      node.dataset.size = appearance.size;
       node.querySelectorAll?.("[data-nexus-ui-slot]").forEach(slot => {
-        slot.dataset.variant = node.dataset.variant;
-        slot.dataset.size = node.dataset.size;
+        slot.dataset.variant = appearance.variant;
+        slot.dataset.size = appearance.size;
       });
     }
   };
