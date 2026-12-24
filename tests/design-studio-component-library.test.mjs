@@ -43,7 +43,7 @@ assert.match(styles, /data-variant="outlined"/);
 assert.match(styles, /data-size="large"/);
 assert.ok(manifest.styles.at(-1) === "styles/nexus-actor-sheet-quality.css");
 assert.match(menuFoundation, /--nexus-menu-control-height: clamp\(28px, var\(--nexus-control-height, 34px\), 44px\)/);
-assert.match(menuFoundation, /--nexus-menu-tab-height: 36px/);
+assert.match(menuFoundation, /--nexus-menu-tab-height: 38px/);
 assert.match(menuFoundation, /inset 0 -2px var\(--nexus-highlight-color/);
 assert.match(menuFoundation, /--nexus-menu-selected/);
 assert.match(menuFoundation, /\.nexus-layer-row\.active/);
