@@ -238,7 +238,9 @@ export function importDesignTheme(payload) {
   if (!isRecord(parsed) || parsed.format !== DESIGN_THEME_PACKAGE_FORMAT || !isRecord(parsed.profile)) {
     throw new TypeError("Pacote de tema externo NEXUS inválido. Esperado NEXUS-THEME/1.");
   }
-  if (Number(parsed.engineVersion ?? 1) > 1) throw new RangeError("O tema exige uma versão mais recente do motor visual NEXUS.");
+  const engineVersion = Number(parsed.engineVersion ?? 1);
+  if (!Number.isInteger(engineVersion) || engineVersion < 1) throw new TypeError("Versão do motor visual NEXUS inválida.");
+  if (engineVersion > 1) throw new RangeError("O tema exige uma versão mais recente do motor visual NEXUS.");
   const profile = normalizeDesignProfile({ ...parsed.profile, name: parsed.name ?? parsed.profile.name });
   const cssErrors = [];
   for (const [type, css] of Object.entries(parsed.profile.componentStyles ?? {})) {
