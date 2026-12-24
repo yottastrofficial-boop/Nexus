@@ -421,8 +421,20 @@ function renderControl(sheet, component, card, content, documentRef) {
   const disabled = props.disabled === true;
 
   card.dataset.nexusUiType = component.type;
-  if (ui.appearance.variant !== "inherit") card.dataset.variant = ui.appearance.variant;
-  if (ui.appearance.size !== "inherit") card.dataset.size = ui.appearance.size;
+  if (ui.appearance.variant !== "inherit") {
+    card.dataset.nexusInstanceVariant = ui.appearance.variant;
+    card.dataset.variant = ui.appearance.variant;
+  } else {
+    delete card.dataset.nexusInstanceVariant;
+    delete card.dataset.variant;
+  }
+  if (ui.appearance.size !== "inherit") {
+    card.dataset.nexusInstanceSize = ui.appearance.size;
+    card.dataset.size = ui.appearance.size;
+  } else {
+    delete card.dataset.nexusInstanceSize;
+    delete card.dataset.size;
+  }
   const initiallyExpanded = Object.hasOwn(component.ui ?? {}, "expanded")
     ? component.ui.expanded === true
     : props.initiallyExpanded === true;
