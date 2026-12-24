@@ -4313,15 +4313,15 @@ if (!hasPath) propertyValueInput.value = "";
     };
 
     // Restaura a sessão de janelas do usuário sem alterar o estado da ficha.
-    if (root.dataset.mode === "edit") {
-      void desktopController?.ready().then(() => {
+    if (root.dataset.mode === "edit" && desktopController) {
+      void desktopController.ready().then(() => {
         if (floatingGeneration !== this._nexusFloatingGeneration || !portal.isConnected) return;
         for (const key of desktopController.getOpenPanelKeys()) this._openAppearancePanels.add(key);
         for (const key of [...this._openAppearancePanels]) void openPanel(key, { focus: false });
       });
+    } else if (root.dataset.mode === "edit") {
+      for (const key of [...this._openAppearancePanels]) void openPanel(key, { focus: false });
     }
-    // Reassocia painéis já abertos enquanto a sessão é preparada.
-    for (const key of [...this._openAppearancePanels]) void openPanel(key, { focus: false });
     // Actor updates can rerender the sheet while a floating panel is being
     // edited. Restore the panel's stacking order without stealing input focus.
     const activePanelKey = this._activePanelWindowKey;
