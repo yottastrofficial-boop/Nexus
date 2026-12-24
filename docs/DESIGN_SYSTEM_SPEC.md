@@ -122,6 +122,22 @@ Uma alteração de tema atualiza todos os componentes que herdam tokens. Um ajus
 
 Materia UI serve como referência de catálogo e exploração visual de componentes, variantes e estados. O projeto Materia UI é uma biblioteca React com identidade visual inspirada em Final Fantasy VII; não é a biblioteca Google Material UI. O NEXUS adota a ideia de catálogo e personalização, mas mantém Foundry VTT/ApplicationV2 e seus templates/controles nativos, sem introduzir React ou uma dependência visual que concorra com o runtime existente. As diretrizes visuais serão inspiradas no Material Design, com linguagem própria do NEXUS.
 
+### Temas personalizados e pacotes externos
+
+O perfil visual passa a armazenar estilos CSS por tipo de componente e opções de variante/tamanho. O formato interno evolui para \`NEXUS-DESIGN/5\`, com migração de perfis anteriores preservando paleta, tipografia, layout, acessibilidade e estilos de categoria existentes.
+
+Temas externos usam o pacote \`NEXUS-THEME/1\`, exportado/importado como JSON. O pacote contém o perfil visual e os trechos de CSS por componente, que são revalidados na importação. Um tema importado entra primeiro como rascunho/preview; o usuário escolhe se deseja salvá-lo na Biblioteca ou aplicá-lo. A Biblioteca existente continua sendo a coleção canônica de temas reutilizáveis, com duplicação, renomeação, exclusão protegida por dependências e exportação.
+
+O suporte a código externo significa **CSS declarativo validado**, não execução de JavaScript, HTML arbitrário, módulos, scripts remotos ou carregamento de URLs externas. O CSS usa a gramática de slots NEXUS e propriedades visuais permitidas. Isso evita que um tema externo registre listeners, leia dados do Actor, substitua templates ou execute código dentro do Foundry. Temas de terceiros devem ser tratados como conteúdo não confiável e importados somente por meio do pacote validado.
+
+Seletores adicionais para variantes e dimensões:
+
+- \`:scope:variant(outlined) { ... }\`
+- \`:scope:size(large) { ... }\`
+- \`:slot(control):state(disabled) { ... }\`
+
+Os estados e atributos de variante/tamanho são emitidos pelo runtime do componente; o CSS apenas os apresenta. A validação recusa propriedades de posicionamento e controle de eventos, como \`position\` e \`pointer-events\`.
+
 ### Etapas de implementação
 
 1. Catálogo semântico, schema de propriedades e contrato de slots.
