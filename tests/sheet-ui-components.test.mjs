@@ -52,6 +52,9 @@ assert.deepEqual(combobox.props.options, [
   { id: "1", label: "Mago", value: "mage", disabled: false }
 ]);
 
+assert.equal(validateSheetUIComponentCss("checkbox", ":scope { --nexus-user-accent: #ffffff; color: var(--nexus-user-accent); }").valid, true);
+assert.equal(validateSheetUIComponentCss("checkbox", ":scope { --unscoped-variable: red; }").valid, false);
+
 const valid = validateSheetUIComponentCss("checkbox", `:scope {
   background-color: #223344;
   border-radius: 8px;
