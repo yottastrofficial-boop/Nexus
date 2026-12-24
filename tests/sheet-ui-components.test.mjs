@@ -30,6 +30,8 @@ assert.deepEqual(normalizeSheetUIAppearance({ schemaVersion: 2, variant: "standa
 assert.deepEqual(normalizeSheetUIAppearance({ variant: "outlined", size: "large" }), {
   schemaVersion: 2, theme: "inherit", variant: "outlined", size: "large", customCss: ""
 });
+assert.equal(normalizeSheetUIComponent("checkbox", { appearance: { variant: "standard", size: "medium" } }).appearance.variant, "inherit");
+assert.equal(normalizeSheetUIComponent("checkbox", { appearance: { schemaVersion: 2, variant: "standard", size: "medium" } }).appearance.variant, "standard");
 
 assert.equal(listSheetUIComponents({ runtimeOnly: true }).length, 62);
 assert.equal(listSheetUIComponents({ runtimeOnly: true }).some(item => item.id === "text-field" || item.id === "table"), false);
