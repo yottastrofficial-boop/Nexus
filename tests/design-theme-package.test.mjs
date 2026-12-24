@@ -38,7 +38,7 @@ assert.equal(parsed.format, DESIGN_THEME_PACKAGE_FORMAT);
 assert.equal(parsed.engine, "NEXUS-UI");
 const imported = importDesignTheme(packageText);
 assert.equal(imported.name, profile.name);
-assert.equal(imported.componentStyles.checkbox, profile.componentStyles.checkbox);
+assert.equal(imported.componentStyles.checkbox, validateSheetUIComponentCss("checkbox", profile.componentStyles.checkbox).css);
 assert.deepEqual(imported.componentOptions.checkbox, { variant: "outlined", size: "large" });
 
 const built = buildSheetUIComponentCss(imported.componentStyles, imported.componentOptions);
