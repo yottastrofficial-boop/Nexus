@@ -122,12 +122,6 @@
       <section class="nexus-design-studio-section is-current" id="nexus-design-palette" data-design-section-panel="palette" role="region" aria-label="Temas e cores">
         <div class="nexus-design-section-heading"><div><h3>Paleta de cores</h3><p>O preset define a base global do perfil; a paleta ajusta as cores usadas por todos os componentes.</p></div></div>
         <label class="nexus-design-field"><span>Nome do perfil</span><input type="text" maxlength="64" value="{{profile.name}}" data-design-path="name"></label>
-        <label class="nexus-design-field nexus-design-preset">
-          <span>Preset base</span>
-          <select data-design-preset>
-            {{#each presetChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
-          </select>
-        </label>
         <label class="nexus-design-preserve-overrides">
           <input type="checkbox" data-design-preserve-component-overrides {{#if preserveComponentOverrides}}checked{{/if}}>
           <span>Preservar variantes e CSS específicos dos componentes ao aplicar outro tema.</span>
@@ -235,6 +229,7 @@
     </main>
     <aside class="nexus-design-studio-customizations" aria-label="Tipos de personalização">
       <div class="nexus-design-panel-heading"><strong>Personalização</strong><small>Escolha o aspecto que deseja editar.</small></div>
+      <label class="nexus-design-field nexus-design-preset"><span>Tema</span><select data-design-preset>{{#each presetChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
       <nav class="nexus-design-customization-nav" aria-label="Tipos de personalização">
         <button type="button" data-design-customization="palette" class="is-active" aria-pressed="true"><i class="fa-solid fa-swatchbook"></i><span>Temas e cores</span></button>
         
