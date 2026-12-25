@@ -225,6 +225,7 @@ export function installNexusDesignSystem({
         else if (options.disabled === true) node.dataset.state = "disabled";
         else if (Object.hasOwn(options, "checked")) node.dataset.state = options.checked ? "checked" : "default";
         else node.dataset.state = "default";
+        if (control?.dataset) control.dataset.state = node.dataset.state;
         if (options.error === true) control?.setAttribute?.("aria-invalid", "true");
         else control?.removeAttribute?.("aria-invalid");
       }
@@ -255,6 +256,7 @@ export function installNexusDesignSystem({
       node.querySelectorAll?.("[data-nexus-ui-slot]").forEach(slot => {
         if (options.variant) slot.dataset.variant = options.variant;
         if (options.size) slot.dataset.size = options.size;
+        if (node.dataset?.state) slot.dataset.state = node.dataset.state;
       });
     }
   };
