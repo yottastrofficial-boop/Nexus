@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyInteractionEditorChange, applyInteractionEditorCommand, getComponentInteractions, getInteractionFlowIssues, getInteractionFlowSummary, getInteractionFlowShortcutConflicts, getInteractionFlowIntegrity } from "../scripts/core/interactions.js";
+import { applyInteractionEditorChange, applyInteractionEditorCommand, getComponentInteractions, getInteractionFlowIssues, getInteractionFlowSummary, getInteractionFlowShortcutConflicts, getInteractionFlowIntegrity, executeTriggeredActions } from "../scripts/core/interactions.js";
 
 test("adiciona um fluxo novo a um componente sem interações anteriores", () => {
   const component = { id: "component-flow-test" };
@@ -298,4 +298,33 @@ test("o cartão apresenta um estado único de integridade com pendências acess�
   const styles = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
   assert.match(styles, /\.nexus-interaction-flow-state\.is-regular/);
   assert.match(styles, /\.nexus-interaction-flow-state\.has-issues/);
+});
+
+
+test("um botão HTML pode executar somente o fluxo de comportamento associado", async () => {
+  const component = {
+    id: "component-custom-buttons",
+    interactions: [
+      { id: "flow-primary", name: "Ação principal", enabled: true, triggers: [{ event: "click" }], conditions: [], actions: [{ id: "action-primary", type: "execute", enabled: true, config: { operation: "notify", message: "principal" } }] },
+      { id: "flow-secondary", name: "Ação secundária", enabled: true, triggers: [{ event: "click" }], conditions: [], actions: [{ id: "action-secondary", type: "execute", enabled: true, config: { operation: "notify", message: "secundária" } }] }
+    ]
+  };
+  const selected = [];
+  await executeTriggeredActions(component, "click", action => selected.push(action.id), {
+    interactionId: "flow-secondary"
+  });
+  assert.deepEqual(selected, ["action-secondary"]);
+});
+
+test("eventos sem identificador individual preservam a execução dos fluxos compatíveis", async () => {
+  const component = {
+    id: "component-custom-buttons-legacy",
+    interactions: [
+      { id: "flow-one", enabled: true, triggers: [{ event: "click" }], conditions: [], actions: [{ id: "one", type: "execute", enabled: true, config: {} }] },
+      { id: "flow-two", enabled: true, triggers: [{ event: "click" }], conditions: [], actions: [{ id: "two", type: "execute", enabled: true, config: {} }] }
+    ]
+  };
+  const selected = [];
+  await executeTriggeredActions(component, "click", action => selected.push(action.id));
+  assert.deepEqual(selected, ["one", "two"]);
 });

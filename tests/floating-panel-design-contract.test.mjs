@@ -24,10 +24,19 @@ const actorSheetStyleIndex = system.styles.indexOf("styles/nexus-actor-sheet-qua
 assert.ok(libraryStyleIndex >= 0 && actorSheetStyleIndex === system.styles.length - 1 && libraryStyleIndex < actorSheetStyleIndex,
   "The Library cascade must load after shared/floating styles, while actor-sheet quality remains the final specialized layer.");
 
-assert.match(sheet, /panelKeys\.filter\(key => key !== "library"\)/,
-  "The Library must be excluded from the shared medium-menu dimensions.");
-assert.match(sheet, /\[400, 600\]/,
+const panelDefinitions = read("../scripts/sheets/sheet-editor-panels.js");
+assert.match(sheet, /getSheetEditorPanelKeys\(\)/,
+  "The actor sheet must consume the centralized menu registry.");
+assert.match(sheet, /resolveSheetEditorPanelGeometry\(/,
+  "Floating menu geometry must be resolved by the shared panel contract.");
+assert.match(panelDefinitions, /width: 400, height: 600/,
   "The standard editor menu size must remain 400 × 600.");
+assert.match(panelDefinitions, /key: "library"[\s\S]*?kind: "external"/,
+  "The Library must remain outside the conventional medium-window sizing contract.");
+assert.match(sheet, /getSheetEditorRailPanels\(\)\.map/,
+  "The toolbar must be generated from the same menu registry as the panel windows.");
+assert.match(sheet, /\$\{railButtons\}/,
+  "The generated panel controls must be mounted into the floating toolbar.");
 assert.match(panelWindow, /position = \{ \.\.\.\(defaults\.position \?\? \{\}\), width: 400, height: 600 \}/,
   "Floating editor panels must use the fixed 400 × 600 sizing contract.");
 assert.match(panelWindow, /clonePanelWindowOptions\(ApplicationV2\.DEFAULT_OPTIONS/,

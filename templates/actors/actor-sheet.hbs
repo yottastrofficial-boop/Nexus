@@ -50,13 +50,13 @@
             <h3>Propriedades</h3>
             <p class="nexus-inspector-context" data-inspector-context data-context-kind="empty" aria-live="polite">Selecione um componente ou grupo no Canvas para editar suas propriedades.</p>
             <section class="nexus-component-inspector" hidden>
-              <nav class="nexus-inspector-tabs" data-inspector-tabs aria-label="Propriedades do componente">
-                <button type="button" class="active" data-inspector-tab="card">Dados</button>
-                <button type="button" data-inspector-tab="appearance">Aparência</button>
-                <button type="button" data-inspector-tab="advanced">Avançado</button>
+              <nav class="nexus-inspector-tabs" data-inspector-tabs role="tablist" aria-label="Propriedades do componente">
+                <button type="button" id="nexus-inspector-tab-{{nexus.actor.id}}-card" class="active" role="tab" aria-selected="true" aria-controls="nexus-inspector-panel-{{nexus.actor.id}}-card" tabindex="0" data-inspector-tab="card">Dados</button>
+                <button type="button" id="nexus-inspector-tab-{{nexus.actor.id}}-appearance" role="tab" aria-selected="false" aria-controls="nexus-inspector-panel-{{nexus.actor.id}}-appearance" tabindex="-1" data-inspector-tab="appearance">Aparência</button>
+                <button type="button" id="nexus-inspector-tab-{{nexus.actor.id}}-advanced" role="tab" aria-selected="false" aria-controls="nexus-inspector-panel-{{nexus.actor.id}}-advanced" tabindex="-1" data-inspector-tab="advanced">Avançado</button>
               </nav>
 
-              <div class="nexus-inspector-tab-panel active" data-inspector-tab-panel="card">
+              <div id="nexus-inspector-panel-{{nexus.actor.id}}-card" class="nexus-inspector-tab-panel active" role="tabpanel" aria-labelledby="nexus-inspector-tab-{{nexus.actor.id}}-card" data-inspector-tab-panel="card">
                 <section class="nexus-inspector-section" data-component-identity>
                   <h4>Origem do nome</h4>
                   <label class="nexus-inspector-field" data-component-update-source hidden><input type="checkbox" data-component-setting="updateSource" checked> Permitir editar o nome original</label>
@@ -81,25 +81,45 @@
                   <section class="nexus-property-presentation-editor" data-property-presentation-editor data-component-id="" aria-label="Apresentação da propriedade"></section>
 
                   <label class="nexus-inspector-field" data-component-placeholder-row hidden>Texto de orientação<input type="text" maxlength="100" data-component-setting="placeholder"></label>
-                  <label class="nexus-inspector-field" data-sheet-ui-placeholder-row hidden>Texto de orientação do seletor<input type="text" maxlength="120" data-component-setting="uiPlaceholder"></label>
-                  <label class="nexus-inspector-field" data-sheet-ui-description-row hidden>Descrição da seção<textarea rows="2" maxlength="500" data-component-setting="uiDescription"></textarea></label>
-                  <label class="nexus-inspector-field" data-sheet-ui-options-row hidden>Opções do seletor<textarea rows="4" maxlength="4000" data-component-setting="uiOptions" placeholder="Guerreiro&#10;Mago = mage&#10;Ladino = rogue"></textarea><small>Uma opção por linha. Use “rótulo = valor” quando forem diferentes.</small></label>
-                  <label class="nexus-inspector-check" data-sheet-ui-disabled-row hidden><input type="checkbox" data-component-setting="uiDisabled"> Desativar controle</label>
-                  <label class="nexus-inspector-field" data-sheet-ui-helper-row hidden>Texto auxiliar<input type="text" maxlength="300" data-component-setting="uiHelper"></label>
-                  <label class="nexus-inspector-field" data-sheet-ui-text-row hidden>Texto exibido<textarea rows="3" maxlength="2000" data-component-setting="uiText"></textarea></label>
-                  <div class="nexus-inspector-grid" data-sheet-ui-range-row hidden>
-                    <label class="nexus-inspector-field">Mínimo<input type="number" data-component-setting="uiMin"></label>
-                    <label class="nexus-inspector-field">Máximo<input type="number" data-component-setting="uiMax"></label>
-                    <label class="nexus-inspector-field">Intervalo<input type="number" min="0.001" data-component-setting="uiStep"></label>
+                  <div class="nexus-inspector-subsection" data-component-text-field-settings hidden>
+                    <h5>Campo de texto</h5>
+                    <label class="nexus-inspector-field">Comprimento máximo<input type="number" min="1" max="5000" data-component-setting="maxLength"></label>
+                    <label class="nexus-inspector-check"><input type="checkbox" data-component-setting="readOnly"> Somente leitura</label>
                   </div>
-                  <label class="nexus-inspector-field" data-sheet-ui-rows-row hidden>Linhas visíveis<input type="number" min="2" max="30" data-component-setting="uiRows"></label>
-                  <div class="nexus-inspector-grid" data-sheet-ui-media-row hidden>
-                    <label class="nexus-inspector-field">Origem da imagem<input type="text" maxlength="1000" data-component-setting="uiSource" placeholder="Caminho ou URL"></label>
-                    <label class="nexus-inspector-field">Texto alternativo<input type="text" maxlength="240" data-component-setting="uiAlt"></label>
+                  <div class="nexus-inspector-subsection nexus-sheet-ui-property-group" data-sheet-ui-property-group="content" hidden>
+                    <h5>Conteúdo</h5>
+                    <label class="nexus-inspector-field" data-sheet-ui-description-row hidden>Descrição da seção<textarea rows="2" maxlength="500" data-component-setting="uiDescription"></textarea></label>
+                    <label class="nexus-inspector-field" data-sheet-ui-helper-row hidden>Texto auxiliar<input type="text" maxlength="300" data-component-setting="uiHelper"></label>
+                    <label class="nexus-inspector-field" data-sheet-ui-text-row hidden>Texto exibido<textarea rows="3" maxlength="2000" data-component-setting="uiText"></textarea></label>
                   </div>
-                  <label class="nexus-inspector-check" data-sheet-ui-required-row hidden><input type="checkbox" data-component-setting="uiRequired"> Campo obrigatório</label>
-                  <label class="nexus-inspector-check" data-sheet-ui-readonly-row hidden><input type="checkbox" data-component-setting="uiReadOnly"> Somente leitura</label>
-                  <label class="nexus-inspector-check" data-sheet-ui-selectable-row hidden><input type="checkbox" data-component-setting="uiSelectable"> Permitir seleção</label>
+                  <div class="nexus-inspector-subsection nexus-sheet-ui-property-group" data-sheet-ui-property-group="options" hidden>
+                    <h5>Opções</h5>
+                    <label class="nexus-inspector-field" data-sheet-ui-placeholder-row hidden>Texto de orientação do seletor<input type="text" maxlength="120" data-component-setting="uiPlaceholder"></label>
+                    <label class="nexus-inspector-field" data-sheet-ui-options-row hidden>Opções do seletor<textarea rows="4" maxlength="4000" data-component-setting="uiOptions" placeholder="Guerreiro&#10;Mago = mage&#10;Ladino = rogue"></textarea><small>Uma opção por linha. Use “rótulo = valor” quando forem diferentes.</small></label>
+                  </div>
+                  <div class="nexus-inspector-subsection nexus-sheet-ui-property-group" data-sheet-ui-property-group="behavior" hidden>
+                    <h5>Comportamento</h5>
+                    <label class="nexus-inspector-check" data-sheet-ui-disabled-row hidden><input type="checkbox" data-component-setting="uiDisabled"> Desativar controle</label>
+                    <label class="nexus-inspector-check" data-sheet-ui-required-row hidden><input type="checkbox" data-component-setting="uiRequired"> Campo obrigatório</label>
+                    <label class="nexus-inspector-check" data-sheet-ui-readonly-row hidden><input type="checkbox" data-component-setting="uiReadOnly"> Somente leitura</label>
+                    <label class="nexus-inspector-check" data-sheet-ui-selectable-row hidden><input type="checkbox" data-component-setting="uiSelectable"> Permitir seleção</label>
+                  </div>
+                  <div class="nexus-inspector-subsection nexus-sheet-ui-property-group" data-sheet-ui-property-group="constraints" hidden>
+                    <h5>Limites</h5>
+                    <div class="nexus-inspector-grid" data-sheet-ui-range-row hidden>
+                      <label class="nexus-inspector-field">Mínimo<input type="number" data-component-setting="uiMin"></label>
+                      <label class="nexus-inspector-field">Máximo<input type="number" data-component-setting="uiMax"></label>
+                      <label class="nexus-inspector-field">Intervalo<input type="number" min="0.001" data-component-setting="uiStep"></label>
+                    </div>
+                    <label class="nexus-inspector-field" data-sheet-ui-rows-row hidden>Linhas visíveis<input type="number" min="2" max="30" data-component-setting="uiRows"></label>
+                  </div>
+                  <div class="nexus-inspector-subsection nexus-sheet-ui-property-group" data-sheet-ui-property-group="media" hidden>
+                    <h5>Mídia</h5>
+                    <div class="nexus-inspector-grid" data-sheet-ui-media-row hidden>
+                      <label class="nexus-inspector-field">Origem da imagem<input type="text" maxlength="1000" data-component-setting="uiSource" placeholder="Caminho ou URL"></label>
+                      <label class="nexus-inspector-field">Texto alternativo<input type="text" maxlength="240" data-component-setting="uiAlt"></label>
+                    </div>
+                  </div>
                   <div class="nexus-inspector-grid" data-component-table-settings hidden>
                     <label class="nexus-inspector-field">Linhas<input type="number" min="1" max="20" data-component-setting="rows"></label>
                     <label class="nexus-inspector-field">Colunas<input type="number" min="1" max="12" data-component-setting="columns"></label>
@@ -164,7 +184,7 @@
 
               </div>
 
-              <div class="nexus-inspector-tab-panel" data-inspector-tab-panel="appearance" hidden>
+              <div id="nexus-inspector-panel-{{nexus.actor.id}}-appearance" class="nexus-inspector-tab-panel" role="tabpanel" aria-labelledby="nexus-inspector-tab-{{nexus.actor.id}}-appearance" data-inspector-tab-panel="appearance" hidden>
                 <section class="nexus-inspector-section" data-inspector-card-style>
                   <div class="nexus-inspector-section-heading"><h4>Cartão</h4><button type="button" data-component-reset="style">Restaurar</button></div>
                   <div class="nexus-inspector-grid"><label class="nexus-inspector-field">Fundo<span class="nexus-field-control-row"><nexus-color-picker data-component-setting="backgroundColor" value="#273443"></nexus-color-picker><button type="button" class="nexus-field-reset" data-component-setting-reset="backgroundColor">↺</button></span></label><label class="nexus-inspector-field">Borda<span class="nexus-field-control-row"><nexus-color-picker data-component-setting="borderColor" value="#52647b"></nexus-color-picker><button type="button" class="nexus-field-reset" data-component-setting-reset="borderColor">↺</button></span></label><label class="nexus-inspector-field">Cantos<span class="nexus-field-control-row"><input type="number" min="0" max="32" data-component-setting="borderRadius"><button type="button" class="nexus-field-reset" data-component-setting-reset="borderRadius">↺</button></span></label><label class="nexus-inspector-field">Opacidade (%)<span class="nexus-field-control-row"><input type="number" min="0" max="100" data-component-setting="opacity"><button type="button" class="nexus-field-reset" data-component-setting-reset="opacity">↺</button></span></label></div>
@@ -183,8 +203,7 @@
                       <label class="nexus-inspector-field">Variante<select data-component-setting="uiVariant"><option value="inherit">Herdar do perfil</option><option value="standard">Padrão</option><option value="outlined">Contornado</option><option value="filled">Preenchido</option><option value="soft">Suave</option><option value="ghost">Discreto</option></select></label>
                       <label class="nexus-inspector-field">Tamanho<select data-component-setting="uiSize"><option value="inherit">Herdar do perfil</option><option value="small">Pequeno</option><option value="medium">Médio</option><option value="large">Grande</option></select></label>
                     </div>
-                    <label class="nexus-inspector-field">CSS desta instância<textarea rows="5" maxlength="12000" data-component-setting="uiCustomCss" spellcheck="false" placeholder=":scope { border-radius: 8px; }"></textarea></label>
-                    <small data-sheet-ui-instance-css-error aria-live="polite">Válido apenas para esta instância. Use :scope e os slots do componente.</small>
+
                   </section>
                   </div>
                   <section class="nexus-text-tools" data-text-tools hidden>
@@ -214,7 +233,32 @@
                   <label class="nexus-inspector-field">Orientação<select data-component-setting="sheetOrientation"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></label>
                 </section>
               </div>
-              <div class="nexus-inspector-tab-panel" data-inspector-tab-panel="advanced" hidden>
+              <div id="nexus-inspector-panel-{{nexus.actor.id}}-advanced" class="nexus-inspector-tab-panel" role="tabpanel" aria-labelledby="nexus-inspector-tab-{{nexus.actor.id}}-advanced" data-inspector-tab-panel="advanced" hidden>
+                <section class="nexus-inspector-section nexus-sheet-ui-custom-view-editor" data-sheet-ui-custom-view-editor hidden>
+                  <h4>HTML personalizado</h4>
+                  <p class="nexus-inspector-help">Edite a estrutura sem remover o controle nativo. Botões exigem type="button", aria-label e data-nexus-event. Use data-nexus-interaction="ID" para associar um fluxo específico; sem esse atributo, todos os fluxos compatíveis com o evento podem executar.</p>
+                  <small class="nexus-inspector-help" data-sheet-ui-custom-interactions aria-live="polite">Os identificadores dos comportamentos disponíveis aparecerão aqui.</small>
+                  <label class="nexus-inspector-field nexus-sheet-ui-custom-view-toggle"><input type="checkbox" data-sheet-ui-custom-enabled> Ativar HTML personalizado</label>
+                  <label class="nexus-inspector-field">Estrutura HTML<textarea rows="10" maxlength="24000" data-sheet-ui-custom-markup spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="<section>\n  <p>Conteúdo personalizado</p>\n  <button type=\"button\" data-nexus-event=\"click\" data-nexus-interaction=\"interaction-id\" aria-label=\"Executar ação\">Executar ação</button>\n  <div data-nexus-ui-slot=\"control\"></div>\n</section>"></textarea></label>
+                  <div class="nexus-sheet-ui-custom-actions" role="group" aria-label="Ações do editor HTML">
+                    <button type="button" data-sheet-ui-custom-action="undo" disabled>Desfazer</button>
+                    <button type="button" data-sheet-ui-custom-action="redo" disabled>Refazer</button>
+                    <button type="button" data-sheet-ui-custom-action="validate">Validar</button>
+                    <button type="button" data-sheet-ui-custom-action="reset">Restaurar</button>
+                    <button type="button" data-sheet-ui-custom-action="apply" disabled>Aplicar</button>
+                  </div>
+                  <small data-sheet-ui-custom-status aria-live="polite">As alterações permanecem como rascunho até serem aplicadas.</small>
+                  <div class="nexus-sheet-ui-custom-preview-wrap">
+                    <span class="nexus-inspector-help">Prévia isolada</span>
+                    <div data-sheet-ui-custom-preview class="nexus-sheet-ui-custom-preview"></div>
+                  </div>
+                </section>
+                <section class="nexus-inspector-section" data-sheet-ui-advanced-row hidden>
+                  <h4>CSS personalizado</h4>
+                  <p class="nexus-inspector-help">Aplica estilos somente à instância selecionada. Use <code>:scope</code> e os slots disponíveis para este componente.</p>
+                  <label class="nexus-inspector-field">CSS da instância<textarea rows="8" maxlength="12000" data-component-setting="uiCustomCss" spellcheck="false" placeholder=":scope { border-radius: 8px; }"></textarea></label>
+                  <small data-sheet-ui-instance-css-error aria-live="polite">O CSS será validado antes de ser aplicado.</small>
+                </section>
                 <section class="nexus-inspector-section" data-component-technical>
                   <h4>Identificação técnica</h4>
                   <label class="nexus-inspector-field">ID do componente<input type="text" data-component-technical-id readonly></label>
@@ -472,7 +516,7 @@
                 {{else if (eq component.kind "asset-image")}}<img class="nexus-asset-image" src="{{component.value}}" alt="Imagem do personagem" loading="lazy" style="object-fit:{{component.imageFit}};object-position:{{component.imagePosition}};opacity:{{component.imageOpacity}}%">
                 {{else if (eq component.kind "asset-link")}}{{#if component.safeLink}}<a class="nexus-asset-link" href="{{component.safeLink}}" target="_blank" rel="noopener noreferrer">{{#if component.customLabel}}{{component.customLabel}}{{else}}Abrir link{{/if}}</a>{{else}}{{/if}}
                 {{else if (eq component.kind "universal-card")}}{{#if component.universalCard}}<article class="nexus-universal-card">{{#if component.universalCard.thumbnail}}<img class="nexus-universal-card-thumbnail" src="{{component.universalCard.thumbnail}}" alt="" loading="lazy">{{else}}<span class="nexus-universal-card-icon"><i class="{{component.universalCard.icon}}" aria-hidden="true"></i></span>{{/if}}<div class="nexus-universal-card-body"><strong>{{component.universalCard.title}}</strong>{{#if component.universalCard.subtitle}}<small>{{component.universalCard.subtitle}}</small>{{/if}}{{#if component.universalCard.description}}<p>{{component.universalCard.description}}</p>{{/if}}{{#if component.universalCard.tags.length}}<div class="nexus-universal-card-tags">{{#each component.universalCard.tags}}<span>{{this}}</span>{{/each}}</div>{{/if}}{{#if (eq component.universalCard.mediaType "audio")}}<audio class="nexus-universal-card-media" controls preload="none" src="{{component.universalCard.mediaSource}}"></audio>{{else if (eq component.universalCard.mediaType "video")}}<video class="nexus-universal-card-media" controls preload="none" src="{{component.universalCard.mediaSource}}"></video>{{/if}}{{#unless component.universalCard.mediaSource}}<button type="button" data-universal-card-open data-component-id="{{component.id}}">Abrir conteúdo</button>{{/unless}}</div></article>{{else}}<span>Conteúdo indisponível</span>{{/if}}
-                {{else if (eq component.kind "text-field")}}<input type="text" data-nexus-ui-slot="control" {{#if component.path}}data-system-path="{{component.path}}" value="{{component.value}}"{{else}}data-component-local-value data-component-id="{{component.id}}" value="{{component.localValue}}"{{/if}}>
+                {{else if (eq component.kind "text-field")}}<input type="text" data-nexus-ui-slot="control" maxlength="{{component.maxLength}}" {{#if component.placeholder}}placeholder="{{component.placeholder}}"{{/if}} {{#if component.readOnly}}readonly{{/if}} {{#if component.path}}data-system-path="{{component.path}}" value="{{component.value}}"{{else}}data-component-local-value data-component-id="{{component.id}}" value="{{component.localValue}}"{{/if}}
                 {{else if (eq component.kind "table")}}<div class="nexus-asset-table" data-nexus-ui-slot="table"><span></span><span></span><span></span><span></span><span></span><span></span></div>
                 {{else if (eq component.kind "name")}}{{#if (eq nexus.mode "edit")}}<input type="text" data-system-path="name" value="{{component.value}}">{{else}}<strong>{{component.value}}</strong>{{/if}}
                 {{else if (eq component.kind "number")}}{{#if (eq nexus.mode "edit")}}<input type="number" data-system-path="{{component.path}}" value="{{component.value}}">{{else}}<strong>{{component.value}}</strong>{{/if}}

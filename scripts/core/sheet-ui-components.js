@@ -1,3 +1,4 @@
+import { normalizeSheetUIComponentCustomView } from "./sheet-ui-document.js";
 /**
  * NEXUS Sheet UI component catalog.
  *
@@ -33,6 +34,10 @@ const define = (id, label, category, behavior, slots, extra = {}) => freezeDefin
   slots,
   props: { ...common, size, variant, ...(extra.props ?? {}) },
   defaults: { ...extra.defaults },
+  legacyContract: extra.legacyContract ? Object.freeze({
+    ...extra.legacyContract,
+    inspectorFields: Object.freeze([...(extra.legacyContract.inspectorFields ?? [])])
+  }) : null,
   description: extra.description ?? ""
 });
 
@@ -57,6 +62,13 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
   "text-field": define("text-field", "Campo de texto", "inputs", "text", ["root", "label", "control", "leading-icon", "trailing-icon", "helper", "error"], {
     renderer: "legacy",
     valueKind: "text", supportsLocalState: true, supportsBinding: true,
+    legacyContract: {
+      kind: "native-control",
+      slot: "control",
+      valueSource: "actor-binding-or-local",
+      inspectorFields: ["placeholder", "maxLength", "readOnly"],
+      customView: "requires-native-control-adapter"
+    },
     props: { placeholder: { type: "string", default: "" }, maxLength: { type: "number", min: 1, max: 5000, default: 256 }, readOnly: { type: "boolean", default: false } }
   }),
   textarea: define("textarea", "Área de texto", "inputs", "text", ["root", "label", "control", "helper", "error", "counter"], {
@@ -138,6 +150,13 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
   }),
   table: define("table", "Tabela de dados", "data", "collection", ["root", "table", "header", "row", "cell", "caption", "empty"], {
     renderer: "legacy",
+    legacyContract: {
+      kind: "static-table",
+      slot: "table",
+      valueSource: "fixed-placeholder",
+      inspectorFields: [],
+      customView: "unsupported-without-row-cell-schema"
+    },
     props: { options, striped: { type: "boolean", default: false }, compact: { type: "boolean", default: false } }
   }),
   "tree-view": define("tree-view", "Árvore hierárquica", "data", "tree", ["root", "item", "branch", "label", "icon", "expander", "children"], {
@@ -290,6 +309,54 @@ function normalizeProp(value, schema) {
   return schema.default;
 }
 
+
+/**
+ * Contextual fields exposed by the sheet Inspector for each catalog component.
+ * Keep this map declarative so the sheet UI does not maintain parallel type lists.
+ */
+const SHEET_UI_COMPONENT_INSPECTOR_FIELDS = Object.freeze({
+  options: Object.freeze(["combobox","select","multi-select","radio","checkbox-group","switch-group","button-group","segmented-control","list","tree-view","breadcrumb","stepper","tabs","timeline","toolbar","menu-bar","carousel","key-value","command-menu"]),
+  placeholder: Object.freeze(["textarea","number-field","date-picker","time-picker","date-range-picker","select","combobox","multi-select","file-picker","search-field","password-field","email-field","url-field"]),
+  description: Object.freeze(["accordion","collapsible","card","alert","dialog","drawer","popover","tooltip","empty-state","callout","statistic","metric","timeline","command-menu","tree-view"]),
+  disabled: Object.freeze(["button","icon-button","button-group","toolbar","menu-bar","toggle","checkbox","checkbox-group","radio","switch","switch-group","select","combobox","multi-select","textarea","number-field","slider","date-picker","time-picker","date-range-picker","color-picker","file-picker","rating","search-field","password-field","email-field","url-field","segmented-control"]),
+  helper: Object.freeze(["textarea","number-field","slider","date-picker","time-picker","date-range-picker","color-picker","file-picker","rating","select","combobox","multi-select","checkbox-group","switch-group","radio","search-field","password-field","email-field","url-field"]),
+  text: Object.freeze(["typography","alert","card","badge","chip","divider","statistic","metric","empty-state","callout","code-block"]),
+  range: Object.freeze(["number-field","slider","rating","progress"]),
+  rows: Object.freeze(["textarea"]),
+  media: Object.freeze(["avatar","image"]),
+  required: Object.freeze(["textarea","number-field","date-picker","time-picker","date-range-picker","select","combobox","radio","checkbox-group","search-field","password-field","email-field","url-field"]),
+  readOnly: Object.freeze(["textarea","number-field","date-picker","time-picker","color-picker","search-field","password-field","email-field","url-field","file-picker"]),
+  selectable: Object.freeze(["list","tree-view"])
+});
+
+export const SHEET_UI_COMPONENT_INSPECTOR_GROUPS = Object.freeze({
+  content: Object.freeze(["description","helper","text"]),
+  options: Object.freeze(["placeholder","options"]),
+  behavior: Object.freeze(["disabled","required","readOnly","selectable"]),
+  constraints: Object.freeze(["range","rows"]),
+  media: Object.freeze(["media"])
+});
+
+export function getSheetUIComponentInspectorFields(type) {
+  const definition = getSheetUIComponent(type);
+  if (!definition || definition.renderer !== "catalog") return Object.freeze([]);
+  return Object.freeze(Object.entries(SHEET_UI_COMPONENT_INSPECTOR_FIELDS)
+    .filter(([, types]) => types.includes(definition.id))
+    .map(([field]) => field));
+}
+
+export function getSheetUIComponentInspectorGroups(type) {
+  const fields = new Set(getSheetUIComponentInspectorFields(type));
+  return Object.freeze(Object.entries(SHEET_UI_COMPONENT_INSPECTOR_GROUPS)
+    .filter(([, groupFields]) => groupFields.some(field => fields.has(field)))
+    .map(([group]) => group));
+}
+
+export function getSheetUIComponentLegacyContract(type) {
+  const definition = getSheetUIComponent(type);
+  return definition?.renderer === "legacy" ? definition.legacyContract : null;
+}
+
 export function getSheetUIComponent(type) {
   return Object.hasOwn(SHEET_UI_COMPONENTS, String(type)) ? SHEET_UI_COMPONENTS[String(type)] : null;
 }
@@ -343,10 +410,12 @@ export function normalizeSheetUIComponent(type, raw = {}) {
   } else if (valueKind === "multi") value = Array.isArray(value) ? [...new Set(value.map(String))].slice(0, 100) : [];
   else if (valueKind === "single" || valueKind === "text" || valueKind === "date" || valueKind === "time" || valueKind === "color" || valueKind === "file") value = String(value ?? "");
   else value = null;
+  const customView = normalizeSheetUIComponentCustomView(definition, source.customView);
   return {
     type: definition.id,
     props,
     value,
-    appearance: normalizeSheetUIAppearance(source.appearance)
+    appearance: normalizeSheetUIAppearance(source.appearance),
+    ...(customView ? { customView } : {})
   };
 }

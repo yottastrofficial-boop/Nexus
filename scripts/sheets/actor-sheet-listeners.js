@@ -17,7 +17,9 @@ import { createActorSheetResourceValueEditor } from "./actor-sheet-resource-valu
 import { filterLayerEntries } from "./layer-filter.js";
 import { validateSheetUIComponentCss } from "../core/design-custom-css.js";
 import { normalizeSheetUIAppearance } from "../core/sheet-ui-components.js";
-import { refreshSheetUIInstanceStyles } from "./actor-sheet-ui-runtime.js";
+import { getSheetUIComponent } from "../core/sheet-ui-components.js";
+import { SheetUIComponentEditorDraft } from "../core/sheet-ui-custom-view-editor.js";
+import { refreshSheetUIInstanceStyles, renderSheetUIComponentCustomViewPreview } from "./actor-sheet-ui-runtime.js";
 
 
 /**
@@ -544,8 +546,31 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const inspector = event.currentTarget.closest(".nexus-component-inspector");
       if (!inspector || !["card", "appearance", "advanced"].includes(tab)) return;
       sheet._componentInspectorTab = tab;
-      inspector.querySelectorAll("[data-inspector-tab]").forEach(button => button.classList.toggle("active", button.dataset.inspectorTab === tab));
-      inspector.querySelectorAll("[data-inspector-tab-panel]").forEach(panel => { const active = panel.dataset.inspectorTabPanel === tab; panel.hidden = !active; panel.classList.toggle("active", active); });
+      inspector.querySelectorAll("[data-inspector-tab]").forEach(button => {
+        const active = button.dataset.inspectorTab === tab;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", String(active));
+        button.tabIndex = active ? 0 : -1;
+      });
+      inspector.querySelectorAll("[data-inspector-tab-panel]").forEach(panel => {
+        const active = panel.dataset.inspectorTabPanel === tab;
+        panel.hidden = !active;
+        panel.classList.toggle("active", active);
+      });
+    });
+    html.find("[data-inspector-tabs]").on("keydown", event => {
+      const key = event.key;
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) return;
+      const tabs = [...event.currentTarget.querySelectorAll('[role="tab"]:not([disabled])')];
+      if (!tabs.length) return;
+      const currentIndex = tabs.indexOf(event.target.closest('[role="tab"]'));
+      if (currentIndex < 0) return;
+      event.preventDefault();
+      const nextIndex = key === "Home" ? 0
+        : key === "End" ? tabs.length - 1
+          : (currentIndex + (key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[nextIndex].focus();
+      tabs[nextIndex].click();
     });
     html.find("[data-layer-visibility]").on("click", event => { event.preventDefault(); event.stopPropagation(); const [kind,id] = event.currentTarget.dataset.layerVisibility.split(":"); sheet._toggleLayerState(kind,id,"hidden"); });
     html.find("[data-layer-lock]").on("click", event => { event.preventDefault(); event.stopPropagation(); const [kind,id] = event.currentTarget.dataset.layerLock.split(":"); sheet._toggleLayerState(kind,id,"locked"); });
@@ -1033,6 +1058,117 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (id) await sheet._syncActorPortraitFromToken(id);
     });
     activateActorPropertyPickerListeners(sheet, inspectorNamespace, { collectPropertyPaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, getNexusRollAliasEntries, buildPropertyPickerCatalog, actorPropertyRuntime, renderPropertyPicker });
+    const customViewDrafts = sheet._sheetUICustomViewDrafts ??= new Map();
+    const getCustomViewEditor = element => element?.closest?.("[data-sheet-ui-custom-view-editor]");
+    const getCustomViewDraft = element => {
+      const component = getInspectorComponent(element);
+      if (!component || getSheetUIComponent(component.type)?.renderer !== "catalog" || !getSheetUIComponent(component.type).slots.includes("control")) return null;
+      let draft = customViewDrafts.get(component.id);
+      if (!draft) {
+        draft = new SheetUIComponentEditorDraft(component);
+        customViewDrafts.set(component.id, draft);
+      }
+      return { component, draft };
+    };
+    const syncCustomViewEditor = (editor, component, draft, message = "") => {
+      if (!editor || !component || !draft) return;
+      const value = draft.value;
+      const markup = editor.querySelector("[data-sheet-ui-custom-markup]");
+      const enabled = editor.querySelector("[data-sheet-ui-custom-enabled]");
+      if (markup && document.activeElement !== markup) markup.value = value.markup;
+      if (enabled) enabled.checked = value.enabled;
+      const validation = draft.validate(getSheetUIComponent(component.type));
+      const interactionHelp = editor.querySelector("[data-sheet-ui-custom-interactions]");
+      if (interactionHelp) {
+        const flows = (Array.isArray(component.interactions) ? component.interactions : [])
+          .filter(flow => flow && flow.enabled !== false && typeof flow.id === "string");
+        interactionHelp.textContent = flows.length
+          ? "Associe um botão a um fluxo com data-nexus-interaction=\"ID\": " + flows
+            .map(flow => String(flow.name || "Sem nome").slice(0, 60) + " (" + flow.id + ")").join(" · ")
+          : "Nenhum fluxo salvo neste componente. Crie um comportamento na aba Comportamentos para associá-lo a um botão.";
+      }
+      const status = editor.querySelector("[data-sheet-ui-custom-status]");
+      if (status) {
+        status.textContent = message || (validation.valid
+          ? (draft.isDirty ? "Rascunho alterado · ainda não aplicado." : "HTML válido.")
+          : validation.error);
+        status.classList.toggle("is-invalid", !validation.valid);
+      }
+      const preview = editor.querySelector("[data-sheet-ui-custom-preview]");
+      if (preview) {
+        const node = validation.valid && value.enabled
+          ? renderSheetUIComponentCustomViewPreview(sheet, {
+              ...component,
+              ui: { ...(component.ui ?? {}), customView: { ...value, schemaVersion: 1 } }
+            })
+          : null;
+        preview.replaceChildren(...(node ? [node] : []));
+        if (!node) {
+          const empty = document.createElement("span");
+          empty.className = "nexus-sheet-ui-custom-preview-empty";
+          empty.textContent = value.enabled
+            ? (validation.valid ? "Ative uma estrutura HTML para visualizar." : "A prévia aguarda um HTML válido.")
+            : "Ative o HTML personalizado para visualizar.";
+          preview.append(empty);
+        }
+      }
+      for (const [action, disabled] of [
+        ["undo", !draft.canUndo], ["redo", !draft.canRedo],
+        ["apply", !draft.isDirty || !validation.valid]
+      ]) {
+        const button = editor.querySelector(`[data-sheet-ui-custom-action="${action}"]`);
+        if (button) button.disabled = disabled;
+      }
+    };
+    $(document).on(`input${inspectorNamespace} change${inspectorNamespace}`, ".nexus-component-inspector [data-sheet-ui-custom-markup], .nexus-component-inspector [data-sheet-ui-custom-enabled]", event => {
+      const editor = getCustomViewEditor(event.currentTarget);
+      const state = getCustomViewDraft(event.currentTarget);
+      if (!editor || !state) return;
+      const { component, draft } = state;
+      if (event.currentTarget.matches("[data-sheet-ui-custom-markup]")) draft.update({ markup: event.currentTarget.value });
+      else draft.update({ enabled: event.currentTarget.checked });
+      syncCustomViewEditor(editor, component, draft);
+    });
+    $(document).on(`click${inspectorNamespace}`, ".nexus-component-inspector [data-sheet-ui-custom-action]", async event => {
+      event.preventDefault();
+      const button = event.currentTarget;
+      const editor = getCustomViewEditor(button);
+      const state = getCustomViewDraft(button);
+      if (!editor || !state) return;
+      const { component, draft } = state;
+      const action = button.dataset.sheetUiCustomAction;
+      if (action === "undo") draft.undo();
+      else if (action === "redo") draft.redo();
+      else if (action === "reset") draft.reset();
+      else if (action === "validate") {
+        const result = draft.validate(getSheetUIComponent(component.type));
+        syncCustomViewEditor(editor, component, draft, result.valid ? "HTML válido. O rascunho ainda não foi aplicado." : result.error);
+        return;
+      } else if (action === "apply") {
+        const validation = draft.validate(getSheetUIComponent(component.type));
+        if (!validation.valid) {
+          syncCustomViewEditor(editor, component, draft, validation.error);
+          return;
+        }
+        const layouts = await sheet._readLayouts();
+        const active = sheet._activeLayoutId();
+        const target = layouts[active]?.components?.find(item => item.id === component.id);
+        if (!target) return;
+        const history = sheet._captureHistory();
+        target.ui ??= { type: target.type, props: {}, value: null, appearance: { schemaVersion: 2, theme: "inherit", variant: "inherit", size: "inherit", customCss: "" } };
+        target.ui.customView = {
+          schemaVersion: 1,
+          enabled: draft.value.enabled,
+          markup: validation.markup
+        };
+        await sheet._writeLayouts(layouts, active, { history });
+        customViewDrafts.delete(component.id);
+        sheet._componentEditorTargetId = component.id;
+        await renderSheetIfOpen({ force: true });
+        return;
+      }
+      syncCustomViewEditor(editor, component, draft);
+    });
     $(document).on(`input${inspectorNamespace}`, ".nexus-component-inspector [data-component-setting]", event => {
       const input = event.currentTarget;
       const panelWindow = input.closest(".nexus-panel-window");
@@ -1044,7 +1180,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (key === "uiCustomCss") {
         const component = getInspectorComponent(input);
         const result = validateSheetUIComponentCss(component?.type, value);
-        const error = input.closest("[data-sheet-ui-appearance-row]")?.querySelector("[data-sheet-ui-instance-css-error]");
+        const error = input.closest("[data-sheet-ui-advanced-row]")?.querySelector("[data-sheet-ui-instance-css-error]");
         if (error) {
           error.textContent = result.valid
             ? "CSS válido · aplicado somente a esta instância."
@@ -1056,6 +1192,10 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           component.ui.appearance = normalizeSheetUIAppearance(component.ui.appearance);
           component.ui.appearance.customCss = result.css;
           refreshSheetUIInstanceStyles(sheet, currentRoot);
+          const customViewEditor = panelWindow?.querySelector?.("[data-sheet-ui-custom-view-editor]")
+            ?? sheet.element?.querySelector?.("[data-sheet-ui-custom-view-editor]");
+          const customViewDraft = customViewDrafts.get(component.id);
+          if (customViewEditor && customViewDraft) syncCustomViewEditor(customViewEditor, component, customViewDraft);
         }
         return;
       }
@@ -1180,6 +1320,11 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       else if(key==="rows") component.rows=clamp(Number(input.value)||3,1,20);
       else if(key==="columns") component.columns=clamp(Number(input.value)||3,1,12);
       else if(key==="placeholder") component.placeholder=String(input.value).slice(0,100);
+      else if (key === "maxLength") {
+        const requested = Number(input.value);
+        component.maxLength = clamp(Number.isFinite(requested) ? Math.round(requested) : 256, 1, 5000);
+      }
+      else if (key === "readOnly") component.readOnly = input.checked === true;
       else if (["uiVariant", "uiSize", "uiCustomCss"].includes(key)) {
         component.ui ??= { type: component.type, props: {}, value: null, appearance: { schemaVersion: 2, theme: "inherit", variant: "inherit", size: "inherit", customCss: "" } };
         component.ui.appearance = normalizeSheetUIAppearance(component.ui.appearance);
@@ -1187,7 +1332,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         else if (key === "uiSize") component.ui.appearance.size = ["inherit", "small", "medium", "large"].includes(input.value) ? input.value : "inherit";
         else {
           const result = validateSheetUIComponentCss(component.type, input.value);
-          const error = input.closest("[data-sheet-ui-appearance-row]")?.querySelector("[data-sheet-ui-instance-css-error]");
+          const error = input.closest("[data-sheet-ui-advanced-row]")?.querySelector("[data-sheet-ui-instance-css-error]");
           if (!result.valid) {
             if (error) { error.textContent = result.error; error.classList.add("is-invalid"); }
             return;
@@ -1229,7 +1374,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       sheet._componentEditorTargetId = id;
       sheet._selectedIds = new Set([id]);
       restoreEditorViewport();
-      if (["actionType","actionTargetId","rollFormula","actionPath","proficiencyLabel0","proficiencyLabel1","proficiencyLabel2","proficiencyLabel3","uiVariant","uiSize","uiCustomCss","uiPlaceholder","uiDescription","uiDisabled","uiOptions","uiHelper","uiText","uiMin","uiMax","uiStep","uiRows","uiSource","uiAlt","uiRequired","uiReadOnly"].includes(key) || (key === "dataPath" && component.type !== "token") || key === "customLabel" || key === "showLabel" || (key === "text" && ["custom-card", "button", "checkbox", "switch", "combobox", "accordion", "typography", "alert", "card", "badge", "chip", "divider"].includes(component.type))) {
+      if (["actionType","actionTargetId","rollFormula","actionPath","proficiencyLabel0","proficiencyLabel1","proficiencyLabel2","proficiencyLabel3","uiVariant","uiSize","uiCustomCss","uiPlaceholder","uiDescription","uiDisabled","uiOptions","uiHelper","uiText","uiMin","uiMax","uiStep","uiRows","uiSource","uiAlt","uiRequired","uiReadOnly","placeholder","maxLength","readOnly"].includes(key) || (key === "dataPath" && component.type !== "token") || key === "customLabel" || key === "showLabel" || (key === "text" && ["custom-card", "button", "checkbox", "switch", "combobox", "accordion", "typography", "alert", "card", "badge", "chip", "divider"].includes(component.type))) {
         await renderSheetIfOpen({ force: true });
         restoreEditorViewport();
         return;

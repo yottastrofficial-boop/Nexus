@@ -6,6 +6,7 @@ import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core
 import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme, shouldUseLocalTheme } from "../core/theme.js";
 import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { NexusPanelWindow } from "./panel-window.js";
+import { getSheetEditorPanelDefinition, getSheetEditorPanelKeys, getSheetEditorRailPanels, resolveSheetEditorPanelGeometry } from "./sheet-editor-panels.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
 import { resolveInspectorContext } from "./inspector-context.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
@@ -24,8 +25,8 @@ import { activateCanvasViewport } from "./canvas-viewport.js";
 import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
-import { renderSheetUIComponents, refreshSheetUIComponents } from "./actor-sheet-ui-runtime.js";
-import { getSheetUIComponent, normalizeSheetUIComponent, SHEET_UI_COMPONENT_RUNTIME_TYPES } from "../core/sheet-ui-components.js";
+import { renderSheetUIComponents, refreshSheetUIComponents, renderSheetUIComponentCustomViewPreview } from "./actor-sheet-ui-runtime.js";
+import { getSheetUIComponent, getSheetUIComponentInspectorFields, normalizeSheetUIComponent } from "../core/sheet-ui-components.js";
 import { applyInheritedSheetUIAppearanceLabels } from "../core/design-system.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, normalizeGroupSelection, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
@@ -830,6 +831,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
       c.w = clamp(normalizeNexusComponentPixelDimension(Number(c.w) || d.w, d.w), 20, layout.width);
       c.h = clamp(normalizeNexusComponentPixelDimension(Number(c.h) || d.h, d.h), 20, layout.height);
       if (!COMPONENTS[c.type]) continue;
+      if (c.type === "text-field") {
+        c.placeholder = String(c.placeholder ?? "").slice(0, 100);
+        c.maxLength = clamp(Math.round(Number(c.maxLength) || 256), 1, 5000);
+        c.readOnly = c.readOnly === true;
+      }
       // Tokens antigos que apontavam para Actor.img passam a consumir a propriedade
       // própria do prototype token; a imagem personalizada continua sendo um override.
       if (c.type === "token" && (!String(c.dataPath ?? "").trim() || c.dataPath === "img")) c.dataPath = "identity.token.img";
@@ -2027,7 +2033,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       component.text = options.template?.text ?? selectedAttribute.name;
       component.sheetCode = selectedAttribute.code;
     }
-    if (type === "text-field") component.localValue = "";
+    if (type === "text-field") Object.assign(component, { localValue: "", placeholder: "", maxLength: 256, readOnly: false });
     if (type.startsWith("asset-")) {
       component.dataPath = "";
       if (["asset-field", "asset-notes", "text-field"].includes(type)) component.localValue = "";
@@ -3819,6 +3825,48 @@ export class NexusActorSheet extends NexusActorSheetBase {
           : "";
         aliasWarning.hidden = !conflicts.length;
       }
+      const customViewEditor = inspector.querySelector("[data-sheet-ui-custom-view-editor]");
+      const customViewDefinition = one ? getSheetUIComponent(one.type) : null;
+      const supportsCustomView = !!one && customViewDefinition?.renderer === "catalog" && customViewDefinition.slots.includes("control");
+      if (customViewEditor) {
+        customViewEditor.hidden = !supportsCustomView;
+        if (supportsCustomView) {
+          const markup = customViewEditor.querySelector("[data-sheet-ui-custom-markup]");
+          const enabled = customViewEditor.querySelector("[data-sheet-ui-custom-enabled]");
+          const customViewDraft = this._sheetUICustomViewDrafts?.get(one.id);
+          const customView = customViewDraft?.value ?? one.ui?.customView ?? {};
+          const customViewValidation = customViewDraft?.validate(customViewDefinition);
+          if (markup && document.activeElement !== markup) markup.value = String(customView.markup ?? "");
+          if (enabled) enabled.checked = customView.enabled === true;
+          const preview = customViewEditor.querySelector("[data-sheet-ui-custom-preview]");
+          if (preview) {
+            const previewNode = renderSheetUIComponentCustomViewPreview(this, {
+              ...one,
+              ui: { ...(one.ui ?? {}), customView }
+            });
+            preview.replaceChildren(...(previewNode ? [previewNode] : []));
+            if (!previewNode) {
+              const emptyPreview = document.createElement("span");
+              emptyPreview.className = "nexus-sheet-ui-custom-preview-empty";
+              emptyPreview.textContent = customView.enabled ? "A prévia não está disponível para este HTML." : "Ative o HTML personalizado para visualizar.";
+              preview.append(emptyPreview);
+            }
+          }
+          const customStatus = customViewEditor.querySelector("[data-sheet-ui-custom-status]");
+          if (customStatus) {
+            customStatus.textContent = customViewValidation?.error
+              || (customViewDraft?.isDirty ? "Rascunho alterado · ainda não aplicado." : "O rascunho não altera a ficha até você aplicar.");
+            customStatus.classList.toggle("is-invalid", !!customViewValidation && !customViewValidation.valid);
+          }
+          customViewEditor.querySelectorAll("[data-sheet-ui-custom-action]").forEach(button => {
+            const action = button.dataset.sheetUiCustomAction;
+            button.disabled = action === "undo" ? !customViewDraft?.canUndo
+              : action === "redo" ? !customViewDraft?.canRedo
+                : action === "apply" ? !customViewDraft?.isDirty || !!customViewValidation && !customViewValidation.valid
+                  : false;
+          });
+        }
+      }
       const technicalId = inspector.querySelector("[data-component-technical-id]");
       const technicalType = inspector.querySelector("[data-component-technical-type]");
       if (technicalId) technicalId.value = one?.id ?? "";
@@ -3867,8 +3915,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const labelPositionRow=inspector.querySelector("[data-component-label-position]"); if(labelPositionRow)labelPositionRow.hidden=!one || ["token", "sheet-resource", "asset-text", "asset-notes", "asset-image", "asset-link"].includes(one.type) || (!one.customLabel && !["level", "attribute"].includes(COMPONENTS[one.type]?.variant ?? one.sheetVariant));
       const rememberedTab = this._componentInspectorTab;
       const activeTab = selectedGroup || !["card", "appearance", "advanced"].includes(rememberedTab) ? "card" : rememberedTab;
-      inspector.querySelectorAll("[data-inspector-tab]").forEach(button=>button.classList.toggle("active",button.dataset.inspectorTab===activeTab));
-      inspector.querySelectorAll("[data-inspector-tab-panel]").forEach(panel=>{const active=panel.dataset.inspectorTabPanel===activeTab;panel.hidden=!active;panel.classList.toggle("active",active);});
+      inspector.querySelectorAll("[data-inspector-tab]").forEach(button=>{
+        const active=button.dataset.inspectorTab===activeTab;
+        button.classList.toggle("active",active);
+        button.setAttribute("aria-selected",String(active));
+        button.tabIndex=active?0:-1;
+      });
+      inspector.querySelectorAll("[data-inspector-tab-panel]").forEach(panel=>{
+        const active=panel.dataset.inspectorTabPanel===activeTab;
+        panel.hidden=!active;
+        panel.classList.toggle("active",active);
+      });
       let effectivePath = null;
       if (one) {
         // Single property picker portal: options are built only by the shared picker.
@@ -3881,7 +3938,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         const sheetUiAppearance = sheetUiDefinitionForAppearance ? normalizeSheetUIComponent(one.type, one.ui).appearance : {};
         const sheetUiOptionsText = (Array.isArray(one.ui?.props?.options) ? one.ui.props.options : [])
           .map(option => option.label === option.value ? option.label : `${option.label} = ${option.value}`).join("\n");
-        for (const [key, value] of [["x", one.x], ["y", one.y], ["width", one.w], ["height", one.h], ["actionType", one.actionType ?? ""], ["actionTargetId", one.actionTargetId ?? ""], ["attributePreset", one.attributePreset ?? "for"], ["rollFormula", one.rollFormula ?? ""], ["actionPath", one.actionPath ?? ""], ["proficiencyLabel0", one.proficiencyLabels?.[0] ?? "Nível 0"], ["proficiencyLabel1", one.proficiencyLabels?.[1] ?? "Nível 1"], ["proficiencyLabel2", one.proficiencyLabels?.[2] ?? "Nível 2"], ["proficiencyLabel3", one.proficiencyLabels?.[3] ?? "Nível 3"], ["imageFit", one.imageFit ?? "contain"], ["imagePosition", one.imagePosition ?? "center"], ["imageOpacity", one.imageOpacity ?? 100], ["currentPath", one.currentPath ?? (String(one.sheetCode).toUpperCase()==="REC"?"":"resources.pv.value")], ["maxPath", one.maxPath ?? (String(one.sheetCode).toUpperCase()==="REC"?"":"resources.pv.max")], ["dataPath", one.dataPath ?? COMPONENTS[one.type]?.path ?? ""], ["text", one.text ?? ""], ["customLabel", one.customLabel ?? one.text ?? ""], ["showLabel", one.showLabel !== false], ["labelPosition", one.labelPosition ?? "top-left"], ["fontSize", one.fontSize ?? this._currentLayout?.fontSize ?? 13], ["fontFamily", one.fontFamily ?? this._currentLayout?.fontFamily ?? "Inter"], ["headingFontSize", one.headingFontSize ?? ""], ["headingFontFamily", one.headingFontFamily ?? ""], ["rows", one.rows ?? 3], ["columns", one.columns ?? 3], ["placeholder", one.placeholder ?? ""], ["uiVariant", sheetUiAppearance.variant ?? "inherit"], ["uiSize", sheetUiAppearance.size ?? "inherit"], ["uiCustomCss", sheetUiAppearance.customCss ?? ""], ["uiPlaceholder", one.ui?.props?.placeholder ?? ""], ["uiDescription", one.ui?.props?.description ?? ""], ["uiOptions", sheetUiOptionsText], ["uiHelper", one.ui?.props?.helperText ?? ""], ["uiText", one.ui?.props?.text ?? ""], ["uiMin", one.ui?.props?.min ?? 0], ["uiMax", one.ui?.props?.max ?? 100], ["uiStep", one.ui?.props?.step ?? 1], ["uiRows", one.ui?.props?.rows ?? 4], ["uiSource", one.ui?.props?.src ?? ""], ["uiAlt", one.ui?.props?.alt ?? ""], ["uiHelper", one.ui?.props?.helperText ?? ""], ["uiText", one.ui?.props?.text ?? ""], ["uiMin", one.ui?.props?.min ?? 0], ["uiMax", one.ui?.props?.max ?? 100], ["uiStep", one.ui?.props?.step ?? 1], ["uiRows", one.ui?.props?.rows ?? 4], ["uiSource", one.ui?.props?.src ?? ""], ["uiAlt", one.ui?.props?.alt ?? ""], ["binding", one.binding ?? ""], ["customBinding", one.customBinding ?? ""], ["resourceLabel", one.resourceLabel ?? "Recurso"], ["format", one.format ?? "bar"], ["backgroundColor", one.backgroundColor ?? "#273443"], ["borderColor", one.borderColor ?? "#52647b"], ["borderRadius", one.borderRadius ?? "7"], ["opacity", one.opacity ?? "100"], ["sheetContent1",one.sheetContent1??"PV"], ["sheetContent2",one.sheetContent2??"❤️"], ["sheetColor",one.sheetColor??({PV:"#d94b4b",PM:"#3979d8",PE:"#39a86b"})[String(one.sheetCode??one.sheetContent1??"PV").toUpperCase()]??"#d94b4b"], ["sheetTrackColor",one.sheetTrackColor??"#080d14"], ["sheetOrientation",one.sheetOrientation??"horizontal"], ["previewCurrent",one.previewCurrent??32], ["previewMax",one.previewMax??40], ["tokenImage",one.tokenImage??""], ["tokenFrameMode",one.tokenFrameMode??"solid"], ["tokenFrameSource",one.tokenFrameSource??""], ["tokenFrameColor",one.tokenFrameColor??"#78b7e8"], ["tokenFrameWidth",one.tokenFrameWidth??3], ["tokenShape",one.tokenShape??"circle"], ["tokenOverlay",one.tokenOverlay??""], ["tokenBackgroundColor",one.tokenBackgroundColor??"#202e3e"], ["layerIcon",one.layerIcon??""], ["layerImage",one.layerImage??""]]) {
+        for (const [key, value] of [["x", one.x], ["y", one.y], ["width", one.w], ["height", one.h], ["actionType", one.actionType ?? ""], ["actionTargetId", one.actionTargetId ?? ""], ["attributePreset", one.attributePreset ?? "for"], ["rollFormula", one.rollFormula ?? ""], ["actionPath", one.actionPath ?? ""], ["proficiencyLabel0", one.proficiencyLabels?.[0] ?? "Nível 0"], ["proficiencyLabel1", one.proficiencyLabels?.[1] ?? "Nível 1"], ["proficiencyLabel2", one.proficiencyLabels?.[2] ?? "Nível 2"], ["proficiencyLabel3", one.proficiencyLabels?.[3] ?? "Nível 3"], ["imageFit", one.imageFit ?? "contain"], ["imagePosition", one.imagePosition ?? "center"], ["imageOpacity", one.imageOpacity ?? 100], ["currentPath", one.currentPath ?? (String(one.sheetCode).toUpperCase()==="REC"?"":"resources.pv.value")], ["maxPath", one.maxPath ?? (String(one.sheetCode).toUpperCase()==="REC"?"":"resources.pv.max")], ["dataPath", one.dataPath ?? COMPONENTS[one.type]?.path ?? ""], ["text", one.text ?? ""], ["customLabel", one.customLabel ?? one.text ?? ""], ["showLabel", one.showLabel !== false], ["labelPosition", one.labelPosition ?? "top-left"], ["fontSize", one.fontSize ?? this._currentLayout?.fontSize ?? 13], ["fontFamily", one.fontFamily ?? this._currentLayout?.fontFamily ?? "Inter"], ["headingFontSize", one.headingFontSize ?? ""], ["headingFontFamily", one.headingFontFamily ?? ""], ["rows", one.rows ?? 3], ["columns", one.columns ?? 3], ["placeholder", one.placeholder ?? ""], ["maxLength", one.maxLength ?? 256], ["readOnly", one.readOnly === true], ["uiVariant", sheetUiAppearance.variant ?? "inherit"], ["uiSize", sheetUiAppearance.size ?? "inherit"], ["uiCustomCss", sheetUiAppearance.customCss ?? ""], ["uiPlaceholder", one.ui?.props?.placeholder ?? ""], ["uiDescription", one.ui?.props?.description ?? ""], ["uiOptions", sheetUiOptionsText], ["uiHelper", one.ui?.props?.helperText ?? ""], ["uiText", one.ui?.props?.text ?? ""], ["uiMin", one.ui?.props?.min ?? 0], ["uiMax", one.ui?.props?.max ?? 100], ["uiStep", one.ui?.props?.step ?? 1], ["uiRows", one.ui?.props?.rows ?? 4], ["uiSource", one.ui?.props?.src ?? ""], ["uiAlt", one.ui?.props?.alt ?? ""], ["binding", one.binding ?? ""], ["customBinding", one.customBinding ?? ""], ["resourceLabel", one.resourceLabel ?? "Recurso"], ["format", one.format ?? "bar"], ["backgroundColor", one.backgroundColor ?? "#273443"], ["borderColor", one.borderColor ?? "#52647b"], ["borderRadius", one.borderRadius ?? "7"], ["opacity", one.opacity ?? "100"], ["sheetContent1",one.sheetContent1??"PV"], ["sheetContent2",one.sheetContent2??"❤️"], ["sheetColor",one.sheetColor??({PV:"#d94b4b",PM:"#3979d8",PE:"#39a86b"})[String(one.sheetCode??one.sheetContent1??"PV").toUpperCase()]??"#d94b4b"], ["sheetTrackColor",one.sheetTrackColor??"#080d14"], ["sheetOrientation",one.sheetOrientation??"horizontal"], ["previewCurrent",one.previewCurrent??32], ["previewMax",one.previewMax??40], ["tokenImage",one.tokenImage??""], ["tokenFrameMode",one.tokenFrameMode??"solid"], ["tokenFrameSource",one.tokenFrameSource??""], ["tokenFrameColor",one.tokenFrameColor??"#78b7e8"], ["tokenFrameWidth",one.tokenFrameWidth??3], ["tokenShape",one.tokenShape??"circle"], ["tokenOverlay",one.tokenOverlay??""], ["tokenBackgroundColor",one.tokenBackgroundColor??"#202e3e"], ["layerIcon",one.layerIcon??""], ["layerImage",one.layerImage??""]]) {
           inspector.querySelectorAll(`[data-component-setting="${key}"]`).forEach(input => { input.value = value; });
         }
         const showLabelInput = inspector.querySelector('[data-component-setting="showLabel"]');
@@ -3889,12 +3946,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
         const instanceCssError=inspector.querySelector("[data-sheet-ui-instance-css-error]"); if(instanceCssError){instanceCssError.textContent="Válido apenas para esta instância. Use :scope e os slots do componente.";instanceCssError.classList.remove("is-invalid");}
         const sheetUiDisabledInput = inspector.querySelector('[data-component-setting="uiDisabled"]');
         if (sheetUiDisabledInput) sheetUiDisabledInput.checked = one.ui?.props?.disabled === true;
-        for (const [key, prop] of [["uiRequired", "required"], ["uiReadOnly", "readOnly"]]) {
-          const input = inspector.querySelector('[data-component-setting="' + key + '"]');
-          if (input) input.checked = one.ui?.props?.[prop] === true;
-        }
         const selectableInput = inspector.querySelector('[data-component-setting="uiSelectable"]');
         if (selectableInput) selectableInput.checked = one.ui?.props?.selectable === true;
+        const textFieldReadOnlyInput = inspector.querySelector('[data-component-setting="readOnly"]');
+        if (textFieldReadOnlyInput) textFieldReadOnlyInput.checked = one.readOnly === true;
         for (const [key, prop] of [["uiRequired", "required"], ["uiReadOnly", "readOnly"]]) {
           const input = inspector.querySelector('[data-component-setting="' + key + '"]');
           if (input) input.checked = one.ui?.props?.[prop] === true;
@@ -4029,30 +4084,39 @@ if (!hasPath) propertyValueInput.value = "";
       if (identitySection) identitySection.hidden = !isNameComponent;
       const actorNameInput = inspector.querySelector('[data-component-setting="actorName"]'); if (actorNameInput) actorNameInput.value = this.actor.name ?? "";
       const dataRow=inspector.querySelector("[data-component-data-row]"); const uiDefinition=one ? getSheetUIComponent(one.type) : null; if(dataRow)dataRow.hidden=!one || (!!uiDefinition && !uiDefinition.supportsBinding && !["text-field","table"].includes(one.type));
-      const uiAppearanceSection=inspector.querySelector("[data-sheet-ui-appearance-row]"); if(uiAppearanceSection)uiAppearanceSection.hidden=!uiDefinition || uiDefinition.renderer!=="catalog";
+      const supportsCatalogAppearance=!!uiDefinition && uiDefinition.renderer==="catalog";
+      const uiAppearanceSection=inspector.querySelector("[data-sheet-ui-appearance-row]"); if(uiAppearanceSection)uiAppearanceSection.hidden=!supportsCatalogAppearance;
+      const uiAdvancedSection=inspector.querySelector("[data-sheet-ui-advanced-row]"); if(uiAdvancedSection)uiAdvancedSection.hidden=!supportsCatalogAppearance;
       if(uiAppearanceSection && one && uiDefinition?.renderer==="catalog"){
         this._nexusInheritedLabelTarget={section:uiAppearanceSection,type:one.type};
         applyInheritedSheetUIAppearanceLabels(uiAppearanceSection,game.nexus?.design?.getEffectiveTheme?.()?.profile,one.type);
       }else this._nexusInheritedLabelTarget=null;
       const dataBindingLabel=dataRow?.querySelector("[data-component-path-input]")?.closest("label"); if(dataBindingLabel){const labelText=dataBindingLabel.firstChild; if(labelText?.nodeType===Node.TEXT_NODE) labelText.textContent="Propriedade relacionada";}
-      const textRow=inspector.querySelector("[data-component-text-row]"); if(textRow)textRow.hidden=!one;
+      const textRow=inspector.querySelector("[data-component-text-row]"); if(textRow)textRow.hidden=!one || !!uiDefinition;
       const tableSettings=inspector.querySelector("[data-component-table-settings]"); if(tableSettings)tableSettings.hidden=one?.type!=="asset-table";
-      const placeholderRow=inspector.querySelector("[data-component-placeholder-row]"); if(placeholderRow)placeholderRow.hidden=!(["asset-field","asset-notes"].includes(one?.type));
-      const uiTypes = new Set(SHEET_UI_COMPONENT_RUNTIME_TYPES);
-      const uiType = uiTypes.has(one?.type);
-      const showUiRow = (selector, visible) => { const row = inspector.querySelector(selector); if (row) row.hidden = !uiType || !visible; };
-      showUiRow("[data-sheet-ui-options-row]", ["combobox","select","multi-select","radio","checkbox-group","switch-group","button-group","segmented-control","list","tree-view","breadcrumb","stepper","tabs","timeline","toolbar","menu-bar","carousel","key-value","command-menu"].includes(one?.type));
-      showUiRow("[data-sheet-ui-placeholder-row]", ["textarea","number-field","date-picker","time-picker","date-range-picker","select","combobox","multi-select","file-picker","search-field","password-field","email-field","url-field"].includes(one?.type));
-      showUiRow("[data-sheet-ui-description-row]", ["accordion","collapsible","card","alert","dialog","drawer","popover","tooltip","empty-state","callout","statistic","metric","timeline","command-menu","tree-view"].includes(one?.type));
-      showUiRow("[data-sheet-ui-disabled-row]", ["button","icon-button","button-group","toolbar","menu-bar","toggle","checkbox","checkbox-group","radio","switch","switch-group","select","combobox","multi-select","textarea","number-field","slider","date-picker","time-picker","date-range-picker","color-picker","file-picker","rating","search-field","password-field","email-field","url-field","segmented-control"].includes(one?.type));
-      showUiRow("[data-sheet-ui-helper-row]", ["textarea","number-field","slider","date-picker","time-picker","date-range-picker","color-picker","file-picker","rating","select","combobox","multi-select","checkbox-group","switch-group","radio","search-field","password-field","email-field","url-field"].includes(one?.type));
-      showUiRow("[data-sheet-ui-text-row]", ["typography","alert","card","badge","chip","divider","statistic","metric","empty-state","callout","code-block"].includes(one?.type));
-      showUiRow("[data-sheet-ui-range-row]", ["number-field","slider","rating","progress"].includes(one?.type));
-      showUiRow("[data-sheet-ui-rows-row]", one?.type === "textarea");
-      showUiRow("[data-sheet-ui-media-row]", ["avatar","image"].includes(one?.type));
-      showUiRow("[data-sheet-ui-required-row]", ["textarea","number-field","date-picker","time-picker","date-range-picker","select","combobox","radio","checkbox-group","search-field","password-field","email-field","url-field"].includes(one?.type));
-      showUiRow("[data-sheet-ui-readonly-row]", ["textarea","number-field","date-picker","time-picker","color-picker","search-field","password-field","email-field","url-field","file-picker"].includes(one?.type));
-      showUiRow("[data-sheet-ui-selectable-row]", ["list","tree-view"].includes(one?.type));
+      const placeholderRow=inspector.querySelector("[data-component-placeholder-row]"); if(placeholderRow)placeholderRow.hidden=!(["asset-field","asset-notes","text-field"].includes(one?.type));
+      const textFieldSettings=inspector.querySelector("[data-component-text-field-settings]"); if(textFieldSettings)textFieldSettings.hidden=one?.type!=="text-field";
+      const inspectorFields = new Set(getSheetUIComponentInspectorFields(one?.type));
+      const showUiRow = (selector, field) => {
+        const row = inspector.querySelector(selector);
+        if (row) row.hidden = !uiDefinition || uiDefinition.renderer !== "catalog" || !inspectorFields.has(field);
+      };
+      showUiRow("[data-sheet-ui-options-row]", "options");
+      showUiRow("[data-sheet-ui-placeholder-row]", "placeholder");
+      showUiRow("[data-sheet-ui-description-row]", "description");
+      showUiRow("[data-sheet-ui-disabled-row]", "disabled");
+      showUiRow("[data-sheet-ui-helper-row]", "helper");
+      showUiRow("[data-sheet-ui-text-row]", "text");
+      showUiRow("[data-sheet-ui-range-row]", "range");
+      showUiRow("[data-sheet-ui-rows-row]", "rows");
+      showUiRow("[data-sheet-ui-media-row]", "media");
+      showUiRow("[data-sheet-ui-required-row]", "required");
+      showUiRow("[data-sheet-ui-readonly-row]", "readOnly");
+      showUiRow("[data-sheet-ui-selectable-row]", "selectable");
+      inspector.querySelectorAll("[data-sheet-ui-property-group]").forEach(group => {
+        const heading = group.querySelector("h5");
+        group.hidden = !Array.from(group.children).some(child => child !== heading && !child.hidden);
+      });
       const contentSection=inspector.querySelector("[data-inspector-content]");
       if(contentSection)contentSection.hidden=!Array.from(contentSection.children).some(child=>child.tagName!=="H4"&&!child.hidden);
     }
@@ -4069,9 +4133,10 @@ if (!hasPath) propertyValueInput.value = "";
     const leftRail = root.querySelector(".nexus-appearance-rail");
     const sourceDrawer = root.querySelector(".nexus-appearance-drawer");
     const tabs = root.querySelector(".nexus-layout-tabs");
-    const panelKeys = ["style", "component", "layers", "library", "aliases", "settings", "behavior"];
-    const panelTitles = { style: "Aparência global", component: "Propriedades", layers: "Organização", library: "Biblioteca de elementos", aliases: "Estrutura de dados", settings: "Configurações do editor", behavior: "Comportamento" };
-    const panelSizes = Object.fromEntries(panelKeys.filter(key => key !== "library").map(key => [key, [400, 600]]));
+    const panelKeys = getSheetEditorPanelKeys();
+    const railButtons = getSheetEditorRailPanels().map(({ key, label, tooltip, icon }) =>
+      `<button type="button" data-floating-panel="${key}" title="${tooltip}" aria-label="${label}" aria-pressed="false"><i class="fa-solid ${icon}" aria-hidden="true"></i></button>`
+    ).join("");
     this._openAppearancePanels ??= new Set();
     this._nexusPanelWindows ??= new Map();
 
@@ -4081,15 +4146,7 @@ if (!hasPath) propertyValueInput.value = "";
     applyScopedTheme(portal, this._currentLayout ?? DEFAULT_LAYOUT);
     portal.innerHTML = `
       <div class="nexus-floating-left" aria-label="Ferramentas da ficha">
-        <nav class="nexus-floating-left-rail" role="toolbar" aria-label="Ferramentas do editor">
-          <button type="button" data-floating-panel="settings" title="Configurações do editor" aria-label="Configurações do editor" aria-pressed="false"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="style" title="Aparência global" aria-label="Aparência global" aria-pressed="false"><i class="fa-solid fa-palette" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="component" title="Propriedades do elemento selecionado" aria-label="Propriedades" aria-pressed="false"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="layers" title="Camadas e organização" aria-label="Camadas e organização" aria-pressed="false"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="aliases" title="Estrutura de dados" aria-label="Estrutura de dados" aria-pressed="false"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="behavior" title="Comportamento e interações" aria-label="Comportamento e interações" aria-pressed="false"><i class="fa-solid fa-bolt" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="library" title="Biblioteca de elementos" aria-label="Biblioteca de elementos" aria-pressed="false"><i class="fa-solid fa-book-open" aria-hidden="true"></i></button>
-        </nav>
+        <nav class="nexus-floating-left-rail" role="toolbar" aria-label="Ferramentas do editor">${railButtons}</nav>
       </div>
       <div class="nexus-floating-right" aria-label="Navegação de páginas">
         <div class="nexus-floating-library"></div>
@@ -4258,14 +4315,14 @@ if (!hasPath) propertyValueInput.value = "";
         }
         return;
       }
-      const [baseWidth, baseHeight] = panelSizes[key] ?? [420, 560];
-      const width = Math.min(baseWidth, window.innerWidth - 32);
-      const height = Math.min(baseHeight, window.innerHeight - 48);
-      const offset = panelKeys.indexOf(key) * 28;
-      const left = Math.min(Math.max(8, Math.round((window.innerWidth - width) / 2 + offset)), Math.max(8, window.innerWidth - width - 8));
-      const top = Math.min(Math.max(8, Math.round((window.innerHeight - height) / 2 + offset)), Math.max(8, window.innerHeight - height - 8));
+      const definition = getSheetEditorPanelDefinition(key);
+      const geometry = resolveSheetEditorPanelGeometry(key, {
+        width: window.innerWidth,
+        height: window.innerHeight
+      }, panelKeys.indexOf(key));
+      if (!definition || !geometry) return;
       const instance = new NexusPanelWindow({
-        sheet: this, key, panel, title: panelTitles[key], width, height, left, top
+        sheet: this, key, panel, title: definition.title, ...geometry
       });
       this._nexusPanelWindows.set(key, instance);
       this._openAppearancePanels.add(key);

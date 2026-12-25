@@ -1,9 +1,23 @@
 import { SHEET_UI_COMPONENT_RUNTIME_TYPES, getSheetUIComponent, normalizeSheetUIComponent } from "../core/sheet-ui-components.js";
 import { buildSheetUIInstanceCss } from "../core/design-custom-css.js";
+import { buildSheetUIComponentCustomViewElement } from "../core/sheet-ui-custom-view-editor.js";
 
 export const SHEET_UI_RUNTIME_TYPES = new Set(SHEET_UI_COMPONENT_RUNTIME_TYPES);
 const RUNTIME_TYPES = SHEET_UI_RUNTIME_TYPES;
 const RESERVED_PATH_PARTS = new Set(["__proto__", "prototype", "constructor"]);
+const CUSTOM_VIEW_DOM_EVENTS = Object.freeze([
+  ["click", "click"],
+  ["dblclick", "doubleClick"],
+  ["contextmenu", "rightClick"],
+  ["auxclick", "middleClick"],
+  ["pointerdown", "pointerDown"],
+  ["pointerup", "pointerUp"],
+  ["pointerover", "hover"],
+  ["focusin", "focus"],
+  ["focusout", "blur"],
+  ["keydown", "keyDown"],
+  ["keyup", "keyUp"]
+]);
 
 export function normalizeSheetUIBoundPath(value) {
   const path = String(value ?? "").trim().replace(/^system\./, "");
@@ -448,6 +462,14 @@ function renderControl(sheet, component, card, content, documentRef) {
   card.classList.add("nexus-sheet-ui-runtime");
   content.replaceChildren();
 
+  if (ui.customView?.enabled) {
+    const customRoot = renderCustomViewWithDefaultControl(sheet, component, card, documentRef, ui.customView);
+    if (customRoot) {
+      content.append(customRoot);
+      return;
+    }
+  }
+
   if (component.type === "button") {
     const button = documentRef.createElement("button");
     button.type = "button";
@@ -533,7 +555,74 @@ function renderControl(sheet, component, card, content, documentRef) {
     return;
   }
 
-  renderCatalogControl(sheet, component, content, documentRef, ui, props, value, disabled, labelText);}
+  renderCatalogControl(sheet, component, content, documentRef, ui, props, value, disabled, labelText);
+}
+
+function renderCustomViewWithDefaultControl(sheet, component, card, documentRef, customView, { preview = false } = {}) {
+  if (!customView?.enabled || !getSheetUIComponent(component.type)?.slots.includes("control")) return null;
+  const root = buildSheetUIComponentCustomViewElement({
+    component: { type: component.type, customView },
+    actor: sheet?.actor,
+    documentRef
+  });
+  const controlSlot = root?.querySelector?.('[data-nexus-ui-slot="control"]');
+  if (!root || !controlSlot) return null;
+
+  const normalized = normalizeSheetUIComponent(component.type, component.ui ?? {});
+  const fallbackContent = documentRef.createElement("div");
+  const fallbackComponent = {
+    ...component,
+    ui: {
+      ...(component.ui ?? {}),
+      ...normalized,
+      props: preview ? { ...normalized.props, disabled: true } : normalized.props,
+      customView: { schemaVersion: 1, enabled: false, markup: customView.markup }
+    }
+  };
+  renderControl(sheet, fallbackComponent, card, fallbackContent, documentRef);
+  controlSlot.replaceChildren(...fallbackContent.childNodes);
+
+  if (preview) {
+    root.dataset.nexusCustomViewPreview = "true";
+    root.inert = true;
+  }
+  return root;
+}
+
+let sheetUiPreviewScopeSequence = 0;
+
+export function renderSheetUIComponentCustomViewPreview(sheet, component, documentRef = globalThis.document) {
+  if (!component?.type || !documentRef?.createElement) return null;
+  const normalized = normalizeSheetUIComponent(component.type, component.ui ?? {
+    customView: component.customView
+  });
+  const customView = component.customView ?? normalized.customView;
+  if (!customView?.enabled) return null;
+  const previewComponent = {
+    ...component,
+    ui: { ...(component.ui ?? {}), ...normalized, customView }
+  };
+  const scope = "nexus-preview-" + (++sheetUiPreviewScopeSequence);
+  const previewRoot = documentRef.createElement("div");
+  previewRoot.dataset.nexusSheetUiScope = scope;
+  const previewCard = documentRef.createElement("article");
+  previewCard.className = "nexus-component nexus-ui-component";
+  previewCard.dataset.id = String(component.id ?? "custom-preview");
+  previewCard.dataset.nexusUiType = component.type;
+  const customRoot = renderCustomViewWithDefaultControl(
+    sheet, previewComponent, previewCard, documentRef, customView, { preview: true }
+  );
+  if (!customRoot) return null;
+  previewCard.append(customRoot);
+  previewRoot.append(previewCard);
+  const css = buildSheetUIInstanceCss([previewComponent], scope);
+  if (css) {
+    const style = documentRef.createElement("style");
+    style.textContent = css;
+    previewRoot.append(style);
+  }
+  return previewRoot;
+}
 
 let sheetUiStyleScopeSequence = 0;
 
@@ -598,6 +687,38 @@ export function renderSheetUIComponents(sheet, root) {
       globalThis.ui?.notifications?.error?.("Não foi possível salvar o valor deste componente.");
     });
   });
+
+  for (const [domEvent, interactionEvent] of CUSTOM_VIEW_DOM_EVENTS) {
+    root.addEventListener(domEvent, event => {
+      const button = event.target?.closest?.(".nexus-sheet-ui-custom-view button[data-nexus-event]");
+      if (!button || !root.contains(button) || button.dataset.nexusEvent !== interactionEvent) return;
+      if (interactionEvent === "middleClick" && event.button !== 1) return;
+      if (interactionEvent === "hover" && button.contains(event.relatedTarget)) return;
+      if (sheet?._mode !== "play" || button.disabled || button.closest("[inert]")) return;
+      const card = button.closest(".nexus-component[data-id]");
+      const component = getComponent(sheet, card?.dataset.id);
+      if (!component) return;
+      event.stopPropagation();
+      if (interactionEvent === "rightClick" || interactionEvent === "middleClick") event.preventDefault();
+      const modifiers = [
+        event.ctrlKey ? "ctrl" : "",
+        event.shiftKey ? "shift" : "",
+        event.altKey ? "alt" : "",
+        event.metaKey ? "meta" : ""
+      ].filter(Boolean);
+      const interactionId = String(button.dataset.nexusInteraction ?? "").trim();
+      const flows = Array.isArray(component.interactions) ? component.interactions : [];
+      if (interactionId && !flows.some(flow => String(flow?.id ?? "") === interactionId && flow?.enabled !== false)) {
+        globalThis.ui?.notifications?.warn?.("O comportamento associado a este botão não existe ou está desativado.");
+        return;
+      }
+      void sheet._runComponentAction?.(component.id, interactionEvent, {
+        key: String(event.key ?? ""),
+        modifiers,
+        ...(interactionId ? { interactionId } : {})
+      });
+    });
+  }
 }
 
 export function refreshSheetUIComponents(sheet, root) {
