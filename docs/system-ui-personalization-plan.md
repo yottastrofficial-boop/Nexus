@@ -154,3 +154,13 @@ Foram adicionadas prévias específicas para os componentes de feedback e organi
 Os adaptadores atualizam os atributos e tokens das prévias, mantendo os estados visuais isolados dos controles reais do Foundry. O componente Alerta também ajusta o papel semântico de status para alerta quando a severidade é erro. Os testes cobrem conteúdo, visibilidade dos slots, cores personalizadas, estados, orientação e dimensões.
 
 A próxima etapa do catálogo é completar Window e Floating Panel. Em seguida, revisar a integração de componentes reais do Foundry e o painel direito de configurações globais.
+
+
+## Expansão de janelas e painéis — Window e Floating Panel
+
+O catálogo agora também oferece prévias próprias para as duas superfícies estruturais restantes:
+
+- **Janela:** variantes padrão/compacta; largura e altura; cabeçalho, controles e rodapé opcionais; raio e indicação de redimensionamento.
+- **Painel flutuante:** variantes padrão/compacta; posicionamento lateral, superior, inferior ou livre; largura, altura, elevação, raio; cabeçalho, botão de fechar e alça de redimensionamento opcionais.
+
+Os adaptadores aplicam dimensões e visibilidade dos slots somente às prévias. A demonstração não altera a geometria das janelas reais do Foundry nem instala manipuladores de redimensionamento; essa integração permanece como trabalho posterior. Testes verificam dimensões, posicionamento, elevação e visibilidade de cabeçalho, controles, rodapé, botão de fechar e alça.
