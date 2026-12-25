@@ -1,3 +1,16 @@
+## 1.0.0.267 — personalização global e editor seguro da ficha
+
+- **Estúdio global de personalização:** adiciona catálogo próprio com 22 componentes em oito famílias, temas, opções visuais e CSS validado, separado dos componentes e dados da ficha.
+- **Integração com a interface NEXUS:** aplica propriedades visuais delimitadas a controles nativos e superfícies identificadas de aplicações NEXUS, preservando o gerenciamento de conteúdo, seleção, estado e geometria do Foundry.
+- **Menus da ficha:** centraliza os sete menus, padroniza dimensões e melhora navegação por teclado, acessibilidade e organização do Inspector.
+- **Inspector contextual:** apresenta propriedades relevantes por tipo, evita campos duplicados e preserva as propriedades existentes.
+- **Editor HTML/CSS seguro:** permite estrutura HTML validada, CSS por instância, prévia isolada, desfazer/refazer e aplicação explícita. Scripts, handlers inline, URLs e bindings inseguros são rejeitados.
+- **Eventos declarativos:** botões personalizados podem declarar eventos e associar fluxos de interação existentes sem executar JavaScript arbitrário.
+- **Renderers legados:** o campo de texto mantém seu controle nativo e recebe placeholder, comprimento máximo e somente leitura. A tabela permanece no renderer original até existir um modelo persistido de linhas, colunas e células.
+- **Compatibilidade:** mantém os dados de personalização dos componentes da ficha separados dos dados globais da interface e preserva o fallback dos renderers originais.
+- **Validação automatizada:** PR #320 aprovada com 190/190 arquivos de teste; PR #321 aprovada com 195/195 arquivos de teste, validação do pacote e build Foundry.
+- **Homologação:** a validação manual de aparência e funcionamento no Foundry VTT 14.360 continua pendente; os testes automatizados não substituem essa etapa.
+
 ## 1.0.0.266 — biblioteca de componentes funcionais e Estúdio de Aparência em três painéis
 
 - **Estúdio de Aparência:** reorganiza a edição em três áreas persistentes: seleção de componentes, prévia/edição central e categorias de personalização. Remove a navegação por abas horizontais.
