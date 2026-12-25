@@ -553,9 +553,9 @@ test("system UI component CSS is scoped to declared slots and supported states",
 
 test("applying a new preset preserves both sheet and system component customizations", () => {
   const profile = createDefaultDesignProfile("nexus-dark");
-  profile.componentStyles.checkbox = ":scope { color: #ffffff; }";
+  profile.componentStyles.checkbox = ":scope {\\n  color: #ffffff;\\n}";
   profile.componentOptions.checkbox = { variant: "soft", size: "small" };
-  profile.systemComponentStyles.button = ":scope { border-radius: 10px; }";
+  profile.systemComponentStyles.button = ":scope {\\n  border-radius: 10px;\\n}";
   profile.systemComponentOptions.button.variant = "outlined";
   const next = normalizeDesignProfile(applyDesignPreset(profile, "color-blue"));
   assert.equal(next.componentStyles.checkbox, profile.componentStyles.checkbox);
