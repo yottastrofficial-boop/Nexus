@@ -220,9 +220,61 @@ export const SYSTEM_UI_COMPONENTS = freeze({
       { id: "full-width", label: "Largura total", description: "Distribuição uniforme das abas disponíveis." }
     ]
   }),
-  dialog: define("dialog", "Dialog", "overlays", "Janela modal para uma tarefa ou confirmação.", { slots: ["root", "backdrop", "surface", "header", "content", "actions"], variants: ["standard", "alert"], props: { width: option(["small", "medium", "large", "full"], "medium"), elevation: option(["low", "medium", "high"], "high") } }),
-  popover: define("popover", "Popover", "overlays", "Superfície flutuante ancorada a um elemento.", { slots: ["root", "arrow", "content"], variants: ["standard", "menu"], props: { elevation: option(["low", "medium", "high"], "medium"), borderRadius: number(0, 32, 8) } }),
-  tooltip: define("tooltip", "Tooltip", "overlays", "Texto auxiliar exibido em contexto.", { slots: ["root", "arrow", "content"], variants: ["dark", "light"], props: { delay: number(0, 2000, 500), maxWidth: number(80, 500, 240) } }),
+  dialog: define("dialog", "Diálogo", "overlays", "Superfície modal para uma tarefa, formulário ou confirmação.", {
+    slots: ["root", "backdrop", "surface", "header", "content", "actions", "close"],
+    variants: ["standard", "alert"],
+    props: {
+      variant: option(["standard", "alert"], "standard"),
+      width: option(["small", "medium", "large", "full"], "medium"),
+      elevation: option(["low", "medium", "high"], "high"),
+      showBackdrop: bool(true),
+      showCloseButton: bool(true),
+      showActions: bool(true)
+    },
+    defaults: { variant: "standard", width: "medium", elevation: "high", showBackdrop: true, showCloseButton: true, showActions: true },
+    customization: ["colors", "typography", "spacing", "dimensions", "borders", "effects", "states", "css"],
+    examples: [
+      { id: "standard", label: "Diálogo padrão", description: "Janela modal para uma tarefa ou formulário." },
+      { id: "alert", label: "Confirmação", description: "Diálogo de alerta com ações explícitas." },
+      { id: "sizes", label: "Larguras", description: "Variações compacta, média, ampla e total." }
+    ]
+  }),
+  popover: define("popover", "Popover", "overlays", "Superfície flutuante ancorada a um elemento.", {
+    slots: ["root", "trigger", "surface", "arrow", "content"],
+    variants: ["standard", "menu"],
+    props: {
+      variant: option(["standard", "menu"], "standard"),
+      placement: option(["top", "right", "bottom", "left"], "bottom"),
+      elevation: option(["low", "medium", "high"], "medium"),
+      borderRadius: number(0, 32, 8),
+      showArrow: bool(true)
+    },
+    defaults: { variant: "standard", placement: "bottom", elevation: "medium", borderRadius: 8, showArrow: true },
+    customization: ["colors", "typography", "spacing", "dimensions", "borders", "effects", "states", "css"],
+    examples: [
+      { id: "placement", label: "Posicionamento", description: "Superfície ancorada em diferentes lados do gatilho." },
+      { id: "menu", label: "Menu contextual", description: "Popover com conteúdo organizado como menu." },
+      { id: "arrow", label: "Indicador", description: "Seta opcional apontando para o elemento de origem." }
+    ]
+  }),
+  tooltip: define("tooltip", "Tooltip", "overlays", "Texto auxiliar exibido em contexto.", {
+    slots: ["root", "trigger", "arrow", "content"],
+    variants: ["dark", "light"],
+    props: {
+      variant: option(["dark", "light"], "dark"),
+      placement: option(["top", "right", "bottom", "left"], "top"),
+      delay: number(0, 2000, 500),
+      maxWidth: number(80, 500, 240),
+      showArrow: bool(true)
+    },
+    defaults: { variant: "dark", placement: "top", delay: 500, maxWidth: 240, showArrow: true },
+    customization: ["colors", "typography", "spacing", "dimensions", "borders", "effects", "states", "css"],
+    examples: [
+      { id: "variants", label: "Variantes", description: "Tooltip escuro e claro." },
+      { id: "placement", label: "Posicionamento", description: "Dica acima, abaixo ou ao lado do gatilho." },
+      { id: "width", label: "Largura", description: "Controle do comprimento máximo do texto." }
+    ]
+  }),
   alert: define("alert", "Alert", "feedback", "Mensagem de status, sucesso, aviso ou erro.", { slots: ["root", "icon", "message", "action", "close"], variants: ["standard", "outlined", "filled"], props: { severity: option(["info", "success", "warning", "error"], "info") } }),
   badge: define("badge", "Badge", "feedback", "Indicador compacto de estado ou contagem.", { slots: ["root", "content"], variants: ["standard", "dot", "outlined"], props: { color: option(["default", "primary", "success", "warning", "error", "custom"], "primary"), size: option(["small", "medium"], "medium") } }),
   progress: define("progress", "Progress", "feedback", "Indicador de progresso determinado ou indeterminado.", { slots: ["root", "track", "bar", "label"], variants: ["linear", "circular"], states: ["determinate", "indeterminate"], props: { thickness: number(1, 16, 4), color: option(["primary", "success", "warning", "error", "custom"], "primary") } }),
