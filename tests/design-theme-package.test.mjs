@@ -15,7 +15,7 @@ import {
 } from "../scripts/core/design-custom-css.js";
 
 const profile = createDefaultDesignProfile("nexus-dark");
-assert.equal(DESIGN_PROFILE_SCHEMA_VERSION, 5);
+assert.equal(DESIGN_PROFILE_SCHEMA_VERSION, 6);
 assert.ok(profile.componentStyles.checkbox === "");
 assert.deepEqual(profile.componentOptions.checkbox, { variant: "standard", size: "medium" });
 assert.equal(Object.hasOwn(profile.componentStyles, "text-field"), false);
