@@ -29,13 +29,13 @@ O Button é o componente-piloto e descreve:
 
 ## Etapas
 
-1. **Fundação do catálogo (esta etapa):** separar definições de componentes de sistema das definições de componentes de ficha.
-2. **Adaptador de prévia:** renderizar exemplos inertes e interativos do catálogo de sistema sem usar dados de personagem ou documentos reais.
-3. **Customizador do Button:** apresentar todos os exemplos e controles relevantes; alterações devem atualizar as demonstrações simultaneamente.
-4. **Categorias globais:** dropdown de tema e categorias de cores, tipografia, espaçamento, bordas, efeitos e CSS.
-5. **Aplicação e herança:** mapear tokens do catálogo para os elementos reais do shell NEXUS, janelas, menus e painéis, preservando exceções e precedência.
-6. **Expansão:** aplicar o mesmo contrato a campos, seleção, superfícies, navegação, sobreposições e feedback.
-7. **Validação:** testes automatizados, build do pacote e homologação manual no Foundry V14.360. Não usar Playwright.
+1. <badge color="success">Concluída</badge> Fundação do catálogo: separar definições de componentes de sistema das definições de componentes de ficha.
+2. <badge color="success">Concluída</badge> Armazenamento isolado: schema 6, migração compatível com perfis anteriores e validadores CSS por domínio.
+3. <badge color="success">Concluída parcialmente</badge> Adaptador de prévia e customizador-piloto do Button: variantes, tamanhos, cores, estados, largura total, propriedades e CSS individual.
+4. <badge color="success">Concluída parcialmente</badge> Aplicação e herança: opções do Button são aplicadas aos controles de interface NEXUS identificados como botões de sistema; o CSS individual usa escopo próprio. O mapeamento completo de todos os componentes ainda não foi feito.
+5. **Categorias globais:** reorganizar tema e categorias globais no painel direito, incluindo dropdown de tema e controles globais de cores, tipografia, espaçamento, bordas, efeitos e CSS.
+6. **Expansão:** criar demonstrações e contratos de edição para campos, seleção, superfícies, navegação, sobreposições e feedback.
+7. **Validação:** executar a suíte Node existente, build do pacote e homologação manual no Foundry V14.360. Não usar Playwright.
 
 ## Critérios de aceite
 
@@ -62,4 +62,4 @@ O catálogo é uma fundação de domínio, não declara concluída a integraçã
 - O motor visual compila esse CSS em seletores escopados por `data-nexus-system-ui`; as opções de sistema são aplicadas separadamente das opções de ficha.
 - Foram adicionados testes de migração do perfil legado, isolamento dos dois domínios, validação/compilação CSS e preservação das personalizações ao trocar de preset.
 
-A aplicação real dos tokens de propriedades do Button e a ampliação das demonstrações continuam como etapas seguintes; a existência do armazenamento e do compilador não significa que todas as propriedades do catálogo já estejam refletidas nos controles reais do Foundry.
+O Estúdio já oferece controles para editar as propriedades do Button e uma prévia configurada que responde ao rascunho. As demonstrações comparativas permanecem independentes dessas propriedades para continuar mostrando variantes, tamanhos e estados lado a lado. O motor aplica os valores do perfil aos botões de interface NEXUS marcados durante a renderização; isso ainda não representa a integração completa de todos os componentes nem substitui a homologação visual no Foundry V14.360. A suíte de testes foi atualizada, mas não há execução de CI registrada para os commits mais recentes.
