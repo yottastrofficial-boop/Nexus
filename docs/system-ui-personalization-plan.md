@@ -127,3 +127,16 @@ A prévia de Abas aceita seleção direta por clique. Essa interação altera o 
 Os adaptadores alteram apenas as prévias documentais. Menus e abas reais do Foundry ainda exigem integração específica, com exclusão das fichas e de componentes de ficha.
 
 A CI desta expansão passou: 189/189 arquivos de teste, validação do pacote, build do ZIP e upload do artefato concluídos com sucesso. A release foi pulada porque a PR permanece em Draft.
+
+
+## Expansão de sobreposições — Diálogo, Popover e Tooltip
+
+As três superfícies de sobreposição possuem agora prévias específicas e propriedades editáveis:
+
+- **Diálogo:** variantes padrão/alerta; largura compacta, média, ampla ou total; elevação; fundo de sobreposição; botão de fechar e ações opcionais. A demonstração é semânticamente identificada como grupo visual, pois não implementa bloqueio de foco nem comportamento modal real.
+- **Popover:** variantes padrão/menu; posicionamento superior, inferior, esquerdo ou direito; elevação; raio e seta opcional.
+- **Tooltip:** variantes escura/clara; posicionamento; atraso; largura máxima e seta opcional. O atraso é armazenado como propriedade, mas a demonstração mantém o tooltip visível para facilitar a comparação visual.
+
+Os adaptadores atualizam atributos, tokens e slots somente nas prévias do Estúdio. Não interceptam nem alteram diálogos, popovers ou tooltips reais do Foundry. Testes dedicados cobrem a atualização de largura, elevação, visibilidade de slots, posicionamento, atraso e dimensões.
+
+A homologação dos componentes nativos continua separada desta camada de documentação visual.
