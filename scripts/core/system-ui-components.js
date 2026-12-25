@@ -348,8 +348,49 @@ export const SYSTEM_UI_COMPONENTS = freeze({
       { id: "inset", label: "Recuos", description: "Separador com recuo total ou parcial." }
     ]
   }),
-  window: define("window", "Window", "overlays", "Janela principal do sistema Foundry/NEXUS.", { slots: ["root", "header", "title", "controls", "content", "footer"], variants: ["standard", "compact"], customization: ["colors", "typography", "spacing", "dimensions", "borders", "effects", "css"] }),
-  "floating-panel": define("floating-panel", "Floating Panel", "surfaces", "Painel flutuante independente para ferramentas do sistema.", { slots: ["root", "header", "title", "content", "footer", "resize-handle"], variants: ["standard", "compact"], customization: ["colors", "typography", "spacing", "dimensions", "borders", "effects", "css"] })
+  window: define("window", "Janela", "overlays", "Janela de aplicação do Foundry/NEXUS, com cabeçalho, controles e conteúdo.", {
+    slots: ["root", "header", "title", "controls", "content", "footer"],
+    variants: ["standard", "compact"],
+    props: {
+      variant: option(["standard", "compact"], "standard"),
+      width: number(320, 1200, 720),
+      height: number(240, 900, 520),
+      showHeader: bool(true),
+      showControls: bool(true),
+      showFooter: bool(false),
+      resizable: bool(true),
+      borderRadius: number(0, 32, 8)
+    },
+    defaults: { variant: "standard", width: 720, height: 520, showHeader: true, showControls: true, showFooter: false, resizable: true, borderRadius: 8 },
+    customization: ["colors", "typography", "spacing", "dimensions", "borders", "effects", "states", "css"],
+    examples: [
+      { id: "standard", label: "Janela padrão", description: "Cabeçalho, controles e conteúdo de aplicação." },
+      { id: "compact", label: "Janela compacta", description: "Densidade reduzida para ferramentas auxiliares." },
+      { id: "dimensions", label: "Dimensões", description: "Largura e altura configuráveis." }
+    ]
+  }),
+  "floating-panel": define("floating-panel", "Painel flutuante", "surfaces", "Painel independente para ferramentas e controles contextuais.", {
+    slots: ["root", "header", "title", "content", "footer", "resize-handle"],
+    variants: ["standard", "compact"],
+    props: {
+      variant: option(["standard", "compact"], "standard"),
+      placement: option(["left", "right", "top", "bottom", "free"], "right"),
+      width: number(200, 600, 320),
+      height: number(160, 800, 420),
+      elevation: option(["low", "medium", "high"], "medium"),
+      showHeader: bool(true),
+      showCloseButton: bool(true),
+      resizable: bool(false),
+      borderRadius: number(0, 32, 8)
+    },
+    defaults: { variant: "standard", placement: "right", width: 320, height: 420, elevation: "medium", showHeader: true, showCloseButton: true, resizable: false, borderRadius: 8 },
+    customization: ["colors", "typography", "spacing", "dimensions", "borders", "effects", "states", "css"],
+    examples: [
+      { id: "placements", label: "Posicionamento", description: "Painel lateral, superior, inferior ou livre." },
+      { id: "compact", label: "Densidade", description: "Variação compacta para ferramentas frequentes." },
+      { id: "dimensions", label: "Dimensões", description: "Largura, altura e possibilidade de redimensionar." }
+    ]
+  })
 });
 
 export function getSystemUIComponent(id) {
