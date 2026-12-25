@@ -307,6 +307,10 @@ export function installNexusDesignSystem({
     }
     if (isNexusApplication) element?.classList?.add("nexus-design-surface");
     if (isNexusApplication) {
+      // Treat unbound NEXUS application buttons as system UI controls. Sheet
+      // component controls carry their own data-nexus-ui-type/slot contract.
+      element?.querySelectorAll?.('button:not([data-nexus-ui-type]):not([data-nexus-system-ui]):not([data-nexus-ui-slot])')
+        .forEach(button => { button.dataset.nexusSystemUi = "button"; });
       const profile = getEffectiveTheme().profile;
       applyComponentOptions(element, profile);
       applySystemUIOptions(element, profile);
