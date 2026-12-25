@@ -124,7 +124,7 @@ Menu e Tabs agora têm demonstrações específicas:
 
 A prévia de Abas aceita seleção direta por clique. Essa interação altera o rascunho da propriedade `selectedIndex`, atualiza o conteúdo demonstrativo e mantém a navegação por teclado coerente com a aba ativa. Os exemplos comparativos continuam independentes das configurações do rascunho.
 
-Os adaptadores alteram apenas as prévias documentais. Menus e abas reais do Foundry ainda exigem integração específica, com exclusão das fichas e de componentes de ficha.
+As opções de demonstração que alteram conteúdo, seleção ou estrutura permanecem limitadas às prévias. Menus e abas reais de aplicações NEXUS recebem somente opções visuais seguras (dimensões dos itens, ícones/divisórias, orientação, indicador e largura total); a seleção e o comportamento continuam sob controle da aplicação.
 
 A CI desta expansão passou: 189/189 arquivos de teste, validação do pacote, build do ZIP e upload do artefato concluídos com sucesso. A release foi pulada porque a PR permanece em Draft.
 
@@ -283,7 +283,7 @@ A revisão do estado atual confirma:
 - Os dados de personalização do sistema permanecem isolados em `systemComponentOptions` e `systemComponentStyles`; os campos de componentes de ficha não são reutilizados.
 - O adaptador identifica controles reais somente dentro de aplicações NEXUS e exclui fichas, Canvas, componentes de ficha e controles que já possuem outro contrato.
 - A integração real atual cobre botões, campos de texto, textareas, selects, checkboxes, radios e switches, com um subconjunto explícito de opções visuais. Estados demonstrativos como desativado, carregando, erro e seleção continuam limitados às prévias.
-- Superfícies NEXUS de painel, cartão, menu, abas, popover, diálogo, janela, painel flutuante, badge e divider já são identificadas. Entretanto, os adaptadores de propriedades específicos dessas superfícies ainda atuam principalmente nas prévias; a aplicação completa às janelas e superfícies reais continua pendente.
+- Superfícies NEXUS de painel, cartão, menu, abas, popover, diálogo, janela, painel flutuante, badge e divider são identificadas e recebem um subconjunto de propriedades visuais nas instâncias reais: raio, padding e elevação de superfícies; largura/altura de itens e visibilidade de ícones/divisórias em menus; orientação, indicador e largura total de abas; raio/elevação de popovers; elevação de diálogos; raio/elevação de janelas e painéis flutuantes; cor personalizada de badges; orientação/espessura de divisores. Opções que alterariam conteúdo, seleção, estrutura, redimensionamento ou geometria da janela permanecem limitadas às prévias ou são deliberadamente ignoradas para preservar os contratos das aplicações.
 - A estrutura do Estúdio mantém o seletor à esquerda, a demonstração no centro e as opções de tema/categorias à direita, separando a seleção do componente da edição.
 
 ### Validação automatizada do HEAD
