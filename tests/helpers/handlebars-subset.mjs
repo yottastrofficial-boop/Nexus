@@ -22,7 +22,7 @@
  *     "the template emits this markup for this context", never "it looks or works right
  *     in Foundry V14".
  */
-const TOKEN = /\{\{(\{?)\s*([#\/]?)(else if|else|[^}]*?)\s*\}?\}\}/g;
+const TOKEN = /\{\{\{([\s\S]*?)\}\}\}|\{\{([#\/]?)([\s\S]*?)\}\}/g;
 
 function tokenize(source) {
   const tokens = [];
@@ -30,16 +30,22 @@ function tokenize(source) {
   let match;
   TOKEN.lastIndex = 0;
   while ((match = TOKEN.exec(source))) {
-    const body = match[3];
-    if (match[1] === "{" && body.trim() !== "selectedSystemComponentPreview") {
-      throw new Error("handlebars-subset: triple-stash is only allowed for the trusted component preview");
-    }
     if (match.index > last) tokens.push({ type: "text", value: source.slice(last, match.index) });
-    if (match[2] === "#") tokens.push({ type: "open", value: body });
-    else if (match[2] === "/") tokens.push({ type: "close", value: body });
-    else if (body === "else" || body.startsWith("else if")) tokens.push({ type: "else", value: body });
-    else if (/^[>!@&]/.test(body)) throw new Error("handlebars-subset: unsupported construct {{" + body + "}}");
-    else tokens.push({ type: match[1] === "{" ? "rawvar" : "var", value: body });
+    if (match[1] !== undefined) {
+      const body = match[1].trim();
+      if (body !== "selectedSystemComponentPreview") {
+        throw new Error("handlebars-subset: triple-stash is only allowed for the trusted component preview");
+      }
+      tokens.push({ type: "rawvar", value: body });
+    } else {
+      const marker = match[2];
+      const body = match[3].trim();
+      if (marker === "#") tokens.push({ type: "open", value: body });
+      else if (marker === "/") tokens.push({ type: "close", value: body });
+      else if (body === "else" || body.startsWith("else if")) tokens.push({ type: "else", value: body });
+      else if (/^[>!@&]/.test(body)) throw new Error("handlebars-subset: unsupported construct {{" + body + "}}");
+      else tokens.push({ type: "var", value: body });
+    }
     last = TOKEN.lastIndex;
   }
   if (last < source.length) tokens.push({ type: "text", value: source.slice(last) });
@@ -54,7 +60,7 @@ function parse(tokens) {
       const token = tokens[index];
       if (token.type === "close" || token.type === "else") return nodes;
       index += 1;
-      if (token.type === "text" || token.type === "var") { nodes.push(token); continue; }
+      if (token.type === "text" || token.type === "var" || token.type === "rawvar") { nodes.push(token); continue; }
       const [kind, ...rest] = token.value.split(/\s+/);
       if (!["if", "unless", "each"].includes(kind)) throw new Error("handlebars-subset: unsupported block {{#" + kind + "}}");
       const branches = [{ expr: rest.join(" "), body: block() }];
