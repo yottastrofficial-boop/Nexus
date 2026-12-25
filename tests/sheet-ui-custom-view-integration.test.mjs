@@ -36,6 +36,7 @@ assert.match(runtime, /export function renderSheetUIComponentCustomViewPreview/)
 assert.match(listeners, /const history = sheet\._captureHistory\(\)/);
 assert.match(listeners, /await sheet\._writeLayouts\(layouts, active, \{ history \}\)/);
 assert.match(listeners, /target\.ui\.customView =/);
+assert.match(listeners, /syncCustomViewEditor\(customViewEditor, component, customViewDraft\)/);
 assert.match(actorSheet, /this\._sheetUICustomViewDrafts\?\.get\(one\.id\)/);
 assert.match(actorSheet, /customViewDefinition\?\.renderer === "catalog"/);
 assert.match(actorSheet, /renderSheetUIComponentCustomViewPreview/);
