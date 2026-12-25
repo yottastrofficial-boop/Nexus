@@ -4,8 +4,6 @@ import { validateDesignCss, validateSheetUIComponentCss } from "./design-custom-
 import { SHEET_UI_COMPONENTS, SHEET_UI_COMPONENT_RUNTIME_TYPES } from "./sheet-ui-components.js";
 import { SYSTEM_UI_COMPONENTS } from "./system-ui-components.js";
 import { validateSystemUIComponentCss } from "./system-ui-custom-css.js";
-import { SYSTEM_UI_COMPONENTS } from "./system-ui-components.js";
-import { validateSystemUIComponentCss } from "./system-ui-custom-css.js";
 
 export const DESIGN_PROFILE_SCHEMA_VERSION = 6;
 export const DESIGN_PROFILE_FORMAT = "NEXUS-DESIGN/6";
