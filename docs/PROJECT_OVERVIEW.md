@@ -1,6 +1,6 @@
-## Build 1.0.0.265 — reversão do ambiente desktop
+## Build 1.0.0.266 — biblioteca de componentes e Estúdio de Aparência
 
-A build 1.0.0.265 restaura a integração dos painéis do Editor anterior à PR #317 e remove os perfis de desktop Linux e o controlador experimental de janelas introduzidos na 1.0.0.264. A padronização dos menus publicada na 1.0.0.263 permanece como base. A próxima etapa do Editor é uma biblioteca de componentes funcionais com comportamento independente da camada visual, temas por tokens e personalização CSS isolada. A homologação visual e funcional em Foundry VTT 14.360 continua pendente.
+A build 1.0.0.266 integra a biblioteca de componentes funcionais e o redesenho do Estúdio de Aparência em três painéis. O catálogo separa semântica, apresentação e tema, com 64 definições semânticas e 62 componentes atendidos pelo runtime independente; texto e tabela mantêm renderizadores especializados. A personalização abrange perfis, variantes, tamanhos, CSS por categoria, tipo e instância, com validação e escopo restrito. A CI da branch passou com 189/189 arquivos de teste e construiu o pacote. A homologação visual e funcional em Foundry VTT 14.360 continua pendente.
 
 ## Build 1.0.0.264 — ambiente desktop inspirado em Linux
 
