@@ -541,10 +541,10 @@ export function installNexusDesignSystem({
         });
       };
       markSystemControls('button:not([data-nexus-ui-type]):not([data-nexus-system-ui]):not([data-nexus-ui-slot])', "button");
-      markSystemControls('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([data-nexus-ui-type]):not([data-nexus-system-ui])', "text-field");
+      markSystemControls('input:not([type]):not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="text"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="search"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="email"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="number"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="url"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="password"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="date"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="time"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="datetime-local"]:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "text-field");
       markSystemControls('textarea:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "textarea");
       markSystemControls('select:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "select");
-      markSystemControls('input[type="checkbox"][role="switch"]:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "switch");
+      markSystemControls('input[type="checkbox"][role="switch"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),.switch input[type="checkbox"]:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "switch");
       markSystemControls('input[type="checkbox"]:not([role="switch"]):not([data-nexus-ui-type]):not([data-nexus-system-ui])', "checkbox");
       markSystemControls('input[type="radio"]:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "radio");
       const profile = getEffectiveTheme().profile;
