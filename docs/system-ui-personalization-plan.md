@@ -273,3 +273,35 @@ Verificação concluída no commit 0307b4f9dd4bffc43327ccc0571b13745c6f596a:
 - Foundry V14.360: homologação manual ainda pendente.
 
 A revisão confirmou que o Estúdio e seu template não possuem referências ao catálogo antigo de componentes da ficha. Os seletores nexus-design-studio examinados possuem correspondência no template ou no JavaScript. Não foi feita remoção indiscriminada de CSS ou funções sem prova de que estivessem sem uso.
+
+
+## Revisão estratégica e validação do HEAD `44271c0e778faafac751c55aa918eece6d736743`
+
+A revisão do estado atual confirma:
+
+- O catálogo contém **22 componentes em oito famílias**, com prévia específica e schema declarativo para todos.
+- Os dados de personalização do sistema permanecem isolados em `systemComponentOptions` e `systemComponentStyles`; os campos de componentes de ficha não são reutilizados.
+- O adaptador identifica controles reais somente dentro de aplicações NEXUS e exclui fichas, Canvas, componentes de ficha e controles que já possuem outro contrato.
+- A integração real atual cobre botões, campos de texto, textareas, selects, checkboxes, radios e switches, com um subconjunto explícito de opções visuais. Estados demonstrativos como desativado, carregando, erro e seleção continuam limitados às prévias.
+- Superfícies NEXUS de painel, cartão, menu, abas, popover, diálogo, janela, painel flutuante, badge e divider já são identificadas. Entretanto, os adaptadores de propriedades específicos dessas superfícies ainda atuam principalmente nas prévias; a aplicação completa às janelas e superfícies reais continua pendente.
+- A estrutura do Estúdio mantém o seletor à esquerda, a demonstração no centro e as opções de tema/categorias à direita, separando a seleção do componente da edição.
+
+### Validação automatizada do HEAD
+
+- Run `51818535292` — Validate package: aprovado.
+- Run `51818535269` — Package and regression validation: aprovado.
+- Suíte: **190/190 arquivos de teste aprovados**.
+- Sintaxe, validação do pacote, build e upload do ZIP: aprovados.
+- Artefato de validação: `nexus-1.0.0.266.zip`, 727.621 bytes.
+- A etapa de release foi ignorada porque a PR permanece em Draft. Esse artefato de CI não é uma nova publicação.
+- Homologação manual no Foundry V14.360: pendente.
+
+### Próxima sequência recomendada
+
+1. Homologar no Foundry V14.360 os adaptadores existentes, verificando que controles de fichas, Canvas e aplicações de terceiros não sejam alterados.
+2. Implementar adaptadores reais, por tipo de aplicação, para superfícies, navegação e janelas já identificadas, sem ampliar seletores genéricos.
+3. Validar cada adaptador com testes de escopo e comportamento; manter as prévias independentes dos controles reais.
+4. Integrar esta PR primeiro na `main`; somente depois atualizar e revalidar a PR #321, que depende desta branch.
+
+Nenhum manifesto, metadado de sistema, tag ou release foi alterado nesta revisão.
+
