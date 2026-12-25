@@ -280,6 +280,42 @@ export function installNexusDesignSystem({
           node.style.width = options.fullWidth === true ? "100%" : "";
         }
       }
+      if (type === "alert" && node.dataset.nexusSystemUiPreview === "true") {
+        if (options.severity) node.dataset.severity = options.severity;
+        const optionalSlots = [["icon", "showIcon"], ["action", "showAction"], ["close", "showClose"]];
+        for (const [slotName, optionName] of optionalSlots) {
+          const slot = node.querySelector?.('[data-nexus-ui-slot="' + slotName + '"]');
+          if (slot && Object.hasOwn(options, optionName)) slot.hidden = options[optionName] !== true;
+        }
+        node.setAttribute?.("role", options.severity === "error" ? "alert" : "status");
+      }
+      if (type === "badge" && node.dataset.nexusSystemUiPreview === "true") {
+        const content = node.querySelector?.('[data-nexus-ui-slot="content"]');
+        if (content && Object.hasOwn(options, "label")) content.textContent = String(options.label ?? "");
+        if (node.style && options.color === "custom" && /^#[0-9a-f]{6}$/i.test(String(options.customColor ?? ""))) node.style.setProperty?.("--nexus-badge-accent", options.customColor);
+        else node.style?.removeProperty?.("--nexus-badge-accent");
+        if (content) content.hidden = options.variant === "dot";
+      }
+      if (type === "progress" && node.dataset.nexusSystemUiPreview === "true") {
+        const value = Math.max(0, Math.min(100, Number(options.value) || 0));
+        node.dataset.state = options.indeterminate === true ? "indeterminate" : "determinate";
+        if (node.style) {
+          node.style.setProperty?.("--nexus-progress-value", String(value));
+          if (Object.hasOwn(options, "thickness")) node.style.setProperty?.("--nexus-progress-thickness", Number(options.thickness) + "px");
+          if (options.color === "custom" && /^#[0-9a-f]{6}$/i.test(String(options.customColor ?? ""))) node.style.setProperty?.("--nexus-progress-color", options.customColor);
+          else node.style.removeProperty?.("--nexus-progress-color");
+        }
+        const label = node.querySelector?.('[data-nexus-ui-slot="label"]');
+        if (label) {
+          label.textContent = options.indeterminate === true ? "Carregando" : value + "%";
+          if (Object.hasOwn(options, "showLabel")) label.hidden = options.showLabel !== true;
+        }
+      }
+      if (type === "divider" && node.dataset.nexusSystemUiPreview === "true") {
+        if (options.orientation) node.dataset.orientation = options.orientation;
+        node.setAttribute?.("aria-orientation", options.orientation === "vertical" ? "vertical" : "horizontal");
+        if (node.style && Object.hasOwn(options, "thickness")) node.style.setProperty?.("--nexus-divider-thickness", Number(options.thickness) + "px");
+      }
       if (type === "dialog" && node.dataset.nexusSystemUiPreview === "true") {
         if (options.width) node.dataset.width = options.width;
         if (options.elevation) node.dataset.elevation = options.elevation;
