@@ -706,9 +706,16 @@ export function renderSheetUIComponents(sheet, root) {
         event.altKey ? "alt" : "",
         event.metaKey ? "meta" : ""
       ].filter(Boolean);
+      const interactionId = String(button.dataset.nexusInteraction ?? "").trim();
+      const flows = Array.isArray(component.interactions) ? component.interactions : [];
+      if (interactionId && !flows.some(flow => String(flow?.id ?? "") === interactionId && flow?.enabled !== false)) {
+        globalThis.ui?.notifications?.warn?.("O comportamento associado a este botão não existe ou está desativado.");
+        return;
+      }
       void sheet._runComponentAction?.(component.id, interactionEvent, {
         key: String(event.key ?? ""),
-        modifiers
+        modifiers,
+        ...(interactionId ? { interactionId } : {})
       });
     });
   }
