@@ -106,6 +106,8 @@
             {{#each selectedSystemComponentProperties}}
               {{#if (eq type "enum")}}
                 <label class="nexus-design-field"><span>{{label}}</span><select data-design-system-component-option="{{../selectedSystemComponent.id}}:{{key}}">{{#each choices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+              {{else if (eq type "color")}}
+                <label class="nexus-design-field"><span>{{label}}</span><input type="color" value="{{value}}" data-design-system-component-option="{{../selectedSystemComponent.id}}:{{key}}"></label>
               {{else if (eq type "boolean")}}
                 <label class="nexus-design-check"><input type="checkbox" data-design-system-component-option="{{../selectedSystemComponent.id}}:{{key}}" {{#if value}}checked{{/if}}><span>{{label}}</span></label>
               {{else if (eq type "number")}}
