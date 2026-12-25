@@ -1,6 +1,7 @@
 const STANDARD_PANEL_SIZE = Object.freeze({ width: 400, height: 600 });
 const PANEL_GUTTER = 8;
-const VIEWPORT_GUTTER = 16;
+const VIEWPORT_WIDTH_GUTTER = 32;
+const VIEWPORT_HEIGHT_GUTTER = 48;
 const PANEL_OFFSET_STEP = 28;
 
 export const SHEET_EDITOR_PANEL_DEFINITIONS = Object.freeze([
@@ -43,8 +44,8 @@ export function resolveSheetEditorPanelGeometry(key, viewport = {}, offsetIndex 
   const viewportHeight = Number.isFinite(Number(viewport.height)) && Number(viewport.height) > 0
     ? Number(viewport.height)
     : 800;
-  const width = Math.min(STANDARD_PANEL_SIZE.width, Math.max(1, viewportWidth - VIEWPORT_GUTTER));
-  const height = Math.min(STANDARD_PANEL_SIZE.height, Math.max(1, viewportHeight - VIEWPORT_GUTTER * 2));
+  const width = Math.min(STANDARD_PANEL_SIZE.width, Math.max(1, viewportWidth - VIEWPORT_WIDTH_GUTTER));
+  const height = Math.min(STANDARD_PANEL_SIZE.height, Math.max(1, viewportHeight - VIEWPORT_HEIGHT_GUTTER));
   const offset = Math.max(0, Number(offsetIndex) || 0) * PANEL_OFFSET_STEP;
   const maxLeft = Math.max(PANEL_GUTTER, viewportWidth - width - PANEL_GUTTER);
   const maxTop = Math.max(PANEL_GUTTER, viewportHeight - height - PANEL_GUTTER);
