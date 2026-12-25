@@ -2287,3 +2287,55 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-variant="filled"] input,
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-variant="filled"] textarea,
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-variant="filled"] select { border-color: transparent; border-bottom: 1px solid var(--nexus-panel-border); border-radius: var(--nexus-ui-radius, 5px) var(--nexus-ui-radius, 5px) 0 0; }
+
+
+/* System UI component properties on native NEXUS application controls.
+   The runtime marks only controls outside actor sheets, Canvas and sheet widgets. */
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="text-field"][data-variant="filled"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="textarea"][data-variant="filled"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="select"][data-variant="filled"] {
+  background:var(--nexus-ui-surface-raised,var(--nexus-ui-field));
+  border-color:transparent;
+  border-bottom-color:var(--nexus-ui-border);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="text-field"][data-variant="standard"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="textarea"][data-variant="standard"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="select"][data-variant="standard"] {
+  border-color:transparent;
+  border-bottom-color:var(--nexus-ui-border);
+  border-radius:0;
+  background:transparent;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) :is([data-nexus-system-ui="text-field"],[data-nexus-system-ui="select"])[data-size="small"] {
+  min-height:28px;
+  padding-block:4px;
+  font-size:.9em;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) :is([data-nexus-system-ui="textarea"])[data-size="small"] {
+  font-size:.9em;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) :is([data-nexus-system-ui="text-field"],[data-nexus-system-ui="textarea"],[data-nexus-system-ui="select"])[data-color="secondary"]:focus {
+  border-color:var(--nexus-ui-muted);
+  outline-color:color-mix(in srgb,var(--nexus-ui-muted) 35%,transparent);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="checkbox"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="radio"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="switch"] {
+  accent-color:var(--nexus-ui-accent);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) :is([data-nexus-system-ui="checkbox"],[data-nexus-system-ui="radio"])[data-size="small"] {
+  width:13px;
+  height:13px;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) :is([data-nexus-system-ui="checkbox"],[data-nexus-system-ui="radio"])[data-size="large"] {
+  width:19px;
+  height:19px;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="switch"][data-size="small"] {
+  width:30px;
+  height:17px;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="switch"][data-size="large"] {
+  width:42px;
+  height:24px;
+}
