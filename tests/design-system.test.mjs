@@ -5,7 +5,8 @@ import {
   normalizeDesignWorldSettings,
   normalizeDesignUserSettings,
   resolveDesignTheme,
-  installNexusDesignSystem
+  installNexusDesignSystem,
+  resolveSheetUIComponentAppearance
 } from "../scripts/core/design-system.js";
 import { THEME_TOKENS, applyThemeTokens } from "../scripts/core/theme.js";
 import { DESIGN_THEME_CHOICES } from "../scripts/core/design-constants.js";
@@ -35,6 +36,15 @@ test("the rebuilt theme catalog contains only the NEXUS base, seven color themes
       assert.match(theme[key], /^#[0-9a-f]{6}$/i, "every preset must define the complete semantic palette");
     }
   }
+});
+
+test("component appearance resolves instance overrides before profile defaults", () => {
+  const profile = createDefaultDesignProfile();
+  profile.componentOptions.checkbox = { variant: "soft", size: "small" };
+  assert.deepEqual(resolveSheetUIComponentAppearance(profile, "checkbox"), { variant: "soft", size: "small" });
+  assert.deepEqual(resolveSheetUIComponentAppearance(profile, "checkbox", { variant: "outlined", size: "large" }), { variant: "outlined", size: "large" });
+  assert.deepEqual(resolveSheetUIComponentAppearance(profile, "checkbox", { variant: "inherit", size: "invalid" }), { variant: "soft", size: "small" });
+  assert.deepEqual(resolveSheetUIComponentAppearance(profile, "unknown"), { variant: "standard", size: "medium" });
 });
 
 test("legacy theme profiles reset to the NEXUS base during schema migration", () => {
@@ -197,7 +207,7 @@ test("design profile diagnostics calculate text contrast and imports use a versi
   assert.equal(report.checks.length, 4);
   assert.ok(report.checks.every(check => Number.isFinite(check.ratio)));
   const serialized = exportDesignProfile(dark);
-  assert.deepEqual(importDesignProfile(serialized), dark);
+  assert.deepEqual(importDesignProfile(serialized), normalizeDesignProfile(dark));
   assert.throws(() => importDesignProfile('{"format":"OTHER","profile":{}}'), /incompatível/);
   assert.throws(() => importDesignProfile(JSON.stringify({ format: "NEXUS-DESIGN/1", profile: { schemaVersion: 99 } })), /versão mais recente/);
   assert.throws(() => importDesignProfile("x".repeat(64 * 1024 + 1)), /64 KB/);

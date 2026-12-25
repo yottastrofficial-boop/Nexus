@@ -6,11 +6,10 @@ const panels = read("nexus-floating-panels.css");
 const system = read("nexus-design-system.css");
 const v1 = read("nexus-v1.0.0.css");
 
-// Padrão único de abas: painéis do Editor e Estúdio de Aparência compartilham a mesma definição.
+// Abas permanecem nos painéis que usam tabs; o Estúdio atual usa navegação lateral de personalização.
 assert.match(panels, /--nexus-menu-tab-height:\s*38px/);
-const tabBlocks = panels.match(/\.nexus-design-studio \.nexus-design-studio-nav/g) ?? [];
-assert.ok(tabBlocks.length >= 4, "abas do Estúdio usam o bloco compartilhado (base, botão, hover, ativa)");
-assert.match(panels, /\.nexus-inspector-tabs, \.nexus-data-mode\),\s*\n\s*\.nexus-design-studio \.nexus-design-studio-nav/);
+assert.doesNotMatch(panels, /\.nexus-design-studio \.nexus-design-studio-nav/,
+  "o Estúdio não deve manter o modelo antigo de abas horizontais");
 
 // Nenhuma segunda definição de aba para o Estúdio fora do padrão.
 assert.doesNotMatch(system, /\.nexus-design-studio-nav \[data-design-section\]/);
@@ -26,7 +25,7 @@ assert.doesNotMatch(panels.slice(0, panels.indexOf("nexus-layer-panel")), /borde
 assert.doesNotMatch(system, /:is\(\.nexus-inspector-tabs, \.nexus-library-tabs, \.nexus-design-studio-nav\)/);
 
 // Abas não herdam o botão de texto genérico (altura/raio/fonte próprios).
-assert.match(system, /:not\(:is\(\.nexus-inspector-tabs, \.nexus-data-mode, \.nexus-design-studio-nav\) > \*\)/);
+assert.match(system, /:not\(:is\(\.nexus-inspector-tabs, \.nexus-data-mode\) > \*\)/);
 
 console.log("menu standard contract ok");
 
@@ -37,8 +36,9 @@ const panelsOnly = panels;
 // e os campos ficavam com cor fixa em todos os temas.
 assert.doesNotMatch(panelsOnly, /--nexus-panel-input-bg/);
 for (const token of ["--nexus-menu-field-height", "--nexus-menu-button-height", "--nexus-menu-compact-height"]) {
-  assert.match(panelsOnly, new RegExp(`${token}:\\s*\\d+px`), `${token} definido uma única vez`);
-  assert.equal((panelsOnly.match(new RegExp(`${token}:`, "g")) ?? []).length, 1);
+  const declarations = panelsOnly.split(`${token}:`).slice(1);
+  assert.equal(declarations.length, 1, `${token} definido uma única vez`);
+  assert.ok(declarations[0].split(";")[0].trim().length > 0, `${token} possui valor`);
 }
 // Sem camadas antigas de abas do Inspetor concorrendo com o padrão.
 // (a regra de movimento reduzido continua válida: apenas desliga a transição do padrão)

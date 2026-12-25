@@ -1,3 +1,14 @@
+## 1.0.0.266 — biblioteca de componentes funcionais e Estúdio de Aparência em três painéis
+
+- **Estúdio de Aparência:** reorganiza a edição em três áreas persistentes: seleção de componentes, prévia/edição central e categorias de personalização. Remove a navegação por abas horizontais.
+- **Biblioteca de componentes:** separa semântica, apresentação e tema; registra 64 definições semânticas, com 62 tipos atendidos pelo runtime independente. Campos de texto e tabelas preservam seus renderizadores especializados.
+- **Personalização:** adiciona opções de variante e tamanho por tipo e por instância, CSS global por categoria, CSS por tipo e CSS individual escopado, com validação compartilhada.
+- **Herança e compatibilidade:** migra os padrões históricos para herança do perfil, preserva escolhas explícitas e exibe os valores herdados no Inspetor.
+- **Temas:** mantém presets, paleta, tipografia, densidade, raios, acessibilidade, perfis, importação/exportação e contratos NEXUS-DESIGN/5 e NEXUS-THEME/1.
+- **Menus:** corrige métricas de controles compactos em Comportamento e itens de popup em Organização usando tokens compartilhados.
+- **Validação automatizada:** CI aprovada com 189/189 arquivos de teste e pacote Foundry construído. A homologação visual e funcional em instalação real do Foundry VTT 14.360 continua necessária e não é substituída pelos testes automatizados.
+- **Escopo:** não declara homologação visual concluída; Biblioteca, Propriedades, Estrutura de Dados, Comportamento, Organização e menus auxiliares ainda precisam de inspeção no Foundry.
+
 ## 1.0.0.265 — reversão do ambiente desktop e preparação da biblioteca de componentes
 
 - **Reversão:** remove os perfis Plasma, GNOME, Cinnamon, XFCE e Tiling e o gerenciamento experimental de janelas introduzidos na 1.0.0.264.

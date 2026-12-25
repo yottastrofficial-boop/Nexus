@@ -24,6 +24,9 @@ import { activateCanvasViewport } from "./canvas-viewport.js";
 import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
+import { renderSheetUIComponents, refreshSheetUIComponents } from "./actor-sheet-ui-runtime.js";
+import { getSheetUIComponent, normalizeSheetUIComponent, SHEET_UI_COMPONENT_RUNTIME_TYPES } from "../core/sheet-ui-components.js";
+import { applyInheritedSheetUIAppearanceLabels } from "../core/design-system.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, normalizeGroupSelection, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
 import { buildCanvasStructure, removeCanvasComponentsFromLayout, moveCanvasNode, groupCanvasNodes, moveCanvasNodes, reorderCanvasNodes, ungroupCanvasNodes } from "../core/canvas-structure.js";
@@ -1053,6 +1056,23 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     const form = this.element?.querySelector?.(".nexus-sheet") ?? this.element;
     if (!form) return;
+    this._nexusComponentThemeAbort?.abort();
+    this._nexusComponentThemeAbort = new AbortController();
+    const syncComponentState = component => {
+      if (!component) return;
+      const control = component.querySelector("input,textarea,select");
+      if (!control) { component.dataset.state = "idle"; return; }
+      const state = control.disabled ? "disabled" : control.readOnly ? "readonly"
+        : control.type === "checkbox" || control.type === "radio"
+          ? (control.checked ? "checked" : "unchecked")
+          : (String(control.value ?? "").length ? "selected" : "empty");
+      component.dataset.state = state;
+      if (control.dataset?.nexusUiSlot) control.dataset.state = state;
+    };
+    form.querySelectorAll(".nexus-ui-component[data-nexus-ui-type]").forEach(syncComponentState);
+    const updateComponentState = event => syncComponentState(event.target?.closest?.(".nexus-ui-component[data-nexus-ui-type]"));
+    form.addEventListener?.("input", updateComponentState, { signal: this._nexusComponentThemeAbort.signal });
+    form.addEventListener?.("change", updateComponentState, { signal: this._nexusComponentThemeAbort.signal });
     this._syncScopedThemeSurfaces(this._currentLayout ?? DEFAULT_LAYOUT);
     const appWindow = form.closest(".application, .window-app");
     appWindow?.classList.add("nexus-window");
@@ -1063,12 +1083,15 @@ export class NexusActorSheet extends NexusActorSheetBase {
       // The Design System announces profile/policy changes; re-scope this sheet's theme live.
       this._nexusDesignHookId = Hooks.on("nexusDesignApplied", () => {
         if (this.element?.isConnected) this._syncScopedThemeSurfaces();
+        const target = this._nexusInheritedLabelTarget;
+        if (target?.section?.isConnected) applyInheritedSheetUIAppearanceLabels(target.section, game.nexus?.design?.getEffectiveTheme?.()?.profile, target.type);
       });
     }
     if (!this._nexusActorUpdateHookId) {
       this._nexusActorUpdateHookId = Hooks.on("updateActor", (updatedActor, changes) => {
         if (updatedActor?.id !== this.actor?.id || !this.element?.isConnected) return;
         this._refreshBoundComponents(changes);
+        refreshSheetUIComponents(this, this.element?.querySelector?.(".nexus-sheet") ?? this.element);
       });
     }
     this._bindComponentQuickEdit(form);
@@ -1078,6 +1101,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     this._renderRichMedia(form);
     this._refreshBoundComponents();
+    renderSheetUIComponents(this, form);
     this._activateCanvas($(form));
   }
 
@@ -2015,6 +2039,18 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     const templateKeys = ["customLabel","binding","customBinding","dataPath","text","localValue","placeholder","rows","columns","cells","resourceLabel","backgroundColor","borderColor","borderRadius","opacity","sheetVariant","sheetCode","sheetHint","currentPath","maxPath","sheetLabel","sheetIcon","sheetContent1","sheetContent2","sheetColor","sheetTrackColor","sheetOrientation","previewCurrent","previewMax","attributePreset","tokenImage","headingFontSize","headingFontFamily","fontSize","fontFamily","textAlign","fontWeight","fontStyle","textTransform","letterSpacing","lineHeight","labelPosition","showLabel","contentStyle","headingStyle","actionType","rollFormula","actionPath","proficiencyLevel","proficiencyLabels","imageFit","imagePosition","imageOpacity","tokenFrameMode","tokenFrameSource","tokenFrameColor","tokenFrameWidth","tokenShape","tokenOverlay","tokenBackgroundColor","layerIcon","layerImage","universalCard"];
     for (const key of templateKeys) if (Object.hasOwn(options.template ?? {}, key)) component[key] = clone(options.template[key]);
+    if (getSheetUIComponent(type) && !["text-field", "table"].includes(type)) {
+      const templateUI = options.template?.ui && typeof options.template.ui === "object" ? options.template.ui : {};
+      component.ui = normalizeSheetUIComponent(type, {
+        ...templateUI,
+        props: options.template?.uiProps ?? templateUI.props ?? options.template?.props,
+        value: options.template?.uiValue ?? templateUI.value ?? options.template?.value,
+        appearance: options.template?.uiAppearance ?? templateUI.appearance ?? options.template?.appearance
+      });
+      if (Object.hasOwn(templateUI, "expanded")) component.ui.expanded = templateUI.expanded === true;
+      component.text ??= COMPONENTS[type].label;
+      component.dataPath = getSheetUIComponent(type)?.supportsBinding ? String(options.template?.dataPath ?? "").trim() : "";
+    }
     layout.components.push(component);
     layouts[active] = layout;
     if (batchContext) {
@@ -3283,6 +3319,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const nodes = [this.element?.querySelector(".nexus-canvas"), this.element?.querySelector(".nexus-appearance-drawer")].filter(Boolean);
     for (const node of nodes) if (cssKey) node.style.setProperty(cssKey, `${layout[key]}px`);
   }
+  async _writeSheetUIBoundValue(path, value, kind = "string") {
+    return actorPropertyWriteService.write(this.actor, path, value, kind);
+  }
+
   async _updateComponentSetting(input) {
     const ids = [...(this._selectedIds ?? [])]; if (ids.length !== 1) return;
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
@@ -3837,11 +3877,28 @@ export class NexusActorSheet extends NexusActorSheetBase {
         const defaultPath = String(one.dataPath ?? COMPONENTS[one.type]?.path ?? "");
         if (pathInput) pathInput.value = defaultPath;
         if (optionsList) optionsList.hidden = true;
-        for (const [key, value] of [["x", one.x], ["y", one.y], ["width", one.w], ["height", one.h], ["actionType", one.actionType ?? ""], ["actionTargetId", one.actionTargetId ?? ""], ["attributePreset", one.attributePreset ?? "for"], ["rollFormula", one.rollFormula ?? ""], ["actionPath", one.actionPath ?? ""], ["proficiencyLabel0", one.proficiencyLabels?.[0] ?? "Nível 0"], ["proficiencyLabel1", one.proficiencyLabels?.[1] ?? "Nível 1"], ["proficiencyLabel2", one.proficiencyLabels?.[2] ?? "Nível 2"], ["proficiencyLabel3", one.proficiencyLabels?.[3] ?? "Nível 3"], ["imageFit", one.imageFit ?? "contain"], ["imagePosition", one.imagePosition ?? "center"], ["imageOpacity", one.imageOpacity ?? 100], ["currentPath", one.currentPath ?? (String(one.sheetCode).toUpperCase()==="REC"?"":"resources.pv.value")], ["maxPath", one.maxPath ?? (String(one.sheetCode).toUpperCase()==="REC"?"":"resources.pv.max")], ["dataPath", one.dataPath ?? COMPONENTS[one.type]?.path ?? ""], ["text", one.text ?? ""], ["customLabel", one.customLabel ?? one.text ?? ""], ["showLabel", one.showLabel !== false], ["labelPosition", one.labelPosition ?? "top-left"], ["fontSize", one.fontSize ?? this._currentLayout?.fontSize ?? 13], ["fontFamily", one.fontFamily ?? this._currentLayout?.fontFamily ?? "Inter"], ["headingFontSize", one.headingFontSize ?? ""], ["headingFontFamily", one.headingFontFamily ?? ""], ["rows", one.rows ?? 3], ["columns", one.columns ?? 3], ["placeholder", one.placeholder ?? ""], ["binding", one.binding ?? ""], ["customBinding", one.customBinding ?? ""], ["resourceLabel", one.resourceLabel ?? "Recurso"], ["format", one.format ?? "bar"], ["backgroundColor", one.backgroundColor ?? "#273443"], ["borderColor", one.borderColor ?? "#52647b"], ["borderRadius", one.borderRadius ?? "7"], ["opacity", one.opacity ?? "100"], ["sheetContent1",one.sheetContent1??"PV"], ["sheetContent2",one.sheetContent2??"❤️"], ["sheetColor",one.sheetColor??({PV:"#d94b4b",PM:"#3979d8",PE:"#39a86b"})[String(one.sheetCode??one.sheetContent1??"PV").toUpperCase()]??"#d94b4b"], ["sheetTrackColor",one.sheetTrackColor??"#080d14"], ["sheetOrientation",one.sheetOrientation??"horizontal"], ["previewCurrent",one.previewCurrent??32], ["previewMax",one.previewMax??40], ["tokenImage",one.tokenImage??""], ["tokenFrameMode",one.tokenFrameMode??"solid"], ["tokenFrameSource",one.tokenFrameSource??""], ["tokenFrameColor",one.tokenFrameColor??"#78b7e8"], ["tokenFrameWidth",one.tokenFrameWidth??3], ["tokenShape",one.tokenShape??"circle"], ["tokenOverlay",one.tokenOverlay??""], ["tokenBackgroundColor",one.tokenBackgroundColor??"#202e3e"], ["layerIcon",one.layerIcon??""], ["layerImage",one.layerImage??""]]) {
+        const sheetUiDefinitionForAppearance = getSheetUIComponent(one.type);
+        const sheetUiAppearance = sheetUiDefinitionForAppearance ? normalizeSheetUIComponent(one.type, one.ui).appearance : {};
+        const sheetUiOptionsText = (Array.isArray(one.ui?.props?.options) ? one.ui.props.options : [])
+          .map(option => option.label === option.value ? option.label : `${option.label} = ${option.value}`).join("\n");
+        for (const [key, value] of [["x", one.x], ["y", one.y], ["width", one.w], ["height", one.h], ["actionType", one.actionType ?? ""], ["actionTargetId", one.actionTargetId ?? ""], ["attributePreset", one.attributePreset ?? "for"], ["rollFormula", one.rollFormula ?? ""], ["actionPath", one.actionPath ?? ""], ["proficiencyLabel0", one.proficiencyLabels?.[0] ?? "Nível 0"], ["proficiencyLabel1", one.proficiencyLabels?.[1] ?? "Nível 1"], ["proficiencyLabel2", one.proficiencyLabels?.[2] ?? "Nível 2"], ["proficiencyLabel3", one.proficiencyLabels?.[3] ?? "Nível 3"], ["imageFit", one.imageFit ?? "contain"], ["imagePosition", one.imagePosition ?? "center"], ["imageOpacity", one.imageOpacity ?? 100], ["currentPath", one.currentPath ?? (String(one.sheetCode).toUpperCase()==="REC"?"":"resources.pv.value")], ["maxPath", one.maxPath ?? (String(one.sheetCode).toUpperCase()==="REC"?"":"resources.pv.max")], ["dataPath", one.dataPath ?? COMPONENTS[one.type]?.path ?? ""], ["text", one.text ?? ""], ["customLabel", one.customLabel ?? one.text ?? ""], ["showLabel", one.showLabel !== false], ["labelPosition", one.labelPosition ?? "top-left"], ["fontSize", one.fontSize ?? this._currentLayout?.fontSize ?? 13], ["fontFamily", one.fontFamily ?? this._currentLayout?.fontFamily ?? "Inter"], ["headingFontSize", one.headingFontSize ?? ""], ["headingFontFamily", one.headingFontFamily ?? ""], ["rows", one.rows ?? 3], ["columns", one.columns ?? 3], ["placeholder", one.placeholder ?? ""], ["uiVariant", sheetUiAppearance.variant ?? "inherit"], ["uiSize", sheetUiAppearance.size ?? "inherit"], ["uiCustomCss", sheetUiAppearance.customCss ?? ""], ["uiPlaceholder", one.ui?.props?.placeholder ?? ""], ["uiDescription", one.ui?.props?.description ?? ""], ["uiOptions", sheetUiOptionsText], ["uiHelper", one.ui?.props?.helperText ?? ""], ["uiText", one.ui?.props?.text ?? ""], ["uiMin", one.ui?.props?.min ?? 0], ["uiMax", one.ui?.props?.max ?? 100], ["uiStep", one.ui?.props?.step ?? 1], ["uiRows", one.ui?.props?.rows ?? 4], ["uiSource", one.ui?.props?.src ?? ""], ["uiAlt", one.ui?.props?.alt ?? ""], ["uiHelper", one.ui?.props?.helperText ?? ""], ["uiText", one.ui?.props?.text ?? ""], ["uiMin", one.ui?.props?.min ?? 0], ["uiMax", one.ui?.props?.max ?? 100], ["uiStep", one.ui?.props?.step ?? 1], ["uiRows", one.ui?.props?.rows ?? 4], ["uiSource", one.ui?.props?.src ?? ""], ["uiAlt", one.ui?.props?.alt ?? ""], ["binding", one.binding ?? ""], ["customBinding", one.customBinding ?? ""], ["resourceLabel", one.resourceLabel ?? "Recurso"], ["format", one.format ?? "bar"], ["backgroundColor", one.backgroundColor ?? "#273443"], ["borderColor", one.borderColor ?? "#52647b"], ["borderRadius", one.borderRadius ?? "7"], ["opacity", one.opacity ?? "100"], ["sheetContent1",one.sheetContent1??"PV"], ["sheetContent2",one.sheetContent2??"❤️"], ["sheetColor",one.sheetColor??({PV:"#d94b4b",PM:"#3979d8",PE:"#39a86b"})[String(one.sheetCode??one.sheetContent1??"PV").toUpperCase()]??"#d94b4b"], ["sheetTrackColor",one.sheetTrackColor??"#080d14"], ["sheetOrientation",one.sheetOrientation??"horizontal"], ["previewCurrent",one.previewCurrent??32], ["previewMax",one.previewMax??40], ["tokenImage",one.tokenImage??""], ["tokenFrameMode",one.tokenFrameMode??"solid"], ["tokenFrameSource",one.tokenFrameSource??""], ["tokenFrameColor",one.tokenFrameColor??"#78b7e8"], ["tokenFrameWidth",one.tokenFrameWidth??3], ["tokenShape",one.tokenShape??"circle"], ["tokenOverlay",one.tokenOverlay??""], ["tokenBackgroundColor",one.tokenBackgroundColor??"#202e3e"], ["layerIcon",one.layerIcon??""], ["layerImage",one.layerImage??""]]) {
           inspector.querySelectorAll(`[data-component-setting="${key}"]`).forEach(input => { input.value = value; });
         }
         const showLabelInput = inspector.querySelector('[data-component-setting="showLabel"]');
         if (showLabelInput) showLabelInput.checked = one.showLabel !== false;
+        const instanceCssError=inspector.querySelector("[data-sheet-ui-instance-css-error]"); if(instanceCssError){instanceCssError.textContent="Válido apenas para esta instância. Use :scope e os slots do componente.";instanceCssError.classList.remove("is-invalid");}
+        const sheetUiDisabledInput = inspector.querySelector('[data-component-setting="uiDisabled"]');
+        if (sheetUiDisabledInput) sheetUiDisabledInput.checked = one.ui?.props?.disabled === true;
+        for (const [key, prop] of [["uiRequired", "required"], ["uiReadOnly", "readOnly"]]) {
+          const input = inspector.querySelector('[data-component-setting="' + key + '"]');
+          if (input) input.checked = one.ui?.props?.[prop] === true;
+        }
+        const selectableInput = inspector.querySelector('[data-component-setting="uiSelectable"]');
+        if (selectableInput) selectableInput.checked = one.ui?.props?.selectable === true;
+        for (const [key, prop] of [["uiRequired", "required"], ["uiReadOnly", "readOnly"]]) {
+          const input = inspector.querySelector('[data-component-setting="' + key + '"]');
+          if (input) input.checked = one.ui?.props?.[prop] === true;
+        }
         effectivePath = resolveNexusBinding(this.actor, one.dataPath ?? COMPONENTS[one.type]?.path ?? "");
         const propertyValueRow = inspector.querySelector("[data-property-value-row]");
         let propertyValueInput = inspector.querySelector("[data-property-value]");
@@ -3971,11 +4028,31 @@ if (!hasPath) propertyValueInput.value = "";
       const showLabelRow = inspector.querySelector("[data-component-show-label]"); if (showLabelRow) showLabelRow.hidden = !one || ["token", "sheet-resource", "asset-text", "asset-notes", "asset-image", "asset-link"].includes(one.type);
       if (identitySection) identitySection.hidden = !isNameComponent;
       const actorNameInput = inspector.querySelector('[data-component-setting="actorName"]'); if (actorNameInput) actorNameInput.value = this.actor.name ?? "";
-      const dataRow=inspector.querySelector("[data-component-data-row]"); if(dataRow)dataRow.hidden=!one;
+      const dataRow=inspector.querySelector("[data-component-data-row]"); const uiDefinition=one ? getSheetUIComponent(one.type) : null; if(dataRow)dataRow.hidden=!one || (!!uiDefinition && !uiDefinition.supportsBinding && !["text-field","table"].includes(one.type));
+      const uiAppearanceSection=inspector.querySelector("[data-sheet-ui-appearance-row]"); if(uiAppearanceSection)uiAppearanceSection.hidden=!uiDefinition || uiDefinition.renderer!=="catalog";
+      if(uiAppearanceSection && one && uiDefinition?.renderer==="catalog"){
+        this._nexusInheritedLabelTarget={section:uiAppearanceSection,type:one.type};
+        applyInheritedSheetUIAppearanceLabels(uiAppearanceSection,game.nexus?.design?.getEffectiveTheme?.()?.profile,one.type);
+      }else this._nexusInheritedLabelTarget=null;
       const dataBindingLabel=dataRow?.querySelector("[data-component-path-input]")?.closest("label"); if(dataBindingLabel){const labelText=dataBindingLabel.firstChild; if(labelText?.nodeType===Node.TEXT_NODE) labelText.textContent="Propriedade relacionada";}
       const textRow=inspector.querySelector("[data-component-text-row]"); if(textRow)textRow.hidden=!one;
       const tableSettings=inspector.querySelector("[data-component-table-settings]"); if(tableSettings)tableSettings.hidden=one?.type!=="asset-table";
       const placeholderRow=inspector.querySelector("[data-component-placeholder-row]"); if(placeholderRow)placeholderRow.hidden=!(["asset-field","asset-notes"].includes(one?.type));
+      const uiTypes = new Set(SHEET_UI_COMPONENT_RUNTIME_TYPES);
+      const uiType = uiTypes.has(one?.type);
+      const showUiRow = (selector, visible) => { const row = inspector.querySelector(selector); if (row) row.hidden = !uiType || !visible; };
+      showUiRow("[data-sheet-ui-options-row]", ["combobox","select","multi-select","radio","checkbox-group","switch-group","button-group","segmented-control","list","tree-view","breadcrumb","stepper","tabs","timeline","toolbar","menu-bar","carousel","key-value","command-menu"].includes(one?.type));
+      showUiRow("[data-sheet-ui-placeholder-row]", ["textarea","number-field","date-picker","time-picker","date-range-picker","select","combobox","multi-select","file-picker","search-field","password-field","email-field","url-field"].includes(one?.type));
+      showUiRow("[data-sheet-ui-description-row]", ["accordion","collapsible","card","alert","dialog","drawer","popover","tooltip","empty-state","callout","statistic","metric","timeline","command-menu","tree-view"].includes(one?.type));
+      showUiRow("[data-sheet-ui-disabled-row]", ["button","icon-button","button-group","toolbar","menu-bar","toggle","checkbox","checkbox-group","radio","switch","switch-group","select","combobox","multi-select","textarea","number-field","slider","date-picker","time-picker","date-range-picker","color-picker","file-picker","rating","search-field","password-field","email-field","url-field","segmented-control"].includes(one?.type));
+      showUiRow("[data-sheet-ui-helper-row]", ["textarea","number-field","slider","date-picker","time-picker","date-range-picker","color-picker","file-picker","rating","select","combobox","multi-select","checkbox-group","switch-group","radio","search-field","password-field","email-field","url-field"].includes(one?.type));
+      showUiRow("[data-sheet-ui-text-row]", ["typography","alert","card","badge","chip","divider","statistic","metric","empty-state","callout","code-block"].includes(one?.type));
+      showUiRow("[data-sheet-ui-range-row]", ["number-field","slider","rating","progress"].includes(one?.type));
+      showUiRow("[data-sheet-ui-rows-row]", one?.type === "textarea");
+      showUiRow("[data-sheet-ui-media-row]", ["avatar","image"].includes(one?.type));
+      showUiRow("[data-sheet-ui-required-row]", ["textarea","number-field","date-picker","time-picker","date-range-picker","select","combobox","radio","checkbox-group","search-field","password-field","email-field","url-field"].includes(one?.type));
+      showUiRow("[data-sheet-ui-readonly-row]", ["textarea","number-field","date-picker","time-picker","color-picker","search-field","password-field","email-field","url-field","file-picker"].includes(one?.type));
+      showUiRow("[data-sheet-ui-selectable-row]", ["list","tree-view"].includes(one?.type));
       const contentSection=inspector.querySelector("[data-inspector-content]");
       if(contentSection)contentSection.hidden=!Array.from(contentSection.children).some(child=>child.tagName!=="H4"&&!child.hidden);
     }
@@ -4326,6 +4403,7 @@ if (!hasPath) propertyValueInput.value = "";
     this._nexusRefreshGeneration = (this._nexusRefreshGeneration ?? 0) + 1;
     this._nexusRefreshScheduled = false;
     this._nexusCanvasEditorGeneration = (this._nexusCanvasEditorGeneration ?? 0) + 1;
+    this._nexusComponentThemeAbort?.abort(); this._nexusComponentThemeAbort = null;
     this._groupGeometryCleanup?.(); this._groupGeometryCleanup = null;
     this._nexusKeyCleanup?.(); this._nexusKeyCleanup = null;
     this._nexusPlayCleanup?.(); this._nexusPlayCleanup = null;

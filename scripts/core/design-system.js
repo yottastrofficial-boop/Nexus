@@ -1,6 +1,6 @@
 import { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "./design-constants.js";
 import { normalizeDesignProfile, createDefaultDesignProfile, profileToThemeLayout } from "./design-profile.js";
-import { buildDesignCustomCss } from "./design-custom-css.js";
+import { buildDesignCustomCss, buildSheetUIComponentCss } from "./design-custom-css.js";
 export { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "./design-constants.js";
 
 const SYSTEM_ID = "nexus";
@@ -20,6 +20,43 @@ const CORE_TAB_NAMES = new Set([
   "playlists", "rolltables", "scenes", "combat", "chat", "settings"
 ]);
 const CORE_CONFIGURATION_NAMES = new Set(["SettingsConfig", "UIConfig"]);
+
+const COMPONENT_VARIANTS = new Set(["standard", "outlined", "filled", "soft", "ghost"]);
+const COMPONENT_SIZES = new Set(["small", "medium", "large"]);
+
+/**
+ * Resolves the appearance cascade for one component instance:
+ * instance override > profile default for its type > system fallback.
+ */
+export function resolveSheetUIComponentAppearance(profile, type, instance = {}) {
+  const defaults = profile?.componentOptions?.[type] ?? {};
+  const variant = COMPONENT_VARIANTS.has(instance.variant)
+    ? instance.variant
+    : COMPONENT_VARIANTS.has(defaults.variant) ? defaults.variant : "standard";
+  const size = COMPONENT_SIZES.has(instance.size)
+    ? instance.size
+    : COMPONENT_SIZES.has(defaults.size) ? defaults.size : "medium";
+  return { variant, size };
+}
+
+export const SHEET_UI_VARIANT_LABELS = Object.freeze({ standard: "Padrão", outlined: "Contornado", filled: "Preenchido", soft: "Suave", ghost: "Discreto" });
+export const SHEET_UI_SIZE_LABELS = Object.freeze({ small: "Pequeno", medium: "Médio", large: "Grande" });
+
+/** Rótulos do valor que uma instância herda do perfil quando não tem sobrescrita local. */
+export function describeInheritedSheetUIAppearance(profile, type) {
+  const { variant, size } = resolveSheetUIComponentAppearance(profile, type, {});
+  return { variant: SHEET_UI_VARIANT_LABELS[variant], size: SHEET_UI_SIZE_LABELS[size] };
+}
+
+/** Escreve nas opções "Herdar" do Inspetor o valor efetivo atual do perfil para o tipo. */
+export function applyInheritedSheetUIAppearanceLabels(section, profile, type) {
+  if (typeof section?.querySelector !== "function") return;
+  const inherited = describeInheritedSheetUIAppearance(profile, type);
+  for (const [setting, label] of [["uiVariant", inherited.variant], ["uiSize", inherited.size]]) {
+    const option = section.querySelector(`[data-component-setting="${setting}"] option[value="inherit"]`);
+    if (option) option.textContent = `Herdar do perfil (${label})`;
+  }
+}
 
 const knownTheme = (value, themeIds) => {
   const id = String(value ?? "");
@@ -124,6 +161,24 @@ export function installNexusDesignSystem({
     return { ...resolved, theme: profile.preset, profile };
   };
 
+  const applyComponentOptions = (scope, profile) => {
+    if (!scope?.querySelectorAll) return;
+    const nodes = [...(scope.matches?.(".nexus-ui-component[data-nexus-ui-type]") ? [scope] : []),
+      ...scope.querySelectorAll(".nexus-ui-component[data-nexus-ui-type]")];
+    for (const node of nodes) {
+      const appearance = resolveSheetUIComponentAppearance(profile, node.dataset?.nexusUiType, {
+        variant: node.dataset?.nexusInstanceVariant,
+        size: node.dataset?.nexusInstanceSize
+      });
+      node.dataset.variant = appearance.variant;
+      node.dataset.size = appearance.size;
+      node.querySelectorAll?.("[data-nexus-ui-slot]").forEach(slot => {
+        slot.dataset.variant = appearance.variant;
+        slot.dataset.size = appearance.size;
+      });
+    }
+  };
+
   const apply = () => {
     const root = documentRef?.documentElement;
     const resolved = getEffectiveTheme();
@@ -142,7 +197,8 @@ export function installNexusDesignSystem({
         });
       }
     });
-    const customCss = buildDesignCustomCss(resolved.profile.customCss);
+    const customCss = [buildDesignCustomCss(resolved.profile.customCss), buildSheetUIComponentCss(resolved.profile.componentStyles)].filter(Boolean).join("\n");
+    applyComponentOptions(documentRef, resolved.profile);
     let style = documentRef?.getElementById?.("nexus-design-custom-css");
     if (customCss) { if (!style) { style = documentRef?.createElement?.("style"); if (style) { style.id = "nexus-design-custom-css"; (documentRef?.head ?? root).append?.(style); } } if (style) style.textContent = customCss; } else style?.remove?.();
     root.classList?.add("nexus-design-system");
@@ -216,6 +272,7 @@ export function installNexusDesignSystem({
       element?.classList?.add("nexus-themed-directory");
     }
     if (isNexusApplication) element?.classList?.add("nexus-design-surface");
+    if (isNexusApplication) applyComponentOptions(element, getEffectiveTheme().profile);
   };
 
   const register = () => {

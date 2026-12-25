@@ -1,9 +1,11 @@
 import { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES } from "./design-constants.js";
 import { THEME_TOKENS } from "./theme.js";
-import { validateDesignCss } from "./design-custom-css.js";
+import { validateDesignCss, validateSheetUIComponentCss } from "./design-custom-css.js";
+import { SHEET_UI_COMPONENTS, SHEET_UI_COMPONENT_RUNTIME_TYPES } from "./sheet-ui-components.js";
 
-export const DESIGN_PROFILE_SCHEMA_VERSION = 4;
-export const DESIGN_PROFILE_FORMAT = "NEXUS-DESIGN/4";
+export const DESIGN_PROFILE_SCHEMA_VERSION = 5;
+export const DESIGN_PROFILE_FORMAT = "NEXUS-DESIGN/5";
+export const DESIGN_THEME_PACKAGE_FORMAT = "NEXUS-THEME/1";
 export const DESIGN_COMPONENT_CATEGORIES = Object.freeze({
   buttons: { label: "Botões e controles", description: "Ações, comandos e controles interativos." },
   panels: { label: "Painéis", description: "Painéis laterais, janelas e áreas de ferramentas." },
@@ -78,6 +80,8 @@ export function createDefaultDesignProfile(themeId = DEFAULT_DESIGN_THEME) {
     palette: Object.fromEntries(DESIGN_PROFILE_PALETTE_KEYS.map(key => [key, theme[key]])),
     components: createDefaultComponentStyles(theme),
     customCss: Object.fromEntries(Object.keys(DESIGN_COMPONENT_CATEGORIES).map(key => [key, ""])),
+    componentStyles: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => [type, ""])),
+    componentOptions: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => [type, { variant: "standard", size: "medium" }])),
     typography: {
       family: theme.fontFamily ?? "Inter",
       baseSize: 13,
@@ -98,11 +102,35 @@ export function createDefaultDesignProfile(themeId = DEFAULT_DESIGN_THEME) {
   };
 }
 
+/**
+ * Applies a preset to the whole appearance profile.
+ * Component-specific variants and CSS are explicit exceptions and can be preserved.
+ */
+export function applyDesignPreset(raw, themeId, { preserveComponentOverrides = true } = {}) {
+  const current = normalizeDesignProfile(raw);
+  const next = createDefaultDesignProfile(themeId);
+  next.id = current.id;
+  next.name = current.name;
+  if (preserveComponentOverrides) {
+    next.componentOptions = current.componentOptions;
+    next.componentStyles = current.componentStyles;
+  }
+  return normalizeDesignProfile(next);
+}
+
+/** Restores only the global palette to the selected preset, preserving all other profile edits. */
+export function restoreDesignPalette(raw) {
+  const current = normalizeDesignProfile(raw);
+  const defaults = createDefaultDesignProfile(current.preset);
+  return normalizeDesignProfile({ ...current, palette: defaults.palette });
+}
+
 export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_THEME } = {}) {
   const source = isRecord(raw) ? raw : {};
   const preset = Object.hasOwn(DESIGN_THEME_CHOICES, source.preset) ? source.preset : fallbackPreset;
   const defaults = createDefaultDesignProfile(preset);
-  const legacyProfile = Number(source.schemaVersion ?? DESIGN_PROFILE_SCHEMA_VERSION) < DESIGN_PROFILE_SCHEMA_VERSION;
+  const sourceVersion = Number(source.schemaVersion ?? DESIGN_PROFILE_SCHEMA_VERSION);
+  const legacyProfile = sourceVersion < 4;
   const paletteSource = !legacyProfile && isRecord(source.palette) ? source.palette : {};
   const typographySource = !legacyProfile && isRecord(source.typography) ? source.typography : {};
   const layoutSource = !legacyProfile && isRecord(source.layout) ? source.layout : {};
@@ -139,6 +167,19 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
     palette,
     components,
     customCss,
+    componentStyles: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => {
+      const rawCss = sourceVersion >= 5 && isRecord(source.componentStyles) ? source.componentStyles[type] : "";
+      const checked = validateSheetUIComponentCss(type, typeof rawCss === "string" ? rawCss : "");
+      return [type, checked.valid ? checked.css : ""];
+    })),
+    componentOptions: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => {
+      const rawOptions = sourceVersion >= 5 && isRecord(source.componentOptions) && isRecord(source.componentOptions[type])
+        ? source.componentOptions[type] : {};
+      return [type, {
+        variant: ["standard", "outlined", "filled", "soft", "ghost"].includes(rawOptions.variant) ? rawOptions.variant : "standard",
+        size: ["small", "medium", "large"].includes(rawOptions.size) ? rawOptions.size : "medium"
+      }];
+    })),
     typography: {
       family,
       baseSize: clamp(typographySource.baseSize, 11, 18, defaults.typography.baseSize),
@@ -200,13 +241,94 @@ export function exportDesignProfile(raw) {
   return JSON.stringify({ format: DESIGN_PROFILE_FORMAT, profile }, null, 2);
 }
 
+export function exportDesignTheme(raw) {
+  const profile = normalizeDesignProfile(raw);
+  return JSON.stringify({
+    format: DESIGN_THEME_PACKAGE_FORMAT,
+    engine: "NEXUS-UI",
+    engineVersion: 1,
+    name: profile.name,
+    profile
+  }, null, 2);
+}
+
+export function importDesignTheme(payload) {
+  const source = typeof payload === "string" ? payload : JSON.stringify(payload);
+  if (source.length > 640 * 1024) throw new RangeError("O tema externo excede o limite de 640 KB.");
+  let parsed;
+  try { parsed = JSON.parse(source); }
+  catch { throw new TypeError("O pacote externo não contém JSON válido."); }
+  if (!isRecord(parsed) || parsed.format !== DESIGN_THEME_PACKAGE_FORMAT || !isRecord(parsed.profile)) {
+    throw new TypeError("Pacote de tema externo NEXUS inválido. Esperado NEXUS-THEME/1.");
+  }
+  const engineVersion = Number(parsed.engineVersion ?? 1);
+  if (!Number.isInteger(engineVersion) || engineVersion < 1) throw new TypeError("Versão do motor visual NEXUS inválida.");
+  if (engineVersion > 1) throw new RangeError("O tema exige uma versão mais recente do motor visual NEXUS.");
+  const profile = normalizeDesignProfile({ ...parsed.profile, name: parsed.name ?? parsed.profile.name });
+  const cssErrors = [];
+  for (const [type, css] of Object.entries(parsed.profile.componentStyles ?? {})) {
+    if (!Object.hasOwn(SHEET_UI_COMPONENTS, type)) {
+      cssErrors.push("Componente desconhecido no tema: " + type);
+      continue;
+    }
+    if (SHEET_UI_COMPONENTS[type].renderer !== "catalog") continue;
+    const result = validateSheetUIComponentCss(type, css);
+    if (!result.valid) cssErrors.push(type + ": " + result.error);
+  }
+  if (cssErrors.length) throw new TypeError("O tema contém estilos recusados: " + cssErrors.join("; "));
+  return profile;
+}
+
+export function exportDesignThemeCss(raw) {
+  const profile = normalizeDesignProfile(raw);
+  return Object.entries(profile.componentStyles)
+    .filter(([, css]) => css.trim())
+    .map(([type, css]) => "@component " + type + " {\n" + css + "\n}")
+    .join("\n\n") + "\n";
+}
+
+export function importDesignThemeCss(source, baseRaw = null) {
+  const input = String(source ?? "");
+  if (input.length > 640 * 1024) throw new RangeError("O CSS externo excede o limite de 640 KB.");
+  const clean = input.replace(/\/\*[\s\S]*?\*\//g, "").trim();
+  if (!clean) throw new TypeError("O arquivo CSS não contém blocos @component.");
+  const profile = normalizeDesignProfile(baseRaw ?? createDefaultDesignProfile());
+  const styles = { ...profile.componentStyles };
+  const seen = new Set();
+  let position = 0;
+  while (position < clean.length) {
+    while (/\s/.test(clean[position] ?? "")) position++;
+    if (position >= clean.length) break;
+    const header = /^@component\s+([a-z0-9-]+)\s*\{/i.exec(clean.slice(position));
+    if (!header) throw new TypeError("Use somente blocos @component nome { ... } no CSS externo.");
+    const type = header[1].toLowerCase();
+    if (!Object.hasOwn(SHEET_UI_COMPONENTS, type)) throw new TypeError("Componente desconhecido no CSS externo: " + type);
+    if (seen.has(type)) throw new TypeError("Bloco duplicado para o componente: " + type);
+    seen.add(type);
+    const bodyStart = position + header[0].length;
+    let depth = 1, cursor = bodyStart;
+    while (cursor < clean.length && depth > 0) {
+      if (clean[cursor] === "{") depth++;
+      else if (clean[cursor] === "}") depth--;
+      cursor++;
+    }
+    if (depth !== 0) throw new TypeError("Bloco @component incompleto: " + type);
+    const body = clean.slice(bodyStart, cursor - 1).trim();
+    const result = validateSheetUIComponentCss(type, body);
+    if (!result.valid) throw new TypeError("CSS recusado para " + type + ": " + result.error);
+    styles[type] = result.css;
+    position = cursor;
+  }
+  return normalizeDesignProfile({ ...profile, schemaVersion: DESIGN_PROFILE_SCHEMA_VERSION, componentStyles: styles });
+}
+
 export function importDesignProfile(payload) {
   const source = typeof payload === "string" ? payload : JSON.stringify(payload);
   if (source.length > 64 * 1024) throw new RangeError("O perfil excede o limite de 64 KB.");
   let parsed;
   try { parsed = JSON.parse(source); }
   catch { throw new TypeError("O arquivo não contém JSON válido."); }
-  if (!isRecord(parsed) || !["NEXUS-DESIGN/1", "NEXUS-DESIGN/2", "NEXUS-DESIGN/3", DESIGN_PROFILE_FORMAT].includes(parsed.format) || !isRecord(parsed.profile)) {
+  if (!isRecord(parsed) || !["NEXUS-DESIGN/1", "NEXUS-DESIGN/2", "NEXUS-DESIGN/3", "NEXUS-DESIGN/4", DESIGN_PROFILE_FORMAT].includes(parsed.format) || !isRecord(parsed.profile)) {
     throw new TypeError("Formato de perfil NEXUS inválido ou incompatível.");
   }
   if (Number(parsed.profile.schemaVersion ?? 1) > DESIGN_PROFILE_SCHEMA_VERSION) {

@@ -1,10 +1,12 @@
-## Versão 1.0.0.265 — reversão do ambiente desktop e biblioteca de componentes
+## Versão 1.0.0.266 — biblioteca de componentes e Estúdio de Aparência
 
-- Remove os perfis de desktop Linux e o gerenciamento experimental de janelas da 1.0.0.264.
-- Restaura a integração anterior dos painéis ApplicationV2 do Editor.
-- Preserva a base de padronização dos menus publicada na 1.0.0.263.
-- **Próxima etapa:** construir componentes funcionais com estado, acessibilidade e eventos independentes de templates e estilos; adicionar temas, variantes e CSS personalizado escopado.
-- **Validação:** testes automatizados e pacote devem passar; homologação visual e funcional no Foundry VTT 14.360 permanece pendente.
+- Reorganiza o Estúdio de Aparência em três painéis: componentes, prévia/edição e categorias de personalização, sem abas horizontais.
+- Introduz uma biblioteca de componentes funcionais com semântica, apresentação e tema desacoplados; 64 definições semânticas e 62 tipos no runtime independente.
+- Adiciona personalização por tipo e por instância, variantes, tamanhos, CSS por categoria e CSS escopado com validação compartilhada.
+- Preserva renderizadores especializados de texto e tabela, compatibilidade dos perfis antigos, presets, Biblioteca de Aparências e contratos NEXUS-DESIGN/5 e NEXUS-THEME/1.
+- Refina tokens de altura e raio nos menus de Comportamento e Organização.
+- **Validação automatizada:** CI de branch aprovada com 189/189 arquivos de teste e construção do pacote.
+- **Pendente:** homologação visual e funcional em instalação real do Foundry VTT 14.360. Biblioteca, Propriedades, Estrutura de Dados, Comportamento, Organização, menus de contexto e janelas auxiliares ainda precisam de inspeção.
 
 ## Versão 1.0.0.264 — ambiente desktop inspirado em Linux
 

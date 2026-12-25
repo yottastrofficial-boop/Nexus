@@ -9,6 +9,7 @@ O NEXUS reúne regras de jogo, fichas personalizáveis e ferramentas de criaçã
 - **Fichas modulares:** organização de informações por componentes e layouts personalizáveis.
 - **Canvas de edição:** ambiente visual para organizar componentes e estruturar fichas.
 - **Biblioteca integrada:** gerenciamento e inserção de recursos utilizados na personalização.
+- **Biblioteca de componentes:** controles funcionais com apresentação e temas desacoplados.
 - **Ferramentas e painéis:** editores e inspetores para configurar os elementos da experiência.
 - **Arquitetura extensível:** base preparada para evolução incremental sem acoplar regras à apresentação visual.
 
@@ -16,8 +17,7 @@ O NEXUS utiliza o Foundry VTT como plataforma e busca respeitar suas APIs públi
 
 ## Estado do projeto
 
-- **Versão 1.0.0.265:** restauração da base estável anterior ao experimento de ambiente desktop da 1.0.0.264.
-- **Próxima etapa:** biblioteca de componentes funcionais e sistema de personalização visual independente da lógica dos componentes.
+- **Versão 1.0.0.266:** biblioteca de componentes funcionais e Estúdio de Aparência reorganizado em três painéis.
 - **Compatibilidade:** Foundry VTT 14, build 360.
 - **Idioma da interface:** português (Brasil).
 

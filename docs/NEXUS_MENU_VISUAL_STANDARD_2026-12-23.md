@@ -21,7 +21,7 @@ Cada painel usa `.nexus-panel-window .nexus-menu-panel`; basta classes de abas j
 1. As abas de Propriedades **não** usavam o padrão: uma camada "1.0.0.61" com `!important` (gap 14px, 34px, 11px, borda inferior) ainda vencia. Removida (23 `!important`) junto com outras duas camadas de abas.
 2. `--nexus-panel-input-bg` não existia: campos dos painéis ficavam com cor fixa em todos os temas. Agora usam `--nexus-panel-input` (do tema).
 3. Dois raios concorrentes para controles (6px e 7px); unificados em 6px para painéis e Estúdio. A Biblioteca mantém o seu.
-4. Estúdio: grade redefinida 5 vezes (inclusive com `!important`) e responsividade por largura da tela; agora uma definição e `@container` pela largura da janela.
+4. Estúdio: grade redefinida 5 vezes (inclusive com `!important`) e responsividade por largura da tela; agora uma definição. (Correção 2026-12-24: a responsividade ainda era por `@media` da tela; só passou a ser por `@container` da janela no Lote 5c.)
 5. Alturas: 33/34/35/30/29/25px para a mesma função; agora campo 34, botão 32, compacta 28.
 
 ## Contraste (calculado nos 12 temas de `THEME_TOKENS`)
@@ -96,3 +96,48 @@ Estado: implementado e coberto por testes de contrato. **Não validado visualmen
 4. `nexus-v1.0.0.css` ~2501–2546: bloco de grupo (`nexus-group-inspector-block`) e regra de apresentação, sem `!important`.
 5. `nexus-floating-panels.css`: regras de fundação `html.nexus-design-system …` + a definição única (ex-bloco 1.0.0.61) no fim do arquivo.
 As camadas 1 e 2 redefinem as mesmas propriedades (grid, campo, subseção, h5, reset) entre si e com a fundação. A consolidação exige decidir o vencedor de cada propriedade por `!important` → especificidade → ordem e confirmar o resultado renderizado; por isso **não foi executada sem validação visual**. Proposta: um passo com captura de tela do inspector (todos os temas) antes e depois, removendo primeiro as camadas 1+2 já cobertas pela definição única.
+
+## Lote 5 — revisão estática dos menus e estados de edição do Estúdio (2026-12-24)
+
+Estado: implementado e coberto por testes de contrato. **Sem renderização real (Foundry 14.360 ou navegador); nada aqui está homologado visualmente.**
+
+### Revisão dos menus (auditoria de CSS, sem renderização)
+Foram inspecionadas as regras de `nexus-floating-panels.css` dos painéis Estúdio, Propriedades, Estrutura de Dados, Comportamento e Organização. Inconsistências corrigidas com tokens compartilhados:
+- Raios fora da escala (4px nos itens de componente e na navegação do Estúdio; fallback de 5px em 4 regras) agora usam `--nexus-menu-radius`.
+- Alturas fora da escala: ações da paleta (30px) → compacta; ações do cartão de alias e botão de interação (30px) → altura de botão.
+- Itens de componente e navegação do Estúdio passam a usar as alturas compacta e de controle.
+- Cor fixa `#e5b66d` (4 regras de Comportamento) → `--nexus-state-warning`; a tecla em captura deixou de usar fundo/texto fixos e acompanha o tema.
+- Nenhum `!important` novo (142 no arquivo, igual a antes).
+Mantidos de propósito: linhas densas da lista de camadas (26px) e janela/abas da Biblioteca (fora do escopo).
+
+### Estados de edição do Estúdio
+A prévia é aplicada a cada edição; não há botão Aplicar. Estados:
+| Estado | Condição | Indicador |
+|---|---|---|
+| Salvo | sem alterações pendentes | "Salvo"; Salvar e Descartar desabilitados |
+| Prévia aplicada | prévia reflete o rascunho, ainda não persistido | "Prévia aplicada · não salvo" |
+| Rascunho | há CSS inválido digitado que a prévia não reflete | "Rascunho · CSS inválido não aplicado" |
+- O indicador atualiza ao vivo (antes só mudava ao renderizar e mostrava "Salvo" com alterações pendentes).
+- CSS inválido não altera o último CSS válido; salvar fica bloqueado até corrigir ou descartar.
+- Trocar de categoria ou de componente preserva o rascunho; recarregar os campos descarta apenas o texto inválido.
+- Fechar o Estúdio com alterações pendentes pede confirmação; confirmar desfaz a prévia.
+- Descartar e trocar de destino restauram o perfil salvo e voltam a "Salvo".
+
+### Lote 5b — alturas que ignoravam os tokens
+Verificação de cascata: duas regras antigas de `nexus-floating-panels.css` com `!important` fixavam campos em 34px e botões em 32px (e as linhas de checkbox em 30px), vencendo os tokens `--nexus-menu-*`; a altura configurada em `--nexus-control-height` não chegava a esses controles. Passaram a usar `--nexus-menu-field-height`, `--nexus-menu-button-height` e `--nexus-menu-compact-height` (checkbox: 30px → 28px por padrão), sem novo `!important`. O Estúdio (`.nexus-design-studio`) não é alcançado pelas regras genéricas de botão dos painéis, então suas regras próprias (especificidade menor) valem de fato. Guardado por `tests/menu-metrics-tokens.test.mjs`. Continua sem renderização real.
+
+### Lote 5c — responsividade do Estúdio por largura da janela e herança viva no Inspetor
+- **Estúdio:** o layout respondia à largura da **tela** (`@media`), então uma janela estreita numa tela larga nunca reorganizava os painéis. `.nexus-design-studio-shell` agora é um contêiner de tamanho (`nexus-design-studio`) e os pontos de quebra (850px: categorias sob o editor; 600px: uma coluna) usam `@container`. Teste: `tests/design-studio-container-layout.test.mjs`.
+- **Inspetor:** os rótulos "Herdar do perfil (valor)" passaram a ser reaplicados quando o Design System anuncia mudança de perfil (`nexusDesignApplied`: salvar, prévia ou limpar prévia), sem precisar selecionar o componente de novo. A lógica está em `applyInheritedSheetUIAppearanceLabels` (`design-system.js`).
+- **Ainda por `@media` (tela), de propósito não alterado:** os painéis flutuantes (`.nexus-panel-window`, largura padrão 400px) têm regras em 420/520/600/640px. Convertê-las para contêiner mudaria o layout padrão de 400px (ficaria em coluna única) e exige renderização real para decidir os pontos de quebra. Fica como pendência de homologação.
+
+### Lote 6 — painéis restantes e responsividade dos painéis flutuantes (2026-12-24)
+Estado: implementado e coberto por testes de contrato (`tests/menu-metrics-tokens.test.mjs`). **Sem renderização real; nada homologado visualmente.**
+
+**Decisão de responsividade dos painéis flutuantes.** `NexusPanelWindow` é **não redimensionável** (`resizable: false`, largura definida por quem abre o painel, padrão 400px; comentário em `panel-window.js`: o redimensionamento quebra em ApplicationV2 desta build). A largura da janela só fica menor que o padrão quando a **tela** é menor (o CSS limita a `100vw - 12px`). Para esses painéis, `@media` pela largura da tela é portanto a medida correta; **não foram convertidos para `@container`**, e o layout padrão de 400px foi preservado. O Estúdio (redimensionável) usa `@container` (Lote 5c). Se os painéis passarem a ser redimensionáveis, essa decisão precisa ser revista.
+
+**Problemas encontrados e corrigidos (Comportamento / Organização):**
+- Botões de ação do cabeçalho de grupo ("+ Adicionar") e botões de ícone (`.is-icon`, ferramentas do cartão de comportamento) tinham regras compactas **sem efeito**: a regra genérica de botão do painel (especificidade maior) forçava altura de botão e fonte de 12px. Os ícones de 27–28px saíam em retângulos altos (largura 27px × altura 32px). Foram incluídos na lista de exclusão da regra genérica, assim como já estava `.nexus-inspector-section-heading button`, e passam a usar `--nexus-menu-compact-height` (também no lugar de 26/27/28px fixos).
+- Itens do popup "Adicionar" (Organização) usavam a altura de botão de formulário (32px) enquanto o menu de contexto e os menus da Biblioteca usam `--nexus-popup-item-height` (34px). Passam a usar os tokens de popup (altura e raio).
+
+**Revisados sem alteração (nenhum defeito concreto encontrado por análise de CSS):** Propriedades, Estrutura de Dados, Biblioteca (menus "novo"/ações), menu de contexto universal. Não houve ajuste de composição visual nesses painéis, pois isso exige renderização para decidir.

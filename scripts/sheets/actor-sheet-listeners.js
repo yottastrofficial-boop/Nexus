@@ -15,6 +15,9 @@ import { activateActorSheetSkillListeners } from "./actor-sheet-skill-listeners.
 import { activateActorSheetResourceListeners } from "./actor-sheet-resource-listeners.js";
 import { createActorSheetResourceValueEditor } from "./actor-sheet-resource-value-editor.js";
 import { filterLayerEntries } from "./layer-filter.js";
+import { validateSheetUIComponentCss } from "../core/design-custom-css.js";
+import { normalizeSheetUIAppearance } from "../core/sheet-ui-components.js";
+import { refreshSheetUIInstanceStyles } from "./actor-sheet-ui-runtime.js";
 
 
 /**
@@ -1038,6 +1041,24 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const node = id ? sheet.element?.querySelector(`.nexus-component[data-id="${CSS.escape(id)}"]`) : null;
       if (!node) return;
       const key = input.dataset.componentSetting, value = input.value;
+      if (key === "uiCustomCss") {
+        const component = getInspectorComponent(input);
+        const result = validateSheetUIComponentCss(component?.type, value);
+        const error = input.closest("[data-sheet-ui-appearance-row]")?.querySelector("[data-sheet-ui-instance-css-error]");
+        if (error) {
+          error.textContent = result.valid
+            ? "CSS válido · aplicado somente a esta instância."
+            : result.error;
+          error.classList.toggle("is-invalid", !result.valid);
+        }
+        if (result.valid && component) {
+          component.ui ??= { type: component.type, props: {}, value: null, appearance: { schemaVersion: 2, theme: "inherit", variant: "inherit", size: "inherit", customCss: "" } };
+          component.ui.appearance = normalizeSheetUIAppearance(component.ui.appearance);
+          component.ui.appearance.customCss = result.css;
+          refreshSheetUIInstanceStyles(sheet, currentRoot);
+        }
+        return;
+      }
       const styles = { backgroundColor: "--nexus-component-bg", borderColor: "--nexus-component-border", fontSize: "--nexus-component-font-size", fontFamily: "--nexus-component-font-family", textAlign: "--nexus-component-text-align", fontWeight: "--nexus-component-font-weight", fontStyle: "--nexus-component-font-style", textTransform: "--nexus-component-text-transform", letterSpacing: "--nexus-component-letter-spacing", lineHeight: "--nexus-component-line-height" };
       if (styles[key]) node.style.setProperty(styles[key], key === "fontSize" || key === "letterSpacing" ? `${value}${key === "fontSize" ? "px" : "px"}` : value);
       if (key === "borderRadius") node.style.setProperty("--nexus-component-radius", `${value}px`);
@@ -1159,12 +1180,56 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       else if(key==="rows") component.rows=clamp(Number(input.value)||3,1,20);
       else if(key==="columns") component.columns=clamp(Number(input.value)||3,1,12);
       else if(key==="placeholder") component.placeholder=String(input.value).slice(0,100);
+      else if (["uiVariant", "uiSize", "uiCustomCss"].includes(key)) {
+        component.ui ??= { type: component.type, props: {}, value: null, appearance: { schemaVersion: 2, theme: "inherit", variant: "inherit", size: "inherit", customCss: "" } };
+        component.ui.appearance = normalizeSheetUIAppearance(component.ui.appearance);
+        if (key === "uiVariant") component.ui.appearance.variant = ["inherit", "standard", "outlined", "filled", "soft", "ghost"].includes(input.value) ? input.value : "inherit";
+        else if (key === "uiSize") component.ui.appearance.size = ["inherit", "small", "medium", "large"].includes(input.value) ? input.value : "inherit";
+        else {
+          const result = validateSheetUIComponentCss(component.type, input.value);
+          const error = input.closest("[data-sheet-ui-appearance-row]")?.querySelector("[data-sheet-ui-instance-css-error]");
+          if (!result.valid) {
+            if (error) { error.textContent = result.error; error.classList.add("is-invalid"); }
+            return;
+          }
+          component.ui.appearance.customCss = result.css;
+          input.value = result.css;
+          if (error) { error.textContent = "CSS válido · aplicado somente a esta instância."; error.classList.remove("is-invalid"); }
+        }
+      }
+      else if (["uiPlaceholder","uiDescription","uiDisabled","uiOptions","uiHelper","uiText","uiMin","uiMax","uiStep","uiRows","uiSource","uiAlt","uiRequired","uiReadOnly","uiSelectable"].includes(key)) {
+        component.ui ??= { type: component.type, props: {}, value: null, appearance: { schemaVersion: 2, theme: "inherit", variant: "inherit", size: "inherit", customCss: "" } };
+        component.ui.appearance = normalizeSheetUIAppearance(component.ui.appearance);
+        component.ui.props ??= {};
+        if (key === "uiPlaceholder") component.ui.props.placeholder = String(input.value ?? "").slice(0, 120);
+        else if (key === "uiDescription") component.ui.props.description = String(input.value ?? "").slice(0, 500);
+        else if (key === "uiDisabled") component.ui.props.disabled = input.checked === true;
+        else if (key === "uiHelper") component.ui.props.helperText = String(input.value ?? "").slice(0, 300);
+        else if (key === "uiText") component.ui.props.text = String(input.value ?? "").slice(0, 2000);
+        else if (key === "uiMin" || key === "uiMax" || key === "uiStep") component.ui.props[key === "uiMin" ? "min" : key === "uiMax" ? "max" : "step"] = Number(input.value);
+        else if (key === "uiRows") component.ui.props.rows = clamp(Number(input.value) || 4, 2, 30);
+        else if (key === "uiSource") component.ui.props.src = String(input.value ?? "").slice(0, 1000);
+        else if (key === "uiAlt") component.ui.props.alt = String(input.value ?? "").slice(0, 240);
+        else if (key === "uiRequired") component.ui.props.required = input.checked === true;
+        else if (key === "uiReadOnly") component.ui.props.readOnly = input.checked === true;
+        else if (key === "uiSelectable") component.ui.props.selectable = input.checked === true;
+        else {
+          component.ui.props.options = String(input.value ?? "").split(/\r?\n/)
+            .map(line => line.trim()).filter(Boolean).slice(0, 100)
+            .map((line, index) => {
+              const separator = line.indexOf("=");
+              const label = (separator < 0 ? line : line.slice(0, separator)).trim().slice(0, 120);
+              const optionValue = (separator < 0 ? label : line.slice(separator + 1)).trim().slice(0, 120);
+              return label && optionValue ? { id: String(index), label, value: optionValue, disabled: false } : null;
+            }).filter(Boolean);
+        }
+      }
       const history = sheet._captureHistory();
       await sheet._writeLayouts(layouts,active,{ history });
       sheet._componentEditorTargetId = id;
       sheet._selectedIds = new Set([id]);
       restoreEditorViewport();
-      if (["actionType", "actionTargetId", "rollFormula", "actionPath", "proficiencyLabel0", "proficiencyLabel1", "proficiencyLabel2", "proficiencyLabel3"].includes(key) || (key === "dataPath" && component.type !== "token") || key === "customLabel" || key === "showLabel" || (key === "text" && component.type === "custom-card")) {
+      if (["actionType","actionTargetId","rollFormula","actionPath","proficiencyLabel0","proficiencyLabel1","proficiencyLabel2","proficiencyLabel3","uiVariant","uiSize","uiCustomCss","uiPlaceholder","uiDescription","uiDisabled","uiOptions","uiHelper","uiText","uiMin","uiMax","uiStep","uiRows","uiSource","uiAlt","uiRequired","uiReadOnly"].includes(key) || (key === "dataPath" && component.type !== "token") || key === "customLabel" || key === "showLabel" || (key === "text" && ["custom-card", "button", "checkbox", "switch", "combobox", "accordion", "typography", "alert", "card", "badge", "chip", "divider"].includes(component.type))) {
         await renderSheetIfOpen({ force: true });
         restoreEditorViewport();
         return;

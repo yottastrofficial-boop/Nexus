@@ -1,6 +1,6 @@
-## Atualização de 2026-12-24 — build 1.0.0.265
+## Atualização de 2026-12-25 — build 1.0.0.266
 
-A build 1.0.0.265 restaura a integração anterior dos painéis do Editor e remove o ambiente desktop introduzido na 1.0.0.264. A versão 1.0.0.263 permanece como referência funcional anterior e a padronização dos menus nela publicada é preservada. A publicação da 1.0.0.265 só será concluída após os testes, a construção do ZIP, a confirmação do asset e a sincronização do manifesto pelo workflow oficial. A homologação visual e funcional no Foundry VTT 14.360 continua pendente. A publicação corretiva 1.0.0.265 foi autorizada após a reversão da 1.0.0.264.
+A build 1.0.0.266 integra a biblioteca de componentes funcionais e o Estúdio de Aparência em três painéis. A publicação estável depende da validação final, construção do ZIP, confirmação do asset e sincronização do manifesto pelo workflow oficial. A CI da branch passou com 189/189 arquivos de teste; a homologação visual e funcional no Foundry VTT 14.360 continua pendente e não é substituída pelos testes automatizados.
 
 ## Histórico — versão 1.0.0.264 substituída pela 1.0.0.265
 

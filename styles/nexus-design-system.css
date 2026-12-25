@@ -844,49 +844,6 @@ html.nexus-design-system:not([data-nexus-theme="foundry"]) :is(.application, .wi
 html.nexus-design-system .nexus-panel-window .window-header :is(.header-control, .window-control, button):hover {
   color: var(--nexus-ui-text); background: var(--nexus-ui-surface-hover) !important;
 }
-/* Theme studio component gallery. */
-html.nexus-design-system .nexus-design-preview-components {
-  display: grid; gap: 10px; padding: var(--nexus-space, 8px); border-top: 1px solid var(--nexus-panel-border); background: var(--nexus-panel-surface);
-}
-html.nexus-design-system .nexus-design-preview-sample { display: grid; gap: 6px; min-width: 0; }
-html.nexus-design-system .nexus-design-preview-label {
-  color: var(--nexus-panel-muted); font-size: 9px; font-weight: 750; letter-spacing: .09em;
-}
-html.nexus-design-system .nexus-design-sample-panel {
-  display: grid; gap: 8px; padding: var(--nexus-space, 8px); border: 1px solid var(--nexus-panel-border);
-  border-radius: var(--nexus-radius-panel, 9px); background: var(--nexus-panel-card);
-}
-html.nexus-design-system .nexus-design-sample-container {
-  display: flex; justify-content: space-between; gap: 8px; padding: var(--nexus-space, 8px);
-  border: 1px solid var(--nexus-panel-border); border-radius: var(--nexus-menu-radius);
-  background: var(--nexus-panel-surface); font-size: 11px;
-}
-html.nexus-design-system .nexus-design-sample-container span,
-html.nexus-design-system .nexus-design-sample-type span { color: var(--nexus-panel-muted); }
-html.nexus-design-system .nexus-design-sample-buttons { display: flex; flex-wrap: wrap; gap: 7px; }
-html.nexus-design-system .nexus-design-sample-buttons button {
-  min-height: var(--nexus-ui-control-height); padding: var(--nexus-space, 8px); border: 1px solid var(--nexus-highlight-color);
-  border-radius: var(--nexus-menu-radius); color: var(--nexus-panel-text); background: var(--nexus-panel-hover); font: inherit;
-}
-html.nexus-design-system .nexus-design-sample-buttons button.is-secondary { border-color: var(--nexus-panel-border); background: transparent; }
-html.nexus-design-system .nexus-design-sample-type {
-  display: grid; gap: 5px; padding: var(--nexus-space, 8px); border: 1px solid var(--nexus-panel-border);
-  border-radius: var(--nexus-menu-radius); background: var(--nexus-panel-card);
-}
-html.nexus-design-system .nexus-design-sample-type input {
-  width: 100%; min-height: var(--nexus-ui-control-height); padding: var(--nexus-space, 8px);
-  border:1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b)); border-radius: var(--nexus-menu-radius);
-  color: var(--nexus-panel-text); background: var(--nexus-panel-input); font: inherit;
-}
-html.nexus-design-system .nexus-design-sample-scroll {
-  display: grid; gap: 5px; max-height: 82px; padding: var(--nexus-space, 8px); overflow-y: auto;
-  border: 1px solid var(--nexus-panel-border); border-radius: var(--nexus-menu-radius);
-  background: var(--nexus-panel-input); scrollbar-color: var(--nexus-scroll-thumb, var(--nexus-highlight-color)) var(--nexus-scroll-bg, var(--nexus-panel-input));
-}
-html.nexus-design-system .nexus-design-sample-scroll span {
-  padding: var(--nexus-space, 8px); border-radius: 4px; background: var(--nexus-panel-card); font-size: 10px;
-}
-
 /* The Design Studio uses in-app section switching, never hash navigation. */
 html.nexus-design-system .nexus-design-studio-section[hidden] { display: none !important; }
 
@@ -947,13 +904,6 @@ html.nexus-design-system:not([data-nexus-theme="foundry"]) body { color: var(--n
 html.nexus-design-system:not([data-nexus-theme="foundry"]) body :not(#sidebar):not(#sidebar *):not(i):not(svg):not(code):not(pre):not([class*="fa-"]):not([class~="fa"]):not([class~="fas"]):not([class~="far"]):not([class~="fab"]):not([class~="fal"]):not([class~="fad"]):not([class*="icon"]):not([class*="material-symbols"]):not([class*="lucide"]):not(.nexus-library-font-specimen):not(.nexus-library-font-specimen *):not(.nexus-library-theme-window-preview):not(.nexus-library-theme-window-preview *) {
   font-family: var(--nexus-font-family, system-ui, sans-serif) !important;
 }
-html.nexus-design-system .nexus-design-sample-type :is(select, textarea) {
-  width: 100%; min-width: 0; padding: var(--nexus-space, 8px);
-  border:1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b)); border-radius: var(--nexus-menu-radius);
-  color: var(--nexus-panel-text); background: var(--nexus-panel-input); font: inherit;
-}
-html.nexus-design-system .nexus-design-sample-type textarea { resize: none; }
-
 /* Foundry owns icon font selection and glyph rendering. The profile font rule above
    explicitly excludes icon elements/classes, so do not override Font Awesome here. */
 
@@ -977,7 +927,7 @@ html.nexus-design-system .nexus-design-surface :is(button,.button,.ui-control,.c
   border-radius:var(--nexus-component-buttons-radius,var(--nexus-ui-radius));
 }
 html.nexus-design-system .nexus-design-surface :is(button,.button,.ui-control,.control-tool):hover:where(:not(:disabled, [aria-disabled="true"])) { filter:brightness(1.08); }
-html.nexus-design-system .nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-sidebar,.nexus-sidebar-right,.nexus-side-section,.nexus-library-panel,.nexus-design-sample-panel) {
+html.nexus-design-system .nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-sidebar,.nexus-sidebar-right,.nexus-side-section,.nexus-library-panel) {
   color:var(--nexus-component-panels-text,var(--nexus-ui-text));
   background-color:var(--nexus-component-panels-background,var(--nexus-ui-surface));
   border-color:var(--nexus-component-panels-border,var(--nexus-ui-border));
@@ -985,7 +935,7 @@ html.nexus-design-system .nexus-design-surface :is(.nexus-panel-window,.nexus-to
   border-width:var(--nexus-component-panels-border-width,1px);
   border-radius:var(--nexus-component-panels-radius,var(--nexus-ui-radius));
 }
-html.nexus-design-system .nexus-design-surface :is(.nexus-component:not(.is-group-member),.nexus-sheet-element,.nexus-library-card,.nexus-design-sample-container) {
+html.nexus-design-system .nexus-design-surface :is(.nexus-component:not(.is-group-member),.nexus-sheet-element,.nexus-library-card) {
   color:var(--nexus-component-containers-text,var(--nexus-ui-text));
   background-color:var(--nexus-component-containers-background,var(--nexus-ui-surface-raised));
   border-color:var(--nexus-component-containers-border,var(--nexus-ui-border));
@@ -1784,7 +1734,7 @@ html.nexus-design-system :is(
   .nexus-panel-window .nexus-menu-panel,
   .nexus-library-application,
   .nexus-design-studio
-) :is(button, .nexus-button):not([aria-label]):not(:has(> i:only-child)):not(:is(.nexus-inspector-tabs, .nexus-data-mode, .nexus-design-studio-nav) > *):not(.nexus-inspector-section-heading button):not(.nexus-property-options button) {
+) :is(button, .nexus-button):not([aria-label]):not(:has(> i:only-child)):not(:is(.nexus-inspector-tabs, .nexus-data-mode) > *):not(.nexus-inspector-section-heading button):not(.nexus-property-options button) {
   min-height: var(--nexus-menu-button-height, var(--nexus-menu-control-height));
   border-radius: var(--nexus-menu-radius);
   font: 600 11px/1.2 var(--nexus-font-ui, system-ui, sans-serif);
@@ -1862,3 +1812,344 @@ html.nexus-design-system :is(
   outline-offset: 2px;
   border-color: var(--nexus-focus-ring, var(--nexus-ui-accent));
 }
+
+
+/* Live component preview and contextual CSS editor. */
+.nexus-design-studio .nexus-design-component-preview {
+  display: grid;
+  gap: 10px;
+  padding: var(--nexus-space, 8px);
+  background: var(--nexus-ui-surface, #202d3d);
+  border: 1px solid var(--nexus-ui-border, #465466);
+  border-radius: var(--nexus-radius-md, 8px);
+}
+.nexus-design-studio .nexus-ui-component {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  color: var(--nexus-ui-text, #edf2f7);
+  font: inherit;
+}
+.nexus-design-studio .nexus-ui-component [data-nexus-ui-slot="label"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+.nexus-design-studio .nexus-ui-component input,
+.nexus-design-studio .nexus-ui-component button {
+  font: inherit;
+}
+.nexus-design-studio .nexus-ui-component [data-nexus-ui-slot="control"] {
+  accent-color: var(--nexus-ui-accent, #78b7e8);
+}
+.nexus-design-studio .nexus-ui-component details,
+.nexus-design-studio details.nexus-ui-component {
+  display: block;
+}
+.nexus-design-studio details.nexus-ui-component summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.nexus-design-studio details.nexus-ui-component [data-nexus-ui-slot="content"] {
+  padding-block: var(--nexus-space, 8px) 2px;
+}
+.nexus-design-studio .nexus-design-component-code {
+  display: grid;
+  gap: 8px;
+}
+.nexus-design-studio .nexus-design-component-code textarea {
+  width: 100%;
+  min-height: 190px;
+  resize: vertical;
+  font-family: var(--nexus-font-mono, ui-monospace, monospace);
+  tab-size: 2;
+}
+.nexus-design-studio .nexus-design-css-error.is-invalid { color: #ef8d8d; }
+
+.nexus-design-studio .nexus-ui-component[data-variant="outlined"] {
+  background: transparent;
+  border: 1px solid var(--nexus-ui-border, #64748b);
+}
+.nexus-design-studio .nexus-ui-component[data-variant="filled"] {
+  background: var(--nexus-ui-accent, #315b7d);
+  border: 1px solid transparent;
+}
+.nexus-design-studio .nexus-ui-component[data-variant="soft"] {
+  background: color-mix(in srgb, var(--nexus-ui-accent, #78b7e8) 16%, transparent);
+  border: 1px solid transparent;
+}
+.nexus-design-studio .nexus-ui-component[data-variant="ghost"] {
+  background: transparent;
+  border-color: transparent;
+}
+.nexus-design-studio .nexus-ui-component[data-size="small"] { font-size: .875em; min-height: 28px; }
+.nexus-design-studio .nexus-ui-component[data-size="medium"] { font-size: 1em; min-height: 34px; }
+.nexus-design-studio .nexus-ui-component[data-size="large"] { font-size: 1.125em; min-height: 42px; }
+
+
+/* Theme variants also reach the matching controls already rendered on sheets. */
+.nexus-design-surface .nexus-sheet .nexus-ui-component[data-variant="outlined"] [data-nexus-ui-slot="control"] {
+  background: transparent;
+  border: 1px solid var(--nexus-field-border, var(--nexus-ui-border, #64748b));
+}
+.nexus-design-surface .nexus-sheet .nexus-ui-component[data-variant="filled"] [data-nexus-ui-slot="control"] {
+  background: var(--nexus-field-bg, var(--nexus-ui-surface, #202d3d));
+  border: 1px solid transparent;
+}
+.nexus-design-surface .nexus-sheet .nexus-ui-component[data-variant="soft"] [data-nexus-ui-slot="control"] {
+  background: color-mix(in srgb, var(--nexus-ui-accent, #78b7e8) 16%, transparent);
+  border: 1px solid transparent;
+}
+.nexus-design-surface .nexus-sheet .nexus-ui-component[data-variant="ghost"] [data-nexus-ui-slot="control"] {
+  background: transparent;
+  border-color: transparent;
+}
+.nexus-design-surface .nexus-sheet .nexus-ui-component[data-size="small"] [data-nexus-ui-slot="control"] { font-size: .875em; min-height: 28px; }
+.nexus-design-surface .nexus-sheet .nexus-ui-component[data-size="medium"] [data-nexus-ui-slot="control"] { font-size: 1em; min-height: 34px; }
+.nexus-design-surface .nexus-sheet .nexus-ui-component[data-size="large"] [data-nexus-ui-slot="control"] { font-size: 1.125em; min-height: 42px; }
+
+/* Functional NEXUS sheet controls — scoped to Canvas instances. */
+.nexus-component.nexus-sheet-ui-runtime .nexus-component-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+.nexus-sheet-ui-inline,
+.nexus-sheet-ui-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.nexus-sheet-ui-field { flex-direction: column; align-items: stretch; }
+.nexus-sheet-ui-label { min-width: 0; overflow-wrap: anywhere; }
+.nexus-sheet-ui-control {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--nexus-text, inherit);
+  font: inherit;
+}
+.nexus-sheet-ui-field select {
+  width: 100%;
+  min-height: 30px;
+  padding: var(--nexus-space, 8px) calc(var(--nexus-space, 8px) / 2);
+  border: 1px solid var(--nexus-border, currentColor);
+  border-radius: var(--nexus-radius, 4px);
+  background: var(--nexus-input, transparent);
+}
+.nexus-sheet-ui-inline input[type="checkbox"] { flex: 0 0 auto; width: 16px; height: 16px; accent-color: var(--nexus-accent, #78b7e8); }
+.nexus-sheet-ui-inline.is-switch input[type="checkbox"] { width: 30px; height: 17px; }
+.nexus-sheet-ui-button {
+  width: 100%;
+  min-height: 30px;
+  padding: calc(var(--nexus-space, 8px) * .625) calc(var(--nexus-space, 8px) * 1.25);
+  border: 1px solid var(--nexus-border, currentColor);
+  border-radius: var(--nexus-radius, 4px);
+  color: var(--nexus-text, inherit);
+  background: var(--nexus-button, transparent);
+  font: inherit;
+  cursor: pointer;
+}
+.nexus-sheet-ui-button:disabled,
+.nexus-sheet-ui-control:disabled { opacity: .55; cursor: not-allowed; }
+.nexus-sheet-ui-accordion { width: 100%; text-align: left; }
+.nexus-sheet-ui-accordion > summary { cursor: pointer; font-weight: 600; }
+.nexus-sheet-ui-accordion-content { padding: var(--nexus-space, 8px) 0 0; color: var(--nexus-muted, inherit); }
+ 
+.nexus-sheet-ui-inline { position: relative; }
+.nexus-sheet-ui-native-control {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.nexus-sheet-ui-checkbox-indicator {
+  display: inline-flex;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--nexus-border, currentColor);
+  border-radius: 3px;
+  background: var(--nexus-input, transparent);
+}
+.nexus-sheet-ui-native-control:checked + .nexus-sheet-ui-checkbox-indicator {
+  border-color: var(--nexus-accent, #78b7e8);
+  background: var(--nexus-accent, #78b7e8);
+}
+.nexus-sheet-ui-native-control:checked + .nexus-sheet-ui-checkbox-indicator::after {
+  content: "";
+  width: 7px;
+  height: 4px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg) translateY(-1px);
+}
+.nexus-sheet-ui-native-control:focus-visible + .nexus-sheet-ui-checkbox-indicator,
+.nexus-sheet-ui-native-control:focus-visible + .nexus-sheet-ui-switch-track {
+  outline: 2px solid var(--nexus-accent, #78b7e8);
+  outline-offset: 2px;
+}
+.nexus-sheet-ui-switch-track {
+  display: inline-flex;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 17px;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--nexus-border, #667788);
+  transition: background-color 120ms ease;
+}
+.nexus-sheet-ui-switch-thumb {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--nexus-panel, #fff);
+  transform: translateX(0);
+  transition: transform 120ms ease;
+}
+.nexus-sheet-ui-native-control:checked + .nexus-sheet-ui-switch-track {
+  background: var(--nexus-accent, #78b7e8);
+}
+.nexus-sheet-ui-native-control:checked + .nexus-sheet-ui-switch-track .nexus-sheet-ui-switch-thumb {
+  transform: translateX(13px);
+}
+.nexus-sheet-ui-native-control:disabled + .nexus-sheet-ui-checkbox-indicator,
+.nexus-sheet-ui-native-control:disabled + .nexus-sheet-ui-switch-track { opacity: .55; }
+
+/* Expanded UI catalog: shared native component primitives. */
+.nexus-sheet-ui-field { display: flex; flex-direction: column; align-items: stretch; gap: 5px; width: 100%; min-width: 0; }
+.nexus-sheet-ui-field > .nexus-sheet-ui-label { font-weight: 600; }
+.nexus-sheet-ui-helper { color: var(--nexus-muted, #a8b4c2); font-size: .85em; }
+.nexus-sheet-ui-control,
+.nexus-sheet-ui-field > input,
+.nexus-sheet-ui-field > textarea,
+.nexus-sheet-ui-field > select {
+  box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%;
+  color: var(--nexus-text, inherit); background: var(--nexus-input, transparent);
+  border: 1px solid var(--nexus-border, currentColor); border-radius: var(--nexus-radius, 4px);
+  font: inherit; padding: var(--nexus-space);
+}
+.nexus-sheet-ui-field > input[type="range"],
+.nexus-sheet-ui-field > input[type="color"] { padding: 2px; }
+.nexus-sheet-ui-choice-group { display: flex; flex-direction: column; gap: 6px; }
+.nexus-sheet-ui-choice-group[data-orientation="horizontal"] { flex-direction: row; flex-wrap: wrap; }
+.nexus-sheet-ui-choice { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.nexus-sheet-ui-choice input { accent-color: var(--nexus-accent, #78b7e8); }
+.nexus-sheet-ui-button-group,
+.nexus-sheet-ui-tab-list,
+.nexus-sheet-ui-pagination { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.nexus-sheet-ui-button-group[data-orientation="vertical"] { flex-direction: column; align-items: stretch; }
+.nexus-sheet-ui-icon-button { width: 36px; min-width: 36px; }
+.nexus-sheet-ui-disclosure { width: 100%; min-width: 0; }
+.nexus-sheet-ui-disclosure > summary { cursor: pointer; font-weight: 600; }
+.nexus-sheet-ui-disclosure-content { padding: var(--nexus-space) 0 0; color: var(--nexus-muted, inherit); }
+.nexus-sheet-ui-value { font-variant-numeric: tabular-nums; font-weight: 600; }
+.nexus-sheet-ui-badge,
+.nexus-sheet-ui-chip { display: inline-flex; align-items: center; width: fit-content; padding: calc(var(--nexus-space) * .375) var(--nexus-space); border-radius: 999px; background: var(--nexus-surface, #293747); border: 1px solid var(--nexus-border, #52647b); }
+.nexus-sheet-ui-alert,
+.nexus-sheet-ui-callout,
+.nexus-sheet-ui-empty-state { display: grid; gap: 6px; padding: calc(var(--nexus-space) * 1.125) calc(var(--nexus-space) * 1.375); border-inline-start: 3px solid var(--nexus-accent, #78b7e8); background: var(--nexus-surface, #293747); }
+.nexus-sheet-ui-alert[data-severity="warning"],
+.nexus-sheet-ui-callout[data-severity="warning"] { border-inline-start-color: #d8a34b; }
+.nexus-sheet-ui-alert[data-severity="danger"],
+.nexus-sheet-ui-callout[data-severity="danger"] { border-inline-start-color: #d45b5b; }
+.nexus-sheet-ui-divider { display: flex; align-items: center; width: 100%; min-height: 1px; border-top: 1px solid var(--nexus-border, #52647b); }
+.nexus-sheet-ui-divider[data-orientation="vertical"] { width: 1px; min-height: 30px; border-top: 0; border-inline-start: 1px solid var(--nexus-border, #52647b); }
+.nexus-sheet-ui-typography { margin: 0; overflow-wrap: anywhere; }
+.nexus-sheet-ui-media { display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; margin: 0; overflow: hidden; }
+.nexus-sheet-ui-media img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.nexus-sheet-ui-media-fallback { display: grid; place-items: center; width: 48px; aspect-ratio: 1; border-radius: 50%; background: var(--nexus-surface, #293747); }
+.nexus-sheet-ui-spinner { width: 22px; height: 22px; border: 2px solid var(--nexus-border, #52647b); border-top-color: var(--nexus-accent, #78b7e8); border-radius: 50%; animation: nexus-ui-spin .8s linear infinite; }
+@keyframes nexus-ui-spin { to { transform: rotate(360deg); } }
+.nexus-sheet-ui-skeleton { width: 100%; min-height: 22px; border-radius: 4px; background: linear-gradient(90deg, var(--nexus-surface, #293747), var(--nexus-border, #52647b), var(--nexus-surface, #293747)); background-size: 200% 100%; animation: nexus-ui-shimmer 1.3s ease-in-out infinite; }
+.nexus-sheet-ui-skeleton[data-shape="circle"] { width: 44px; min-height: 44px; border-radius: 50%; }
+@keyframes nexus-ui-shimmer { to { background-position: -200% 0; } }
+.nexus-sheet-ui-card { display: grid; gap: 7px; width: 100%; padding: calc(var(--nexus-space) * 1.125); border: 1px solid var(--nexus-border, #52647b); border-radius: var(--nexus-radius, 4px); background: var(--nexus-surface, #293747); }
+.nexus-sheet-ui-list { display: grid; gap: 5px; margin: 0; padding-inline-start: 18px; }
+.nexus-sheet-ui-list-item { display: flex; flex-direction: column; gap: 3px; padding: 4px 0; }
+.nexus-sheet-ui-list-item small { color: var(--nexus-muted, #a8b4c2); }
+.nexus-sheet-ui-tabs { display: grid; gap: 8px; width: 100%; }
+.nexus-sheet-ui-tab[aria-selected="true"] { border-color: var(--nexus-accent, #78b7e8); color: var(--nexus-text, inherit); }
+.nexus-sheet-ui-tab-panel { min-height: 24px; padding: calc(var(--nexus-space) * .75) 0; }
+.nexus-sheet-ui-key-value { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 5px 10px; margin: 0; }
+.nexus-sheet-ui-key-value dt { color: var(--nexus-muted, #a8b4c2); }
+.nexus-sheet-ui-key-value dd { margin: 0; text-align: end; overflow-wrap: anywhere; }
+.nexus-sheet-ui-code { width: 100%; max-height: 100%; overflow: auto; margin: 0; padding: var(--nexus-space); background: var(--nexus-surface, #202d3d); border-radius: 4px; white-space: pre-wrap; }
+.nexus-sheet-ui-date-range { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.nexus-sheet-ui-carousel { display: grid; gap: 8px; width: 100%; }
+.nexus-sheet-ui-carousel-item { min-height: 44px; display: grid; place-items: center; }
+.nexus-sheet-ui-statistic,
+.nexus-sheet-ui-metric { display: grid; gap: 4px; text-align: center; }
+.nexus-sheet-ui-statistic output,
+.nexus-sheet-ui-metric output { font-size: 1.35em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.nexus-sheet-ui-native-control:focus-visible,
+.nexus-sheet-ui-control:focus-visible,
+.nexus-sheet-ui-button:focus-visible,
+.nexus-sheet-ui-tab:focus-visible { outline: 2px solid var(--nexus-accent, #78b7e8); outline-offset: 2px; }
+
+.nexus-sheet-ui-dialog {
+  width: min(520px, 88vw); max-width: 88vw; max-height: 80vh; overflow: auto;
+  padding: 0; color: var(--nexus-text, inherit); background: var(--nexus-panel, #202d3d);
+  border: 1px solid var(--nexus-border, #52647b); border-radius: var(--nexus-radius, 6px);
+  box-shadow: 0 18px 50px #0008;
+}
+.nexus-sheet-ui-dialog::backdrop { background: #0009; }
+.nexus-sheet-ui-dialog.is-drawer { width: min(360px, 84vw); height: 100%; max-height: 100%; margin: 0 0 0 auto; border-radius: 0; }
+.nexus-sheet-ui-dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: var(--nexus-space); border-bottom: 1px solid var(--nexus-border, #52647b); }
+.nexus-sheet-ui-dialog-content { padding: calc(var(--nexus-space) * 1.5); }
+
+.nexus-sheet-ui-choice { position: relative; }
+.nexus-sheet-ui-choice input[type="checkbox"],
+.nexus-sheet-ui-choice input[type="radio"] {
+  position: absolute; width: 1px; height: 1px; opacity: 0; clip-path: inset(50%);
+}
+.nexus-sheet-ui-choice-indicator {
+  display: inline-flex; flex: 0 0 16px; width: 16px; height: 16px;
+  align-items: center; justify-content: center;
+  border: 1px solid var(--nexus-border, #52647b); border-radius: 3px;
+}
+.nexus-sheet-ui-choice input[type="radio"] + .nexus-sheet-ui-choice-indicator { border-radius: 50%; }
+.nexus-sheet-ui-choice input:checked + .nexus-sheet-ui-choice-indicator {
+  background: var(--nexus-accent, #78b7e8); border-color: var(--nexus-accent, #78b7e8);
+}
+.nexus-sheet-ui-choice input:checked + .nexus-sheet-ui-choice-indicator::after {
+  content: ""; width: 7px; height: 4px; border-inline-start: 2px solid currentColor;
+  border-bottom: 2px solid currentColor; transform: rotate(-45deg) translateY(-1px);
+}
+.nexus-sheet-ui-choice input:focus-visible + .nexus-sheet-ui-choice-indicator,
+.nexus-sheet-ui-choice input:focus-visible + .nexus-sheet-ui-switch-track { outline: 2px solid var(--nexus-accent, #78b7e8); outline-offset: 2px; }
+.nexus-sheet-ui-choice.is-switch { min-height: 24px; }
+
+.nexus-sheet-ui-list-select,
+.nexus-sheet-ui-step {
+  display: inline-flex; align-items: center; width: 100%; text-align: start;
+  padding: var(--nexus-space); color: var(--nexus-text, inherit);
+  background: transparent; border: 1px solid transparent; border-radius: var(--nexus-radius, 4px);
+}
+.nexus-sheet-ui-list-select[aria-pressed="true"],
+.nexus-sheet-ui-step[aria-current="step"] {
+  border-color: var(--nexus-accent, #78b7e8); background: var(--nexus-surface, #293747);
+}
+.nexus-sheet-ui-stepper { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.nexus-sheet-ui-stepper li { min-width: 0; flex: 1 1 auto; }
+.nexus-sheet-ui-clear { flex: 0 0 auto; }
+.nexus-sheet-ui-list-select:focus-visible,
+.nexus-sheet-ui-step:focus-visible { outline: 2px solid var(--nexus-accent, #78b7e8); outline-offset: 2px; }

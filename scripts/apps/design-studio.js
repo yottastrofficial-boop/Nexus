@@ -1,9 +1,15 @@
 import {
   createDefaultDesignProfile,
+  applyDesignPreset,
+  restoreDesignPalette,
   normalizeDesignProfile,
   getDesignProfileDiagnostics,
   exportDesignProfile,
   importDesignProfile,
+  exportDesignTheme,
+  importDesignTheme,
+  exportDesignThemeCss,
+  importDesignThemeCss,
   DESIGN_PROFILE_PALETTE_KEYS,
   DESIGN_FONT_CHOICES,
   DESIGN_DENSITY_CHOICES,
@@ -13,7 +19,8 @@ import {
   DESIGN_BORDER_STYLE_CHOICES,
 } from "../core/design-profile.js";
 import { DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "../core/design-constants.js";
-import { validateDesignCss } from "../core/design-custom-css.js";
+import { validateDesignCss, validateSheetUIComponentCss } from "../core/design-custom-css.js";
+import { SHEET_UI_COMPONENT_CATEGORIES, listSheetUIComponents, getSheetUIComponent } from "../core/sheet-ui-components.js";
 
 // Foundry's deepClone may preserve non-extensible descriptors on frozen
 // submenu options. ApplicationV2 mutates its merged position object, so clone
@@ -85,6 +92,12 @@ export function createDesignStudioApplicationClass({
     }
   };
 
+  const DESIGN_EDIT_STATE_LABELS = Object.freeze({
+    saved: "Salvo",
+    applied: "Prévia aplicada · não salvo",
+    draft: "Rascunho · CSS inválido não aplicado"
+  });
+
   return class NexusDesignStudio extends BaseApplication {
     static get DEFAULT_OPTIONS() {
       // Foundry may normalize nested ApplicationV2 options in-place. Return a
@@ -106,6 +119,61 @@ export function createDesignStudioApplicationClass({
       this._dirty = false;
       this._previewing = false;
       this._busy = false;
+      this._selectedComponentType = "checkbox";
+      this._selectedCustomization = "palette";
+      this._preserveComponentOverrides = true;
+    }
+
+    // Estados de edição: "saved" (persistido), "applied" (prévia reflete o rascunho,
+    // ainda não salvo) e "draft" (há texto de CSS inválido que a prévia não reflete).
+    get _dirty() { return this._dirtyFlag === true; }
+    set _dirty(value) { this._dirtyFlag = Boolean(value); this._syncEditState(); }
+
+    get _editState() {
+      if (this._invalidCss?.size) return "draft";
+      return this._dirty ? "applied" : "saved";
+    }
+
+    _setCssValidity(key, valid) {
+      this._invalidCss ??= new Set();
+      if (valid) this._invalidCss.delete(key); else this._invalidCss.add(key);
+      this._syncEditState();
+    }
+
+    _clearInvalidCss() {
+      this._invalidCss?.clear();
+      this._syncEditState();
+    }
+
+    _syncEditState() {
+      const root = this.element;
+      if (typeof root?.querySelectorAll !== "function") return;
+      const state = this._editState;
+      root.querySelectorAll("[data-design-edit-state]").forEach(node => {
+        node.dataset.state = state;
+        node.textContent = DESIGN_EDIT_STATE_LABELS[state];
+      });
+      const saveButton = root.querySelector('[data-design-action="save"]');
+      if (saveButton) saveButton.disabled = state === "saved";
+      const discardButton = root.querySelector('[data-design-action="discard"]');
+      if (discardButton) discardButton.disabled = state === "saved";
+    }
+
+    async close(options = {}) {
+      if (!options?.nexusForce && this._editState !== "saved") {
+        const confirm = globalThis.foundry?.applications?.api?.DialogV2?.confirm;
+        if (typeof confirm === "function") {
+          const accepted = await confirm({
+            window: { title: "Fechar sem salvar?" },
+            content: "<p>Há alterações de aparência que ainda não foram salvas. Ao fechar, a prévia será desfeita.</p>",
+            yes: { label: "Fechar e descartar" },
+            no: { label: "Continuar editando" },
+            rejectClose: false
+          });
+          if (!accepted) return this;
+        }
+      }
+      return super.close(options);
     }
 
     _canRender(options) {
@@ -135,6 +203,7 @@ export function createDesignStudioApplicationClass({
         ...context,
         profile: this._draft,
         target: this._target,
+        preserveComponentOverrides: this._preserveComponentOverrides,
         libraryProfiles,
         hasDesignLibrary: Boolean(this._library),
         libraryUnavailable,
@@ -178,16 +247,47 @@ export function createDesignStudioApplicationClass({
         contrastChoices: Object.entries(DESIGN_CONTRAST_CHOICES).map(([value, label]) => ({ value, label, selected: value === this._draft.accessibility.contrast })),
         diagnostics,
         warnings: diagnostics.warnings,
-        dirty: this._dirty
+        dirty: this._dirty,
+        editState: this._editState,
+        editStateLabel: DESIGN_EDIT_STATE_LABELS[this._editState],
+        sheetComponentCategories: Object.entries(SHEET_UI_COMPONENT_CATEGORIES).map(([value, label]) => ({ value, label })),
+        sheetComponentGroups: Object.entries(SHEET_UI_COMPONENT_CATEGORIES).map(([value, label]) => ({
+          value, label,
+          components: listSheetUIComponents({ category: value, runtimeOnly: true }).map(item => ({ ...item, selected: item.id === this._selectedComponentType }))
+        })),
+        selectedSheetComponent: getSheetUIComponent(this._selectedComponentType) ?? getSheetUIComponent("checkbox"),
+        selectedComponentOptions: (this._draft.componentOptions ?? {})[this._selectedComponentType] ?? { variant: "standard", size: "medium" },
+        selectedComponentCss: (this._draft.componentStyles ?? {})[this._selectedComponentType] ?? "",
+        componentVariantChoices: ["standard", "outlined", "filled", "soft", "ghost"].map(value => ({ value, label: ({standard:"Padrão",outlined:"Contornado",filled:"Preenchido",soft:"Suave",ghost:"Discreto"})[value], selected: value === ((this._draft.componentOptions ?? {})[this._selectedComponentType]?.variant ?? "standard") })),
+        componentSizeChoices: ["small", "medium", "large"].map(value => ({ value, label: ({small:"Pequeno",medium:"Médio",large:"Grande"})[value], selected: value === ((this._draft.componentOptions ?? {})[this._selectedComponentType]?.size ?? "medium") }))
       };
     }
 
     async _onRender(context, options) {
       await super._onRender(context, options);
       const root = this.element;
+      // Os campos são reconstruídos a partir do rascunho válido; texto inválido não sobrevive.
+      this._clearInvalidCss();
       this._listeners?.abort();
       this._listeners = new AbortController();
       const listenerOptions = { signal: this._listeners.signal };
+      root?.addEventListener("change", event => {
+        const component = event.target?.closest?.(".nexus-ui-component");
+        if (!component || !root.contains(component)) return;
+        const state = event.target?.type === "checkbox"
+          ? (event.target.checked ? "checked" : "unchecked")
+          : (event.target?.value ? "selected" : "empty");
+        component.dataset.state = state;
+        if (event.target?.dataset?.nexusUiSlot) event.target.dataset.state = state;
+      }, listenerOptions);
+      root?.addEventListener("toggle", event => {
+        const component = event.target?.closest?.(".nexus-ui-component");
+        if (component && root.contains(component) && component.matches("details")) {
+          const state = component.open ? "open" : "closed";
+          component.dataset.state = state;
+          component.querySelectorAll('[data-nexus-ui-slot="trigger"],[data-nexus-ui-slot="icon"]').forEach(slot => { slot.dataset.state = state; });
+        }
+      }, { ...listenerOptions, capture: true });
       root?.addEventListener("input", event => this._onProfileInput(event), listenerOptions);
       root?.addEventListener("change", event => this._onProfileChange(event), listenerOptions);
       root?.addEventListener("change", async event => {
@@ -211,47 +311,103 @@ export function createDesignStudioApplicationClass({
         root.querySelectorAll("[data-design-category]").forEach(section => {
           section.hidden = selected !== "all" && section.dataset.designCategory !== selected;
         });
-        root.querySelectorAll("[data-design-preview-category]").forEach(item => {
-          item.hidden = selected !== "all" && item.dataset.designPreviewCategory !== selected;
-        });
       }, listenerOptions);
       root?.addEventListener("click", event => {
-        const tab = event.target?.closest?.("[data-design-section]");
-        if (!tab || !root.contains(tab)) return;
-        event.preventDefault();
-        event.stopPropagation();
-        const selected = tab.dataset.designSection;
-        root.querySelectorAll("[data-design-section]").forEach(item => {
-          const active = item === tab;
-          item.classList.toggle("is-active", active);
-          item.setAttribute("aria-selected", String(active));
-          item.setAttribute("tabindex", active ? "0" : "-1");
-        });
-        root.querySelectorAll("[data-design-section-panel]").forEach(panel => {
-          panel.hidden = panel.dataset.designSectionPanel !== selected;
-        });
+        const category = event.target?.closest?.("[data-design-customization]");
+        if (category && root.contains(category)) {
+          event.preventDefault();
+          this._selectedCustomization = category.dataset.designCustomization;
+          root.querySelectorAll("[data-design-customization]").forEach(item => {
+            const active = item === category;
+            item.classList.toggle("is-active", active);
+            item.setAttribute("aria-pressed", String(active));
+          });
+          root.querySelectorAll("[data-design-section-panel]").forEach(panel => {
+            const active = panel.dataset.designSectionPanel === this._selectedCustomization;
+            panel.classList.toggle("is-current", active);
+            panel.hidden = !active;
+          });
+          return;
+        }
+        const item = event.target?.closest?.("[data-design-component-item]");
+        if (item && root.contains(item)) {
+          const nextType = item.dataset.designComponentItem;
+          if (getSheetUIComponent(nextType) && nextType !== this._selectedComponentType) {
+            this._selectedComponentType = nextType;
+            void this.render({ force: true });
+          }
+        }
       }, listenerOptions);
-      root?.addEventListener("keydown", event => {
-        const current = event.target?.closest?.("[data-design-section]");
-        if (!current || !root.contains(current)) return;
-        const tabs = [...root.querySelectorAll("[data-design-section]")];
-        const index = tabs.indexOf(current);
-        if (index < 0 || !tabs.length) return;
-        let nextIndex = -1;
-        if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
-        else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
-        else if (event.key === "Home") nextIndex = 0;
-        else if (event.key === "End") nextIndex = tabs.length - 1;
-        if (nextIndex < 0) return;
-        event.preventDefault();
-        tabs[nextIndex].focus();
-        tabs[nextIndex].click();
+      root?.addEventListener("input", event => {
+        const search = event.target?.closest?.("[data-design-component-search]");
+        if (!search) return;
+        const query = search.value.trim().toLocaleLowerCase("pt-BR");
+        root.querySelectorAll(".nexus-design-component-family").forEach(family => {
+          let visible = false;
+          family.querySelectorAll("[data-design-component-item]").forEach(item => {
+            const match = !query || (item.dataset.label + " " + item.dataset.designComponentItem).toLocaleLowerCase("pt-BR").includes(query);
+            item.hidden = !match; visible ||= match;
+          });
+          family.hidden = !visible;
+        });
       }, listenerOptions);
       root?.addEventListener("click", event => void this._onStudioAction(event), listenerOptions);
+      root?.querySelectorAll("[data-design-customization]").forEach(item => {
+        const active = item.dataset.designCustomization === this._selectedCustomization;
+        item.classList.toggle("is-active", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+      root?.querySelectorAll("[data-design-section-panel]").forEach(panel => {
+        const active = panel.dataset.designSectionPanel === this._selectedCustomization;
+        panel.classList.toggle("is-current", active);
+        panel.hidden = !active;
+      });
+      root?.querySelectorAll("[data-design-component-item]").forEach(item => {
+        const active = item.dataset.designComponentItem === this._selectedComponentType;
+        item.classList.toggle("is-active", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
       if (this._dirty) this._applyPreview();
     }
 
     _onProfileInput(event) {
+      const categoryCss = event.target?.closest?.("[data-design-css-path]");
+      if (categoryCss && this._draft) {
+        const category = categoryCss.dataset.designCssPath;
+        if (!Object.hasOwn(DESIGN_COMPONENT_CATEGORIES, category)) return;
+        const result = validateDesignCss(categoryCss.value);
+        const error = this.element?.querySelector('[data-design-css-error="' + category + '"]');
+        if (error) {
+          error.textContent = result.valid
+            ? "CSS válido · limitado a esta categoria."
+            : result.error;
+          error.classList.toggle("is-invalid", !result.valid);
+        }
+        this._setCssValidity("category:" + category, result.valid);
+        if (!result.valid) return;
+        this._draft.customCss ??= {};
+        this._draft.customCss[category] = result.css;
+        this._dirty = true;
+        this._applyPreview();
+        return;
+      }
+      const componentCss = event.target?.closest?.("[data-design-component-css]");
+      if (componentCss && this._draft) {
+        const type = componentCss.dataset.designComponentCss;
+        const result = validateSheetUIComponentCss(type, componentCss.value);
+        const error = this.element?.querySelector('[data-design-component-css-error="' + type + '"]');
+        if (error) {
+          error.textContent = result.valid ? "CSS válido · limitado a este componente." : result.error;
+          error.classList.toggle("is-invalid", !result.valid);
+        }
+        this._setCssValidity("component:" + type, result.valid);
+        if (!result.valid) return;
+        this._draft.componentStyles ??= {};
+        this._draft.componentStyles[type] = result.css;
+        this._dirty = true;
+        this._applyPreview();
+        return;
+      }
       const control = event.target?.closest?.("[data-design-path]");
       if (!control || !this._draft) return;
       const path = control.dataset.designPath;
@@ -268,9 +424,30 @@ export function createDesignStudioApplicationClass({
     }
 
     _onProfileChange(event) {
+      const preserveOverrides = event.target?.closest?.("[data-design-preserve-component-overrides]");
+      if (preserveOverrides) {
+        this._preserveComponentOverrides = Boolean(preserveOverrides.checked);
+        return;
+      }
+      const componentOption = event.target?.closest?.("[data-design-component-option]");
+      if (componentOption && this._draft) {
+        const [type, key] = componentOption.dataset.designComponentOption.split(":");
+        if (getSheetUIComponent(type) && ["variant", "size"].includes(key)) {
+          this._draft.componentOptions ??= {};
+          this._draft.componentOptions[type] ??= { variant: "standard", size: "medium" };
+          this._draft.componentOptions[type][key] = componentOption.value;
+          const preview = this.element?.querySelector('.nexus-ui-component[data-nexus-ui-type="' + type + '"]');
+          if (preview) preview.dataset[key === "variant" ? "variant" : "size"] = componentOption.value;
+          this._dirty = true;
+          this._applyPreview();
+        }
+        return;
+      }
       const control = event.target?.closest?.("[data-design-preset]");
       if (!control) return;
-      this._draft = createDefaultDesignProfile(control.value);
+      this._draft = applyDesignPreset(this._draft, control.value, {
+        preserveComponentOverrides: this._preserveComponentOverrides
+      });
       this._dirty = true;
       void this.render({ force: true });
     }
@@ -412,12 +589,20 @@ export function createDesignStudioApplicationClass({
           return;
         }
         if (action === "save") {
+          if (this._invalidCss?.size) throw new Error("Há CSS inválido que não foi aplicado. Corrija o texto ou descarte antes de salvar.");
           this._draft = normalizeDesignProfile(this._draft);
           await design.saveProfile(this._draft, this._target);
           this._dirty = false;
           design.preview(this._draft);
           this._previewing = true;
           globalThis.ui?.notifications?.info?.("Aparência salva.");
+          await this.render({ force: true });
+          return;
+        }
+        if (action === "restore-palette") {
+          this._draft = restoreDesignPalette(this._draft);
+          this._dirty = true;
+          this._applyPreview();
           await this.render({ force: true });
           return;
         }
@@ -434,6 +619,81 @@ export function createDesignStudioApplicationClass({
           this._previewing = false;
           design.clearPreview();
           await this.render({ force: true });
+          return;
+        }
+        if (action === "export-theme-css") {
+          const code = exportDesignThemeCss(this._draft);
+          const blob = new Blob([code], { type: "text/css;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "nexus-theme-components.css";
+          link.click();
+          globalThis.setTimeout?.(() => URL.revokeObjectURL(url), 1000);
+          return;
+        }
+        if (action === "import-theme-css") {
+          const input = document.createElement("input");
+          input.type = "file";
+          input.accept = ".css,text/css";
+          input.hidden = true;
+          const cleanupInput = () => input.remove();
+          input.addEventListener("cancel", cleanupInput, { once: true });
+          input.addEventListener("change", async () => {
+            const file = input.files?.[0];
+            if (!file) { cleanupInput(); return; }
+            try {
+              if (file.size > 640 * 1024) throw new RangeError("O CSS externo excede 640 KB.");
+              this._draft = importDesignThemeCss(await file.text(), this._draft);
+              this._dirty = true;
+              this._applyPreview();
+              await this.render({ force: true });
+              globalThis.ui?.notifications?.info?.("Estilos externos carregados para pré-visualização. Salve o tema para aplicar.");
+            } catch (error) {
+              globalThis.ui?.notifications?.error?.("CSS externo recusado: " + error.message);
+            } finally {
+              cleanupInput();
+            }
+          }, { once: true });
+          try { document.body.append(input); input.click(); }
+          catch (error) { cleanupInput(); throw error; }
+          return;
+        }
+        if (action === "export-theme") {
+          const blob = new Blob([exportDesignTheme(this._draft)], { type: "application/json;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "nexus-theme-" + this._draft.preset + ".json";
+          link.click();
+          globalThis.setTimeout?.(() => URL.revokeObjectURL(url), 1000);
+          return;
+        }
+        if (action === "import-theme") {
+          const input = document.createElement("input");
+          input.type = "file";
+          input.accept = ".json,application/json";
+          input.hidden = true;
+          const cleanupInput = () => input.remove();
+          input.addEventListener("cancel", cleanupInput, { once: true });
+          input.addEventListener("change", async () => {
+            const file = input.files?.[0];
+            if (!file) { cleanupInput(); return; }
+            try {
+              if (file.size > 640 * 1024) throw new RangeError("O pacote de tema excede 640 KB.");
+              this._draft = importDesignTheme(await file.text());
+              this._dirty = true;
+              this._applyPreview();
+              await this.render({ force: true });
+              globalThis.ui?.notifications?.info?.("Tema externo carregado para pré-visualização. Salve-o para aplicar.");
+            } catch (error) {
+              globalThis.ui?.notifications?.error?.("Tema externo recusado: " + error.message);
+            } finally {
+              cleanupInput();
+            }
+          }, { once: true });
+          try { document.body.append(input); input.click(); }
+          catch (error) { cleanupInput(); throw error; }
           return;
         }
         if (action === "export") {
@@ -481,6 +741,7 @@ export function createDesignStudioApplicationClass({
       } finally {
         this._busy = false;
         if (button.isConnected) button.disabled = false;
+        this._syncEditState();
       }
     }
 
