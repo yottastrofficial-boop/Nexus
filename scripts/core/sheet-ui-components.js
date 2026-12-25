@@ -1,3 +1,4 @@
+import { normalizeSheetUIComponentCustomView } from "./sheet-ui-document.js";
 /**
  * NEXUS Sheet UI component catalog.
  *
@@ -23,7 +24,6 @@ const common = {
 const size = { type: "enum", values: ["small", "medium", "large"], default: "medium" };
 const variant = { type: "enum", values: ["standard", "outlined", "filled", "soft", "ghost"], default: "standard" };
 const options = { type: "options", default: [] };
-import { normalizeSheetUIComponentCustomView } from "./sheet-ui-document.js";
 
 const define = (id, label, category, behavior, slots, extra = {}) => freezeDefinition({
   id, label, category, behavior,
@@ -349,6 +349,6 @@ export function normalizeSheetUIComponent(type, raw = {}) {
     props,
     value,
     appearance: normalizeSheetUIAppearance(source.appearance),
-    customView: normalizeSheetUIComponentCustomView(definition.id, source.customView)
+    customView: normalizeSheetUIComponentCustomView(definition, source.customView)
   };
 }
