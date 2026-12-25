@@ -5,6 +5,19 @@ import { buildSheetUIComponentCustomViewElement } from "../core/sheet-ui-custom-
 export const SHEET_UI_RUNTIME_TYPES = new Set(SHEET_UI_COMPONENT_RUNTIME_TYPES);
 const RUNTIME_TYPES = SHEET_UI_RUNTIME_TYPES;
 const RESERVED_PATH_PARTS = new Set(["__proto__", "prototype", "constructor"]);
+const CUSTOM_VIEW_DOM_EVENTS = Object.freeze([
+  ["click", "click"],
+  ["dblclick", "doubleClick"],
+  ["contextmenu", "rightClick"],
+  ["auxclick", "middleClick"],
+  ["pointerdown", "pointerDown"],
+  ["pointerup", "pointerUp"],
+  ["pointerover", "hover"],
+  ["focusin", "focus"],
+  ["focusout", "blur"],
+  ["keydown", "keyDown"],
+  ["keyup", "keyUp"]
+]);
 
 export function normalizeSheetUIBoundPath(value) {
   const path = String(value ?? "").trim().replace(/^system\./, "");
@@ -674,6 +687,31 @@ export function renderSheetUIComponents(sheet, root) {
       globalThis.ui?.notifications?.error?.("Não foi possível salvar o valor deste componente.");
     });
   });
+
+  for (const [domEvent, interactionEvent] of CUSTOM_VIEW_DOM_EVENTS) {
+    root.addEventListener(domEvent, event => {
+      const button = event.target?.closest?.(".nexus-sheet-ui-custom-view button[data-nexus-event]");
+      if (!button || !root.contains(button) || button.dataset.nexusEvent !== interactionEvent) return;
+      if (interactionEvent === "middleClick" && event.button !== 1) return;
+      if (interactionEvent === "hover" && button.contains(event.relatedTarget)) return;
+      if (sheet?._mode !== "play" || button.disabled || button.closest("[inert]")) return;
+      const card = button.closest(".nexus-component[data-id]");
+      const component = getComponent(sheet, card?.dataset.id);
+      if (!component) return;
+      event.stopPropagation();
+      if (interactionEvent === "rightClick" || interactionEvent === "middleClick") event.preventDefault();
+      const modifiers = [
+        event.ctrlKey ? "ctrl" : "",
+        event.shiftKey ? "shift" : "",
+        event.altKey ? "alt" : "",
+        event.metaKey ? "meta" : ""
+      ].filter(Boolean);
+      void sheet._runComponentAction?.(component.id, interactionEvent, {
+        key: String(event.key ?? ""),
+        modifiers
+      });
+    });
+  }
 }
 
 export function refreshSheetUIComponents(sheet, root) {
