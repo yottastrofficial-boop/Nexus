@@ -199,7 +199,7 @@ test("native system component styles are scoped to NEXUS application controls", 
   for (const type of ["text-field", "textarea", "select", "checkbox", "radio", "switch"]) {
     assert.ok(styles.includes('data-nexus-system-ui="' + type + '"'), "native CSS styles " + type);
   }
-  assert.match(designSystem, /markSystemControls\('input:not\(\[type=/);
+  assert.match(designSystem, /markSystemControls\\('input:not\\(\\[type\\]/);
   assert.match(designSystem, /\.nexus-sheet, \.nexus-canvas, \.nexus-component, \.nexus-ui-component/);
   assert.match(designSystem, /node\.dataset\.nexusSystemUiOriginalWidth/);
   assert.match(designSystem, /node\.style\.accentColor = accent/);
