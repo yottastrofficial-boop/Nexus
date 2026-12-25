@@ -316,7 +316,12 @@ export function installNexusDesignSystem({
       // Treat unbound NEXUS application buttons as system UI controls. Sheet
       // component controls carry their own data-nexus-ui-type/slot contract.
       element?.querySelectorAll?.('button:not([data-nexus-ui-type]):not([data-nexus-system-ui]):not([data-nexus-ui-slot])')
-        .forEach(button => { button.dataset.nexusSystemUi = "button"; });
+        .forEach(button => {
+          // Actor sheets, Canvas instances and registered sheet components are
+          // a separate customization domain and must never inherit system UI edits.
+          if (button.closest?.(".nexus-sheet, .nexus-canvas, .nexus-component, .nexus-ui-component")) return;
+          button.dataset.nexusSystemUi = "button";
+        });
       const profile = getEffectiveTheme().profile;
       applyComponentOptions(element, profile);
       applySystemUIOptions(element, profile);
