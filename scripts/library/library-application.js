@@ -39,19 +39,36 @@ const showLibraryContextMenu = (event, items) => showUniversalContextMenu(event,
   ariaLabel: "Ações contextuais da Biblioteca"
 });
 
+const withNexusDialogClasses = options => ({
+  ...options,
+  classes: [...new Set([...(Array.isArray(options?.classes) ? options.classes : []), "nexus", "nexus-system-dialog"])]
+});
+
+const openNexusInputDialog = options => {
+  const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
+  if (typeof DialogV2?.input !== "function") throw new Error("O diálogo de entrada do Foundry não está disponível.");
+  return DialogV2.input(withNexusDialogClasses(options));
+};
+
+const openNexusConfirmDialog = options => {
+  const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
+  if (typeof DialogV2?.confirm !== "function") throw new Error("O diálogo de confirmação do Foundry não está disponível.");
+  return DialogV2.confirm(withNexusDialogClasses(options));
+};
+
 const promptLibraryValue = async (title, fields) => {
   const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
   if (typeof DialogV2?.input !== "function") throw new Error("O diálogo de entrada do Foundry não está disponível.");
   const content = fields.map(field => '<label class="nexus-library-dialog-field">' + field.label +
     '<input type="text" name="' + field.name + '" maxlength="' + (field.maxLength ?? 160) +
     '" autocomplete="off" value="' + String(field.value ?? "").replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;") + '"></label>').join("");
-  return DialogV2.input({ window: { title }, content, ok: { label: "Confirmar" }, rejectClose: false });
+  return openNexusInputDialog({ window: { title }, content, ok: { label: "Confirmar" }, rejectClose: false });
 };
 
 const confirmLibraryAction = async (title, content) => {
   const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
   if (typeof DialogV2?.confirm !== "function") throw new Error("O diálogo de confirmação do Foundry não está disponível.");
-  return DialogV2.confirm({ window: { title }, content, yes: { label: "Confirmar" }, no: { label: "Cancelar" }, rejectClose: false });
+  return openNexusConfirmDialog({ window: { title }, content, yes: { label: "Confirmar" }, no: { label: "Cancelar" }, rejectClose: false });
 };
 const escapeLibraryHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -115,7 +132,7 @@ const showLibraryProperties = async (title, rows) => {
   const content = rows.map(([label, value]) =>
     '<p class="nexus-library-property-row"><strong>' + escapeLibraryHtml(label) + ':</strong> ' +
     escapeLibraryHtml(value || "—") + '</p>').join("");
-  await DialogV2.input({
+  await openNexusInputDialog({
     window: { title },
     content,
     ok: { label: "Fechar" },
@@ -1449,7 +1466,7 @@ export function createLibraryApplicationClass({
           "<p>O conteúdo será validado e não será executado durante a importação.</p>";
         const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
         if (typeof DialogV2?.confirm !== "function") throw new Error("O diálogo de confirmação do Foundry não está disponível.");
-        const accepted = await DialogV2.confirm({
+        const accepted = await openNexusConfirmDialog({
           window: { title: "Prévia da importação da Biblioteca" },
           content,
           yes: { label: "Importar" },
@@ -1517,7 +1534,7 @@ export function createLibraryApplicationClass({
           return;
         }
         try {
-          const result = await DialogV2.input({
+          const result = await openNexusInputDialog({
             window: { title: "Importar backup da Biblioteca" },
             content: '<label>Código JSON<textarea name="code" rows="10" spellcheck="false"></textarea></label>',
             ok: { label: "Validar backup" },
@@ -1764,7 +1781,7 @@ export function createLibraryApplicationClass({
           ).join("");
           const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
           if (typeof DialogV2?.input !== "function") throw new Error("O diálogo de integridade do Foundry não está disponível.");
-          const selection = await DialogV2.input({
+          const selection = await openNexusInputDialog({
             window: { title: "Verificar integridade da Biblioteca" },
             content: '<p>Pastas padrão ausentes: ' + missing.length + '. Itens ocultos da Biblioteca: ' + hiddenKeys.length + '.</p>' +
               '<p>Pastas e recursos pessoais existentes serão preservados. Itens externos apenas voltarão a aparecer na Biblioteca; os arquivos originais não serão alterados.</p>' +
@@ -1883,7 +1900,7 @@ export function createLibraryApplicationClass({
             const options = Object.entries(LIBRARY_FOLDER_ICON_LABELS).map(([value, label]) =>
               '<option value="' + value + '"' + (value === (folder.appearance?.icon ?? "folder") ? " selected" : "") + '>' + label + '</option>'
             ).join("");
-            const result = await DialogV2.input({
+            const result = await openNexusInputDialog({
               window: { title: "Personalizar pasta" },
               content: '<label class="nexus-library-dialog-field">Cor <input type="color" name="color" value="' + (folder.appearance?.color ?? "#64748b") + '"></label>' +
                 '<label class="nexus-library-dialog-field">Ícone <select name="icon">' + options + '</select></label>',
@@ -2140,7 +2157,7 @@ export function createLibraryApplicationClass({
             action: async () => {
               const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
               if (typeof DialogV2?.input !== "function") return;
-              const result = await DialogV2.input({
+              const result = await openNexusInputDialog({
                 window: { title: "Criar conjunto dos recursos selecionados" },
                 content: '<label>Nome do conjunto<input type="text" name="name" maxlength="80" autocomplete="off"></label>',
                 ok: { label: "Criar conjunto" },
@@ -2412,7 +2429,7 @@ export function createLibraryApplicationClass({
       root.querySelector("[data-library-create-collection]")?.addEventListener("click", async () => {
         const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
         if (typeof DialogV2?.input !== "function") return;
-        const result = await DialogV2.input({
+        const result = await openNexusInputDialog({
           window: { title: "Nova conjunto universal" },
           content: '<label>Nome do conjunto<input type="text" name="name" maxlength="80" autocomplete="off"></label>',
           ok: { label: "Criar conjunto" },
@@ -2450,7 +2467,7 @@ export function createLibraryApplicationClass({
         const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
         if (typeof DialogV2?.input !== "function") return;
         try {
-          const result = await DialogV2.input({
+          const result = await openNexusInputDialog({
             window: { title: "Gerenciar conjunto" },
             content: '<label>Nome do conjunto<input type="text" name="name" maxlength="80" autocomplete="off"></label>',
             ok: { label: "Renomear" },
@@ -2464,7 +2481,7 @@ export function createLibraryApplicationClass({
           });
           if (result?.action === "delete-collection") {
             const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
-            const accepted = typeof DialogV2?.confirm === "function" && await DialogV2.confirm({
+            const accepted = typeof DialogV2?.confirm === "function" && await openNexusConfirmDialog({
               window: { title: "Excluir conjunto" },
               content: "<p>Os recursos não serão apagados; apenas a conjunto será removida.</p>",
               yes: { label: "Excluir" },
@@ -2550,7 +2567,7 @@ export function createLibraryApplicationClass({
                 '<option value="' + escapeLibraryHtml(source.sourceType + "::" + source.sourceId) + '">' +
                 escapeLibraryHtml(source.label) + '</option>'
               ).join("");
-              const selection = await DialogV2.input({
+              const selection = await openNexusInputDialog({
                 window: { title: "Importar conteúdo para a Biblioteca" },
                 content:
                   '<label class="nexus-library-dialog-field">Origem' +
@@ -2721,7 +2738,7 @@ export function createLibraryApplicationClass({
         createToggle?.setAttribute("aria-expanded", "false");
         const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
         if (typeof DialogV2?.input !== "function") return;
-        const result = await DialogV2.input({
+        const result = await openNexusInputDialog({
           window: { title: "Nova pasta da Biblioteca" },
           content: '<label>Nome da pasta<input type="text" name="name" maxlength="80" autocomplete="off"></label>',
           ok: { label: "Criar pasta" },
