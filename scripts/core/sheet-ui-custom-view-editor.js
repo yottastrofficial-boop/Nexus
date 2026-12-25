@@ -114,7 +114,7 @@ function readSafePath(source, path) {
  * Build a detached preview tree from validated markup. No user string is
  * assigned to innerHTML, and data bindings are always rendered as text.
  */
-export function renderSheetUIComponentCustomViewPreview({
+export function buildSheetUIComponentCustomViewElement({
   component,
   actor,
   documentRef = globalThis.document
@@ -126,9 +126,9 @@ export function renderSheetUIComponentCustomViewPreview({
 
   const template = documentRef.createElement("template");
   template.innerHTML = validation.markup;
-  const previewRoot = documentRef.createElement("div");
-  previewRoot.className = "nexus-sheet-ui-custom-preview";
-  previewRoot.dataset.nexusCustomViewPreview = "true";
+  const root = documentRef.createElement("div");
+  root.className = "nexus-sheet-ui-custom-view";
+  root.dataset.nexusCustomView = "true";
 
   const copyNode = sourceNode => {
     if (sourceNode.nodeType === 3) return documentRef.createTextNode(sourceNode.nodeValue ?? "");
@@ -154,7 +154,15 @@ export function renderSheetUIComponentCustomViewPreview({
 
   for (const child of [...template.content.childNodes]) {
     const copied = copyNode(child);
-    if (copied) previewRoot.append(copied);
+    if (copied) root.append(copied);
   }
-  return previewRoot;
+  return root;
+}
+
+export function renderSheetUIComponentCustomViewPreview(options = {}) {
+  const root = buildSheetUIComponentCustomViewElement(options);
+  if (!root) return null;
+  root.classList.add("nexus-sheet-ui-custom-preview");
+  root.dataset.nexusCustomViewPreview = "true";
+  return root;
 }
