@@ -631,3 +631,78 @@ test("system button properties affect the live preview without disabling Foundry
   assert.equal(livePreview.attributes["aria-busy"], "true");
   design.uninstall();
 });
+
+
+test("icon button and button group options update only their live previews", () => {
+  const root = {
+    style: { setProperty() {}, removeProperty() {}, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; } },
+    dataset: {}, classList: { add() {}, remove() {} }
+  };
+  const makeStyle = () => ({
+    borderRadius: "", width: "", height: "", minWidth: "", minHeight: "", gap: "",
+    customProperties: new Map(),
+    setProperty(key, value) { this.customProperties.set(key, value); },
+    removeProperty(key) { this.customProperties.delete(key); }
+  });
+  const iconSlot = { textContent: "＋", dataset: {} };
+  const iconButton = {
+    dataset: { nexusSystemUi: "icon-button", nexusSystemUiPreview: "true", variant: "standard", size: "medium" },
+    style: makeStyle(), disabled: false, attributes: {}, title: "",
+    matches(selector) { return selector.includes("button"); },
+    querySelector() { return iconSlot; },
+    querySelectorAll(selector) { return selector === "[data-nexus-ui-slot]" ? [iconSlot] : []; },
+    setAttribute(key, value) { this.attributes[key] = value; },
+    removeAttribute(key) { delete this.attributes[key]; }
+  };
+  const groupButtons = [{ disabled: false, dataset: { nexusUiSlot: "item" } }, { disabled: false, dataset: { nexusUiSlot: "item" } }];
+  const group = {
+    dataset: { nexusSystemUi: "button-group", nexusSystemUiPreview: "true" },
+    style: makeStyle(),
+    matches() { return false; },
+    querySelectorAll(selector) {
+      if (selector === "input,select,textarea,button") return groupButtons;
+      if (selector === "[data-nexus-ui-slot]") return groupButtons;
+      return [];
+    },
+    querySelector() { return null; }
+  };
+  const nodes = [iconButton, group];
+  const documentRef = {
+    documentElement: root,
+    querySelectorAll(selector) { return selector === "[data-nexus-system-ui]" ? nodes : []; },
+    getElementById() { return null; }
+  };
+  const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on() { return "hook"; }, off() {} };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  hooks.ready();
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions["icon-button"], {
+    icon: "✎", ariaLabel: "Editar registro", tooltip: "Editar", color: "custom",
+    customColor: "#123456", minWidth: 44, minHeight: 44, disabled: true
+  });
+  Object.assign(profile.systemComponentOptions["button-group"], {
+    orientation: "vertical", attached: false, spacing: 12, borderRadius: 6, disabled: true
+  });
+  design.preview(profile);
+  assert.equal(iconSlot.textContent, "✎");
+  assert.equal(iconButton.attributes["aria-label"], "Editar registro");
+  assert.equal(iconButton.title, "Editar");
+  assert.equal(iconButton.disabled, true);
+  assert.equal(iconButton.style.width, "44px");
+  assert.equal(iconButton.style.height, "44px");
+  assert.equal(iconButton.style.customProperties.get("--nexus-system-button-accent"), "#123456");
+  assert.equal(group.dataset.orientation, "vertical");
+  assert.equal(group.dataset.attached, "false");
+  assert.equal(group.style.gap, "12px");
+  assert.equal(group.style.customProperties.get("--nexus-system-ui-radius"), "6px");
+  assert.deepEqual(groupButtons.map(button => button.disabled), [true, true]);
+  design.uninstall();
+});
