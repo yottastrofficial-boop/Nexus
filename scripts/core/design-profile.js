@@ -313,30 +313,37 @@ export function importDesignTheme(payload) {
 
 export function exportDesignThemeCss(raw) {
   const profile = normalizeDesignProfile(raw);
-  return Object.entries(profile.componentStyles)
+  const sheetBlocks = Object.entries(profile.componentStyles)
     .filter(([, css]) => css.trim())
-    .map(([type, css]) => "@component " + type + " {\n" + css + "\n}")
-    .join("\n\n") + "\n";
+    .map(([type, css]) => "@component " + type + " {\\n" + css + "\\n}");
+  const systemBlocks = Object.entries(profile.systemComponentStyles)
+    .filter(([, css]) => css.trim())
+    .map(([type, css]) => "@system-component " + type + " {\\n" + css + "\\n}");
+  return [...sheetBlocks, ...systemBlocks].join("\\n\\n") + "\\n";
 }
 
 export function importDesignThemeCss(source, baseRaw = null) {
   const input = String(source ?? "");
   if (input.length > 640 * 1024) throw new RangeError("O CSS externo excede o limite de 640 KB.");
-  const clean = input.replace(/\/\*[\s\S]*?\*\//g, "").trim();
-  if (!clean) throw new TypeError("O arquivo CSS não contém blocos @component.");
+  const clean = input.replace(/\\/\\*[\\s\\S]*?\\*\\//g, "").trim();
+  if (!clean) throw new TypeError("O arquivo CSS não contém blocos @component ou @system-component.");
   const profile = normalizeDesignProfile(baseRaw ?? createDefaultDesignProfile());
-  const styles = { ...profile.componentStyles };
+  const sheetStyles = { ...profile.componentStyles };
+  const systemStyles = { ...profile.systemComponentStyles };
   const seen = new Set();
   let position = 0;
   while (position < clean.length) {
-    while (/\s/.test(clean[position] ?? "")) position++;
+    while (/\\s/.test(clean[position] ?? "")) position++;
     if (position >= clean.length) break;
-    const header = /^@component\s+([a-z0-9-]+)\s*\{/i.exec(clean.slice(position));
-    if (!header) throw new TypeError("Use somente blocos @component nome { ... } no CSS externo.");
-    const type = header[1].toLowerCase();
-    if (!Object.hasOwn(SHEET_UI_COMPONENTS, type)) throw new TypeError("Componente desconhecido no CSS externo: " + type);
-    if (seen.has(type)) throw new TypeError("Bloco duplicado para o componente: " + type);
-    seen.add(type);
+    const header = /^@(component|system-component)\\s+([a-z0-9-]+)\\s*\\{/i.exec(clean.slice(position));
+    if (!header) throw new TypeError("Use somente blocos @component nome { ... } ou @system-component nome { ... } no CSS externo.");
+    const domain = header[1].toLowerCase();
+    const type = header[2].toLowerCase();
+    const identity = domain + ":" + type;
+    if (domain === "component" && !Object.hasOwn(SHEET_UI_COMPONENTS, type)) throw new TypeError("Componente desconhecido no CSS externo: " + type);
+    if (domain === "system-component" && !Object.hasOwn(SYSTEM_UI_COMPONENTS, type)) throw new TypeError("Componente de interface desconhecido no CSS externo: " + type);
+    if (seen.has(identity)) throw new TypeError("Bloco duplicado para o componente: " + type);
+    seen.add(identity);
     const bodyStart = position + header[0].length;
     let depth = 1, cursor = bodyStart;
     while (cursor < clean.length && depth > 0) {
@@ -344,14 +351,25 @@ export function importDesignThemeCss(source, baseRaw = null) {
       else if (clean[cursor] === "}") depth--;
       cursor++;
     }
-    if (depth !== 0) throw new TypeError("Bloco @component incompleto: " + type);
+    if (depth !== 0) throw new TypeError("Bloco @" + domain + " incompleto: " + type);
     const body = clean.slice(bodyStart, cursor - 1).trim();
-    const result = validateSheetUIComponentCss(type, body);
-    if (!result.valid) throw new TypeError("CSS recusado para " + type + ": " + result.error);
-    styles[type] = result.css;
+    if (domain === "component") {
+      const result = validateSheetUIComponentCss(type, body);
+      if (!result.valid) throw new TypeError("CSS recusado para " + type + ": " + result.error);
+      sheetStyles[type] = result.css;
+    } else {
+      const result = validateSystemUIComponentCss(type, body);
+      if (!result.valid) throw new TypeError("CSS recusado para interface " + type + ": " + result.error);
+      systemStyles[type] = result.css;
+    }
     position = cursor;
   }
-  return normalizeDesignProfile({ ...profile, schemaVersion: DESIGN_PROFILE_SCHEMA_VERSION, componentStyles: styles });
+  return normalizeDesignProfile({
+    ...profile,
+    schemaVersion: DESIGN_PROFILE_SCHEMA_VERSION,
+    componentStyles: sheetStyles,
+    systemComponentStyles: systemStyles
+  });
 }
 
 export function importDesignProfile(payload) {
