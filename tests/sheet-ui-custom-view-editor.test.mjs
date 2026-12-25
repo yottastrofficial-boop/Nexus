@@ -14,6 +14,10 @@ const component = {
 const draft = new SheetUIComponentEditorDraft(component, { historyLimit: 3 });
 assert.equal(draft.isDirty, false);
 assert.equal(draft.canUndo, false);
+draft.update({ enabled: true });
+assert.equal(draft.validate(getSheetUIComponent("checkbox")).valid, false,
+  "An enabled custom view must contain non-empty markup.");
+draft.reset();
 
 draft.update({ markup: '<section class="custom-root"><p>Alterado</p></section>' });
 assert.equal(draft.isDirty, true);
