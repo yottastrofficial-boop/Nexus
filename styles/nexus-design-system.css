@@ -2157,7 +2157,7 @@ html.nexus-design-system :is(
 
 /* System UI component documentation and shared Button presentation. */
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"] {
-  --nexus-system-button-accent: var(--nexus-highlight-color, #8da9c8);
+  --nexus-system-button-accent: var(--nexus-button-color, var(--nexus-highlight-color, #8da9c8));
   min-width: var(--nexus-system-ui-min-width, 0);
   min-height: var(--nexus-system-ui-min-height, 34px);
   border-color: var(--nexus-system-button-accent);
@@ -2176,9 +2176,9 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
   color: var(--nexus-system-button-accent);
   background: transparent;
 }
-html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-color="success"] { --nexus-system-button-accent: var(--nexus-success-color, #3d9b78); --nexus-system-button-text: #ffffff; }
-html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-color="warning"] { --nexus-system-button-accent: var(--nexus-warning-color, #c58a38); --nexus-system-button-text: #1d1a14; }
-html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-color="error"] { --nexus-system-button-accent: var(--nexus-error-color, #c45b62); --nexus-system-button-text: #ffffff; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-color="success"] { --nexus-system-button-accent: var(--nexus-state-success, #3d9b78); --nexus-system-button-text: #ffffff; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-color="warning"] { --nexus-system-button-accent: var(--nexus-state-warning, #c58a38); --nexus-system-button-text: #1d1a14; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-color="error"] { --nexus-system-button-accent: var(--nexus-state-danger, #c45b62); --nexus-system-button-text: #ffffff; }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-color="secondary"] { --nexus-system-button-accent: var(--nexus-panel-muted, #8797aa); --nexus-system-button-text: #101820; }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-size="small"] { min-height: 28px; padding: 4px 9px; font-size: .875em; }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-size="medium"] { min-height: 34px; padding: 7px 13px; font-size: 1em; }
