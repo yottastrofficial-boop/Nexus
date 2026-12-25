@@ -5,11 +5,11 @@ import { getSheetUIComponent } from "../scripts/core/sheet-ui-components.js";
 const component = {
   id: "component-1",
   type: "checkbox",
-  customView: {
+  ui: { customView: {
     schemaVersion: 1,
     enabled: false,
     markup: '<section class="custom-root"><p>Original</p></section>'
-  }
+  } }
 };
 const draft = new SheetUIComponentEditorDraft(component, { historyLimit: 3 });
 assert.equal(draft.isDirty, false);
