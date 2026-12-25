@@ -252,8 +252,6 @@ export function installNexusDesignSystem({
           node.style.width = Number(options.minWidth) > 0 ? Number(options.minWidth) + "px" : "";
           node.style.height = Number(options.minHeight) > 0 ? Number(options.minHeight) + "px" : "";
         }
-        if (node.style) {
-        }
         node.dataset.disableElevation = String(options.disableElevation === true);
         node.dataset.disableRipple = String(options.disableRipple === true);
         // Stateful props belong to the live documentation preview, never to every
