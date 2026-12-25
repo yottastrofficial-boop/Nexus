@@ -25,9 +25,8 @@ import { activateCanvasViewport } from "./canvas-viewport.js";
 import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
-import { renderSheetUIComponents, refreshSheetUIComponents } from "./actor-sheet-ui-runtime.js";
+import { renderSheetUIComponents, refreshSheetUIComponents, renderSheetUIComponentCustomViewPreview } from "./actor-sheet-ui-runtime.js";
 import { getSheetUIComponent, normalizeSheetUIComponent, SHEET_UI_COMPONENT_RUNTIME_TYPES } from "../core/sheet-ui-components.js";
-import { renderSheetUIComponentCustomViewPreview } from "../core/sheet-ui-custom-view-editor.js";
 import { applyInheritedSheetUIAppearanceLabels } from "../core/design-system.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, normalizeGroupSelection, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
@@ -3823,7 +3822,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       }
       const customViewEditor = inspector.querySelector("[data-sheet-ui-custom-view-editor]");
       const customViewDefinition = one ? getSheetUIComponent(one.type) : null;
-      const supportsCustomView = !!one && customViewDefinition?.renderer === "catalog";
+      const supportsCustomView = !!one && customViewDefinition?.renderer === "catalog" && customViewDefinition.slots.includes("control");
       if (customViewEditor) {
         customViewEditor.hidden = !supportsCustomView;
         if (supportsCustomView) {
@@ -3836,9 +3835,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
           if (enabled) enabled.checked = customView.enabled === true;
           const preview = customViewEditor.querySelector("[data-sheet-ui-custom-preview]");
           if (preview) {
-            const previewNode = renderSheetUIComponentCustomViewPreview({
-              component: { type: one.type, customView },
-              actor: this.actor
+            const previewNode = renderSheetUIComponentCustomViewPreview(this, {
+              ...one,
+              ui: { ...(one.ui ?? {}), customView }
             });
             preview.replaceChildren(...(previewNode ? [previewNode] : []));
             if (!previewNode) {
