@@ -217,7 +217,7 @@ export function installNexusDesignSystem({
           helperSlot.textContent = String(options.helperText ?? "");
           helperSlot.hidden = !options.helperText;
         }
-        if (control && Object.hasOwn(options, "ariaLabel")) control.setAttribute("aria-label", String(options.ariaLabel ?? ""));
+        if (control && Object.hasOwn(options, "ariaLabel")) control.setAttribute("aria-label", String(options.ariaLabel ?? "").trim() || "Ação");
         if (control && Object.hasOwn(options, "tooltip")) control.title = String(options.tooltip ?? "");
         if (control && Object.hasOwn(options, "icon")) {
           const iconSlot = node.querySelector?.('[data-nexus-ui-slot="icon"]');
