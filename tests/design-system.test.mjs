@@ -1253,3 +1253,16 @@ test("Library DialogV2 factories attach NEXUS classes and do not style unrelated
   assert.equal((library.match(/DialogV2\.input\(\{/g) ?? []).length, 0);
   assert.equal((library.match(/DialogV2\.confirm\(\{/g) ?? []).length, 0);
 });
+
+
+test("system component CSS targets both ApplicationV2 roots and nested native surfaces", () => {
+  const css = buildSystemUIComponentCss({
+    window: ":scope { border-radius: 12px; }",
+    dialog: ":scope { border-radius: 10px; }"
+  });
+  assert.match(css, /nexus-design-surface\)\[data-nexus-system-ui="window"\]/);
+  assert.match(css, /nexus-design-surface\) \[data-nexus-system-ui="window"\]/);
+  assert.match(css, /nexus-design-surface\)\[data-nexus-system-ui="dialog"\]/);
+  assert.match(css, /border-radius: 12px/);
+  assert.match(css, /border-radius: 10px/);
+});
