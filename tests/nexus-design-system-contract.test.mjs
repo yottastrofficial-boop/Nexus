@@ -84,7 +84,7 @@ assert.match(legacyStyles, /\.nexus-floating-tabs\s*\{[\s\S]*?overflow-y:auto !i
   "Floating layout buttons must remain vertically scrollable without an attached sidebar panel.");
 assert.match(legacyStyles, /\.nexus-panel-window/,
   "Appearance tools must retain independent native panel windows.");
-assert.match(legacyStyles, /\.nexus-design-studio-toolbar[\s\S]*?min-height:\s*58px/,
+assert.match(studioStyles, /\.nexus-design-studio-toolbar[\s\S]*?min-height:\s*58px/,
   "The Design Studio toolbar must remain compact.");
 assert.doesNotMatch(designSystem, /fa-style-family|Font Awesome 6 Free|\.fa-solid[^{}]*font-family/i,
   "The Design System must leave Font Awesome font selection to Foundry's native styles.");
