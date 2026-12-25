@@ -52,7 +52,8 @@ test("form-control components have dedicated live previews and isolated state ha
   assert.match(styles, /\.nexus-system-control-preview/);
   assert.match(styles, /\.nexus-system-choice-preview/);
   assert.match(styles, /\.nexus-system-switch-preview/);
-  assert.ok(designSystem.includes('const control = node.matches?.("input,select,textarea,button")'));
+  assert.ok(designSystem.includes('const controls = node.matches?.("input,select,textarea,button")'));
+  assert.ok(designSystem.includes("const control = controls[0] ?? null"));
   assert.ok(designSystem.includes("control.checked = options.checked === true"));
   assert.ok(designSystem.includes('control?.setAttribute?.("aria-invalid", "true")'));
 });
