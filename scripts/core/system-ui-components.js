@@ -85,7 +85,7 @@ export const SYSTEM_UI_COMPONENT_CATEGORIES = freeze({
 
 export const SYSTEM_UI_COMPONENTS = freeze({
   button,
-  "icon-button": define("icon-button", "Icon Button", "actions", "Botão compacto para ações representadas por ícone, com nome acessível e dica opcional.", {
+  "icon-button": define("icon-button", "Botão de ícone", "actions", "Botão compacto para ações representadas por ícone, com nome acessível e dica opcional.", {
     slots: ["root", "icon", "tooltip"], variants: ["standard", "contained", "outlined", "text"],
     props: {
       color: option(["primary", "secondary", "success", "warning", "error", "custom"], "primary"),
@@ -109,7 +109,7 @@ export const SYSTEM_UI_COMPONENTS = freeze({
       { id: "accessibility", label: "Acessibilidade", description: "Nome acessível e dica contextual." }
     ]
   }),
-  "button-group": define("button-group", "Button Group", "actions", "Agrupa ações relacionadas em uma única unidade visual.", {
+  "button-group": define("button-group", "Grupo de botões", "actions", "Agrupa ações relacionadas em uma única unidade visual.", {
     slots: ["root", "item", "separator"],
     variants: ["contained", "outlined", "text"],
     states: ["default", "hover", "focus-visible", "active", "disabled"],
