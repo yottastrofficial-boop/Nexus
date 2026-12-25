@@ -28,10 +28,4 @@
                 {{#if selectedSystemComponentOptions.clearable}}<option value="">Limpar seleção</option>{{else}}<option value="">Selecione uma opção</option>{{/if}}<option selected>Opção de exemplo</option><option>Outra opção</option>
               </select>
             </div>
-          {{else}}
-            <div class="nexus-ui-component" data-nexus-system-ui="{{selectedSystemComponent.id}}" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="default" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}">
-              <strong>{{selectedSystemComponent.label}}</strong>
-              <p>{{selectedSystemComponent.description}}</p>
-              <small>Este componente ainda não possui um renderer de demonstração específico.</small>
-            </div>
           {{/if}}
