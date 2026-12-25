@@ -503,7 +503,7 @@ test("system UI profile settings are isolated from legacy sheet component settin
   assert.equal(legacy.componentStyles.checkbox, legacyCss);
   assert.deepEqual(legacy.componentOptions.checkbox, { variant: "soft", size: "small" });
   assert.equal(legacy.systemComponentStyles.button, "");
-  assert.deepEqual(legacy.systemComponentOptions.button, SYSTEM_UI_COMPONENTS.button.defaults);
+  for (const [key, schema] of Object.entries(SYSTEM_UI_COMPONENTS.button.props)) {\n    assert.equal(legacy.systemComponentOptions.button[key], schema.default);\n  }
 
   const profile = normalizeDesignProfile({
     schemaVersion: 6,
