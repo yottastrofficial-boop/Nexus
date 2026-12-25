@@ -49,7 +49,7 @@ O Button é o componente-piloto e descreve:
 
 ## Limites desta etapa
 
-O catálogo é uma fundação de domínio, não declara concluída a integração visual no Estúdio. A próxima alteração deverá conectar o catálogo ao Estúdio com um renderer próprio e substituir a atual dependência direta do catálogo de ficha na experiência de personalização do sistema. A validação visual exige Foundry V14.360.
+O catálogo é uma fundação de domínio. A integração visual está sendo construída por componente, com renderers de demonstração próprios no Estúdio. A validação visual final e a integração dos controles nativos do Foundry ainda exigem homologação no Foundry V14.360.
 
 
 ## Estado da implementação — armazenamento isolado
@@ -74,3 +74,24 @@ O Estúdio já oferece controles para editar as propriedades do Button e uma pr�
 - CI do commit `06f2c84ac0fa03908810ebf3caa2ff9f133fcab3`: 131/131 scripts com sintaxe válida e 189/189 arquivos de teste aprovados; a validação e a construção do pacote também passaram.
 
 Pendências: expandir os controles e demonstrações aos demais componentes do catálogo e realizar a homologação visual no Foundry V14.360. A aprovação da CI não substitui o teste manual dentro do Foundry.
+
+## Expansão dos controles — etapa atual
+
+A etapa seguinte ao Button adiciona demonstrações específicas e propriedades de prévia para:
+
+- **Text Field:** rótulo, placeholder, texto auxiliar, tamanho, largura, cor, desativação e erro.
+- **Text Area:** rótulo, texto auxiliar, quantidade de linhas, redimensionamento, tamanho, cor, desativação e erro.
+- **Checkbox:** estado selecionado, tamanho, cor, desativação, rótulo e texto auxiliar.
+- **Radio:** estado selecionado, tamanho, cor, desativação e rótulo.
+- **Switch:** estado ligado/desligado, tamanho, cor, desativação e rótulo.
+- **Select:** rótulo, tamanho, largura, cor, limpeza, desativação e erro.
+
+Os controles são renderizados no painel de prévia do Estúdio com slots explícitos. O motor aplica estados de edição aos controles internos da prévia, sem propagar estados de desativação, seleção ou erro para botões e campos reais das aplicações. Os estilos de demonstração permanecem dentro do escopo visual do Estúdio/Design System.
+
+### Limites e próximos passos
+
+- A prévia desses seis controles está implementada; isso não significa que todos os controles nativos do Foundry já estejam ligados às opções individuais.
+- A descoberta e marcação de controles reais deve ser feita por adaptadores específicos por tipo de aplicação/controle, com exclusão explícita de fichas, Canvas, componentes de ficha e interfaces de módulos de terceiros.
+- Ainda faltam demonstrações próprias para Button Group, Icon Button, superfícies, navegação, sobreposições, feedback e estrutura.
+- As cores semânticas dos controles de formulário herdam os tokens do tema; não foi introduzido um seletor de cor arbitrário em componentes que ainda não tenham a propriedade e o token correspondente.
+- Homologação visual e funcional no Foundry V14.360 continua pendente.
