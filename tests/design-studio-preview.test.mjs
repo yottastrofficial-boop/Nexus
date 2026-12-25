@@ -53,8 +53,8 @@ test("form-control components have dedicated live previews and isolated state ha
   assert.match(styles, /\.nexus-system-choice-preview/);
   assert.match(styles, /\.nexus-system-switch-preview/);
   assert.ok(designSystem.includes('const control = node.matches?.("input,select,textarea,button")'));
-  assert.match(script, /control\.checked = options\.checked === true/);
-  assert.match(script, /control\?\.setAttribute\?\.\("aria-invalid", "true"\)/);
+  assert.ok(designSystem.includes("control.checked = options.checked === true"));
+  assert.ok(designSystem.includes('control?.setAttribute?.("aria-invalid", "true")'));
 });
 
 test("form-control options are represented in the catalog and live preview contract", () => {
@@ -75,6 +75,6 @@ test("form variants and optional button icon slots stay editable after first ren
   assert.match(template, /data-variant="{{selectedSystemComponentOptions\.variant}}"/);
   assert.match(template, /data-nexus-ui-slot="leading-icon"/);
   assert.match(template, /data-nexus-ui-slot="trailing-icon"/);
-  assert.match(script, /\["startIcon", "leading-icon"\]/);
-  assert.match(script, /\["endIcon", "trailing-icon"\]/);
+  assert.ok(designSystem.includes('["startIcon", "leading-icon"]'));
+  assert.ok(designSystem.includes('["endIcon", "trailing-icon"]'));
 });
