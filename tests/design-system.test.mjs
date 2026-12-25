@@ -709,3 +709,72 @@ test("icon button and button group options update only their live previews", () 
   assert.deepEqual(groupButtons.map(button => button.disabled), [true, true]);
   design.uninstall();
 });
+
+
+test("panel and card surface options update their live preview structure", () => {
+  const root = {
+    style: { setProperty() {}, removeProperty() {}, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; } },
+    dataset: {}, classList: { add() {}, remove() {} }
+  };
+  const makeSurface = (type, slotNames) => {
+    const slots = Object.fromEntries(slotNames.map(name => [name, { hidden: false, dataset: {} }]));
+    return {
+      dataset: { nexusSystemUi: type, nexusSystemUiPreview: "true" },
+      style: { width: "", customProperties: new Map(), setProperty(key, value) { this.customProperties.set(key, value); } },
+      matches() { return false; },
+      querySelector(selector) {
+        const name = selector.match(/data-nexus-ui-slot="([^"]+)"/)?.[1];
+        return name ? slots[name] ?? null : null;
+      },
+      querySelectorAll(selector) {
+        if (selector === "[data-nexus-ui-slot]") return Object.values(slots);
+        return [];
+      },
+      slots
+    };
+  };
+  const panel = makeSurface("panel", ["header", "footer", "title", "content"]);
+  const card = makeSurface("card", ["media", "header", "content", "actions"]);
+  const nodes = [panel, card];
+  const documentRef = {
+    documentElement: root,
+    querySelectorAll(selector) { return selector === "[data-nexus-system-ui]" ? nodes : []; },
+    getElementById() { return null; }
+  };
+  const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on() { return "hook"; }, off() {} };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  hooks.ready();
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions.panel, {
+    variant: "flat", padding: 24, borderRadius: 14, elevation: "high",
+    showHeader: false, showFooter: true, fullWidth: true
+  });
+  Object.assign(profile.systemComponentOptions.card, {
+    variant: "filled", clickable: true, elevation: "medium", padding: 20,
+    borderRadius: 10, showMedia: true, showActions: false
+  });
+  design.preview(profile);
+  assert.equal(panel.dataset.variant, "flat");
+  assert.equal(panel.dataset.elevation, "high");
+  assert.equal(panel.style.customProperties.get("--nexus-surface-padding"), "24px");
+  assert.equal(panel.style.customProperties.get("--nexus-system-ui-radius"), "14px");
+  assert.equal(panel.style.width, "100%");
+  assert.equal(panel.slots.header.hidden, true);
+  assert.equal(panel.slots.footer.hidden, false);
+  assert.equal(card.dataset.variant, "filled");
+  assert.equal(card.dataset.clickable, "true");
+  assert.equal(card.dataset.elevation, "medium");
+  assert.equal(card.style.customProperties.get("--nexus-surface-padding"), "20px");
+  assert.equal(card.style.customProperties.get("--nexus-system-ui-radius"), "10px");
+  assert.equal(card.slots.media.hidden, false);
+  assert.equal(card.slots.actions.hidden, true);
+  design.uninstall();
+});
