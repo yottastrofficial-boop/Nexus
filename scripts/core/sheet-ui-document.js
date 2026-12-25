@@ -6,6 +6,13 @@
  * Rendering may only consume the canonical markup returned by this validator.
  */
 export const SHEET_UI_CUSTOM_VIEW_SCHEMA_VERSION = 1;
+import { INTERACTION_EVENTS } from "./logic-events.js";
+
+const CUSTOM_VIEW_EVENTS = new Set([
+  "click", "doubleClick", "rightClick", "middleClick", "pointerDown", "pointerUp",
+  "hover", "focus", "blur", "keyDown", "keyUp"
+].filter(event => INTERACTION_EVENTS.includes(event)));
+
 export const SHEET_UI_CUSTOM_VIEW_LIMITS = Object.freeze({
   maxMarkupLength: 24000,
   maxNodes: 600,
@@ -19,7 +26,7 @@ const ALLOWED_TAGS = new Set([
   "dl", "dt", "em", "figcaption", "figure", "footer", "h1", "h2", "h3", "h4",
   "h5", "h6", "header", "hr", "i", "li", "main", "ol", "p", "pre", "section",
   "small", "span", "strong", "summary", "table", "tbody", "td", "th", "thead",
-  "tr", "ul", "b", "br"
+  "tr", "ul", "b", "br", "button"
 ]);
 const VOID_TAGS = new Set(["br", "hr"]);
 const ALLOWED_ROLES = new Set([
@@ -28,8 +35,8 @@ const ALLOWED_ROLES = new Set([
 ]);
 const RESERVED_PATH_PARTS = new Set(["__proto__", "prototype", "constructor"]);
 const ATTRIBUTE_NAMES = new Set([
-  "class", "title", "aria-label", "role", "data-nexus-ui-slot",
-  "data-nexus-bind", "colspan", "rowspan", "scope"
+  "class", "title", "aria-label", "role", "type", "data-nexus-ui-slot",
+  "data-nexus-bind", "data-nexus-event", "colspan", "rowspan", "scope"
 ]);
 
 const invalid = error => ({ valid: false, markup: "", error });
@@ -45,7 +52,7 @@ function escapeAttribute(value) {
   return String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function parseAttributes(source, definition) {
+function parseAttributes(source, definition, tag) {
   const attributes = [];
   let bindingCount = 0;
   const seen = new Set();
@@ -80,6 +87,10 @@ function parseAttributes(source, definition) {
       }
     } else if (name === "role") {
       if (!ALLOWED_ROLES.has(value)) return { valid: false, error: "Role semântica não permitida: " + value + "." };
+    } else if (name === "type") {
+      if (tag !== "button" || value !== "button") return { valid: false, error: "Botões personalizados devem usar type=\"button\"." };
+    } else if (name === "data-nexus-event") {
+      if (tag !== "button" || !CUSTOM_VIEW_EVENTS.has(value)) return { valid: false, error: "Evento declarativo não permitido: " + value + "." };
     } else if (name === "data-nexus-ui-slot") {
       if (!definition.slots.includes(value)) return { valid: false, error: "Slot não pertence a este componente: " + value + "." };
     } else if (name === "data-nexus-bind") {
@@ -151,8 +162,12 @@ export function validateSheetUIComponentMarkup(definition, source) {
     }
     if (selfClosing && !VOID_TAGS.has(tag)) return invalid("Use elementos com abertura e fechamento explícitos.");
     const attributeSource = selfClosing ? rawAttributes.replace(/\/\s*$/, "") : rawAttributes;
-    const parsed = parseAttributes(attributeSource, definition);
+    const parsed = parseAttributes(attributeSource, definition, tag);
     if (!parsed.valid) return invalid(parsed.error);
+    if (tag === "button" && (
+      !parsed.attributes.includes('type="button"')
+      || !parsed.attributes.some(attribute => attribute.startsWith("data-nexus-event="))
+    )) return invalid("Botões personalizados exigem type=\"button\" e um data-nexus-event permitido.");
     bindings += parsed.bindingCount;
     if (parsed.attributes.includes('data-nexus-ui-slot="control"')) controlSlots += 1;
     if (controlSlots > 1) return invalid("Use exatamente um slot control para preservar o controle funcional do componente.");
