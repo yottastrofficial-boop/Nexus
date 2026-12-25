@@ -352,6 +352,103 @@
               <strong>Variantes</strong>
               <div class="nexus-system-tooltip-preview" data-nexus-system-ui="tooltip" data-nexus-system-ui-static="true" data-variant="light" data-placement="top"><button type="button" data-nexus-ui-slot="trigger">Ajuda</button><div data-nexus-ui-slot="content" role="tooltip">Dica com superfície clara</div></div>
             </div>
+          {{else if (eq selectedSystemComponent.id "alert")}}
+            <style>
+              .nexus-system-alert-preview{display:flex;align-items:flex-start;gap:10px;width:100%;padding:12px 14px;border:1px solid transparent;border-radius:var(--nexus-system-ui-radius,8px);background:var(--nexus-surface,var(--nexus-panel));color:var(--nexus-text)}
+              .nexus-system-alert-preview[data-severity="info"]{--nexus-alert-color:var(--nexus-accent,#78b7e8)}.nexus-system-alert-preview[data-severity="success"]{--nexus-alert-color:var(--nexus-state-success)}.nexus-system-alert-preview[data-severity="warning"]{--nexus-alert-color:var(--nexus-state-warning)}.nexus-system-alert-preview[data-severity="error"]{--nexus-alert-color:var(--nexus-state-danger)}
+              .nexus-system-alert-preview[data-variant="outlined"]{border-color:var(--nexus-alert-color);background:transparent}.nexus-system-alert-preview[data-variant="filled"]{border-color:var(--nexus-alert-color);background:var(--nexus-alert-color);color:#171717}
+              .nexus-system-alert-preview [data-nexus-ui-slot="icon"]{color:var(--nexus-alert-color);font-weight:700}.nexus-system-alert-preview[data-variant="filled"] [data-nexus-ui-slot="icon"]{color:inherit}
+              .nexus-system-alert-preview [data-nexus-ui-slot="message"]{flex:1;min-width:0;font-size:12px;line-height:1.45}.nexus-system-alert-preview [data-nexus-ui-slot="action"],.nexus-system-alert-preview [data-nexus-ui-slot="close"]{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+              .nexus-system-feedback-example{display:grid;gap:10px;padding:10px 0;border-bottom:1px solid var(--nexus-panel-border)}.nexus-system-feedback-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+            </style>
+            <div class="nexus-system-feedback-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-alert-preview" data-nexus-system-ui="alert" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-severity="{{selectedSystemComponentOptions.severity}}" role="status">
+                <span data-nexus-ui-slot="icon" {{#unless selectedSystemComponentOptions.showIcon}}hidden{{/unless}}>ⓘ</span>
+                <span data-nexus-ui-slot="message">As alterações foram salvas e já estão disponíveis.</span>
+                <button type="button" data-nexus-ui-slot="action" {{#unless selectedSystemComponentOptions.showAction}}hidden{{/unless}}>Desfazer</button>
+                <button type="button" data-nexus-ui-slot="close" aria-label="Fechar" {{#unless selectedSystemComponentOptions.showClose}}hidden{{/unless}}>×</button>
+              </div>
+            </div>
+            <div class="nexus-system-feedback-example">
+              <strong>Níveis de severidade</strong>
+              <div class="nexus-system-feedback-row">
+                <div class="nexus-system-alert-preview" data-nexus-system-ui="alert" data-nexus-system-ui-static="true" data-variant="standard" data-severity="info"><span data-nexus-ui-slot="icon">ⓘ</span><span data-nexus-ui-slot="message">Informação</span></div>
+                <div class="nexus-system-alert-preview" data-nexus-system-ui="alert" data-nexus-system-ui-static="true" data-variant="standard" data-severity="success"><span data-nexus-ui-slot="icon">✓</span><span data-nexus-ui-slot="message">Sucesso</span></div>
+                <div class="nexus-system-alert-preview" data-nexus-system-ui="alert" data-nexus-system-ui-static="true" data-variant="outlined" data-severity="warning"><span data-nexus-ui-slot="icon">!</span><span data-nexus-ui-slot="message">Aviso</span></div>
+                <div class="nexus-system-alert-preview" data-nexus-system-ui="alert" data-nexus-system-ui-static="true" data-variant="filled" data-severity="error"><span data-nexus-ui-slot="icon">×</span><span data-nexus-ui-slot="message">Erro</span></div>
+              </div>
+            </div>
+          {{else if (eq selectedSystemComponent.id "badge")}}
+            <style>
+              .nexus-system-badge-anchor{display:inline-flex;align-items:center;gap:10px;padding:12px 0;color:var(--nexus-text)}
+              .nexus-system-badge-preview{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--nexus-accent);color:#fff;font-size:10px;font-weight:700;line-height:1}
+              .nexus-system-badge-preview[data-size="small"]{min-width:16px;height:16px;padding-inline:4px;font-size:9px}
+              .nexus-system-badge-preview[data-variant="outlined"]{border:1px solid var(--nexus-badge-accent,var(--nexus-accent));background:transparent;color:var(--nexus-badge-accent,var(--nexus-accent))}
+              .nexus-system-badge-preview[data-variant="dot"]{width:8px;min-width:8px;height:8px;padding:0;border-radius:50%;font-size:0}
+              .nexus-system-badge-preview[data-color="success"]{background:var(--nexus-state-success);color:#102018}.nexus-system-badge-preview[data-color="warning"]{background:var(--nexus-state-warning);color:#211a0b}.nexus-system-badge-preview[data-color="error"]{background:var(--nexus-state-danger);color:#211010}.nexus-system-badge-preview[data-color="secondary"]{background:var(--nexus-panel-muted);color:var(--nexus-panel)}
+              .nexus-system-badge-preview[data-color="custom"]{background:var(--nexus-badge-accent,var(--nexus-accent));color:#fff}
+              .nexus-system-badge-example{display:grid;gap:9px;padding:10px 0;border-bottom:1px solid var(--nexus-panel-border)}
+            </style>
+            <div class="nexus-system-badge-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-badge-anchor"><span>Notificações</span><span class="nexus-system-badge-preview" data-nexus-system-ui="badge" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}"><span data-nexus-ui-slot="content">{{selectedSystemComponentOptions.label}}</span></span></div>
+            </div>
+            <div class="nexus-system-badge-example">
+              <strong>Variantes e tamanhos</strong>
+              <div class="nexus-system-feedback-row">
+                <span class="nexus-system-badge-preview" data-nexus-system-ui="badge" data-nexus-system-ui-static="true" data-variant="standard" data-size="medium" data-color="primary">3</span>
+                <span class="nexus-system-badge-preview" data-nexus-system-ui="badge" data-nexus-system-ui-static="true" data-variant="outlined" data-size="medium" data-color="success">OK</span>
+                <span class="nexus-system-badge-preview" data-nexus-system-ui="badge" data-nexus-system-ui-static="true" data-variant="dot" data-size="small" data-color="error"></span>
+                <span class="nexus-system-badge-preview" data-nexus-system-ui="badge" data-nexus-system-ui-static="true" data-variant="standard" data-size="small" data-color="warning">12</span>
+              </div>
+            </div>
+          {{else if (eq selectedSystemComponent.id "progress")}}
+            <style>
+              .nexus-system-progress-preview{display:flex;flex-direction:column;gap:8px;max-width:420px;padding:12px 0;color:var(--nexus-text)}
+              .nexus-system-progress-preview [data-nexus-ui-slot="track"]{height:var(--nexus-progress-thickness,4px);overflow:hidden;border-radius:999px;background:var(--nexus-panel-border)}
+              .nexus-system-progress-preview [data-nexus-ui-slot="bar"]{width:var(--nexus-progress-value,64%);height:100%;border-radius:inherit;background:var(--nexus-progress-color,var(--nexus-accent));transition:width 160ms ease}
+              .nexus-system-progress-preview[data-state="indeterminate"] [data-nexus-ui-slot="bar"]{width:38%;animation:nexus-progress-preview 1.2s ease-in-out infinite alternate}
+              .nexus-system-progress-preview[data-variant="circular"]{display:inline-flex;align-items:center;justify-content:center;width:76px;height:76px;padding:0}
+              .nexus-system-progress-preview[data-variant="circular"] [data-nexus-ui-slot="track"]{display:flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--nexus-progress-color,var(--nexus-accent)) calc(var(--nexus-progress-value,64) * 1%),var(--nexus-panel-border) 0);padding:var(--nexus-progress-thickness,4px)}
+              .nexus-system-progress-preview[data-variant="circular"] [data-nexus-ui-slot="bar"]{display:none}
+              .nexus-system-progress-preview[data-variant="circular"] [data-nexus-ui-slot="label"]{position:absolute;font-size:12px;font-weight:600}
+              .nexus-system-progress-example{display:grid;gap:9px;padding:10px 0;border-bottom:1px solid var(--nexus-panel-border)}
+              @keyframes nexus-progress-preview{from{transform:translateX(0)}to{transform:translateX(165%)}}
+            </style>
+            <div class="nexus-system-progress-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-progress-preview" data-nexus-system-ui="progress" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-state="{{#if selectedSystemComponentOptions.indeterminate}}indeterminate{{else}}determinate{{/if}}">
+                <div data-nexus-ui-slot="track"><div data-nexus-ui-slot="bar"></div></div>
+                <span data-nexus-ui-slot="label" {{#unless selectedSystemComponentOptions.showLabel}}hidden{{/unless}}>{{selectedSystemComponentOptions.value}}%</span>
+              </div>
+            </div>
+            <div class="nexus-system-progress-example">
+              <strong>Formas e estados</strong>
+              <div class="nexus-system-feedback-row">
+                <div class="nexus-system-progress-preview" data-nexus-system-ui="progress" data-nexus-system-ui-static="true" data-variant="linear" data-state="determinate"><div data-nexus-ui-slot="track"><div data-nexus-ui-slot="bar" style="width:38%"></div></div><span data-nexus-ui-slot="label">38%</span></div>
+                <div class="nexus-system-progress-preview" data-nexus-system-ui="progress" data-nexus-system-ui-static="true" data-variant="linear" data-state="indeterminate"><div data-nexus-ui-slot="track"><div data-nexus-ui-slot="bar"></div></div><span data-nexus-ui-slot="label">Carregando</span></div>
+                <div class="nexus-system-progress-preview" data-nexus-system-ui="progress" data-nexus-system-ui-static="true" data-variant="circular" data-state="determinate" style="--nexus-progress-value:72;--nexus-progress-thickness:6px"><div data-nexus-ui-slot="track"><div data-nexus-ui-slot="bar"></div></div><span data-nexus-ui-slot="label">72%</span></div>
+              </div>
+            </div>
+          {{else if (eq selectedSystemComponent.id "divider")}}
+            <style>
+              .nexus-system-divider-preview{display:block;width:100%;height:var(--nexus-divider-thickness,1px);border:0;background:var(--nexus-panel-border)}
+              .nexus-system-divider-preview[data-variant="inset"]{width:calc(100% - 32px);margin-inline:auto}
+              .nexus-system-divider-preview[data-variant="middle"]{width:calc(100% - 16px);margin-inline:auto}
+              .nexus-system-divider-preview[data-orientation="vertical"]{width:var(--nexus-divider-thickness,1px);height:76px;margin-inline:12px}
+              .nexus-system-divider-example{display:grid;gap:12px;padding:10px 0;border-bottom:1px solid var(--nexus-panel-border)}
+              .nexus-system-divider-row{display:flex;align-items:center;gap:12px;min-height:80px}
+            </style>
+            <div class="nexus-system-divider-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-divider-example"><span>Conteúdo anterior</span><div class="nexus-system-divider-preview" data-nexus-system-ui="divider" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-orientation="{{selectedSystemComponentOptions.orientation}}" role="separator" aria-orientation="{{selectedSystemComponentOptions.orientation}}"></div><span>Conteúdo seguinte</span></div>
+            </div>
+            <div class="nexus-system-divider-example">
+              <strong>Orientações e recuos</strong>
+              <div><span>Item A</span><div class="nexus-system-divider-preview" data-nexus-system-ui="divider" data-nexus-system-ui-static="true" data-variant="inset"></div><span>Item B</span><div class="nexus-system-divider-preview" data-nexus-system-ui="divider" data-nexus-system-ui-static="true" data-variant="middle"></div><span>Item C</span></div>
+              <div class="nexus-system-divider-row"><span>Esquerda</span><div class="nexus-system-divider-preview" data-nexus-system-ui="divider" data-nexus-system-ui-static="true" data-orientation="vertical" role="separator" aria-orientation="vertical"></div><span>Direita</span></div>
+            </div>
           {{else if (eq selectedSystemComponent.id "text-field")}}
             <div class="nexus-system-control-preview" data-nexus-system-ui="text-field" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" data-state="{{#if selectedSystemComponentOptions.error}}error{{else}}default{{/if}}">
               <label data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</label>
