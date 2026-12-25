@@ -196,13 +196,19 @@ export function installNexusDesignSystem({
         node.style.minWidth = Number(options.minWidth) > 0 ? Number(options.minWidth) + "px" : "";
         node.style.minHeight = Number.isFinite(Number(options.minHeight)) ? Number(options.minHeight) + "px" : "";
         node.style.width = options.fullWidth === true ? "100%" : "";
-        if ("disabled" in node) node.disabled = options.disabled === true;
-        node.querySelectorAll?.("button,input,select,textarea").forEach(control => { control.disabled = options.disabled === true; });
-        if (options.loading === true) {
-          node.dataset.state = "loading";
-          node.setAttribute("aria-busy", "true");
-        } else {
-          node.removeAttribute("aria-busy");
+        node.dataset.disableElevation = String(options.disableElevation === true);
+        node.dataset.disableRipple = String(options.disableRipple === true);
+        // Stateful props belong to the live documentation preview, never to every
+        // real application button in Foundry.
+        if (node.dataset.nexusSystemUiPreview === "true") {
+          node.disabled = options.disabled === true || options.loading === true;
+          if (options.loading === true) {
+            node.dataset.state = "loading";
+            node.setAttribute("aria-busy", "true");
+          } else {
+            node.dataset.state = options.disabled === true ? "disabled" : "default";
+            node.removeAttribute("aria-busy");
+          }
         }
       }
       node.querySelectorAll?.("[data-nexus-ui-slot]").forEach(slot => {
