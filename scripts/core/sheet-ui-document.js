@@ -58,6 +58,7 @@ function parseAttributes(source, definition) {
     }
     const match = remaining.match(/^([a-z][a-z0-9-]*)(?:\s*=\s*"([^"]*)")?/i);
     if (!match) return { valid: false, error: "Atributo HTML inválido. Use atributos permitidos e valores entre aspas duplas." };
+    remaining = remaining.slice(match[0].length);
     const name = match[1].toLowerCase();
     const value = match[2];
     if (value === undefined || !ATTRIBUTE_NAMES.has(name)) {
