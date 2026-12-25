@@ -846,3 +846,63 @@ test("menu and tabs navigation properties update the live preview", () => {
   assert.deepEqual(tabNodes.map(tab => tab.attributes.tabindex), ["-1", "-1", "0", "-1"]);
   design.uninstall();
 });
+
+
+test("dialog popover and tooltip options update their live preview slots", () => {
+  const root = {
+    style: { setProperty() {}, removeProperty() {}, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; } },
+    dataset: {}, classList: { add() {}, remove() {} }
+  };
+  const makeNode = (type, slotNames) => {
+    const slots = Object.fromEntries(slotNames.map(name => [name, { hidden: false, dataset: {} }]));
+    return {
+      dataset: { nexusSystemUi: type, nexusSystemUiPreview: "true" },
+      style: { customProperties: new Map(), setProperty(key, value) { this.customProperties.set(key, value); } },
+      matches() { return false; },
+      querySelector(selector) {
+        const name = selector.match(/data-nexus-ui-slot="([^"]+)"/)?.[1];
+        return name ? slots[name] ?? null : null;
+      },
+      querySelectorAll(selector) { return selector === "[data-nexus-ui-slot]" ? Object.values(slots) : []; },
+      slots
+    };
+  };
+  const dialog = makeNode("dialog", ["backdrop", "close", "actions", "surface"]);
+  const popover = makeNode("popover", ["arrow", "surface"]);
+  const tooltip = makeNode("tooltip", ["arrow", "content"]);
+  const nodes = [dialog, popover, tooltip];
+  const documentRef = {
+    documentElement: root,
+    querySelectorAll(selector) { return selector === "[data-nexus-system-ui]" ? nodes : []; },
+    getElementById() { return null; }
+  };
+  const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on() { return "hook"; }, off() {} };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  hooks.ready();
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions.dialog, { width: "large", elevation: "low", showBackdrop: false, showCloseButton: false, showActions: true });
+  Object.assign(profile.systemComponentOptions.popover, { placement: "left", borderRadius: 12, showArrow: false });
+  Object.assign(profile.systemComponentOptions.tooltip, { placement: "right", delay: 800, maxWidth: 320, showArrow: false });
+  design.preview(profile);
+  assert.equal(dialog.dataset.width, "large");
+  assert.equal(dialog.dataset.elevation, "low");
+  assert.equal(dialog.slots.backdrop.hidden, true);
+  assert.equal(dialog.slots.close.hidden, true);
+  assert.equal(dialog.slots.actions.hidden, false);
+  assert.equal(popover.dataset.placement, "left");
+  assert.equal(popover.style.customProperties.get("--nexus-system-ui-radius"), "12px");
+  assert.equal(popover.slots.arrow.hidden, true);
+  assert.equal(tooltip.dataset.placement, "right");
+  assert.equal(tooltip.dataset.delay, "800");
+  assert.equal(tooltip.style.customProperties.get("--nexus-tooltip-max-width"), "320px");
+  assert.equal(tooltip.slots.arrow.hidden, true);
+  design.uninstall();
+});
