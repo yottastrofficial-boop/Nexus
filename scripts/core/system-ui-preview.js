@@ -200,10 +200,13 @@ function buildComponent(documentRef, definition, options) {
   return root;
 }
 
+export const SYSTEM_UI_PREVIEW_COMPONENT_IDS = Object.freeze(["button", "icon-button", "button-group", "text-field", "textarea", "checkbox", "radio", "switch", "select", "panel", "card", "menu", "tabs", "dialog", "popover", "tooltip", "alert", "badge", "progress", "divider", "window", "floating-panel"]);
+
 export function createSystemUIPreviewModel(definition, options = {}) {
   if (!definition?.id || !definition?.category || !Array.isArray(definition.slots)) {
     throw new TypeError("Definição de componente inválida para prévia.");
   }
+  if (!SYSTEM_UI_PREVIEW_COMPONENT_IDS.includes(definition.id)) throw new RangeError("Componente sem renderizador de prévia: " + definition.id);
   const normalizedOptions = { ...definition.defaults, ...options };
   return Object.freeze({
     id: definition.id,
