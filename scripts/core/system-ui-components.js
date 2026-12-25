@@ -132,12 +132,48 @@ export const SYSTEM_UI_COMPONENTS = freeze({
       { id: "sizes", label: "Tamanhos", description: "Grupos compactos, médios e grandes." }
     ]
   }),
-  "text-field": define("text-field", "Text Field", "inputs", "Campo de entrada de texto com label, ajuda, erro e estados.", { slots: ["root", "label", "input", "leading", "trailing", "helper", "error"], variants: ["outlined", "filled", "standard"], states: ["default", "hover", "focus", "disabled", "error", "read-only"], props: { color: option(["primary", "secondary"], "primary"), variant: option(["outlined", "filled", "standard"], "outlined"), size: option(["small", "medium"], "medium"), fullWidth: bool(false), borderRadius: number(0, 32, 6), placeholder: text(""), disabled: bool(false), error: bool(false), label: text("Nome"), helperText: text("Texto auxiliar") } }),
-  textarea: define("textarea", "Text Area", "inputs", "Campo multilinha com redimensionamento e contador opcional.", { slots: ["root", "label", "control", "helper", "counter"], variants: ["outlined", "filled", "standard"], states: ["default", "hover", "focus", "disabled", "error"], props: { color: option(["primary", "secondary"], "primary"), variant: option(["outlined", "filled", "standard"], "outlined"), size: option(["small", "medium"], "medium"), fullWidth: bool(false), borderRadius: number(0, 32, 6), rows: number(2, 20, 4), resize: option(["none", "vertical", "both"], "vertical"), disabled: bool(false), error: bool(false), label: text("Descrição"), helperText: text("Texto auxiliar") } }),
-  checkbox: define("checkbox", "Checkbox", "selection", "Controle para seleção independente ou em grupo.", { slots: ["root", "control", "indicator", "label", "helper"], variants: ["standard", "outlined"], states: ["default", "hover", "focus-visible", "checked", "indeterminate", "disabled"], props: { color: option(["primary", "secondary", "success", "error"], "primary"), variant: option(["standard", "outlined"], "standard"), size: option(["small", "medium", "large"], "medium"), checked: bool(false), disabled: bool(false), label: text("Aceito os termos"), helperText: text("") } }),
-  radio: define("radio", "Radio", "selection", "Opção exclusiva dentro de um grupo.", { slots: ["root", "control", "indicator", "label"], states: ["default", "hover", "focus-visible", "checked", "disabled"], props: { color: option(["primary", "secondary"], "primary"), size: option(["small", "medium", "large"], "medium"), checked: bool(false), disabled: bool(false), label: text("Opção selecionada") } }),
-  switch: define("switch", "Switch", "selection", "Alternador binário com trilho e indicador.", { slots: ["root", "track", "thumb", "label"], states: ["default", "hover", "focus-visible", "checked", "disabled"], props: { color: option(["primary", "secondary", "success"], "primary"), size: option(["small", "medium", "large"], "medium"), checked: bool(false), disabled: bool(false), label: text("Ativar recurso") } }),
-  select: define("select", "Select", "selection", "Seletor de uma opção com menu suspenso.", { slots: ["root", "label", "trigger", "value", "icon", "menu", "option"], variants: ["outlined", "filled", "standard"], states: ["default", "hover", "focus", "open", "disabled", "error"], props: { color: option(["primary", "secondary"], "primary"), variant: option(["outlined", "filled", "standard"], "outlined"), size: option(["small", "medium"], "medium"), fullWidth: bool(false), borderRadius: number(0, 32, 6), clearable: bool(false), disabled: bool(false), error: bool(false), label: text("Categoria") } }),
+  "text-field": define("text-field", "Text Field", "inputs", "Campo de entrada de texto com label, ajuda, erro e estados.", { slots: ["root", "label", "input", "leading", "trailing", "helper", "error"], variants: ["outlined", "filled", "standard"], states: ["default", "hover", "focus", "disabled", "error", "read-only"], props: { color: option(["primary", "secondary"], "primary"), variant: option(["outlined", "filled", "standard"], "outlined"), size: option(["small", "medium"], "medium"), fullWidth: bool(false), borderRadius: number(0, 32, 6), placeholder: text(""), disabled: bool(false), error: bool(false), label: text("Nome"), helperText: text("Texto auxiliar") },
+    examples: [
+      { id: "variants", label: "Variantes", description: "Comparação entre outlined, filled e standard." },
+      { id: "states", label: "Estados", description: "Campo padrão, focado, desabilitado e com erro." },
+      { id: "assist", label: "Ajuda e validação", description: "Label, placeholder, texto auxiliar e mensagem de erro." }
+    ]
+  }),
+  textarea: define("textarea", "Text Area", "inputs", "Campo multilinha com redimensionamento e contador opcional.", { slots: ["root", "label", "control", "helper", "counter"], variants: ["outlined", "filled", "standard"], states: ["default", "hover", "focus", "disabled", "error"], props: { color: option(["primary", "secondary"], "primary"), variant: option(["outlined", "filled", "standard"], "outlined"), size: option(["small", "medium"], "medium"), fullWidth: bool(false), borderRadius: number(0, 32, 6), rows: number(2, 20, 4), resize: option(["none", "vertical", "both"], "vertical"), disabled: bool(false), error: bool(false), label: text("Descrição"), helperText: text("Texto auxiliar") },
+    examples: [
+      { id: "variants", label: "Variantes", description: "Campos multilinha outlined, filled e standard." },
+      { id: "density", label: "Linhas e dimensões", description: "Altura inicial, largura e redimensionamento." },
+      { id: "states", label: "Estados", description: "Campo editável, desabilitado e com erro." }
+    ]
+  }),
+  checkbox: define("checkbox", "Checkbox", "selection", "Controle para seleção independente ou em grupo.", { slots: ["root", "control", "indicator", "label", "helper"], variants: ["standard", "outlined"], states: ["default", "hover", "focus-visible", "checked", "indeterminate", "disabled"], props: { color: option(["primary", "secondary", "success", "error"], "primary"), variant: option(["standard", "outlined"], "standard"), size: option(["small", "medium", "large"], "medium"), checked: bool(false), disabled: bool(false), label: text("Aceito os termos"), helperText: text("") },
+    examples: [
+      { id: "states", label: "Estados", description: "Desmarcado, marcado, indeterminado e desabilitado." },
+      { id: "sizes", label: "Tamanhos", description: "Comparação entre pequeno, médio e grande." },
+      { id: "colors", label: "Cores e rótulos", description: "Cores semânticas, label e texto auxiliar." }
+    ]
+  }),
+  radio: define("radio", "Radio", "selection", "Opção exclusiva dentro de um grupo.", { slots: ["root", "control", "indicator", "label"], states: ["default", "hover", "focus-visible", "checked", "disabled"], props: { color: option(["primary", "secondary"], "primary"), size: option(["small", "medium", "large"], "medium"), checked: bool(false), disabled: bool(false), label: text("Opção selecionada") },
+    examples: [
+      { id: "group", label: "Grupo exclusivo", description: "Opções mutuamente exclusivas com uma seleção ativa." },
+      { id: "states", label: "Estados", description: "Opção selecionada, não selecionada e desabilitada." },
+      { id: "sizes", label: "Tamanhos", description: "Variações de escala e cor do indicador." }
+    ]
+  }),
+  switch: define("switch", "Switch", "selection", "Alternador binário com trilho e indicador.", { slots: ["root", "track", "thumb", "label"], states: ["default", "hover", "focus-visible", "checked", "disabled"], props: { color: option(["primary", "secondary", "success"], "primary"), size: option(["small", "medium", "large"], "medium"), checked: bool(false), disabled: bool(false), label: text("Ativar recurso") },
+    examples: [
+      { id: "states", label: "Estados", description: "Alternador desligado, ligado e desabilitado." },
+      { id: "sizes", label: "Tamanhos", description: "Trilho e indicador em três escalas." },
+      { id: "colors", label: "Cores", description: "Cores primária, secundária e de sucesso." }
+    ]
+  }),
+  select: define("select", "Select", "selection", "Seletor de uma opção com menu suspenso.", { slots: ["root", "label", "trigger", "value", "icon", "menu", "option"], variants: ["outlined", "filled", "standard"], states: ["default", "hover", "focus", "open", "disabled", "error"], props: { color: option(["primary", "secondary"], "primary"), variant: option(["outlined", "filled", "standard"], "outlined"), size: option(["small", "medium"], "medium"), fullWidth: bool(false), borderRadius: number(0, 32, 6), clearable: bool(false), disabled: bool(false), error: bool(false), label: text("Categoria") },
+    examples: [
+      { id: "variants", label: "Variantes", description: "Seletor outlined, filled e standard." },
+      { id: "states", label: "Estados", description: "Seletor fechado, desabilitado e com erro." },
+      { id: "clearable", label: "Limpeza e largura", description: "Seleção removível e controle em largura total." }
+    ]
+  }),
   panel: define("panel", "Painel", "surfaces", "Superfície para agrupar conteúdo e controles relacionados.", {
     slots: ["root", "header", "title", "content", "footer"],
     variants: ["flat", "outlined", "elevated"],
