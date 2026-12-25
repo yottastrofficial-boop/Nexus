@@ -20,7 +20,7 @@ import {
 } from "../core/design-profile.js";
 import { DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "../core/design-constants.js";
 import { validateDesignCss, validateSheetUIComponentCss } from "../core/design-custom-css.js";
-import { SHEET_UI_COMPONENT_CATEGORIES, listSheetUIComponents, getSheetUIComponent } from "../core/sheet-ui-components.js";
+import { SYSTEM_UI_COMPONENT_CATEGORIES, listSystemUIComponents, getSystemUIComponent } from "../core/system-ui-components.js";
 
 // Foundry's deepClone may preserve non-extensible descriptors on frozen
 // submenu options. ApplicationV2 mutates its merged position object, so clone
@@ -119,7 +119,7 @@ export function createDesignStudioApplicationClass({
       this._dirty = false;
       this._previewing = false;
       this._busy = false;
-      this._selectedComponentType = "checkbox";
+      this._selectedComponentType = "button";
       this._selectedCustomization = "palette";
       this._preserveComponentOverrides = true;
     }
@@ -250,16 +250,16 @@ export function createDesignStudioApplicationClass({
         dirty: this._dirty,
         editState: this._editState,
         editStateLabel: DESIGN_EDIT_STATE_LABELS[this._editState],
-        sheetComponentCategories: Object.entries(SHEET_UI_COMPONENT_CATEGORIES).map(([value, label]) => ({ value, label })),
-        sheetComponentGroups: Object.entries(SHEET_UI_COMPONENT_CATEGORIES).map(([value, label]) => ({
-          value, label,
-          components: listSheetUIComponents({ category: value, runtimeOnly: true }).map(item => ({ ...item, selected: item.id === this._selectedComponentType }))
+        systemComponentCategories: Object.entries(SYSTEM_UI_COMPONENT_CATEGORIES).map(([value, category]) => ({ value, label: category.label, description: category.description })),
+        systemComponentGroups: Object.entries(SYSTEM_UI_COMPONENT_CATEGORIES).map(([value, category]) => ({
+          value, label: category.label,
+          components: listSystemUIComponents({ category: value }).map(item => ({ ...item, selected: item.id === this._selectedComponentType }))
         })),
-        selectedSheetComponent: getSheetUIComponent(this._selectedComponentType) ?? getSheetUIComponent("checkbox"),
-        selectedComponentOptions: (this._draft.componentOptions ?? {})[this._selectedComponentType] ?? { variant: "standard", size: "medium" },
-        selectedComponentCss: (this._draft.componentStyles ?? {})[this._selectedComponentType] ?? "",
-        componentVariantChoices: ["standard", "outlined", "filled", "soft", "ghost"].map(value => ({ value, label: ({standard:"Padrão",outlined:"Contornado",filled:"Preenchido",soft:"Suave",ghost:"Discreto"})[value], selected: value === ((this._draft.componentOptions ?? {})[this._selectedComponentType]?.variant ?? "standard") })),
-        componentSizeChoices: ["small", "medium", "large"].map(value => ({ value, label: ({small:"Pequeno",medium:"Médio",large:"Grande"})[value], selected: value === ((this._draft.componentOptions ?? {})[this._selectedComponentType]?.size ?? "medium") }))
+        selectedSystemComponent: getSystemUIComponent(this._selectedComponentType) ?? getSystemUIComponent("button"),
+        selectedComponentOptions: getSystemUIComponent(this._selectedComponentType)?.defaults ?? {},
+        selectedComponentCss: "",
+        componentVariantChoices: (getSystemUIComponent(this._selectedComponentType)?.variants ?? []).map(value => ({ value, label: value, selected: value === (getSystemUIComponent(this._selectedComponentType)?.defaults?.variant ?? "contained") })),
+        componentSizeChoices: (getSystemUIComponent(this._selectedComponentType)?.sizes ?? []).map(value => ({ value, label: value, selected: value === (getSystemUIComponent(this._selectedComponentType)?.defaults?.size ?? "medium") }))
       };
     }
 
@@ -332,7 +332,7 @@ export function createDesignStudioApplicationClass({
         const item = event.target?.closest?.("[data-design-component-item]");
         if (item && root.contains(item)) {
           const nextType = item.dataset.designComponentItem;
-          if (getSheetUIComponent(nextType) && nextType !== this._selectedComponentType) {
+          if (getSystemUIComponent(nextType) && nextType !== this._selectedComponentType) {
             this._selectedComponentType = nextType;
             void this.render({ force: true });
           }
