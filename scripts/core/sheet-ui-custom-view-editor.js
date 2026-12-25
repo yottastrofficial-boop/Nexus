@@ -158,11 +158,3 @@ export function buildSheetUIComponentCustomViewElement({
   }
   return root;
 }
-
-export function renderSheetUIComponentCustomViewPreview(options = {}) {
-  const root = buildSheetUIComponentCustomViewElement(options);
-  if (!root) return null;
-  root.classList.add("nexus-sheet-ui-custom-preview");
-  root.dataset.nexusCustomViewPreview = "true";
-  return root;
-}
