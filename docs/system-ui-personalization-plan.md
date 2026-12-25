@@ -217,3 +217,18 @@ As opções aplicadas nessas superfícies são apenas visuais. A integração n�
 Ainda não há mapeamento de runtime para diálogos, tooltips, alertas e indicadores de progresso reais. Suas demonstrações no Estúdio não devem ser descritas como integração nativa. A aplicação de menus, popovers e abas também precisa de homologação funcional e visual no Foundry V14.360.
 
 A limpeza ampla do legado e a revisão final de CSS continuam pendentes após a validação desta primeira integração. Nenhum teste automatizado substitui a homologação manual no Foundry.
+
+
+### Conteúdo dinâmico e validação desta etapa
+
+Cards de pastas/recursos e badges da Biblioteca são criados dinamicamente. Eles agora recebem seus identificadores de componente no momento da criação; a aplicação localizada das opções do perfil é executada após a atualização da coleção. As abas dinâmicas do inspetor também recebem a identificação e aplicam suas opções sem depender de um novo render de ApplicationV2.
+
+No HEAD b8eaa5f8f7e701e73b3718b6e6bd8e55cff4af72:
+- CI Validate NEXUS: aprovado.
+- CI Validate and Release: validação, build e upload do pacote aprovados.
+- Suíte: 190/190 arquivos de teste aprovados.
+- ZIP: integridade confirmada, sem erros de compactação.
+- Release: ignorada porque a PR permanece Draft.
+- Nenhuma alteração de manifesto ou metadados de sistema foi incluída nesta etapa.
+
+A revisão estática dos estilos do Estúdio não encontrou seletores nexus-design-studio* órfãos nos arquivos de estilo examinados. Não foi feita remoção em massa de CSS com base apenas em ausência de correspondência textual, para evitar apagar classes construídas dinamicamente ou usadas por outros módulos.
