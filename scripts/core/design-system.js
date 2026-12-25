@@ -280,6 +280,29 @@ export function installNexusDesignSystem({
           node.style.width = options.fullWidth === true ? "100%" : "";
         }
       }
+      if (type === "dialog" && node.dataset.nexusSystemUiPreview === "true") {
+        if (options.width) node.dataset.width = options.width;
+        if (options.elevation) node.dataset.elevation = options.elevation;
+        const optionalSlots = [["backdrop", "showBackdrop"], ["close", "showCloseButton"], ["actions", "showActions"]];
+        for (const [slotName, optionName] of optionalSlots) {
+          const slot = node.querySelector?.('[data-nexus-ui-slot="' + slotName + '"]');
+          if (slot && Object.hasOwn(options, optionName)) slot.hidden = options[optionName] !== true;
+        }
+      }
+      if (type === "popover" && node.dataset.nexusSystemUiPreview === "true") {
+        if (options.placement) node.dataset.placement = options.placement;
+        if (options.elevation) node.dataset.elevation = options.elevation;
+        if (node.style && Object.hasOwn(options, "borderRadius")) node.style.setProperty?.("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+        const arrow = node.querySelector?.('[data-nexus-ui-slot="arrow"]');
+        if (arrow && Object.hasOwn(options, "showArrow")) arrow.hidden = options.showArrow !== true;
+      }
+      if (type === "tooltip" && node.dataset.nexusSystemUiPreview === "true") {
+        if (options.placement) node.dataset.placement = options.placement;
+        if (Object.hasOwn(options, "delay")) node.dataset.delay = String(options.delay);
+        if (node.style && Object.hasOwn(options, "maxWidth")) node.style.setProperty?.("--nexus-tooltip-max-width", Number(options.maxWidth) + "px");
+        const arrow = node.querySelector?.('[data-nexus-ui-slot="arrow"]');
+        if (arrow && Object.hasOwn(options, "showArrow")) arrow.hidden = options.showArrow !== true;
+      }
       if (type === "menu" && node.dataset.nexusSystemUiPreview === "true") {
         if (node.style) {
           if (Object.hasOwn(options, "minWidth")) node.style.setProperty?.("--nexus-menu-min-width", Number(options.minWidth) + "px");
