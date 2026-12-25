@@ -2,7 +2,7 @@
  * Safe custom-view document contract for NEXUS sheet UI components.
  *
  * This module validates a deliberately small HTML subset. It does not execute
- * scripts, event handlers, styles, URLs, forms, or arbitrary browser features.
+ * scripts, inline event handlers, styles, URLs, forms, or arbitrary browser features.
  * Rendering may only consume the canonical markup returned by this validator.
  */
 export const SHEET_UI_CUSTOM_VIEW_SCHEMA_VERSION = 1;
@@ -134,6 +134,7 @@ export function validateSheetUIComponentMarkup(definition, source) {
   let nodes = 0;
   let bindings = 0;
   let controlSlots = 0;
+  let controlSlotDepth = -1;
   let match;
 
   while ((match = tokenPattern.exec(markup))) {
@@ -157,6 +158,7 @@ export function validateSheetUIComponentMarkup(definition, source) {
     if (closing) {
       if (rawAttributes.trim() || stack.at(-1) !== tag) return invalid("Fechamento inválido para </" + tag + ">.");
       stack.pop();
+      if (controlSlotDepth === stack.length + 1) controlSlotDepth = -1;
       output.push("</" + tag + ">");
       continue;
     }
@@ -168,8 +170,17 @@ export function validateSheetUIComponentMarkup(definition, source) {
       !parsed.attributes.includes('type="button"')
       || !parsed.attributes.some(attribute => attribute.startsWith("data-nexus-event="))
     )) return invalid("Botões personalizados exigem type=\"button\" e um data-nexus-event permitido.");
+    const hasControlSlot = parsed.attributes.includes('data-nexus-ui-slot="control"');
+    if (tag === "button" && (
+      stack.includes("button")
+      || (controlSlotDepth !== -1 && stack.length >= controlSlotDepth)
+    )) return invalid("Botões personalizados não podem ser aninhados nem ficar dentro do slot control.");
+    if (hasControlSlot && (
+      tag === "button" || VOID_TAGS.has(tag) || stack.includes("button")
+    )) return invalid("O slot control deve ser um contêiner não interativo fora de botões.");
+    if (hasControlSlot) controlSlotDepth = stack.length + 1;
     bindings += parsed.bindingCount;
-    if (parsed.attributes.includes('data-nexus-ui-slot="control"')) controlSlots += 1;
+    if (hasControlSlot) controlSlots += 1;
     if (controlSlots > 1) return invalid("Use exatamente um slot control para preservar o controle funcional do componente.");
     if (bindings > SHEET_UI_CUSTOM_VIEW_LIMITS.maxBindings) return invalid("Limite de 50 vínculos de propriedade por componente excedido.");
     output.push("<" + tag + (parsed.attributes.length ? " " + parsed.attributes.join(" ") : "") + ">");
