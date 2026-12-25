@@ -10,6 +10,7 @@ export const SHEET_UI_CUSTOM_VIEW_LIMITS = Object.freeze({
   maxMarkupLength: 24000,
   maxNodes: 600,
   maxDepth: 12,
+  maxBindings: 50,
   maxAttributesPerElement: 8
 });
 
@@ -46,6 +47,7 @@ function escapeAttribute(value) {
 
 function parseAttributes(source, definition) {
   const attributes = [];
+  let bindingCount = 0;
   const seen = new Set();
   let remaining = source;
   while (remaining.length) {
@@ -80,6 +82,7 @@ function parseAttributes(source, definition) {
     } else if (name === "data-nexus-ui-slot") {
       if (!definition.slots.includes(value)) return { valid: false, error: "Slot não pertence a este componente: " + value + "." };
     } else if (name === "data-nexus-bind") {
+      bindingCount += 1;
       normalized = normalizeBindingPath(value);
       if (!normalized) return { valid: false, error: "Vínculo inválido. Informe um caminho simples de propriedade do personagem." };
     } else if (name === "colspan" || name === "rowspan") {
@@ -94,7 +97,7 @@ function parseAttributes(source, definition) {
   if (attributes.length > SHEET_UI_CUSTOM_VIEW_LIMITS.maxAttributesPerElement) {
     return { valid: false, error: "Limite de atributos por elemento excedido." };
   }
-  return { valid: true, attributes };
+  return { valid: true, attributes, bindingCount };
 }
 
 /**
@@ -115,6 +118,7 @@ export function validateSheetUIComponentMarkup(definition, source) {
   const output = [];
   let cursor = 0;
   let nodes = 0;
+  let bindings = 0;
   let match;
 
   while ((match = tokenPattern.exec(markup))) {
@@ -145,6 +149,8 @@ export function validateSheetUIComponentMarkup(definition, source) {
     const attributeSource = selfClosing ? rawAttributes.replace(/\/\s*$/, "") : rawAttributes;
     const parsed = parseAttributes(attributeSource, definition);
     if (!parsed.valid) return invalid(parsed.error);
+    bindings += parsed.bindingCount;
+    if (bindings > SHEET_UI_CUSTOM_VIEW_LIMITS.maxBindings) return invalid("Limite de 50 vínculos de propriedade por componente excedido.");
     output.push("<" + tag + (parsed.attributes.length ? " " + parsed.attributes.join(" ") : "") + ">");
     if (!VOID_TAGS.has(tag)) {
       stack.push(tag);
