@@ -1,0 +1,43 @@
+{{#if (eq selectedSystemComponent.id "menu")}}
+            
+            <div class="nexus-system-menu-example">
+              <strong>Prévia configurada</strong>
+              <nav class="nexus-system-menu-preview" data-nexus-system-ui="menu" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" aria-label="Menu de ações">
+                <button type="button" data-nexus-ui-slot="item"><span data-nexus-ui-slot="leading" {{#unless selectedSystemComponentOptions.showIcons}}hidden{{/unless}}>＋</span><span>Novo registro</span><span data-nexus-ui-slot="trailing">Ctrl+N</span></button>
+                <button type="button" data-nexus-ui-slot="item"><span data-nexus-ui-slot="leading" {{#unless selectedSystemComponentOptions.showIcons}}hidden{{/unless}}>✎</span><span>Editar</span></button>
+                <div data-nexus-ui-slot="separator" {{#unless selectedSystemComponentOptions.showDividers}}hidden{{/unless}}></div>
+                <button type="button" data-nexus-ui-slot="item"><span data-nexus-ui-slot="leading" {{#unless selectedSystemComponentOptions.showIcons}}hidden{{/unless}}>⧉</span><span>Duplicar</span></button>
+                <button type="button" data-nexus-ui-slot="item"><span data-nexus-ui-slot="leading" {{#unless selectedSystemComponentOptions.showIcons}}hidden{{/unless}}>×</span><span>Excluir</span></button>
+              </nav>
+            </div>
+            <div class="nexus-system-menu-example">
+              <strong>Variantes e composição</strong>
+              <div class="nexus-system-menu-examples">
+                <div><small>Padrão</small><nav class="nexus-system-menu-preview" data-nexus-system-ui="menu" data-nexus-system-ui-static="true" data-variant="standard" aria-label="Menu padrão"><button type="button" data-nexus-ui-slot="item"><span data-nexus-ui-slot="leading">＋</span>Novo</button><button type="button" data-nexus-ui-slot="item"><span data-nexus-ui-slot="leading">✎</span>Editar</button><div data-nexus-ui-slot="separator"></div><button type="button" data-nexus-ui-slot="item"><span data-nexus-ui-slot="leading">×</span>Excluir</button></nav></div>
+                <div><small>Compacto</small><nav class="nexus-system-menu-preview" data-nexus-system-ui="menu" data-nexus-system-ui-static="true" data-variant="compact" aria-label="Menu compacto"><button type="button" data-nexus-ui-slot="item">Abrir</button><button type="button" data-nexus-ui-slot="item">Renomear</button><button type="button" data-nexus-ui-slot="item">Remover</button></nav></div>
+              </div>
+            </div>
+          {{/if}}
+
+{{#if (eq selectedSystemComponent.id "tabs")}}
+            
+            <div class="nexus-system-tabs-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-tabs-preview-wrap">
+                <div class="nexus-system-tabs-preview" data-nexus-system-ui="tabs" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-orientation="{{selectedSystemComponentOptions.orientation}}" data-selected-index="{{selectedSystemComponentOptions.selectedIndex}}" data-indicator="{{selectedSystemComponentOptions.showIndicator}}" data-full-width="{{selectedSystemComponentOptions.fullWidth}}" role="tablist" aria-orientation="{{selectedSystemComponentOptions.orientation}}">
+                  <button type="button" role="tab" data-tab-index="0" aria-selected="{{#if (eq selectedSystemComponentOptions.selectedIndex 0)}}true{{else}}false{{/if}}" tabindex="{{#if (eq selectedSystemComponentOptions.selectedIndex 0)}}0{{else}}-1{{/if}}">Geral</button>
+                  <button type="button" role="tab" data-tab-index="1" aria-selected="{{#if (eq selectedSystemComponentOptions.selectedIndex 1)}}true{{else}}false{{/if}}" tabindex="{{#if (eq selectedSystemComponentOptions.selectedIndex 1)}}0{{else}}-1{{/if}}">Detalhes</button>
+                  <button type="button" role="tab" data-tab-index="2" aria-selected="{{#if (eq selectedSystemComponentOptions.selectedIndex 2)}}true{{else}}false{{/if}}" tabindex="{{#if (eq selectedSystemComponentOptions.selectedIndex 2)}}0{{else}}-1{{/if}}">Permissões</button>
+                  <button type="button" role="tab" data-tab-index="3" aria-selected="{{#if (eq selectedSystemComponentOptions.selectedIndex 3)}}true{{else}}false{{/if}}" tabindex="{{#if (eq selectedSystemComponentOptions.selectedIndex 3)}}0{{else}}-1{{/if}}">Histórico</button>
+                </div>
+                <div class="nexus-system-tabs-panel" role="tabpanel" data-nexus-ui-slot="panel">Conteúdo da seção selecionada.</div>
+              </div>
+            </div>
+            <div class="nexus-system-tabs-example">
+              <strong>Orientações e variantes</strong>
+              <div class="nexus-system-tabs-examples">
+                <div><small>Horizontal</small><div class="nexus-system-tabs-preview" data-nexus-system-ui="tabs" data-nexus-system-ui-static="true" data-orientation="horizontal" data-indicator="true" role="tablist" aria-label="Abas horizontais"><button type="button" role="tab" aria-selected="true">Principal</button><button type="button" role="tab" aria-selected="false">Inventário</button><button type="button" role="tab" aria-selected="false">Magias</button></div></div>
+                <div><small>Vertical</small><div class="nexus-system-tabs-preview" data-nexus-system-ui="tabs" data-nexus-system-ui-static="true" data-orientation="vertical" data-indicator="true" role="tablist" aria-orientation="vertical"><button type="button" role="tab" aria-selected="true">Resumo</button><button type="button" role="tab" aria-selected="false">Atributos</button><button type="button" role="tab" aria-selected="false">Recursos</button></div></div>
+              </div>
+            </div>
+          {{/if}}
