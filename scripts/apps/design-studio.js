@@ -343,6 +343,29 @@ export function createDesignStudioApplicationClass({
         });
       }, listenerOptions);
       root?.addEventListener("click", event => void this._onStudioAction(event), listenerOptions);
+      root?.addEventListener("click", event => {
+        const tab = event.target?.closest?.('.nexus-system-tabs-preview[data-nexus-system-ui-preview="true"] [role="tab"]');
+        if (!tab || !root.contains(tab) || !this._draft) return;
+        const tabs = tab.closest(".nexus-system-tabs-preview");
+        const index = Number(tab.dataset.tabIndex);
+        if (!tabs || !Number.isInteger(index) || index < 0 || index > 3) return;
+        this._draft.systemComponentOptions ??= {};
+        this._draft.systemComponentOptions.tabs ??= {};
+        this._draft.systemComponentOptions.tabs.selectedIndex = index;
+        this._draft = normalizeDesignProfile(this._draft);
+        const selectedControl = root.querySelector('[data-design-system-component-option="tabs:selectedIndex"]');
+        if (selectedControl) selectedControl.value = String(index);
+        const descriptions = [
+          "Conteúdo da seção geral.",
+          "Conteúdo com detalhes e informações complementares.",
+          "Configurações e permissões disponíveis nesta seção.",
+          "Registro de alterações e eventos recentes."
+        ];
+        const panel = tabs.parentElement?.querySelector?.('[data-nexus-ui-slot="panel"]');
+        if (panel) panel.textContent = descriptions[index];
+        this._dirty = true;
+        this._applyPreview();
+      }, listenerOptions);
       root?.querySelectorAll("[data-design-customization]").forEach(item => {
         const active = item.dataset.designCustomization === this._selectedCustomization;
         item.classList.toggle("is-active", active);
