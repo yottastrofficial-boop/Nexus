@@ -2269,3 +2269,11 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="checkbox"][data-color="error"] { --nexus-system-control-accent: var(--nexus-state-danger, #c45b62); }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui][data-color="secondary"] { --nexus-system-control-accent: var(--nexus-panel-muted, #8797aa); }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-choice-preview input { accent-color: var(--nexus-system-control-accent, var(--nexus-accent, #78b7e8)); }
+
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-choice-preview[data-size="small"] input { width: 13px; height: 13px; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-choice-preview[data-size="large"] input { width: 19px; height: 19px; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-preview[data-size="small"] .nexus-system-switch-track { width: 29px; height: 17px; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-preview[data-size="large"] .nexus-system-switch-track { width: 40px; height: 23px; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-preview[data-size="large"] .nexus-system-switch-track > span { width: 19px; height: 19px; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-choice-preview:has(input:disabled),
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-preview:has(input:disabled) { opacity: .55; cursor: not-allowed; }
