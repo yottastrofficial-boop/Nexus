@@ -50,3 +50,16 @@ O Button é o componente-piloto e descreve:
 ## Limites desta etapa
 
 O catálogo é uma fundação de domínio, não declara concluída a integração visual no Estúdio. A próxima alteração deverá conectar o catálogo ao Estúdio com um renderer próprio e substituir a atual dependência direta do catálogo de ficha na experiência de personalização do sistema. A validação visual exige Foundry V14.360.
+
+
+## Estado da implementação — armazenamento isolado
+
+- O perfil foi atualizado para o schema 6 e exporta o formato `NEXUS-DESIGN/6`.
+- A importação continua aceitando `NEXUS-DESIGN/5` e versões anteriores já suportadas.
+- `componentStyles` e `componentOptions` continuam reservados aos componentes de ficha e são normalizados sem serem reaproveitados pelo Estúdio de sistema.
+- `systemComponentStyles` e `systemComponentOptions` guardam separadamente CSS e propriedades declaradas no catálogo de interface.
+- O CSS individual de sistema usa validador próprio, limitado aos slots, estados, variantes e tamanhos declarados por cada componente.
+- O motor visual compila esse CSS em seletores escopados por `data-nexus-system-ui`; as opções de sistema são aplicadas separadamente das opções de ficha.
+- Foram adicionados testes de migração do perfil legado, isolamento dos dois domínios, validação/compilação CSS e preservação das personalizações ao trocar de preset.
+
+A aplicação real dos tokens de propriedades do Button e a ampliação das demonstrações continuam como etapas seguintes; a existência do armazenamento e do compilador não significa que todas as propriedades do catálogo já estejam refletidas nos controles reais do Foundry.
