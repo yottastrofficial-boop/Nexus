@@ -92,6 +92,24 @@ Os controles são renderizados no painel de prévia do Estúdio com slots explí
 
 - A prévia desses seis controles está implementada; isso não significa que todos os controles nativos do Foundry já estejam ligados às opções individuais.
 - A descoberta e marcação de controles reais deve ser feita por adaptadores específicos por tipo de aplicação/controle, com exclusão explícita de fichas, Canvas, componentes de ficha e interfaces de módulos de terceiros.
-- Ainda faltam demonstrações próprias para Button Group, Icon Button, superfícies, navegação, sobreposições, feedback e estrutura.
+- Ainda faltam demonstrações próprias para superfícies, navegação, sobreposições, feedback e estrutura.
 - As cores semânticas dos controles de formulário herdam os tokens do tema; não foi introduzido um seletor de cor arbitrário em componentes que ainda não tenham a propriedade e o token correspondente.
 - Homologação visual e funcional no Foundry V14.360 continua pendente.
+
+
+## Expansão das ações — Icon Button e Button Group
+
+A etapa de ações amplia o componente-piloto Button com duas demonstrações independentes:
+
+- **Icon Button:** variantes standard, contained, outlined e text; tamanhos; cores semânticas e personalizadas; dimensões; estado desativado; ícone editável; nome acessível obrigatório na configuração e dica contextual opcional. A dica não substitui o nome acessível.
+- **Button Group:** orientação horizontal/vertical; botões conectados ou separados; espaçamento; tamanho; cor; largura total; raio de borda e estado desativado aplicado a todos os itens do grupo.
+
+As propriedades são declaradas no catálogo, aparecem no painel de edição e atualizam as prévias sem reconstruir o Estúdio. As demonstrações comparativas permanecem estáticas em relação ao rascunho para que continuem servindo de referência visual. Os adaptadores aplicam estados apenas às prévias documentais; não desativam ações reais do Foundry.
+
+Testes adicionais verificam a atualização do ícone, do nome acessível e da dica, bem como orientação, espaçamento, raio e desativação uniforme dos botões de um grupo. A aprovação da CI desta etapa ainda será registrada após a execução do workflow.
+
+### Próxima expansão
+
+- **Superfícies:** Panel e Card, com densidade, padding, borda, elevação, cabeçalho, conteúdo e ações.
+- **Navegação:** Menu e Tabs, com orientação, seleção, densidade, itens e estados.
+- Depois, sobreposições, feedback e estrutura, seguidos por adaptadores reais para aplicações Foundry e homologação visual V14.360.
