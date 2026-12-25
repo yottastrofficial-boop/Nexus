@@ -67,3 +67,13 @@ test("form-control options are represented in the catalog and live preview contr
   assert.match(template, /data-nexus-ui-slot="helper"/);
   assert.match(template, /selectedSystemComponentOptions\.clearable/);
 });
+
+test("form variants and optional button icon slots stay editable after first render", () => {
+  const catalog = read("../scripts/core/system-ui-components.js");
+  assert.match(catalog, /variant: option\(\["outlined", "filled", "standard"\]/);
+  assert.match(template, /data-variant="{{selectedSystemComponentOptions\.variant}}"/);
+  assert.match(template, /data-nexus-ui-slot="leading-icon"/);
+  assert.match(template, /data-nexus-ui-slot="trailing-icon"/);
+  assert.match(script, /\["startIcon", "leading-icon"\]/);
+  assert.match(script, /\["endIcon", "trailing-icon"\]/);
+});
