@@ -1110,3 +1110,125 @@ test("native NEXUS application controls receive system component styling without
   assert.equal(sheetField.dataset.nexusSystemUi, undefined);
   design.uninstall();
 });
+
+
+test("native NEXUS surfaces receive explicit system component options without changing sheet content or window geometry", () => {
+  const handlers = new Map();
+  const makeNode = (extra = {}) => ({
+    dataset: {},
+    style: {
+      width: "auto",
+      height: "auto",
+      customProperties: new Map(),
+      setProperty(key, value) { this.customProperties.set(key, value); },
+      removeProperty(key) { this.customProperties.delete(key); }
+    },
+    closest() { return null; },
+    hasAttribute() { return false; },
+    querySelectorAll() { return []; },
+    ...extra
+  });
+  const panel = makeNode();
+  const card = makeNode();
+  const menu = makeNode();
+  const tabs = makeNode();
+  const popover = makeNode();
+  const floatingPanel = makeNode();
+  const badge = makeNode();
+  const divider = makeNode();
+  const sheetCard = makeNode({ closest(selector) { return selector.includes(".nexus-sheet") ? {} : null; } });
+  const root = makeNode({
+    style: {
+      width: "900px",
+      height: "600px",
+      customProperties: new Map(),
+      setProperty(key, value) { this.customProperties.set(key, value); },
+      removeProperty(key) { this.customProperties.delete(key); }
+    },
+    classList: { add() {}, remove() {} },
+    matches(selector) { return selector.includes(".nexus-library-application"); }
+  });
+  const surfaceSelectors = new Map([
+    [".nexus-component-inspector, .nexus-settings-panel, .nexus-library-section-panel, .nexus-library-details", [panel]],
+    [".nexus-library-generic-card, .nexus-library-resource-preview-summary", [card, sheetCard]],
+    [".nexus-menu-panel, .nexus-library-new-menu, .nexus-library-actions-popover", [menu]],
+    [".nexus-library-tabs, .nexus-library-inspector-tabs", [tabs]],
+    [".nexus-library-list-filter-popover", [popover]],
+    [".nexus-panel-window, .nexus-library-application", []],
+    [".nexus-tool-panel", [floatingPanel]],
+    [".nexus-library-shortcut-badge", [badge]],
+    [".nexus-library-commandbar-separator", [divider]]
+  ]);
+  const allNodes = [root, panel, card, menu, tabs, popover, floatingPanel, badge, divider, sheetCard];
+  root.querySelectorAll = selector => {
+    if (selector === "[data-nexus-system-ui]") return allNodes.filter(node => node.dataset.nexusSystemUi);
+    return surfaceSelectors.get(selector) ?? [];
+  };
+  const documentRef = {
+    documentElement: makeNode({ classList: { add() {}, remove() {} }, dataset: {} }),
+    querySelectorAll() { return []; },
+    getElementById() { return null; }
+  };
+  const hooks = {
+    once(name, callback) { if (name === "ready") this.ready = callback; },
+    on(name, callback) { handlers.set(name, callback); return name; },
+    off() {}
+  };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions.panel, { borderRadius: 14, padding: 22, elevation: "high" });
+  Object.assign(profile.systemComponentOptions.card, { borderRadius: 12, padding: 18, elevation: "medium" });
+  Object.assign(profile.systemComponentOptions.menu, { minWidth: 280, itemHeight: 42, showIcons: false, showDividers: true });
+  Object.assign(profile.systemComponentOptions.tabs, { orientation: "vertical", fullWidth: true, showIndicator: false });
+  Object.assign(profile.systemComponentOptions.popover, { borderRadius: 10, elevation: "high" });
+  Object.assign(profile.systemComponentOptions.window, { width: 1200, height: 800, borderRadius: 16 });
+  Object.assign(profile.systemComponentOptions["floating-panel"], { width: 580, height: 700, borderRadius: 12, elevation: "high" });
+  Object.assign(profile.systemComponentOptions.badge, { color: "custom", customColor: "#aabbcc" });
+  Object.assign(profile.systemComponentOptions.divider, { orientation: "vertical", thickness: 4 });
+  design.preview(profile);
+
+  const render = handlers.get("renderApplicationV2");
+  render({ constructor: { name: "NexusLibraryApplication" } }, root);
+
+  assert.equal(root.dataset.nexusSystemUi, "window");
+  assert.equal(panel.dataset.nexusSystemUi, "panel");
+  assert.equal(card.dataset.nexusSystemUi, "card");
+  assert.equal(menu.dataset.nexusSystemUi, "menu");
+  assert.equal(tabs.dataset.nexusSystemUi, "tabs");
+  assert.equal(popover.dataset.nexusSystemUi, "popover");
+  assert.equal(floatingPanel.dataset.nexusSystemUi, "floating-panel");
+  assert.equal(badge.dataset.nexusSystemUi, "badge");
+  assert.equal(divider.dataset.nexusSystemUi, "divider");
+  assert.equal(sheetCard.dataset.nexusSystemUi, undefined, "Sheet content must remain outside system component customization.");
+
+  assert.equal(panel.style.customProperties.get("--nexus-system-ui-radius"), "14px");
+  assert.equal(panel.style.customProperties.get("--nexus-system-ui-padding"), "22px");
+  assert.equal(card.style.customProperties.get("--nexus-system-ui-radius"), "12px");
+  assert.equal(menu.style.customProperties.get("--nexus-popup-min-width"), "280px");
+  assert.equal(menu.style.customProperties.get("--nexus-popup-item-height"), "42px");
+  assert.equal(menu.dataset.showIcons, "false");
+  assert.equal(menu.dataset.showDividers, "true");
+  assert.equal(tabs.dataset.orientation, "vertical");
+  assert.equal(tabs.dataset.indicator, "false");
+  assert.equal(tabs.dataset.fullWidth, "true");
+  assert.equal(popover.style.customProperties.get("--nexus-system-ui-radius"), "10px");
+  assert.equal(root.style.customProperties.get("--nexus-system-ui-radius"), "16px");
+  assert.equal(floatingPanel.style.customProperties.get("--nexus-system-ui-radius"), "12px");
+  assert.equal(badge.style.customProperties.get("--nexus-badge-accent"), "#aabbcc");
+  assert.equal(divider.dataset.orientation, "vertical");
+  assert.equal(divider.style.customProperties.get("--nexus-divider-thickness"), "4px");
+
+  assert.equal(root.style.width, "900px", "Window width remains managed by Foundry ApplicationV2.");
+  assert.equal(root.style.height, "600px", "Window height remains managed by Foundry ApplicationV2.");
+  assert.equal(floatingPanel.style.width, "auto", "Floating panel geometry is not overwritten.");
+  assert.equal(floatingPanel.style.height, "auto", "Floating panel geometry is not overwritten.");
+  design.uninstall();
+});
