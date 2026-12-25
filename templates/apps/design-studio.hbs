@@ -125,7 +125,7 @@
             <div class="nexus-system-control-preview" data-nexus-system-ui="select" data-nexus-system-ui-preview="true" data-state="{{#if selectedSystemComponentOptions.error}}error{{else}}default{{/if}}">
               <label data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</label>
               <select data-nexus-ui-slot="trigger" {{#if selectedSystemComponentOptions.disabled}}disabled{{/if}} {{#if selectedSystemComponentOptions.error}}aria-invalid="true"{{/if}}>
-                <option value="">Selecione uma opção</option><option selected>Opção de exemplo</option><option>Outra opção</option>
+                {{#if selectedSystemComponentOptions.clearable}}<option value="">Limpar seleção</option>{{else}}<option value="">Selecione uma opção</option>{{/if}}<option selected>Opção de exemplo</option><option>Outra opção</option>
               </select>
             </div>
           {{else}}
