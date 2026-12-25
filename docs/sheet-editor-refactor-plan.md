@@ -95,4 +95,4 @@ O HTML validado é somente uma estrutura declarativa. Quando o renderer for impl
 
 ## Validação
 
-O teste `sheet-editor-panels.test.mjs` cobre registro, ordem, dimensões, limites de viewport e exceção da Biblioteca. `floating-panel-design-contract.test.mjs` verifica que a ficha e os contratos visuais continuam consumindo a fundação compartilhada. A homologação no Foundry permanece necessária para confirmar foco, empilhamento e comportamento em execução.
+Os testes `sheet-editor-panels.test.mjs` e `floating-panel-design-contract.test.mjs` cobrem o registro, a geometria e os contratos visuais dos menus. `sheet-ui-document.test.mjs` cobre o schema opcional, a normalização, a gramática HTML permitida, os limites e a rejeição de conteúdo executável, URLs, atributos de evento, classes reservadas e vínculos inseguros. A homologação no Foundry permanece necessária para confirmar foco, empilhamento e comportamento em execução.
