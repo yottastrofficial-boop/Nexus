@@ -13,7 +13,7 @@ assert.ok(railStart >= 0 && railEnd > railStart, "The lateral tool rail must be 
 const rail = sheet.slice(railStart, railEnd);
 
 for (const key of ["settings", "style", "component", "layers", "aliases", "behavior", "library"]) {
-  assert.match(panelRegistry, new RegExp(`key: "\${key}"`), `The ${key} destination must remain in the shared panel registry.`);
+  assert.ok(panelRegistry.includes(`key: "${key}"`), `The ${key} destination must remain in the shared panel registry.`);
 }
 assert.match(sheet, /getSheetEditorRailPanels\(\)\.map/);
 assert.match(sheet, /\$\{railButtons\}/,
