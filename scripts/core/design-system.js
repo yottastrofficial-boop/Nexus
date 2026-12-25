@@ -206,7 +206,7 @@ export function installNexusDesignSystem({
         const labelSlot = node.querySelector?.('[data-nexus-ui-slot="label"]');
         if (labelSlot && Object.hasOwn(options, "label")) labelSlot.textContent = String(options.label ?? "");
         const helperSlot = node.querySelector?.('[data-nexus-ui-slot="helper"]');
-        if (helperSlot && Object.hasOwn(options, "helperText")) {
+        if (helperSlot && Object.hasOwn(options, "helperText") && options.error !== true) {
           helperSlot.textContent = String(options.helperText ?? "");
           helperSlot.hidden = !options.helperText;
         }
