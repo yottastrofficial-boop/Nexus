@@ -6,7 +6,8 @@ import { validateSystemUIComponentCss, buildSystemUIComponentCss } from "../scri
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const studio = read("../scripts/apps/design-studio.js");
-const template = read("../templates/apps/design-studio.hbs");
+const previewFamilies = ["actions", "inputs", "selection", "surfaces", "navigation", "overlays", "feedback", "structure"];
+const template = [read("../templates/apps/design-studio.hbs"), ...previewFamilies.map(name => read("../templates/apps/design-studio/previews/" + name + ".hbs"))].join("\n");
 const designSystem = read("../scripts/core/design-system.js");
 const styles = read("../styles/nexus-design-system.css");
 const menuFoundation = read("../styles/nexus-floating-panels.css");
