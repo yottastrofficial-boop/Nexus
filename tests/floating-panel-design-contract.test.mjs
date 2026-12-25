@@ -27,7 +27,7 @@ assert.ok(libraryStyleIndex >= 0 && actorSheetStyleIndex === system.styles.lengt
 const panelDefinitions = read("../scripts/sheets/sheet-editor-panels.js");
 assert.match(sheet, /getSheetEditorPanelKeys\(\)/,
   "The actor sheet must consume the centralized menu registry.");
-assert.match(sheet, /resolveSheetEditorPanelGeometry\\(/,
+assert.match(sheet, /resolveSheetEditorPanelGeometry\(/,
   "Floating menu geometry must be resolved by the shared panel contract.");
 assert.match(panelDefinitions, /width: 400, height: 600/,
   "The standard editor menu size must remain 400 × 600.");
