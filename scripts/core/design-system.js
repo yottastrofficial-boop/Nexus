@@ -2,7 +2,6 @@ import { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from 
 import { normalizeDesignProfile, createDefaultDesignProfile, profileToThemeLayout } from "./design-profile.js";
 import { buildDesignCustomCss, buildSheetUIComponentCss } from "./design-custom-css.js";
 import { buildSystemUIComponentCss } from "./system-ui-custom-css.js";
-import { buildSystemUIComponentCss } from "./system-ui-custom-css.js";
 export { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "./design-constants.js";
 
 const SYSTEM_ID = "nexus";
