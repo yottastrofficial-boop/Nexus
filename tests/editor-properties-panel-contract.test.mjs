@@ -54,7 +54,7 @@ assert.match(listeners, /ArrowLeft/);
 assert.match(listeners, /data-sheet-ui-advanced-row/);
 assert.match(actorSheet, /data-sheet-ui-advanced-row/);
 assert.match(actorSheet, /aria-selected/);
-assert.match(floating, /\\.nexus-inspector-section, \\.nexus-group-inspector-block\\)\\[hidden\\] \\{\\s*display: none !important/);
+assert.ok(floating.includes(':is(.nexus-inspector-section, .nexus-group-inspector-block)[hidden] {\n  display: none !important;'));
 assert.ok(floating.includes(".nexus-inspector-tabs > [role=\"tab\"]:focus-visible"));
 assert.ok(floating.includes(".nexus-inspector-section [data-sheet-ui-instance-css-error].is-invalid"));
 
