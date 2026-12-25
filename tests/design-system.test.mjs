@@ -554,3 +554,67 @@ test("applying a new preset preserves both sheet and system component customizat
   assert.equal(next.systemComponentStyles.button, profile.systemComponentStyles.button);
   assert.equal(next.systemComponentOptions.button.variant, "outlined");
 });
+
+
+test("system button properties affect the live preview without disabling Foundry controls", () => {
+  const values = new Map();
+  const root = {
+    style: { setProperty(key, value) { values.set(key, value); }, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; }, removeProperty() {} },
+    dataset: {},
+    classList: { add() {}, remove() {} }
+  };
+  const makeNode = ({ staticExample = false, preview = false } = {}) => ({
+    dataset: { nexusSystemUi: "button", ...(staticExample ? { nexusSystemUiStatic: "true" } : {}), ...(preview ? { nexusSystemUiPreview: "true" } : {}), variant: "contained", size: "medium" },
+    style: { borderRadius: "", minWidth: "", minHeight: "", width: "" },
+    disabled: false,
+    attributes: {},
+    querySelectorAll() { return []; },
+    setAttribute(key, value) { this.attributes[key] = value; },
+    removeAttribute(key) { delete this.attributes[key]; }
+  });
+  const realButton = makeNode();
+  const livePreview = makeNode({ preview: true });
+  const staticExample = makeNode({ staticExample: true });
+  const nodes = [realButton, livePreview, staticExample];
+  const documentRef = {
+    documentElement: root,
+    querySelectorAll(selector) { return selector === "[data-nexus-system-ui]" ? nodes : []; },
+    getElementById() { return null; }
+  };
+  const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on() { return "hook"; }, off() {} };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  hooks.ready();
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions.button, {
+    variant: "outlined", size: "large", color: "success", borderRadius: 12,
+    minWidth: 140, minHeight: 42, fullWidth: true, disabled: true
+  });
+  design.preview(profile);
+  assert.equal(realButton.disabled, false, "A global appearance profile must not disable real Foundry actions.");
+  assert.equal(realButton.dataset.variant, "outlined");
+  assert.equal(realButton.dataset.color, "success");
+  assert.equal(realButton.style.borderRadius, "12px");
+  assert.equal(realButton.style.minWidth, "140px");
+  assert.equal(realButton.style.minHeight, "42px");
+  assert.equal(realButton.style.width, "100%");
+  assert.equal(livePreview.disabled, true);
+  assert.equal(livePreview.dataset.state, "disabled");
+  assert.equal(staticExample.dataset.variant, "contained", "Documented comparison examples retain their own variants.");
+  assert.equal(staticExample.dataset.size, "medium");
+
+  profile.systemComponentOptions.button.disabled = false;
+  profile.systemComponentOptions.button.loading = true;
+  design.preview(profile);
+  assert.equal(livePreview.disabled, true);
+  assert.equal(livePreview.dataset.state, "loading");
+  assert.equal(livePreview.attributes["aria-busy"], "true");
+  design.uninstall();
+});
