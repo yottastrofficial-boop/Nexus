@@ -132,26 +132,17 @@ export function renderSheetUIComponentCustomViewPreview({
     if (sourceNode.nodeType !== 1) return null;
     const tag = sourceNode.tagName.toLowerCase();
     const target = documentRef.createElement(tag);
+    const binding = sourceNode.getAttribute("data-nexus-bind");
     for (const attribute of [...sourceNode.attributes]) {
       const name = attribute.name.toLowerCase();
-      if (name === "data-nexus-bind") {
-        target.textContent = readSafePath(actor?.system ?? {}, attribute.value);
-        continue;
-      }
-      if (!SAFE_ATTRIBUTES.has(name)) continue;
+      if (name === "data-nexus-bind" || !SAFE_ATTRIBUTES.has(name)) continue;
       target.setAttribute(name, attribute.value);
     }
+    if (binding) {
+      target.textContent = readSafePath(actor?.system ?? {}, binding);
+      return target;
+    }
     for (const child of [...sourceNode.childNodes]) {
-      if (child.nodeType === 1 && child.hasAttribute("data-nexus-bind")) {
-        const binding = child.getAttribute("data-nexus-bind");
-        const boundText = readSafePath(actor?.system ?? {}, binding);
-        const boundNode = copyNode(child);
-        if (boundNode) {
-          boundNode.textContent = boundText;
-          target.append(boundNode);
-        }
-        continue;
-      }
       const copied = copyNode(child);
       if (copied) target.append(copied);
     }
