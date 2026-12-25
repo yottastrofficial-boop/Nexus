@@ -694,6 +694,9 @@ test("icon button and button group options update only their live previews", () 
   design.preview(profile);
   assert.equal(iconSlot.textContent, "✎");
   assert.equal(iconButton.attributes["aria-label"], "Editar registro");
+  profile.systemComponentOptions["icon-button"].ariaLabel = "";
+  design.preview(profile);
+  assert.equal(iconButton.attributes["aria-label"], "Ação", "Icon actions always retain a non-empty accessible name.");
   assert.equal(iconButton.title, "Editar");
   assert.equal(iconButton.disabled, true);
   assert.equal(iconButton.style.width, "44px");
