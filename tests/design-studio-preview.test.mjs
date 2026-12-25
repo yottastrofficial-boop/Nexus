@@ -78,3 +78,26 @@ test("form variants and optional button icon slots stay editable after first ren
   assert.ok(designSystem.includes('["startIcon", "leading-icon"]'));
   assert.ok(designSystem.includes('["endIcon", "trailing-icon"]'));
 });
+
+test("action components have dedicated accessible previews and editable contracts", () => {
+  const catalog = read("../scripts/core/system-ui-components.js");
+  for (const id of ["icon-button", "button-group"]) {
+    assert.match(template, new RegExp('eq selectedSystemComponent\\.id "' + id + '"'));
+    assert.match(template, new RegExp('data-nexus-system-ui="' + id + '"'));
+    assert.match(catalog, new RegExp('"' + id + '": define'));
+  }
+  for (const property of ["icon", "ariaLabel", "tooltip", "orientation", "attached", "spacing", "borderRadius", "minWidth", "minHeight"]) {
+    assert.ok(catalog.includes(property + ":"), "catalog declares " + property);
+  }
+  assert.match(template, /class="nexus-system-icon-button"/);
+  assert.match(template, /aria-label="{{selectedSystemComponentOptions\.ariaLabel}}"/);
+  assert.match(template, /title="{{selectedSystemComponentOptions\.tooltip}}"/);
+  assert.match(template, /class="nexus-system-button-group-preview"/);
+  assert.match(template, /data-orientation="{{selectedSystemComponentOptions\.orientation}}"/);
+  assert.match(template, /data-attached="{{selectedSystemComponentOptions\.attached}}"/);
+  assert.ok(designSystem.includes('Object.hasOwn(options, "ariaLabel")'));
+  assert.ok(designSystem.includes('Object.hasOwn(options, "tooltip")'));
+  assert.ok(designSystem.includes('Object.hasOwn(options, "icon")'));
+  assert.ok(designSystem.includes('type === "button-group" ? controls'));
+  assert.ok(designSystem.includes('options.attached === true ? "0px"'));
+});
