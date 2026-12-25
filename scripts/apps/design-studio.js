@@ -242,7 +242,7 @@ export function createDesignStudioApplicationClass({
         selectedSystemComponent: getSystemUIComponent(this._selectedComponentType) ?? getSystemUIComponent("button"),
         selectedSystemComponentOptions: (this._draft.systemComponentOptions ?? {})[this._selectedComponentType] ?? {},
         selectedSystemComponentCss: (this._draft.systemComponentStyles ?? {})[this._selectedComponentType] ?? "",
-        selectedSystemComponentProperties: Object.entries((getSystemUIComponent(this._selectedComponentType) ?? getSystemUIComponent("button")).props).map(([key, schema]) => ({
+        selectedSystemComponentProperties: Object.entries((getSystemUIComponent(this._selectedComponentType) ?? getSystemUIComponent("button")).props).filter(([key]) => key !== "customColor" || (this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.color === "custom").map(([key, schema]) => ({
           key,
           label: ({ color: "Cor", customColor: "Cor personalizada", size: "Tamanho", variant: "Variante", fullWidth: "Largura total", disabled: "Desativado", loading: "Carregando", disableElevation: "Sem elevação", disableRipple: "Sem efeito de clique", startIcon: "Ícone inicial", endIcon: "Ícone final", borderRadius: "Raio da borda", minWidth: "Largura mínima", minHeight: "Altura mínima" })[key] ?? key,
           type: schema.type,
