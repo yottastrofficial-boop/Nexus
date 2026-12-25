@@ -1,5 +1,6 @@
 import { SHEET_UI_COMPONENT_RUNTIME_TYPES, getSheetUIComponent, normalizeSheetUIComponent } from "../core/sheet-ui-components.js";
 import { buildSheetUIInstanceCss } from "../core/design-custom-css.js";
+import { buildSheetUIComponentCustomViewElement } from "../core/sheet-ui-custom-view-editor.js";
 
 export const SHEET_UI_RUNTIME_TYPES = new Set(SHEET_UI_COMPONENT_RUNTIME_TYPES);
 const RUNTIME_TYPES = SHEET_UI_RUNTIME_TYPES;
@@ -448,6 +449,14 @@ function renderControl(sheet, component, card, content, documentRef) {
   card.classList.add("nexus-sheet-ui-runtime");
   content.replaceChildren();
 
+  if (ui.customView?.enabled) {
+    const customRoot = renderCustomViewWithDefaultControl(sheet, component, card, documentRef, ui.customView);
+    if (customRoot) {
+      content.append(customRoot);
+      return;
+    }
+  }
+
   if (component.type === "button") {
     const button = documentRef.createElement("button");
     button.type = "button";
@@ -533,7 +542,55 @@ function renderControl(sheet, component, card, content, documentRef) {
     return;
   }
 
-  renderCatalogControl(sheet, component, content, documentRef, ui, props, value, disabled, labelText);}
+  renderCatalogControl(sheet, component, content, documentRef, ui, props, value, disabled, labelText);
+}
+
+function renderCustomViewWithDefaultControl(sheet, component, card, documentRef, customView, { preview = false } = {}) {
+  if (!customView?.enabled || !getSheetUIComponent(component.type)?.slots.includes("control")) return null;
+  const root = buildSheetUIComponentCustomViewElement({
+    component: { type: component.type, customView },
+    actor: sheet?.actor,
+    documentRef
+  });
+  const controlSlot = root?.querySelector?.('[data-nexus-ui-slot="control"]');
+  if (!root || !controlSlot) return null;
+
+  const normalized = normalizeSheetUIComponent(component.type, component.ui ?? {});
+  const fallbackContent = documentRef.createElement("div");
+  const fallbackComponent = {
+    ...component,
+    ui: {
+      ...(component.ui ?? {}),
+      ...normalized,
+      props: preview ? { ...normalized.props, disabled: true } : normalized.props,
+      customView: { schemaVersion: 1, enabled: false, markup: customView.markup }
+    }
+  };
+  renderControl(sheet, fallbackComponent, card, fallbackContent, documentRef);
+  controlSlot.replaceChildren(...fallbackContent.childNodes);
+
+  if (preview) {
+    root.classList.add("nexus-sheet-ui-custom-preview");
+    root.dataset.nexusCustomViewPreview = "true";
+    root.inert = true;
+  }
+  return root;
+}
+
+export function renderSheetUIComponentCustomViewPreview(sheet, component, documentRef = globalThis.document) {
+  if (!component?.type || !documentRef?.createElement) return null;
+  const normalized = normalizeSheetUIComponent(component.type, component.ui ?? {
+    customView: component.customView
+  });
+  const customView = component.customView ?? normalized.customView;
+  if (!customView?.enabled) return null;
+  const previewComponent = {
+    ...component,
+    ui: { ...(component.ui ?? {}), ...normalized, customView }
+  };
+  const previewCard = documentRef.createElement("article");
+  return renderCustomViewWithDefaultControl(sheet, previewComponent, previewCard, documentRef, customView, { preview: true });
+}
 
 let sheetUiStyleScopeSequence = 0;
 
