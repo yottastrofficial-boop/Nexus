@@ -138,3 +138,23 @@ test("navigation components expose menu and tabs previews with stateful properti
   assert.ok(designSystem.includes('tab.setAttribute?.("aria-selected", String(selected))'));
   assert.ok(script.includes('data-design-system-component-option="tabs:selectedIndex"'));
 });
+
+test("overlay components expose dedicated dialog, popover and tooltip previews", () => {
+  const catalog = read("../scripts/core/system-ui-components.js");
+  for (const id of ["dialog", "popover", "tooltip"]) {
+    assert.match(template, new RegExp('eq selectedSystemComponent\\.id "' + id + '"'));
+    assert.match(template, new RegExp('data-nexus-system-ui="' + id + '"'));
+    assert.ok(catalog.includes(id + ": define"));
+  }
+  for (const property of ["showBackdrop", "showCloseButton", "showActions", "placement", "showArrow", "delay", "maxWidth"]) {
+    assert.ok(catalog.includes(property + ":"), "catalog declares " + property);
+  }
+  assert.match(template, /class="nexus-system-dialog-preview"/);
+  assert.match(template, /class="nexus-system-popover-preview"/);
+  assert.match(template, /class="nexus-system-tooltip-preview"/);
+  assert.match(template, /aria-describedby="nexus-system-tooltip-content"/);
+  assert.match(template, /aria-controls="nexus-system-popover-surface"/);
+  assert.ok(designSystem.includes('type === "dialog"'));
+  assert.ok(designSystem.includes('type === "popover"'));
+  assert.ok(designSystem.includes('type === "tooltip"'));
+});
