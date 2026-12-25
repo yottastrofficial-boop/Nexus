@@ -51,8 +51,8 @@ for (const hook of [
 assert.match(listeners, /ArrowRight/);
 assert.match(listeners, /ArrowLeft/);
 assert.match(listeners, /data-sheet-ui-advanced-row/);
-assert.match(floating, /nexus-inspector-tabs > \\[role="tab"]:focus-visible/);
-assert.match(floating, /nexus-inspector-section \\[data-sheet-ui-instance-css-error\\]\\.is-invalid/);
+assert.ok(floating.includes(".nexus-inspector-tabs > [role=\"tab\"]:focus-visible"));
+assert.ok(floating.includes(".nexus-inspector-section [data-sheet-ui-instance-css-error].is-invalid"));
 
 assert.ok(!legacy.includes(".nexus-inspector-section {"),
   "O CSS legado não deve continuar definindo superfícies do inspetor.");
