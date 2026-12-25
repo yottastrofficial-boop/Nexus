@@ -275,7 +275,7 @@ export function installNexusDesignSystem({
         }
         if (node.style) {
           const spacing = Number(options.spacing);
-          node.style.gap = options.attached === true ? "0px" : (Number.isFinite(spacing) && spacing > 0 ? spacing : 8) + "px";
+          node.style.gap = options.attached === true ? "0px" : (Number.isFinite(spacing) ? spacing : 8) + "px";
           node.style.setProperty?.("--nexus-system-ui-radius", Number.isFinite(Number(options.borderRadius)) ? Number(options.borderRadius) + "px" : "8px");
           node.style.width = options.fullWidth === true ? "100%" : "";
         }
