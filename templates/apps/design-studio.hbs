@@ -92,11 +92,47 @@
                 <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" data-state="default" style="width:100%">Ação em largura total</button>
               </div>
             </section>
+          {{else if (eq selectedSystemComponent.id "text-field")}}
+            <div class="nexus-system-control-preview" data-nexus-system-ui="text-field" data-nexus-system-ui-preview="true" data-state="{{#if selectedSystemComponentOptions.error}}error{{else}}default{{/if}}">
+              <label data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</label>
+              <input data-nexus-ui-slot="input" type="text" placeholder="{{selectedSystemComponentOptions.placeholder}}" value="Exemplo de texto" {{#if selectedSystemComponentOptions.disabled}}disabled{{/if}} {{#if selectedSystemComponentOptions.error}}aria-invalid="true"{{/if}}>
+              <small data-nexus-ui-slot="helper">{{#if selectedSystemComponentOptions.error}}Verifique o valor informado.{{else}}{{selectedSystemComponentOptions.helperText}}{{/if}}</small>
+            </div>
+          {{else if (eq selectedSystemComponent.id "textarea")}}
+            <div class="nexus-system-control-preview" data-nexus-system-ui="textarea" data-nexus-system-ui-preview="true" data-state="{{#if selectedSystemComponentOptions.error}}error{{else}}default{{/if}}">
+              <label data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</label>
+              <textarea data-nexus-ui-slot="control" rows="{{selectedSystemComponentOptions.rows}}" placeholder="Digite uma descrição..." {{#if selectedSystemComponentOptions.disabled}}disabled{{/if}} {{#if selectedSystemComponentOptions.error}}aria-invalid="true"{{/if}}>Texto de demonstração para visualizar o campo multilinha.</textarea>
+              <small data-nexus-ui-slot="helper">{{#if selectedSystemComponentOptions.error}}Verifique o conteúdo informado.{{else}}{{selectedSystemComponentOptions.helperText}}{{/if}}</small>
+            </div>
+          {{else if (eq selectedSystemComponent.id "checkbox")}}
+            <label class="nexus-system-choice-preview" data-nexus-system-ui="checkbox" data-nexus-system-ui-preview="true" data-state="{{#if selectedSystemComponentOptions.checked}}checked{{else}}default{{/if}}">
+              <input data-nexus-ui-slot="control" type="checkbox" {{#if selectedSystemComponentOptions.checked}}checked{{/if}} {{#if selectedSystemComponentOptions.disabled}}disabled{{/if}}>
+              <span data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</span>
+            </label>
+            {{#if selectedSystemComponentOptions.helperText}}<small class="nexus-system-preview-helper">{{selectedSystemComponentOptions.helperText}}</small>{{/if}}
+          {{else if (eq selectedSystemComponent.id "radio")}}
+            <label class="nexus-system-choice-preview" data-nexus-system-ui="radio" data-nexus-system-ui-preview="true" data-state="{{#if selectedSystemComponentOptions.checked}}checked{{else}}default{{/if}}">
+              <input data-nexus-ui-slot="control" type="radio" name="nexus-system-radio-preview" {{#if selectedSystemComponentOptions.checked}}checked{{/if}} {{#if selectedSystemComponentOptions.disabled}}disabled{{/if}}>
+              <span data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</span>
+            </label>
+          {{else if (eq selectedSystemComponent.id "switch")}}
+            <label class="nexus-system-switch-preview" data-nexus-system-ui="switch" data-nexus-system-ui-preview="true" data-state="{{#if selectedSystemComponentOptions.checked}}checked{{else}}default{{/if}}">
+              <input data-nexus-ui-slot="control" type="checkbox" role="switch" {{#if selectedSystemComponentOptions.checked}}checked{{/if}} {{#if selectedSystemComponentOptions.disabled}}disabled{{/if}}>
+              <span class="nexus-system-switch-track" data-nexus-ui-slot="track"><span data-nexus-ui-slot="thumb"></span></span>
+              <span data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</span>
+            </label>
+          {{else if (eq selectedSystemComponent.id "select")}}
+            <div class="nexus-system-control-preview" data-nexus-system-ui="select" data-nexus-system-ui-preview="true" data-state="{{#if selectedSystemComponentOptions.error}}error{{else}}default{{/if}}">
+              <label data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</label>
+              <select data-nexus-ui-slot="trigger" {{#if selectedSystemComponentOptions.disabled}}disabled{{/if}} {{#if selectedSystemComponentOptions.error}}aria-invalid="true"{{/if}}>
+                <option value="">Selecione uma opção</option><option selected>Opção de exemplo</option><option>Outra opção</option>
+              </select>
+            </div>
           {{else}}
             <div class="nexus-ui-component" data-nexus-system-ui="{{selectedSystemComponent.id}}" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="default" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}">
               <strong>{{selectedSystemComponent.label}}</strong>
               <p>{{selectedSystemComponent.description}}</p>
-              <small>As demonstrações específicas deste componente serão adicionadas após o Button.</small>
+              <small>Este componente ainda não possui um renderer de demonstração específico.</small>
             </div>
           {{/if}}
         </div>
