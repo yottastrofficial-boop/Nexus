@@ -164,3 +164,17 @@ O catálogo agora também oferece prévias próprias para as duas superfícies e
 - **Painel flutuante:** variantes padrão/compacta; posicionamento lateral, superior, inferior ou livre; largura, altura, elevação, raio; cabeçalho, botão de fechar e alça de redimensionamento opcionais.
 
 Os adaptadores aplicam dimensões e visibilidade dos slots somente às prévias. A demonstração não altera a geometria das janelas reais do Foundry nem instala manipuladores de redimensionamento; essa integração permanece como trabalho posterior. Testes verificam dimensões, posicionamento, elevação e visibilidade de cabeçalho, controles, rodapé, botão de fechar e alça.
+
+
+## Primeira integração com controles nativos de aplicações NEXUS
+
+A camada deixa de atuar somente nas prévias para os controles básicos das aplicações NEXUS. Durante `renderApplicationV2`, o adaptador identifica botões, campos de texto, áreas de texto, selects, checkboxes, radios e switches que ainda não pertencem a outro contrato de componente.
+
+Regras de isolamento:
+- A marcação ocorre somente em aplicações reconhecidas como NEXUS.
+- Elementos dentro de `.nexus-sheet`, `.nexus-canvas`, `.nexus-component` e `.nexus-ui-component` são ignorados.
+- Controles já registrados em outro domínio (`data-nexus-ui-type`, slots ou `data-nexus-system-ui`) não são remarcados.
+- Em controles reais, são aplicadas somente propriedades visuais: variante, tamanho, cor, raio, largura e cor de destaque de escolhas.
+- Estados de prévia como checked, disabled, loading e error não são copiados para controles reais; o usuário mantém seus valores e interações.
+
+A primeira integração cobre campos e seleção. Painéis, cartões, menus, abas e sobreposições reais ainda precisam de mapeamentos explícitos por aplicação e revisão de seus contratos DOM antes de receber opções globais.
