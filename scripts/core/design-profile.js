@@ -2,9 +2,11 @@ import { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES } from "./design-constants.j
 import { THEME_TOKENS } from "./theme.js";
 import { validateDesignCss, validateSheetUIComponentCss } from "./design-custom-css.js";
 import { SHEET_UI_COMPONENTS, SHEET_UI_COMPONENT_RUNTIME_TYPES } from "./sheet-ui-components.js";
+import { SYSTEM_UI_COMPONENTS } from "./system-ui-components.js";
+import { validateSystemUIComponentCss } from "./system-ui-custom-css.js";
 
-export const DESIGN_PROFILE_SCHEMA_VERSION = 5;
-export const DESIGN_PROFILE_FORMAT = "NEXUS-DESIGN/5";
+export const DESIGN_PROFILE_SCHEMA_VERSION = 6;
+export const DESIGN_PROFILE_FORMAT = "NEXUS-DESIGN/6";
 export const DESIGN_THEME_PACKAGE_FORMAT = "NEXUS-THEME/1";
 export const DESIGN_COMPONENT_CATEGORIES = Object.freeze({
   buttons: { label: "Botões e controles", description: "Ações, comandos e controles interativos." },
@@ -82,6 +84,8 @@ export function createDefaultDesignProfile(themeId = DEFAULT_DESIGN_THEME) {
     customCss: Object.fromEntries(Object.keys(DESIGN_COMPONENT_CATEGORIES).map(key => [key, ""])),
     componentStyles: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => [type, ""])),
     componentOptions: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => [type, { variant: "standard", size: "medium" }])),
+    systemComponentStyles: Object.fromEntries(Object.keys(SYSTEM_UI_COMPONENTS).map(type => [type, ""])),
+    systemComponentOptions: Object.fromEntries(Object.entries(SYSTEM_UI_COMPONENTS).map(([type, definition]) => [type, { ...definition.defaults }])),
     typography: {
       family: theme.fontFamily ?? "Inter",
       baseSize: 13,
@@ -114,6 +118,8 @@ export function applyDesignPreset(raw, themeId, { preserveComponentOverrides = t
   if (preserveComponentOverrides) {
     next.componentOptions = current.componentOptions;
     next.componentStyles = current.componentStyles;
+    next.systemComponentOptions = current.systemComponentOptions;
+    next.systemComponentStyles = current.systemComponentStyles;
   }
   return normalizeDesignProfile(next);
 }
@@ -171,6 +177,24 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
       const rawCss = sourceVersion >= 5 && isRecord(source.componentStyles) ? source.componentStyles[type] : "";
       const checked = validateSheetUIComponentCss(type, typeof rawCss === "string" ? rawCss : "");
       return [type, checked.valid ? checked.css : ""];
+    })),
+    systemComponentStyles: Object.fromEntries(Object.keys(SYSTEM_UI_COMPONENTS).map(type => {
+      const rawCss = sourceVersion >= 6 && isRecord(source.systemComponentStyles) ? source.systemComponentStyles[type] : "";
+      const checked = validateSystemUIComponentCss(type, typeof rawCss === "string" ? rawCss : "");
+      return [type, checked.valid ? checked.css : ""];
+    })),
+    systemComponentOptions: Object.fromEntries(Object.entries(SYSTEM_UI_COMPONENTS).map(([type, definition]) => {
+      const rawOptions = sourceVersion >= 6 && isRecord(source.systemComponentOptions) && isRecord(source.systemComponentOptions[type])
+        ? source.systemComponentOptions[type] : {};
+      const normalized = {};
+      for (const [key, schema] of Object.entries(definition.props)) {
+        const value = rawOptions[key];
+        if (schema.type === "enum") normalized[key] = schema.values.includes(value) ? value : schema.default;
+        else if (schema.type === "boolean") normalized[key] = typeof value === "boolean" ? value : schema.default;
+        else if (schema.type === "number") normalized[key] = clamp(value, schema.min, schema.max, schema.default);
+        else normalized[key] = typeof value === "string" ? value.slice(0, 160) : schema.default;
+      }
+      return [type, normalized];
     })),
     componentOptions: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => {
       const rawOptions = sourceVersion >= 5 && isRecord(source.componentOptions) && isRecord(source.componentOptions[type])
@@ -328,7 +352,7 @@ export function importDesignProfile(payload) {
   let parsed;
   try { parsed = JSON.parse(source); }
   catch { throw new TypeError("O arquivo não contém JSON válido."); }
-  if (!isRecord(parsed) || !["NEXUS-DESIGN/1", "NEXUS-DESIGN/2", "NEXUS-DESIGN/3", "NEXUS-DESIGN/4", DESIGN_PROFILE_FORMAT].includes(parsed.format) || !isRecord(parsed.profile)) {
+  if (!isRecord(parsed) || !["NEXUS-DESIGN/1", "NEXUS-DESIGN/2", "NEXUS-DESIGN/3", "NEXUS-DESIGN/4", "NEXUS-DESIGN/5", DESIGN_PROFILE_FORMAT].includes(parsed.format) || !isRecord(parsed.profile)) {
     throw new TypeError("Formato de perfil NEXUS inválido ou incompatível.");
   }
   if (Number(parsed.profile.schemaVersion ?? 1) > DESIGN_PROFILE_SCHEMA_VERSION) {
