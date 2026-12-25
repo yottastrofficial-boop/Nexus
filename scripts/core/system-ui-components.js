@@ -138,8 +138,49 @@ export const SYSTEM_UI_COMPONENTS = freeze({
   radio: define("radio", "Radio", "selection", "Opção exclusiva dentro de um grupo.", { slots: ["root", "control", "indicator", "label"], states: ["default", "hover", "focus-visible", "checked", "disabled"], props: { color: option(["primary", "secondary"], "primary"), size: option(["small", "medium", "large"], "medium"), checked: bool(false), disabled: bool(false), label: text("Opção selecionada") } }),
   switch: define("switch", "Switch", "selection", "Alternador binário com trilho e indicador.", { slots: ["root", "track", "thumb", "label"], states: ["default", "hover", "focus-visible", "checked", "disabled"], props: { color: option(["primary", "secondary", "success"], "primary"), size: option(["small", "medium", "large"], "medium"), checked: bool(false), disabled: bool(false), label: text("Ativar recurso") } }),
   select: define("select", "Select", "selection", "Seletor de uma opção com menu suspenso.", { slots: ["root", "label", "trigger", "value", "icon", "menu", "option"], variants: ["outlined", "filled", "standard"], states: ["default", "hover", "focus", "open", "disabled", "error"], props: { color: option(["primary", "secondary"], "primary"), variant: option(["outlined", "filled", "standard"], "outlined"), size: option(["small", "medium"], "medium"), fullWidth: bool(false), clearable: bool(false), disabled: bool(false), error: bool(false), label: text("Categoria") } }),
-  panel: define("panel", "Panel", "surfaces", "Superfície para agrupar conteúdo e controles relacionados.", { slots: ["root", "header", "title", "content", "footer"], variants: ["flat", "outlined", "elevated"], states: ["default", "hover", "selected", "disabled"], props: { padding: number(0, 48, 16), borderRadius: number(0, 32, 8), elevation: option(["none", "low", "medium", "high"], "none") } }),
-  card: define("card", "Card", "surfaces", "Contêiner visual para apresentar conteúdo relacionado.", { slots: ["root", "media", "header", "content", "actions"], variants: ["outlined", "elevated", "filled"], props: { clickable: bool(false), elevation: option(["none", "low", "medium", "high"], "low") } }),
+  panel: define("panel", "Painel", "surfaces", "Superfície para agrupar conteúdo e controles relacionados.", {
+    slots: ["root", "header", "title", "content", "footer"],
+    variants: ["flat", "outlined", "elevated"],
+    states: ["default", "hover", "selected", "disabled"],
+    props: {
+      variant: option(["flat", "outlined", "elevated"], "outlined"),
+      padding: number(0, 48, 16),
+      borderRadius: number(0, 32, 8),
+      elevation: option(["none", "low", "medium", "high"], "none"),
+      showHeader: bool(true),
+      showFooter: bool(false),
+      fullWidth: bool(false)
+    },
+    defaults: { variant: "outlined", padding: 16, borderRadius: 8, elevation: "none", showHeader: true, showFooter: false, fullWidth: false },
+    customization: ["colors", "spacing", "dimensions", "borders", "effects", "states", "css"],
+    examples: [
+      { id: "variants", label: "Variantes", description: "Superfície plana, contornada e elevada." },
+      { id: "spacing", label: "Espaçamento", description: "Controle de padding e raio dos cantos." },
+      { id: "structure", label: "Estrutura", description: "Cabeçalho, conteúdo e rodapé opcionais." }
+    ]
+  }),
+  card: define("card", "Cartão", "surfaces", "Contêiner visual para apresentar conteúdo relacionado.", {
+    slots: ["root", "media", "header", "content", "actions"],
+    variants: ["outlined", "elevated", "filled"],
+    states: ["default", "hover", "selected", "disabled"],
+    props: {
+      variant: option(["outlined", "elevated", "filled"], "outlined"),
+      clickable: bool(false),
+      elevation: option(["none", "low", "medium", "high"], "low"),
+      padding: number(0, 48, 16),
+      borderRadius: number(0, 32, 8),
+      showMedia: bool(false),
+      showActions: bool(true)
+    },
+    defaults: { variant: "outlined", clickable: false, elevation: "low", padding: 16, borderRadius: 8, showMedia: false, showActions: true },
+    customization: ["colors", "spacing", "dimensions", "borders", "effects", "states", "css"],
+    examples: [
+      { id: "variants", label: "Variantes", description: "Cartão contornado, elevado e preenchido." },
+      { id: "media", label: "Mídia", description: "Área de mídia opcional no topo." },
+      { id: "actions", label: "Ações", description: "Rodapé com ações relacionadas." },
+      { id: "clickable", label: "Interação", description: "Tratamento visual para cartões acionáveis." }
+    ]
+  }),
   menu: define("menu", "Menu", "navigation", "Lista de ações ou opções contextuais.", { slots: ["root", "item", "separator", "leading", "trailing"], variants: ["standard", "compact"], states: ["default", "open", "disabled"], props: { minWidth: number(120, 600, 180), itemHeight: number(24, 64, 36) } }),
   tabs: define("tabs", "Tabs", "navigation", "Navegação entre seções irmãs.", { slots: ["root", "list", "tab", "indicator", "panel"], variants: ["standard", "scrollable", "full-width"], states: ["default", "hover", "focus-visible", "selected", "disabled"], props: { orientation: option(["horizontal", "vertical"], "horizontal") } }),
   dialog: define("dialog", "Dialog", "overlays", "Janela modal para uma tarefa ou confirmação.", { slots: ["root", "backdrop", "surface", "header", "content", "actions"], variants: ["standard", "alert"], props: { width: option(["small", "medium", "large", "full"], "medium"), elevation: option(["low", "medium", "high"], "high") } }),
