@@ -2,9 +2,6 @@ import { getSystemUIComponent } from "./system-ui-components.js";
 
 const ALLOWED_PROPERTIES = new Set("color background background-color border border-color border-width border-style border-radius box-shadow text-shadow outline outline-color outline-width outline-style outline-offset font-family font-size font-weight font-style letter-spacing line-height text-transform padding padding-inline padding-block margin margin-inline margin-block gap display width min-width max-width height min-height max-height flex flex-basis flex-grow flex-shrink flex-direction flex-wrap align-items align-self justify-content justify-self text-align white-space word-break overflow-wrap cursor opacity transition transition-property transition-duration transition-timing-function transition-delay".split(" "));
 const BAD_VALUE = /url\s*\(|expression\s*\(|javascript\s*:|@import|@font-face|behavior\s*:|-moz-binding|<|>|\\|!important/i;
-const STATES = new Set(["default", "hover", "focus-visible", "active", "disabled", "loading", "selected", "expanded", "collapsed", "invalid"]);
-const VARIANTS = new Set(["default", "text", "contained", "outlined", "standard", "filled", "soft", "ghost"]);
-const SIZES = new Set(["small", "medium", "large"]);
 
 function parseDeclarations(source) {
   const declarations = [];
@@ -31,8 +28,8 @@ function parseSelector(selector, definition) {
   const match = expression.exec(selector);
   if (!match) return null;
   if (match[2] && !definition.slots.includes(match[2])) return null;
-  if (match[3] && !STATES.has(match[3])) return null;
-  if (match[4] && !definition.variants.includes(match[4]) && !VARIANTS.has(match[4])) return null;
+  if (match[3] && !definition.states.includes(match[3])) return null;
+  if (match[4] && !definition.variants.includes(match[4])) return null;
   if (match[5] && !definition.sizes.includes(match[5])) return null;
   return { slot: match[2] ?? null, state: match[3] ?? null, variant: match[4] ?? null, size: match[5] ?? null, pseudo: match[6] ?? null };
 }
