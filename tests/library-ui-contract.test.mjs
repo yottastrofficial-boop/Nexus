@@ -118,10 +118,12 @@ assert.ok(libraryApplication.includes('root.querySelector(".nexus-library-action
 
 console.log("NEXUS universal library UI contract: OK");
 
-assert.ok(libraryApplication.includes("await DialogV2.input("),
-  "DialogV2 input helpers must be invoked through their class to preserve the static receiver.");
-assert.ok(libraryApplication.includes("await DialogV2.confirm("),
-  "DialogV2 confirmation helpers must preserve their static receiver.");
+assert.ok(libraryApplication.includes("return DialogV2.input(withNexusDialogClasses(options))"),
+  "DialogV2 input helpers must preserve their static receiver while attaching NEXUS window classes.");
+assert.ok(libraryApplication.includes("return DialogV2.confirm(withNexusDialogClasses(options))"),
+  "DialogV2 confirmation helpers must preserve their static receiver while attaching NEXUS window classes.");
+assert.ok(libraryApplication.includes("openNexusInputDialog(") && libraryApplication.includes("openNexusConfirmDialog("),
+  "Library dialog call sites must use the scoped NEXUS wrappers.");
 assert.ok(!libraryApplication.includes("const input = globalThis.foundry?.applications?.api?.DialogV2?.input") &&
   !libraryApplication.includes("const prompt = globalThis.foundry?.applications?.api?.DialogV2?.input") &&
   !libraryApplication.includes("const confirm = globalThis.foundry?.applications?.api?.DialogV2?.confirm"),
