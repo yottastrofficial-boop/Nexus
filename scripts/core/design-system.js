@@ -198,6 +198,18 @@ export function installNexusDesignSystem({
         const control = node.matches?.("input,select,textarea,button") ? node : node.querySelector?.("input,select,textarea,button");
         if (control && Object.hasOwn(options, "disabled")) control.disabled = options.disabled === true || options.loading === true;
         if (control && Object.hasOwn(options, "checked") && "checked" in control) control.checked = options.checked === true;
+        if (control && Object.hasOwn(options, "placeholder")) control.placeholder = String(options.placeholder ?? "");
+        if (control && Object.hasOwn(options, "rows") && "rows" in control) control.rows = Number(options.rows);
+        if (control && Object.hasOwn(options, "resize") && control.style) control.style.resize = options.resize;
+        if (control && Object.hasOwn(options, "fullWidth") && node.style) node.style.width = options.fullWidth ? "100%" : "";
+        if (Object.hasOwn(options, "clearable")) node.dataset.clearable = String(options.clearable === true);
+        const labelSlot = node.querySelector?.('[data-nexus-ui-slot="label"]');
+        if (labelSlot && Object.hasOwn(options, "label")) labelSlot.textContent = String(options.label ?? "");
+        const helperSlot = node.querySelector?.('[data-nexus-ui-slot="helper"]');
+        if (helperSlot && Object.hasOwn(options, "helperText")) {
+          helperSlot.textContent = String(options.helperText ?? "");
+          helperSlot.hidden = !options.helperText;
+        }
         if (options.error === true) node.dataset.state = "error";
         else if (options.loading === true) node.dataset.state = "loading";
         else if (options.disabled === true) node.dataset.state = "disabled";
