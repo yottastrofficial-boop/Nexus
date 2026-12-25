@@ -1135,6 +1135,7 @@ test("native NEXUS surfaces receive explicit system component options without ch
   const menu = makeNode();
   const tabs = makeNode();
   const popover = makeNode();
+  const dialog = makeNode();
   const floatingPanel = makeNode();
   const badge = makeNode();
   const divider = makeNode();
@@ -1156,12 +1157,13 @@ test("native NEXUS surfaces receive explicit system component options without ch
     [".nexus-menu-panel, .nexus-library-new-menu, .nexus-library-actions-popover", [menu]],
     [".nexus-library-tabs, .nexus-library-inspector-tabs", [tabs]],
     [".nexus-library-list-filter-popover", [popover]],
+    [".nexus-system-dialog", [dialog]],
     [".nexus-panel-window, .nexus-library-application", []],
     [".nexus-tool-panel", [floatingPanel]],
     [".nexus-library-shortcut-badge", [badge]],
     [".nexus-library-commandbar-separator", [divider]]
   ]);
-  const allNodes = [root, panel, card, menu, tabs, popover, floatingPanel, badge, divider, sheetCard];
+  const allNodes = [root, panel, card, menu, tabs, popover, dialog, floatingPanel, badge, divider, sheetCard];
   root.querySelectorAll = selector => {
     if (selector === "[data-nexus-system-ui]") return allNodes.filter(node => node.dataset.nexusSystemUi);
     return surfaceSelectors.get(selector) ?? [];
@@ -1191,6 +1193,7 @@ test("native NEXUS surfaces receive explicit system component options without ch
   Object.assign(profile.systemComponentOptions.menu, { minWidth: 280, itemHeight: 42, showIcons: false, showDividers: true });
   Object.assign(profile.systemComponentOptions.tabs, { orientation: "vertical", fullWidth: true, showIndicator: false });
   Object.assign(profile.systemComponentOptions.popover, { borderRadius: 10, elevation: "high" });
+  Object.assign(profile.systemComponentOptions.dialog, { variant: "alert", width: "full", elevation: "low" });
   Object.assign(profile.systemComponentOptions.window, { width: 1200, height: 800, borderRadius: 16 });
   Object.assign(profile.systemComponentOptions["floating-panel"], { width: 580, height: 700, borderRadius: 12, elevation: "high" });
   Object.assign(profile.systemComponentOptions.badge, { color: "custom", customColor: "#aabbcc" });
@@ -1206,6 +1209,7 @@ test("native NEXUS surfaces receive explicit system component options without ch
   assert.equal(menu.dataset.nexusSystemUi, "menu");
   assert.equal(tabs.dataset.nexusSystemUi, "tabs");
   assert.equal(popover.dataset.nexusSystemUi, "popover");
+  assert.equal(dialog.dataset.nexusSystemUi, "dialog");
   assert.equal(floatingPanel.dataset.nexusSystemUi, "floating-panel");
   assert.equal(badge.dataset.nexusSystemUi, "badge");
   assert.equal(divider.dataset.nexusSystemUi, "divider");
@@ -1222,6 +1226,9 @@ test("native NEXUS surfaces receive explicit system component options without ch
   assert.equal(tabs.dataset.indicator, "false");
   assert.equal(tabs.dataset.fullWidth, "true");
   assert.equal(popover.style.customProperties.get("--nexus-system-ui-radius"), "10px");
+  assert.equal(dialog.dataset.variant, "alert");
+  assert.equal(dialog.dataset.elevation, "low");
+  assert.equal(dialog.style.width, "auto", "Dialog width remains managed by Foundry ApplicationV2.");
   assert.equal(root.style.customProperties.get("--nexus-system-ui-radius"), "16px");
   assert.equal(floatingPanel.style.customProperties.get("--nexus-system-ui-radius"), "12px");
   assert.equal(badge.style.customProperties.get("--nexus-badge-accent"), "#aabbcc");
