@@ -2627,3 +2627,49 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-
   font-size: 11px;
   line-height: 1.35;
 }
+
+/* Safe custom HTML editor inside the Inspector's advanced tab. */
+.nexus-sheet-ui-custom-view-editor [data-sheet-ui-custom-markup] {
+  min-height: 150px;
+  resize: vertical;
+  font-family: var(--font-monospace, monospace);
+  line-height: 1.45;
+  tab-size: 2;
+}
+.nexus-sheet-ui-custom-view-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nexus-sheet-ui-custom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.nexus-sheet-ui-custom-actions button {
+  min-height: 30px;
+  padding: 4px 9px;
+}
+.nexus-sheet-ui-custom-actions button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.nexus-sheet-ui-custom-view-editor [data-sheet-ui-custom-status].is-invalid {
+  color: var(--color-level-error, #c94b4b);
+}
+.nexus-sheet-ui-custom-preview-wrap {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.nexus-sheet-ui-custom-preview {
+  min-height: 54px;
+  padding: 10px;
+  overflow: auto;
+  border: 1px solid var(--color-border-light-2, #777);
+  border-radius: 4px;
+}
+.nexus-sheet-ui-custom-preview-empty {
+  color: var(--color-text-light-6, #888);
+  font-size: .9em;
+}
