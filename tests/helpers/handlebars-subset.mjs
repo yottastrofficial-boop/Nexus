@@ -30,14 +30,16 @@ function tokenize(source) {
   let match;
   TOKEN.lastIndex = 0;
   while ((match = TOKEN.exec(source))) {
-    if (match[1] === "{") throw new Error("handlebars-subset: triple-stash is not supported");
-    if (match.index > last) tokens.push({ type: "text", value: source.slice(last, match.index) });
     const body = match[3];
+    if (match[1] === "{" && body.trim() !== "selectedSystemComponentPreview") {
+      throw new Error("handlebars-subset: triple-stash is only allowed for the trusted component preview");
+    }
+    if (match.index > last) tokens.push({ type: "text", value: source.slice(last, match.index) });
     if (match[2] === "#") tokens.push({ type: "open", value: body });
     else if (match[2] === "/") tokens.push({ type: "close", value: body });
     else if (body === "else" || body.startsWith("else if")) tokens.push({ type: "else", value: body });
     else if (/^[>!@&]/.test(body)) throw new Error("handlebars-subset: unsupported construct {{" + body + "}}");
-    else tokens.push({ type: "var", value: body });
+    else tokens.push({ type: match[1] === "{" ? "rawvar" : "var", value: body });
     last = TOKEN.lastIndex;
   }
   if (last < source.length) tokens.push({ type: "text", value: source.slice(last) });
@@ -122,6 +124,7 @@ function run(nodes, stack) {
   for (const node of nodes) {
     if (node.type === "text") output += node.value;
     else if (node.type === "var") output += escapeHtml(evaluate(stack, node.value));
+    else if (node.type === "rawvar") output += String(evaluate(stack, node.value) ?? "");
     else if (node.kind === "each") {
       const source = evaluate(stack, node.branches[0].expr);
       const items = Array.isArray(source) ? source : source && typeof source === "object" ? Object.values(source) : [];
