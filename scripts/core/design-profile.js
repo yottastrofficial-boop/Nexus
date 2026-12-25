@@ -281,6 +281,14 @@ export function importDesignTheme(payload) {
     const result = validateSheetUIComponentCss(type, css);
     if (!result.valid) cssErrors.push(type + ": " + result.error);
   }
+  for (const [type, css] of Object.entries(parsed.profile.systemComponentStyles ?? {})) {
+    if (!Object.hasOwn(SYSTEM_UI_COMPONENTS, type)) {
+      cssErrors.push("Componente de interface desconhecido no tema: " + type);
+      continue;
+    }
+    const result = validateSystemUIComponentCss(type, css);
+    if (!result.valid) cssErrors.push("Interface " + type + ": " + result.error);
+  }
   if (cssErrors.length) throw new TypeError("O tema contém estilos recusados: " + cssErrors.join("; "));
   return profile;
 }
