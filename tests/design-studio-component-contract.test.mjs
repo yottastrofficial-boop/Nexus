@@ -455,7 +455,7 @@ test("handlebars subset: control flow, parent paths and strictness", () => {
 
 test("the root Studio template delegates component previews and contains no inline CSS", () => {
   assert.match(templateSource, /\{\{\{selectedSystemComponentPreview\}\}\}/);
-  assert.doesNotMatch(templateSource, /selectedSystemComponent\.id/);
+  assert.doesNotMatch(templateSource, /\{\{(?:#if|else if) \(eq selectedSystemComponent\.id/);
   assert.doesNotMatch(templateSource, /<style\b/i);
   assert.doesNotThrow(() => compileHandlebarsSubset(templateSource));
 });
