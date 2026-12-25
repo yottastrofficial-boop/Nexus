@@ -2648,7 +2648,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-
 }
 .nexus-sheet-ui-custom-actions button {
   min-height: 30px;
-  padding: 4px 9px;
+  padding: 0 var(--nexus-space, 8px);
 }
 .nexus-sheet-ui-custom-actions button:disabled {
   opacity: .45;
@@ -2664,7 +2664,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-
 }
 .nexus-sheet-ui-custom-preview:not([data-nexus-custom-view-preview]) {
   min-height: 54px;
-  padding: 10px;
+  padding: var(--nexus-space, 8px);
   overflow: auto;
   border: 1px solid var(--color-border-light-2, #777);
   border-radius: 4px;
