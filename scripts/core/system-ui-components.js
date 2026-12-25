@@ -181,8 +181,45 @@ export const SYSTEM_UI_COMPONENTS = freeze({
       { id: "clickable", label: "Interação", description: "Tratamento visual para cartões acionáveis." }
     ]
   }),
-  menu: define("menu", "Menu", "navigation", "Lista de ações ou opções contextuais.", { slots: ["root", "item", "separator", "leading", "trailing"], variants: ["standard", "compact"], states: ["default", "open", "disabled"], props: { minWidth: number(120, 600, 180), itemHeight: number(24, 64, 36) } }),
-  tabs: define("tabs", "Tabs", "navigation", "Navegação entre seções irmãs.", { slots: ["root", "list", "tab", "indicator", "panel"], variants: ["standard", "scrollable", "full-width"], states: ["default", "hover", "focus-visible", "selected", "disabled"], props: { orientation: option(["horizontal", "vertical"], "horizontal") } }),
+  menu: define("menu", "Menu", "navigation", "Lista de ações ou opções contextuais.", {
+    slots: ["root", "item", "separator", "leading", "trailing"],
+    variants: ["standard", "compact"],
+    states: ["default", "open", "disabled"],
+    props: {
+      variant: option(["standard", "compact"], "standard"),
+      minWidth: number(120, 600, 200),
+      itemHeight: number(24, 64, 36),
+      showIcons: bool(true),
+      showDividers: bool(false)
+    },
+    defaults: { variant: "standard", minWidth: 200, itemHeight: 36, showIcons: true, showDividers: false },
+    customization: ["colors", "typography", "spacing", "dimensions", "borders", "effects", "states", "icons", "css"],
+    examples: [
+      { id: "standard", label: "Menu padrão", description: "Lista de comandos com espaçamento regular." },
+      { id: "compact", label: "Menu compacto", description: "Itens mais densos para listas extensas." },
+      { id: "icons", label: "Ícones e divisores", description: "Ícones auxiliares e separação de grupos." }
+    ]
+  }),
+  tabs: define("tabs", "Abas", "navigation", "Navegação entre seções irmãs com indicação clara da seção ativa.", {
+    slots: ["root", "list", "tab", "indicator", "panel"],
+    variants: ["standard", "scrollable", "full-width"],
+    states: ["default", "hover", "focus-visible", "selected", "disabled"],
+    props: {
+      variant: option(["standard", "scrollable", "full-width"], "standard"),
+      orientation: option(["horizontal", "vertical"], "horizontal"),
+      selectedIndex: number(0, 3, 0),
+      fullWidth: bool(false),
+      showIndicator: bool(true)
+    },
+    defaults: { variant: "standard", orientation: "horizontal", selectedIndex: 0, fullWidth: false, showIndicator: true },
+    customization: ["colors", "typography", "spacing", "dimensions", "borders", "effects", "states", "css"],
+    examples: [
+      { id: "standard", label: "Abas padrão", description: "Navegação horizontal com indicador de seleção." },
+      { id: "vertical", label: "Abas verticais", description: "Navegação lateral entre seções." },
+      { id: "scrollable", label: "Abas roláveis", description: "Navegação que comporta mais itens." },
+      { id: "full-width", label: "Largura total", description: "Distribuição uniforme das abas disponíveis." }
+    ]
+  }),
   dialog: define("dialog", "Dialog", "overlays", "Janela modal para uma tarefa ou confirmação.", { slots: ["root", "backdrop", "surface", "header", "content", "actions"], variants: ["standard", "alert"], props: { width: option(["small", "medium", "large", "full"], "medium"), elevation: option(["low", "medium", "high"], "high") } }),
   popover: define("popover", "Popover", "overlays", "Superfície flutuante ancorada a um elemento.", { slots: ["root", "arrow", "content"], variants: ["standard", "menu"], props: { elevation: option(["low", "medium", "high"], "medium"), borderRadius: number(0, 32, 8) } }),
   tooltip: define("tooltip", "Tooltip", "overlays", "Texto auxiliar exibido em contexto.", { slots: ["root", "arrow", "content"], variants: ["dark", "light"], props: { delay: number(0, 2000, 500), maxWidth: number(80, 500, 240) } }),
