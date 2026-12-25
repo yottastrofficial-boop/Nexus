@@ -570,12 +570,13 @@ function renderCustomViewWithDefaultControl(sheet, component, card, documentRef,
   controlSlot.replaceChildren(...fallbackContent.childNodes);
 
   if (preview) {
-    root.classList.add("nexus-sheet-ui-custom-preview");
     root.dataset.nexusCustomViewPreview = "true";
     root.inert = true;
   }
   return root;
 }
+
+let sheetUiPreviewScopeSequence = 0;
 
 export function renderSheetUIComponentCustomViewPreview(sheet, component, documentRef = globalThis.document) {
   if (!component?.type || !documentRef?.createElement) return null;
@@ -588,8 +589,26 @@ export function renderSheetUIComponentCustomViewPreview(sheet, component, docume
     ...component,
     ui: { ...(component.ui ?? {}), ...normalized, customView }
   };
+  const scope = "nexus-preview-" + (++sheetUiPreviewScopeSequence);
+  const previewRoot = documentRef.createElement("div");
+  previewRoot.dataset.nexusSheetUiScope = scope;
   const previewCard = documentRef.createElement("article");
-  return renderCustomViewWithDefaultControl(sheet, previewComponent, previewCard, documentRef, customView, { preview: true });
+  previewCard.className = "nexus-component nexus-ui-component";
+  previewCard.dataset.id = String(component.id ?? "custom-preview");
+  previewCard.dataset.nexusUiType = component.type;
+  const customRoot = renderCustomViewWithDefaultControl(
+    sheet, previewComponent, previewCard, documentRef, customView, { preview: true }
+  );
+  if (!customRoot) return null;
+  previewCard.append(customRoot);
+  previewRoot.append(previewCard);
+  const css = buildSheetUIInstanceCss([previewComponent], scope);
+  if (css) {
+    const style = documentRef.createElement("style");
+    style.textContent = css;
+    previewRoot.append(style);
+  }
+  return previewRoot;
 }
 
 let sheetUiStyleScopeSequence = 0;
