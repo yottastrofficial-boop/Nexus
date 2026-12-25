@@ -8,7 +8,7 @@ import {
 import { getSheetUIComponent, normalizeSheetUIComponent } from "../scripts/core/sheet-ui-components.js";
 
 const checkbox = getSheetUIComponent("checkbox");
-const validMarkup = '<section class="profile-block"><h3 data-nexus-ui-slot="label">Atributo</h3><p data-nexus-bind="system.attributes.for"></p><small title="Valor atual">Força</small></section>';
+const validMarkup = '<section class="custom-profile-block"><h3 data-nexus-ui-slot="label">Atributo</h3><p data-nexus-bind="system.attributes.for"></p><small title="Valor atual">Força</small></section>';
 const valid = validateSheetUIComponentMarkup(checkbox, validMarkup);
 assert.equal(valid.valid, true, valid.error);
 assert.match(valid.markup, /data-nexus-bind="attributes\.for"/);
