@@ -195,8 +195,12 @@ export function installNexusDesignSystem({
       node.dataset.disableRipple = String(options.disableRipple === true);
       node.dataset.fullWidth = String(options.fullWidth === true);
       if (node.dataset.nexusSystemUiPreview === "true") {
-        const control = node.matches?.("input,select,textarea,button") ? node : node.querySelector?.("input,select,textarea,button");
-        if (control && Object.hasOwn(options, "disabled")) control.disabled = options.disabled === true || options.loading === true;
+        const controls = node.matches?.("input,select,textarea,button") ? [node] : [...(node.querySelectorAll?.("input,select,textarea,button") ?? [])];
+        const control = controls[0] ?? null;
+        if (Object.hasOwn(options, "disabled")) {
+          const targets = type === "button-group" ? controls : [control].filter(Boolean);
+          for (const target of targets) target.disabled = options.disabled === true || options.loading === true;
+        }
         if (control && Object.hasOwn(options, "checked") && "checked" in control) control.checked = options.checked === true;
         if (control && Object.hasOwn(options, "placeholder")) control.placeholder = String(options.placeholder ?? "");
         if (control && Object.hasOwn(options, "rows") && "rows" in control) control.rows = Number(options.rows);
@@ -212,6 +216,12 @@ export function installNexusDesignSystem({
         if (helperSlot && Object.hasOwn(options, "helperText") && options.error !== true) {
           helperSlot.textContent = String(options.helperText ?? "");
           helperSlot.hidden = !options.helperText;
+        }
+        if (control && Object.hasOwn(options, "ariaLabel")) control.setAttribute("aria-label", String(options.ariaLabel ?? ""));
+        if (control && Object.hasOwn(options, "tooltip")) control.title = String(options.tooltip ?? "");
+        if (control && Object.hasOwn(options, "icon")) {
+          const iconSlot = node.querySelector?.('[data-nexus-ui-slot="icon"]');
+          if (iconSlot) iconSlot.textContent = String(options.icon ?? "");
         }
         for (const [key, slotName] of [["startIcon", "leading-icon"], ["endIcon", "trailing-icon"]]) {
           const slot = node.querySelector?.('[data-nexus-ui-slot="' + slotName + '"]');
@@ -229,7 +239,7 @@ export function installNexusDesignSystem({
         if (options.error === true) control?.setAttribute?.("aria-invalid", "true");
         else control?.removeAttribute?.("aria-invalid");
       }
-      if (type === "button") {
+      if (type === "button" || type === "icon-button") {
         if (node.style) {
           if (options.color === "custom" && /^#[0-9a-f]{6}$/i.test(String(options.customColor ?? ""))) node.style.setProperty?.("--nexus-system-button-accent", options.customColor);
           else node.style.removeProperty?.("--nexus-system-button-accent");
@@ -237,6 +247,12 @@ export function installNexusDesignSystem({
           node.style.minWidth = Number(options.minWidth) > 0 ? Number(options.minWidth) + "px" : "";
           node.style.minHeight = Number.isFinite(Number(options.minHeight)) ? Number(options.minHeight) + "px" : "";
           node.style.width = options.fullWidth === true ? "100%" : "";
+        }
+        if (type === "icon-button" && node.style) {
+          node.style.width = Number(options.minWidth) > 0 ? Number(options.minWidth) + "px" : "";
+          node.style.height = Number(options.minHeight) > 0 ? Number(options.minHeight) + "px" : "";
+        }
+        if (node.style) {
         }
         node.dataset.disableElevation = String(options.disableElevation === true);
         node.dataset.disableRipple = String(options.disableRipple === true);
@@ -251,6 +267,19 @@ export function installNexusDesignSystem({
             node.dataset.state = options.disabled === true ? "disabled" : "default";
             node.removeAttribute("aria-busy");
           }
+        }
+      }
+      if (type === "button-group" && node.dataset.nexusSystemUiPreview === "true") {
+        if (node.dataset) {
+          if (options.orientation) node.dataset.orientation = options.orientation;
+          if (Object.hasOwn(options, "attached")) node.dataset.attached = String(options.attached === true);
+          if (options.size) node.dataset.size = options.size;
+        }
+        if (node.style) {
+          const spacing = Number(options.spacing);
+          node.style.gap = options.attached === true ? "0px" : (Number.isFinite(spacing) && spacing > 0 ? spacing : 8) + "px";
+          node.style.borderRadius = Number.isFinite(Number(options.borderRadius)) ? Number(options.borderRadius) + "px" : "";
+          node.style.width = options.fullWidth === true ? "100%" : "";
         }
       }
       node.querySelectorAll?.("[data-nexus-ui-slot]").forEach(slot => {
