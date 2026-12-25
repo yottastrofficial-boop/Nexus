@@ -3829,7 +3829,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
         if (supportsCustomView) {
           const markup = customViewEditor.querySelector("[data-sheet-ui-custom-markup]");
           const enabled = customViewEditor.querySelector("[data-sheet-ui-custom-enabled]");
-          const customView = one.ui?.customView ?? {};
+          const customViewDraft = this._sheetUICustomViewDrafts?.get(one.id);
+          const customView = customViewDraft?.value ?? one.ui?.customView ?? {};
+          const customViewValidation = customViewDraft?.validate(customViewDefinition);
           if (markup && document.activeElement !== markup) markup.value = String(customView.markup ?? "");
           if (enabled) enabled.checked = customView.enabled === true;
           const preview = customViewEditor.querySelector("[data-sheet-ui-custom-preview]");
@@ -3847,9 +3849,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
             }
           }
           const customStatus = customViewEditor.querySelector("[data-sheet-ui-custom-status]");
-          if (customStatus) customStatus.textContent = "O rascunho não altera a ficha até você aplicar.";
+          if (customStatus) {
+            customStatus.textContent = customViewValidation?.error
+              || (customViewDraft?.isDirty ? "Rascunho alterado · ainda não aplicado." : "O rascunho não altera a ficha até você aplicar.");
+            customStatus.classList.toggle("is-invalid", !!customViewValidation && !customViewValidation.valid);
+          }
           customViewEditor.querySelectorAll("[data-sheet-ui-custom-action]").forEach(button => {
-            button.disabled = ["undo", "redo", "apply"].includes(button.dataset.sheetUiCustomAction);
+            const action = button.dataset.sheetUiCustomAction;
+            button.disabled = action === "undo" ? !customViewDraft?.canUndo
+              : action === "redo" ? !customViewDraft?.canRedo
+                : action === "apply" ? !customViewDraft?.isDirty || !!customViewValidation && !customViewValidation.valid
+                  : false;
           });
         }
       }
