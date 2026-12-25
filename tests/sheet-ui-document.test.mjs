@@ -23,8 +23,8 @@ assert.equal(validateSheetUIComponentMarkup(checkbox, '<button>Sem evento</butto
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="button" data-nexus-event="click">Sem rótulo acessível</button><div data-nexus-ui-slot="control"></div>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="submit" data-nexus-event="click">Enviar</button><div data-nexus-ui-slot="control"></div>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="button" data-nexus-event="execute">Executar</button><div data-nexus-ui-slot="control"></div>').valid, false);
-assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="button" data-nexus-event="click"><div data-nexus-ui-slot="control"></div></button>').valid, false);
-assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="button" data-nexus-event="click"><button type="button" data-nexus-event="click">Aninhado</button></button><div data-nexus-ui-slot="control"></div>').valid, false);
+assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="button" data-nexus-event="click" aria-label="Ação"><div data-nexus-ui-slot="control"></div></button>').valid, false);
+assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="button" data-nexus-event="click" aria-label="Externa"><button type="button" data-nexus-event="click" aria-label="Interna">Aninhado</button></button><div data-nexus-ui-slot="control"></div>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(getSheetUIComponent("button"), '<div data-nexus-ui-slot="control"></div>').valid, false,
   "Components without a control slot must not lose their native action renderer.");
 assert.equal(validateSheetUIComponentMarkup(getSheetUIComponent("text-field"), "<p>Texto</p>").valid, false,
