@@ -51,9 +51,6 @@
               <div class="nexus-system-button-example">
                 <strong>Cores semânticas</strong>
                 <div class="nexus-system-button-row">
-                  {{#each selectedSystemComponent.colors}}
-                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="contained" data-size="medium" data-state="default" data-color="{{this}}">{{this}}</button>
-                  {{/each}}
                   <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="contained" data-size="medium" data-state="default" data-color="primary">Primária</button>
                   <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="contained" data-size="medium" data-state="default" data-color="success">Sucesso</button>
                   <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="contained" data-size="medium" data-state="default" data-color="warning">Aviso</button>
@@ -102,6 +99,7 @@
           <label class="nexus-design-field"><span>CSS do componente</span><textarea rows="7" spellcheck="false" data-design-system-component-css="{{selectedSystemComponent.id}}">{{selectedSystemComponentCss}}</textarea></label>
           <p class="nexus-design-css-error" data-design-system-component-css-error="{{selectedSystemComponent.id}}" aria-live="polite">Use :scope e :slot(nome) para personalizar somente este componente.</p>
         </section>
+      </section>
       <section class="nexus-design-studio-section is-current" id="nexus-design-palette" data-design-section-panel="palette" role="region" aria-label="Temas e cores">
         <div class="nexus-design-section-heading"><div><h3>Paleta de cores</h3><p>O preset define a base global do perfil; a paleta ajusta as cores usadas por todos os componentes.</p></div></div>
         <label class="nexus-design-field"><span>Nome do perfil</span><input type="text" maxlength="64" value="{{profile.name}}" data-design-path="name"></label>
