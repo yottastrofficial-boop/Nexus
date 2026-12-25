@@ -216,7 +216,7 @@
               <div id="nexus-inspector-panel-{{nexus.actor.id}}-advanced" class="nexus-inspector-tab-panel" role="tabpanel" aria-labelledby="nexus-inspector-tab-{{nexus.actor.id}}-advanced" data-inspector-tab-panel="advanced" hidden>
                 <section class="nexus-inspector-section nexus-sheet-ui-custom-view-editor" data-sheet-ui-custom-view-editor hidden>
                   <h4>HTML personalizado</h4>
-                  <p class="nexus-inspector-help">Edite a estrutura sem remover o controle nativo. Botões personalizados usam data-nexus-event e os comportamentos configurados no Inspector.</p>
+                  <p class="nexus-inspector-help">Edite a estrutura sem remover o controle nativo. Botões exigem type="button", aria-label e data-nexus-event. Eventos: click, doubleClick, rightClick, middleClick, pointerDown, pointerUp, hover, focus, blur, keyDown e keyUp.</p>
                   <label class="nexus-inspector-field nexus-sheet-ui-custom-view-toggle"><input type="checkbox" data-sheet-ui-custom-enabled> Ativar HTML personalizado</label>
                   <label class="nexus-inspector-field">Estrutura HTML<textarea rows="10" maxlength="24000" data-sheet-ui-custom-markup spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="<section>\n  <p>Conteúdo personalizado</p>\n  <button type=\"button\" data-nexus-event=\"click\" aria-label=\"Executar ação\">Executar ação</button>\n  <div data-nexus-ui-slot=\"control\"></div>\n</section>"></textarea></label>
                   <div class="nexus-sheet-ui-custom-actions" role="group" aria-label="Ações do editor HTML">
