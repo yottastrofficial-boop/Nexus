@@ -70,7 +70,7 @@ Limites atuais: 24.000 caracteres, 600 nós, 12 níveis de profundidade e 8 atri
 
 ### Preservação do controle funcional
 
-O HTML personalizado só é habilitado para componentes do renderer de catálogo que declaram o slot `control`. O documento precisa conter exatamente um elemento `data-nexus-ui-slot="control"`. Esse elemento funciona como ponto de inserção do controle nativo produzido pelo renderer NEXUS; assim, a personalização altera a estrutura ao redor sem remover o controle, seus eventos, validação ou persistência. Componentes sem esse slot permanecem no renderer original até receberem um contrato próprio. A prévia do Inspector usa o mesmo renderer nativo em modo inerte e aplica o CSS personalizado validado no escopo isolado da instância.
+Botões HTML são declarativos: exigem `type="button"` e um `data-nexus-event` da lista de eventos suportados. O runtime encaminha esse evento ao motor de interações já existente para o componente; condições e ações continuam configuradas no editor de Comportamentos do NEXUS. Nenhum handler inline ou código arbitrário é aceito. O HTML personalizado só é habilitado para componentes do renderer de catálogo que declaram o slot `control`. O documento precisa conter exatamente um elemento `data-nexus-ui-slot="control"`. Esse elemento funciona como ponto de inserção do controle nativo produzido pelo renderer NEXUS; assim, a personalização altera a estrutura ao redor sem remover o controle, seus eventos, validação ou persistência. Componentes sem esse slot permanecem no renderer original até receberem um contrato próprio. A prévia do Inspector usa o mesmo renderer nativo em modo inerte e aplica o CSS personalizado validado no escopo isolado da instância.
 
 ### Fronteiras de segurança
 
