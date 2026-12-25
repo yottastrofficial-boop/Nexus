@@ -24,14 +24,17 @@ test("Design Studio keeps the component preview persistent while customization c
   assert.doesNotMatch(script, /\[data-design-section\]/);
 });
 
-test("the persistent preview renders the selected component and its current options", () => {
-  assert.match(template, /data-nexus-ui-type="checkbox"/);
-  assert.match(template, /data-nexus-ui-type="{{selectedSheetComponent\.id}}"/);
-  assert.match(template, /data-variant="{{selectedComponentOptions\.variant}}"/);
-  assert.match(template, /data-size="{{selectedComponentOptions\.size}}"/);
-  assert.match(template, /data-design-component-css=/);
-  assert.match(script, /_applyPreview\(\)/);
-  assert.match(styles, /nexus-design-component-preview/);
-  assert.doesNotMatch(template, /nexus-design-sample-panel|nexus-design-catalog-item/);
+test("the persistent preview renders the selected system component and its current properties", () => {
+  assert.match(template, /data-nexus-system-ui="button"/);
+  assert.match(template, /data-nexus-system-ui-preview="true"/);
+  assert.match(template, /data-variant="{{selectedSystemComponentOptions\\.variant}}"/);
+  assert.match(template, /data-size="{{selectedSystemComponentOptions\\.size}}"/);
+  assert.match(template, /data-design-system-component-option=/);
+  assert.match(template, /data-design-system-component-css=/);
+  assert.match(template, /selectedSystemComponentProperties/);
+  assert.match(script, /systemComponentOptions/);
+  assert.match(script, /systemComponentStyles/);
+  assert.match(script, /_applyPreview\\(\\)/);
+  assert.match(styles, /data-nexus-system-ui="button"/);
+  assert.doesNotMatch(template, /selectedSheetComponent|data-nexus-ui-type="checkbox"/);
 });
-
