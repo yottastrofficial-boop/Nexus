@@ -25,17 +25,17 @@ assert.ok(libraryStyleIndex >= 0 && actorSheetStyleIndex === system.styles.lengt
   "The Library cascade must load after shared/floating styles, while actor-sheet quality remains the final specialized layer.");
 
 const panelDefinitions = read("../scripts/sheets/sheet-editor-panels.js");
-assert.match(sheet, /getSheetEditorPanelKeys\\(\\)/,
+assert.match(sheet, /getSheetEditorPanelKeys\(\)/,
   "The actor sheet must consume the centralized menu registry.");
 assert.match(sheet, /resolveSheetEditorPanelGeometry\\(/,
   "Floating menu geometry must be resolved by the shared panel contract.");
 assert.match(panelDefinitions, /width: 400, height: 600/,
   "The standard editor menu size must remain 400 × 600.");
-assert.match(panelDefinitions, /key: "library"[\\s\\S]*?kind: "external"/,
+assert.match(panelDefinitions, /key: "library"[\s\S]*?kind: "external"/,
   "The Library must remain outside the conventional medium-window sizing contract.");
-assert.match(sheet, /getSheetEditorRailPanels\\(\\)\\.map/,
+assert.match(sheet, /getSheetEditorRailPanels\(\)\.map/,
   "The toolbar must be generated from the same menu registry as the panel windows.");
-assert.match(sheet, /\\$\\{railButtons\\}/,
+assert.match(sheet, /\$\{railButtons\}/,
   "The generated panel controls must be mounted into the floating toolbar.");
 assert.match(panelWindow, /position = \{ \.\.\.\(defaults\.position \?\? \{\}\), width: 400, height: 600 \}/,
   "Floating editor panels must use the fixed 400 × 600 sizing contract.");
