@@ -83,7 +83,7 @@ export function buildSystemUIComponentCss(componentStyles = {}) {
     if (!definition) continue;
     const checked = validateSystemUIComponentCss(type, source);
     if (!checked.valid || !checked.css) continue;
-    const root = 'html.nexus-design-system .nexus-design-surface [data-nexus-system-ui="' + type + '"]';
+    const root = 'html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="' + type + '"]';
     output.push(...compileCss(checked.css, root, definition));
   }
   return output.join("\n");
