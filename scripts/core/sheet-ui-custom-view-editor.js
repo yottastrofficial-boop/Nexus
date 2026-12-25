@@ -96,7 +96,7 @@ function normalizeDraftValue(raw) {
 
 const SAFE_ATTRIBUTES = new Set([
   "class", "title", "aria-label", "role", "type", "data-nexus-ui-slot",
-  "data-nexus-event", "colspan", "rowspan", "scope"
+  "data-nexus-event", "data-nexus-interaction", "colspan", "rowspan", "scope"
 ]);
 
 function readSafePath(source, path) {
