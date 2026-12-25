@@ -29,12 +29,16 @@ profile.componentOptions.checkbox = { variant: "outlined", size: "large" };
 profile.systemComponentStyles.button = ":scope { border-radius: 12px; }";
 
 const cssPackage = exportDesignThemeCss(profile);
-assert.match(cssPackage, /@component checkbox/);\nassert.match(cssPackage, /@system-component button/);
+assert.match(cssPackage, /@component checkbox/);
+assert.match(cssPackage, /@system-component button/);
 const cssImported = importDesignThemeCss(cssPackage, createDefaultDesignProfile("nexus-dark"));
-assert.equal(cssImported.componentStyles.checkbox, validateSheetUIComponentCss("checkbox", profile.componentStyles.checkbox).css);\nassert.equal(cssImported.systemComponentStyles.button, profile.systemComponentStyles.button);
+assert.equal(cssImported.componentStyles.checkbox, validateSheetUIComponentCss("checkbox", profile.componentStyles.checkbox).css);
+assert.equal(cssImported.systemComponentStyles.button, profile.systemComponentStyles.button);
 assert.throws(() => importDesignThemeCss("@import url(https://example.com/theme.css);"), /somente blocos @component/);
 assert.throws(() => importDesignThemeCss("@component unknown { :scope { color: red; } }"), /Componente desconhecido/);
-assert.throws(() => importDesignThemeCss("@component checkbox { body { color: red; } }"), /CSS recusado/);\nassert.throws(() => importDesignThemeCss("@system-component button { body { color: red; } }"), /CSS recusado/);\nassert.throws(() => importDesignThemeCss("@system-component unknown { :scope { color: red; } }"), /Componente de interface desconhecido/);
+assert.throws(() => importDesignThemeCss("@component checkbox { body { color: red; } }"), /CSS recusado/);
+assert.throws(() => importDesignThemeCss("@system-component button { body { color: red; } }"), /CSS recusado/);
+assert.throws(() => importDesignThemeCss("@system-component unknown { :scope { color: red; } }"), /Componente de interface desconhecido/);
 assert.throws(() => importDesignThemeCss("@component checkbox { :scope { color: red; }"), /incompleto/);
 
 const packageText = exportDesignTheme(profile);
