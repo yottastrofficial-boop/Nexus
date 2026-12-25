@@ -449,6 +449,52 @@
               <div><span>Item A</span><div class="nexus-system-divider-preview" data-nexus-system-ui="divider" data-nexus-system-ui-static="true" data-variant="inset"></div><span>Item B</span><div class="nexus-system-divider-preview" data-nexus-system-ui="divider" data-nexus-system-ui-static="true" data-variant="middle"></div><span>Item C</span></div>
               <div class="nexus-system-divider-row"><span>Esquerda</span><div class="nexus-system-divider-preview" data-nexus-system-ui="divider" data-nexus-system-ui-static="true" data-orientation="vertical" role="separator" aria-orientation="vertical"></div><span>Direita</span></div>
             </div>
+          {{else if (eq selectedSystemComponent.id "window")}}
+            <style>
+              .nexus-system-window-preview{display:flex;flex-direction:column;max-width:100%;min-height:180px;overflow:hidden;border:1px solid var(--nexus-panel-border);border-radius:var(--nexus-system-ui-radius,8px);background:var(--nexus-window-content,var(--nexus-panel));color:var(--nexus-text);box-shadow:0 8px 24px #0003}
+              .nexus-system-window-preview[data-variant="compact"] [data-nexus-ui-slot="header"]{min-height:30px;padding:5px 10px}
+              .nexus-system-window-preview [data-nexus-ui-slot="header"]{display:flex;align-items:center;justify-content:space-between;min-height:38px;padding:7px 12px;border-bottom:1px solid var(--nexus-panel-border);background:var(--nexus-window-header,var(--nexus-panel));font-size:12px;font-weight:600}
+              .nexus-system-window-preview [data-nexus-ui-slot="controls"]{display:flex;gap:6px}.nexus-system-window-preview [data-nexus-ui-slot="controls"] button{width:18px;height:18px;padding:0;border:1px solid var(--nexus-panel-border);border-radius:50%;background:transparent;color:var(--nexus-text);font-size:10px}
+              .nexus-system-window-preview [data-nexus-ui-slot="content"]{flex:1;padding:14px;font-size:12px;line-height:1.5}
+              .nexus-system-window-preview [data-nexus-ui-slot="footer"]{padding:8px 12px;border-top:1px solid var(--nexus-panel-border);color:var(--nexus-panel-muted);font-size:10px}
+              .nexus-system-window-example{display:grid;gap:9px;padding:10px 0;border-bottom:1px solid var(--nexus-panel-border)}
+            </style>
+            <div class="nexus-system-window-example">
+              <strong>Prévia configurada</strong>
+              <section class="nexus-system-window-preview" data-nexus-system-ui="window" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-width="{{selectedSystemComponentOptions.width}}" data-height="{{selectedSystemComponentOptions.height}}" data-resizable="{{selectedSystemComponentOptions.resizable}}">
+                <header data-nexus-ui-slot="header" {{#unless selectedSystemComponentOptions.showHeader}}hidden{{/unless}}><span data-nexus-ui-slot="title">NEXUS · Configurações</span><div data-nexus-ui-slot="controls" {{#unless selectedSystemComponentOptions.showControls}}hidden{{/unless}}><button type="button" aria-label="Minimizar">−</button><button type="button" aria-label="Maximizar">□</button><button type="button" aria-label="Fechar">×</button></div></header>
+                <div data-nexus-ui-slot="content">Conteúdo principal da aplicação. A janela organiza ferramentas e informações sem interferir na ficha ou no Canvas.</div>
+                <footer data-nexus-ui-slot="footer" {{#unless selectedSystemComponentOptions.showFooter}}hidden{{/unless}}>Estado da aplicação · Pronto</footer>
+              </section>
+            </div>
+            <div class="nexus-system-window-example">
+              <strong>Variação compacta</strong>
+              <section class="nexus-system-window-preview" data-nexus-system-ui="window" data-nexus-system-ui-static="true" data-variant="compact" style="max-width:420px"><header data-nexus-ui-slot="header"><span>Ferramentas</span><div data-nexus-ui-slot="controls"><button type="button" aria-label="Fechar">×</button></div></header><div data-nexus-ui-slot="content">Uma janela auxiliar com cabeçalho reduzido.</div></section>
+            </div>
+          {{else if (eq selectedSystemComponent.id "floating-panel")}}
+            <style>
+              .nexus-system-floating-panel-preview{display:flex;flex-direction:column;gap:10px;max-width:100%;padding:14px;border:1px solid var(--nexus-panel-border);border-radius:var(--nexus-system-ui-radius,8px);background:var(--nexus-panel);color:var(--nexus-text);box-shadow:0 5px 16px #0003}
+              .nexus-system-floating-panel-preview[data-variant="compact"]{gap:7px;padding:9px}
+              .nexus-system-floating-panel-preview[data-elevation="low"]{box-shadow:0 2px 6px #0002}.nexus-system-floating-panel-preview[data-elevation="high"]{box-shadow:0 10px 26px #0004}
+              .nexus-system-floating-panel-preview [data-nexus-ui-slot="header"]{display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--nexus-panel-border);font-size:12px;font-weight:600}
+              .nexus-system-floating-panel-preview [data-nexus-ui-slot="content"]{flex:1;font-size:12px;line-height:1.5}
+              .nexus-system-floating-panel-preview [data-nexus-ui-slot="footer"]{padding-top:8px;border-top:1px solid var(--nexus-panel-border);color:var(--nexus-panel-muted);font-size:10px}
+              .nexus-system-floating-panel-preview [data-nexus-ui-slot="resize-handle"]{align-self:flex-end;width:12px;height:12px;border-right:2px solid var(--nexus-panel-muted);border-bottom:2px solid var(--nexus-panel-muted)}
+              .nexus-system-floating-panel-example{display:grid;gap:9px;padding:10px 0;border-bottom:1px solid var(--nexus-panel-border)}
+            </style>
+            <div class="nexus-system-floating-panel-example">
+              <strong>Prévia configurada</strong>
+              <section class="nexus-system-floating-panel-preview" data-nexus-system-ui="floating-panel" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-placement="{{selectedSystemComponentOptions.placement}}" data-elevation="{{selectedSystemComponentOptions.elevation}}" data-resizable="{{selectedSystemComponentOptions.resizable}}">
+                <header data-nexus-ui-slot="header" {{#unless selectedSystemComponentOptions.showHeader}}hidden{{/unless}}><span data-nexus-ui-slot="title">Biblioteca de ferramentas</span><button type="button" data-nexus-ui-slot="close" aria-label="Fechar painel" {{#unless selectedSystemComponentOptions.showCloseButton}}hidden{{/unless}}>×</button></header>
+                <div data-nexus-ui-slot="content">Painel independente para ações frequentes, filtros e ferramentas contextuais.</div>
+                <footer data-nexus-ui-slot="footer">Posição: {{selectedSystemComponentOptions.placement}}</footer>
+                <span data-nexus-ui-slot="resize-handle" {{#unless selectedSystemComponentOptions.resizable}}hidden{{/unless}}></span>
+              </section>
+            </div>
+            <div class="nexus-system-floating-panel-example">
+              <strong>Densidade e posicionamento</strong>
+              <section class="nexus-system-floating-panel-preview" data-nexus-system-ui="floating-panel" data-nexus-system-ui-static="true" data-variant="compact" data-placement="left" data-elevation="low" style="max-width:280px"><header data-nexus-ui-slot="header"><span>Painel lateral</span><button type="button" aria-label="Fechar">×</button></header><div data-nexus-ui-slot="content">Conteúdo compacto com menor espaçamento.</div></section>
+            </div>
           {{else if (eq selectedSystemComponent.id "text-field")}}
             <div class="nexus-system-control-preview" data-nexus-system-ui="text-field" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" data-state="{{#if selectedSystemComponentOptions.error}}error{{else}}default{{/if}}">
               <label data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</label>
