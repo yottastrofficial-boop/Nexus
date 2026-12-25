@@ -33,7 +33,7 @@ assert.match(cssPackage, /@component checkbox/);
 assert.match(cssPackage, /@system-component button/);
 const cssImported = importDesignThemeCss(cssPackage, createDefaultDesignProfile("nexus-dark"));
 assert.equal(cssImported.componentStyles.checkbox, validateSheetUIComponentCss("checkbox", profile.componentStyles.checkbox).css);
-assert.equal(cssImported.systemComponentStyles.button, profile.systemComponentStyles.button);
+assert.equal(cssImported.systemComponentStyles.button, ":scope {\\n  border-radius: 12px;\\n}");
 assert.throws(() => importDesignThemeCss("@import url(https://example.com/theme.css);"), /somente blocos @component/);
 assert.throws(() => importDesignThemeCss("@component unknown { :scope { color: red; } }"), /Componente desconhecido/);
 assert.throws(() => importDesignThemeCss("@component checkbox { body { color: red; } }"), /CSS recusado/);
@@ -47,7 +47,7 @@ assert.equal(parsed.format, DESIGN_THEME_PACKAGE_FORMAT);
 assert.equal(parsed.engine, "NEXUS-UI");
 const imported = importDesignTheme(packageText);
 assert.equal(imported.name, profile.name);
-assert.equal(imported.componentStyles.checkbox, validateSheetUIComponentCss("checkbox", profile.componentStyles.checkbox).css);
+assert.equal(imported.componentStyles.checkbox, validateSheetUIComponentCss("checkbox", profile.componentStyles.checkbox).css);\nassert.equal(imported.systemComponentStyles.button, ":scope {\\n  border-radius: 12px;\\n}");
 assert.deepEqual(imported.componentOptions.checkbox, { variant: "outlined", size: "large" });
 
 const built = buildSheetUIComponentCss(imported.componentStyles, { checkbox: { variant: "standard", size: "medium" } });
