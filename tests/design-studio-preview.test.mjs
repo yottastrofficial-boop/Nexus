@@ -119,3 +119,22 @@ test("surface components expose dedicated previews and structural properties", (
   assert.ok(designSystem.includes('["header", "showHeader"]'));
   assert.ok(designSystem.includes('["media", "showMedia"]'));
 });
+
+test("navigation components expose menu and tabs previews with stateful properties", () => {
+  const catalog = read("../scripts/core/system-ui-components.js");
+  for (const id of ["menu", "tabs"]) {
+    assert.match(template, new RegExp('eq selectedSystemComponent\\.id "' + id + '"'));
+    assert.match(template, new RegExp('data-nexus-system-ui="' + id + '"'));
+    assert.ok(catalog.includes(id + ": define"));
+  }
+  for (const property of ["showIcons", "showDividers", "minWidth", "itemHeight", "orientation", "selectedIndex", "showIndicator", "fullWidth"]) {
+    assert.ok(catalog.includes(property + ":"), "catalog declares " + property);
+  }
+  assert.match(template, /class="nexus-system-menu-preview"/);
+  assert.match(template, /class="nexus-system-tabs-preview"/);
+  assert.match(template, /data-tab-index="3"/);
+  assert.ok(designSystem.includes('type === "menu"'));
+  assert.ok(designSystem.includes('type === "tabs"'));
+  assert.ok(designSystem.includes('tab.setAttribute?.("aria-selected", String(selected))'));
+  assert.ok(script.includes('data-design-system-component-option="tabs:selectedIndex"'));
+});
