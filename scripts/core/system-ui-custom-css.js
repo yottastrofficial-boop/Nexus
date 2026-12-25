@@ -1,7 +1,7 @@
 import { getSystemUIComponent } from "./system-ui-components.js";
 
 const ALLOWED_PROPERTIES = new Set("color background background-color border border-color border-width border-style border-radius box-shadow text-shadow outline outline-color outline-width outline-style outline-offset font-family font-size font-weight font-style letter-spacing line-height text-transform padding padding-inline padding-block margin margin-inline margin-block gap display width min-width max-width height min-height max-height flex flex-basis flex-grow flex-shrink flex-direction flex-wrap align-items align-self justify-content justify-self text-align white-space word-break overflow-wrap cursor opacity transition transition-property transition-duration transition-timing-function transition-delay".split(" "));
-const BAD_VALUE = /url\\s*\\(|expression\\s*\\(|javascript\\s*:|@import|@font-face|behavior\\s*:|-moz-binding|<|>|\\\\|!important/i;
+const BAD_VALUE = /url\s*\(|expression\s*\(|javascript\s*:|@import|@font-face|behavior\s*:|-moz-binding|<|>|\\|!important/i;
 const STATES = new Set(["default", "hover", "focus-visible", "active", "disabled", "loading", "selected", "expanded", "collapsed", "invalid"]);
 const VARIANTS = new Set(["default", "text", "contained", "outlined", "standard", "filled", "soft", "ghost"]);
 const SIZES = new Set(["small", "medium", "large"]);
@@ -27,7 +27,7 @@ function parseDeclarations(source) {
 }
 
 function parseSelector(selector, definition) {
-  const expression = /^(:scope|:slot\\(([a-z0-9-]+)\\))(?::state\\(([a-z-]+)\\))?(?::variant\\(([a-z-]+)\\))?(?::size\\((small|medium|large)\\))?(?::(hover|focus-visible|active))?$/;
+  const expression = /^(:scope|:slot\(([a-z0-9-]+)\))(?::state\(([a-z-]+)\))?(?::variant\(([a-z-]+)\))?(?::size\((small|medium|large)\))?(?::(hover|focus-visible|active))?$/;
   const match = expression.exec(selector);
   if (!match) return null;
   if (match[2] && !definition.slots.includes(match[2])) return null;
@@ -43,10 +43,10 @@ export function validateSystemUIComponentCss(type, source) {
   const css = String(source ?? "");
   if (css.length > 12000) return { valid: false, css: "", error: "Limite de 12.000 caracteres por componente." };
   if (BAD_VALUE.test(css)) return { valid: false, css: "", error: "URLs, imports, código executável e regras globais não são permitidos." };
-  const clean = css.replace(/\\/\\*[\\s\\S]*?\\*\\//g, "").trim();
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, "").trim();
   if (!clean) return { valid: true, css: "", error: "" };
   const blocks = [];
-  const expression = /([^{}]+)\\{([^{}]*)\\}/g;
+  const expression = /([^{}]+)\{([^{}]*)\}/g;
   let match, position = 0;
   while ((match = expression.exec(clean))) {
     if (clean.slice(position, match.index).trim()) return { valid: false, css: "", error: "Estrutura CSS inválida." };
@@ -54,16 +54,16 @@ export function validateSystemUIComponentCss(type, source) {
     if (!parseSelector(selector, definition)) return { valid: false, css: "", error: "Seletor, estado, variante, tamanho ou slot não permitido: " + selector };
     const parsed = parseDeclarations(match[2]);
     if (!parsed.valid) return { valid: false, css: "", error: parsed.error };
-    if (parsed.declarations.length) blocks.push(selector + " {\\n  " + parsed.declarations.join(";\\n  ") + ";\\n}");
+    if (parsed.declarations.length) blocks.push(selector + " {\n  " + parsed.declarations.join(";\n  ") + ";\n}");
     position = expression.lastIndex;
   }
   if (clean.slice(position).trim() || !blocks.length) return { valid: false, css: "", error: "CSS incompleto. Use :scope { ... } ou :slot(nome) { ... }." };
-  return { valid: true, css: blocks.join("\\n\\n"), error: "" };
+  return { valid: true, css: blocks.join("\n\n"), error: "" };
 }
 
 function compileCss(css, root, definition) {
   const output = [];
-  const expression = /([^{}]+)\\{([^{}]*)\\}/g;
+  const expression = /([^{}]+)\{([^{}]*)\}/g;
   let match;
   while ((match = expression.exec(css))) {
     const selector = parseSelector(match[1].trim(), definition);
@@ -74,7 +74,7 @@ function compileCss(css, root, definition) {
     if (selector.variant) target += '[data-variant="' + selector.variant + '"]';
     if (selector.size) target += '[data-size="' + selector.size + '"]';
     if (selector.pseudo) target += ":" + selector.pseudo;
-    output.push(target + " { " + match[2].trim().replace(/\\n/g, " ") + " }");
+    output.push(target + " { " + match[2].trim().replace(/\n/g, " ") + " }");
   }
   return output;
 }
@@ -89,5 +89,5 @@ export function buildSystemUIComponentCss(componentStyles = {}) {
     const root = 'html.nexus-design-system .nexus-design-surface [data-nexus-system-ui="' + type + '"]';
     output.push(...compileCss(checked.css, root, definition));
   }
-  return output.join("\\n");
+  return output.join("\n");
 }
