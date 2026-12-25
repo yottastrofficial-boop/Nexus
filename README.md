@@ -17,7 +17,9 @@ O NEXUS utiliza o Foundry VTT como plataforma e busca respeitar suas APIs públi
 
 ## Estado do projeto
 
-- **Versão 1.0.0.266:** biblioteca de componentes funcionais e Estúdio de Aparência reorganizado em três painéis.
+- **Versão 1.0.0.267:** Estúdio global de personalização com 22 componentes em oito famílias, menus da ficha reorganizados, Inspector contextual e editor seguro de HTML/CSS.
+- **Personalização separada:** estilos e opções da interface global não se misturam às propriedades dos componentes de ficha.
+- **Editor seguro:** HTML validado, CSS escopado, prévia isolada e eventos declarativos sem execução de JavaScript arbitrário.
 - **Compatibilidade:** Foundry VTT 14, build 360.
 - **Idioma da interface:** português (Brasil).
 
