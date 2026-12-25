@@ -2580,3 +2580,41 @@ html.nexus-design-system .nexus-design-palette-actions button{min-height:var(--n
 html.nexus-design-system .nexus-design-palette-actions button:hover{color:var(--nexus-panel-text);background:var(--nexus-menu-hover)}
 
 .nexus-inspector-subsection [data-sheet-ui-instance-css-error].is-invalid{color:var(--nexus-status-danger,var(--nexus-danger,#e06c75))}
+
+
+/* Component examples are documentation, not separate cards or nested panels. */
+.nexus-design-studio .nexus-design-component-examples {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0 16px;
+  min-width: 0;
+}
+.nexus-design-studio .nexus-design-component-examples h3 {
+  margin: 0;
+  color: var(--nexus-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.nexus-design-studio .nexus-design-component-examples ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nexus-design-studio .nexus-design-component-examples li {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.nexus-design-studio .nexus-design-component-examples li strong {
+  font-size: 11px;
+  font-weight: 600;
+}
+.nexus-design-studio .nexus-design-component-examples li p {
+  margin: 0;
+  color: var(--nexus-text-muted);
+  font-size: 10px;
+  line-height: 1.35;
+}
