@@ -30,88 +30,78 @@
       <section class="nexus-design-live-preview" aria-label="Prévia do componente selecionado">
         <div class="nexus-design-live-preview-heading"><strong>Prévia</strong><span>{{selectedSystemComponent.label}}</span></div>
         <div class="nexus-design-component-preview">
-          {{#if (eq selectedSystemComponent.id "checkbox")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="checkbox" data-state="unchecked" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
-            <label data-nexus-ui-slot="label"><input type="checkbox" data-nexus-ui-slot="control"><span data-nexus-ui-slot="indicator" aria-hidden="true"></span><span>Habilitar opção</span></label>
-          </div>
-          {{else if (eq selectedSystemComponent.id "switch")}}
-          <label class="nexus-ui-component" data-nexus-ui-type="switch" data-state="unchecked" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><input type="checkbox" data-nexus-ui-slot="control" role="switch"><span data-nexus-ui-slot="track"><span data-nexus-ui-slot="thumb"></span></span><span data-nexus-ui-slot="label">Alternar recurso</span></label>
-          {{else if (eq selectedSystemComponent.id "combobox")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="combobox" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
-            <label data-nexus-ui-slot="label" for="nexus-component-combobox">Pesquisar opção</label>
-            <input id="nexus-component-combobox" data-nexus-ui-slot="input" type="text" list="nexus-component-combobox-options" placeholder="Buscar ou selecionar…">
-            <datalist id="nexus-component-combobox-options"><option value="Opção A"><option value="Opção B"><option value="Opção C"></datalist>
-          </div>
-          {{else if (eq selectedSystemComponent.id "accordion")}}
-          <details class="nexus-ui-component" data-nexus-ui-type="accordion" data-state="closed" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
-            <summary data-nexus-ui-slot="trigger"><span data-nexus-ui-slot="title">Detalhes do componente</span><span data-nexus-ui-slot="icon">⌄</span></summary>
-            <div data-nexus-ui-slot="content">Conteúdo expandido do acordeão. O estado aberto pode receber um estilo independente.</div>
-          </details>
-          {{else if (eq selectedSystemComponent.id "button")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="button" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="control">Executar ação</button></div>
-          {{else if (eq selectedSystemComponent.behavior "boolean")}}
-          <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="unchecked" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><input type="checkbox" data-nexus-ui-slot="control"><span data-nexus-ui-slot="indicator"></span><span data-nexus-ui-slot="label">{{selectedSystemComponent.label}}</span></label>
-          {{else if (eq selectedSystemComponent.behavior "text")}}
-          <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
-            <span data-nexus-ui-slot="label">{{selectedSystemComponent.label}}</span>
-            <input data-nexus-ui-slot="control" type="{{#if (eq selectedSystemComponent.id "password-field")}}password{{else if (eq selectedSystemComponent.id "email-field")}}email{{else if (eq selectedSystemComponent.id "url-field")}}url{{else if (eq selectedSystemComponent.id "search-field")}}search{{else}}text{{/if}}" placeholder="Digite um valor de exemplo">
-          </label>
-          {{else if (eq selectedSystemComponent.behavior "number")}}
-          <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
-            <span data-nexus-ui-slot="label">{{selectedSystemComponent.label}}</span>
-            <input data-nexus-ui-slot="control" type="{{#if (eq selectedSystemComponent.id "slider")}}range{{else}}number{{/if}}" min="0" max="100" value="35">
-          </label>
-          {{else if (eq selectedSystemComponent.behavior "date")}}
-          <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSystemComponent.label}}</span><input data-nexus-ui-slot="control" type="date"></label>
-          {{else if (eq selectedSystemComponent.behavior "date-range")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><label data-nexus-ui-slot="label">Início<input type="date" data-nexus-ui-slot="start"></label><label data-nexus-ui-slot="label">Fim<input type="date" data-nexus-ui-slot="end"></label></div>
-          {{else if (eq selectedSystemComponent.behavior "time")}}
-          <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSystemComponent.label}}</span><input data-nexus-ui-slot="control" type="time"></label>
-          {{else if (eq selectedSystemComponent.behavior "color")}}
-          <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSystemComponent.label}}</span><input data-nexus-ui-slot="control" type="color" value="#78b7e8"></label>
-          {{else if (eq selectedSystemComponent.behavior "file")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSystemComponent.label}}</span><input data-nexus-ui-slot="control" type="text" placeholder="Caminho do arquivo"><button type="button">Procurar</button></div>
-          {{else if (eq selectedSystemComponent.behavior "single-select")}}
-          <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSystemComponent.label}}</span><select data-nexus-ui-slot="control"><option>Selecione…</option><option>Opção A</option><option>Opção B</option><option>Opção C</option></select></label>
-          {{else if (eq selectedSystemComponent.behavior "multi-select")}}
-          <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSystemComponent.label}}</span><select data-nexus-ui-slot="control" multiple size="3"><option>Opção A</option><option>Opção B</option><option>Opção C</option></select></label>
-          {{else if (eq selectedSystemComponent.behavior "progress")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSystemComponent.label}}</span><progress data-nexus-ui-slot="track" max="100" value="65"></progress><output data-nexus-ui-slot="value">65%</output></div>
-          {{else if (eq selectedSystemComponent.behavior "press")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="icon">✦</button></div>
-          {{else if (eq selectedSystemComponent.behavior "press-group")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="item">Opção A</button><button type="button" data-nexus-ui-slot="item">Opção B</button><button type="button" data-nexus-ui-slot="item">Opção C</button></div>
-          {{else if (eq selectedSystemComponent.behavior "tabs")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><nav role="tablist" data-nexus-ui-slot="list"><button type="button" role="tab" aria-selected="true" data-nexus-ui-slot="tab">Principal</button><button type="button" role="tab" aria-selected="false" data-nexus-ui-slot="tab">Detalhes</button></nav><div data-nexus-ui-slot="panel">Conteúdo da aba selecionada.</div></div>
-          {{else if (eq selectedSystemComponent.behavior "disclosure")}}
-          <details class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="closed" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><summary data-nexus-ui-slot="trigger">{{selectedSystemComponent.label}}</summary><div data-nexus-ui-slot="content">Conteúdo expandido de demonstração.</div></details>
-          {{else if (eq selectedSystemComponent.behavior "dialog")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="trigger">Abrir {{selectedSystemComponent.label}}</button></div>
-          {{else if (eq selectedSystemComponent.behavior "menu")}}
-          <details class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="closed" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><summary data-nexus-ui-slot="trigger">{{selectedSystemComponent.label}}</summary><div data-nexus-ui-slot="panel"><button type="button" data-nexus-ui-slot="item">Ação A</button><button type="button" data-nexus-ui-slot="item">Ação B</button></div></details>
-          {{else if (eq selectedSystemComponent.behavior "popover")}}
-          <details class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="closed" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><summary data-nexus-ui-slot="trigger">Mostrar {{selectedSystemComponent.label}}</summary><div data-nexus-ui-slot="panel">Conteúdo do popover.</div></details>
-          {{else if (eq selectedSystemComponent.behavior "tooltip")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" title="Dica contextual de exemplo" data-nexus-ui-slot="trigger">Passe o cursor</button></div>
-          {{else if (eq selectedSystemComponent.behavior "calendar")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><input type="date" data-nexus-ui-slot="day"></div>
-          {{else if (eq selectedSystemComponent.behavior "container")}}
-          <article class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><strong data-nexus-ui-slot="title">{{selectedSystemComponent.label}}</strong><p data-nexus-ui-slot="content">Conteúdo do cartão.</p></article>
-          {{else if (eq selectedSystemComponent.behavior "tree")}}
-          <ul class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><li data-nexus-ui-slot="item">Grupo principal<ul data-nexus-ui-slot="children"><li>Subitem A</li><li>Subitem B</li></ul></li></ul>
-          {{else if (eq selectedSystemComponent.behavior "navigation")}}
-          <nav class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}" aria-label="Prévia de navegação"><button type="button" data-nexus-ui-slot="item">Anterior</button><button type="button" data-nexus-ui-slot="item" aria-current="page">1</button><button type="button" data-nexus-ui-slot="item">Próximo</button></nav>
-          {{else if (eq selectedSystemComponent.behavior "collection")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><ul data-nexus-ui-slot="item"><li>Primeiro item</li><li>Segundo item</li><li>Terceiro item</li></ul></div>
-          {{else if (eq selectedSystemComponent.behavior "static")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><strong data-nexus-ui-slot="title">{{selectedSystemComponent.label}}</strong><p data-nexus-ui-slot="description">Exemplo de conteúdo e apresentação visual.</p></div>
-          {{else if (eq selectedSystemComponent.behavior "status")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="loading" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="indicator" aria-hidden="true">◌</span><span data-nexus-ui-slot="label">Carregando…</span></div>
+          {{#if (eq selectedSystemComponent.id "button")}}
+            <section class="nexus-system-button-docs">
+              <div class="nexus-system-button-example">
+                <strong>Variantes</strong>
+                <div class="nexus-system-button-row">
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-ui-slot="label" data-variant="text" data-size="{{selectedSystemComponentOptions.size}}" data-state="default">Text</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-ui-slot="label" data-variant="contained" data-size="{{selectedSystemComponentOptions.size}}" data-state="default">Contained</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-ui-slot="label" data-variant="outlined" data-size="{{selectedSystemComponentOptions.size}}" data-state="default">Outlined</button>
+                </div>
+              </div>
+              <div class="nexus-system-button-example">
+                <strong>Tamanhos</strong>
+                <div class="nexus-system-button-row">
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="small" data-state="default">Pequeno</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="medium" data-state="default">Médio</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="large" data-state="default">Grande</button>
+                </div>
+              </div>
+              <div class="nexus-system-button-example">
+                <strong>Cores semânticas</strong>
+                <div class="nexus-system-button-row">
+                  {{#each selectedSystemComponent.colors}}
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="contained" data-size="medium" data-state="default" data-color="{{this}}">{{this}}</button>
+                  {{/each}}
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="contained" data-size="medium" data-state="default" data-color="primary">Primária</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="contained" data-size="medium" data-state="default" data-color="success">Sucesso</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="contained" data-size="medium" data-state="default" data-color="warning">Aviso</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="contained" data-size="medium" data-state="default" data-color="error">Erro</button>
+                </div>
+              </div>
+              <div class="nexus-system-button-example">
+                <strong>Estados</strong>
+                <div class="nexus-system-button-row">
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="contained" data-size="medium" data-state="default">Padrão</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="contained" data-size="medium" data-state="hover">Hover</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="contained" data-size="medium" data-state="focus-visible">Foco</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="contained" data-size="medium" data-state="active">Ativo</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="contained" data-size="medium" data-state="disabled" disabled>Desativado</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="contained" data-size="medium" data-state="loading" disabled>Carregando…</button>
+                </div>
+              </div>
+              <div class="nexus-system-button-example">
+                <strong>Largura total</strong>
+                <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-variant="contained" data-size="medium" data-state="default" style="width:100%">Ação em largura total</button>
+              </div>
+            </section>
           {{else}}
-          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSystemComponent.label}}</span></div>
+            <div class="nexus-ui-component" data-nexus-system-ui="{{selectedSystemComponent.id}}" data-nexus-ui-type="{{selectedSystemComponent.id}}" data-state="default" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}">
+              <strong>{{selectedSystemComponent.label}}</strong>
+              <p>{{selectedSystemComponent.description}}</p>
+              <small>As demonstrações específicas deste componente serão adicionadas após o Button.</small>
+            </div>
           {{/if}}
         </div>
-      </section>
+        <section class="nexus-design-system-component-controls">
+          <h3>Propriedades do componente</h3>
+          <div class="nexus-design-settings-grid">
+            {{#each selectedSystemComponentProperties}}
+              {{#if (eq type "enum")}}
+                <label class="nexus-design-field"><span>{{label}}</span><select data-design-system-component-option="{{../selectedSystemComponent.id}}:{{key}}">{{#each choices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+              {{else if (eq type "boolean")}}
+                <label class="nexus-design-check"><input type="checkbox" data-design-system-component-option="{{../selectedSystemComponent.id}}:{{key}}" {{#if value}}checked{{/if}}><span>{{label}}</span></label>
+              {{else if (eq type "number")}}
+                <label class="nexus-design-field"><span>{{label}} <output>{{value}}</output></span><input type="number" min="{{min}}" max="{{max}}" value="{{value}}" data-design-system-component-option="{{../selectedSystemComponent.id}}:{{key}}"></label>
+              {{else}}
+                <label class="nexus-design-field"><span>{{label}}</span><input type="text" value="{{value}}" data-design-system-component-option="{{../selectedSystemComponent.id}}:{{key}}"></label>
+              {{/if}}
+            {{/each}}
+          </div>
+          <label class="nexus-design-field"><span>CSS do componente</span><textarea rows="7" spellcheck="false" data-design-system-component-css="{{selectedSystemComponent.id}}">{{selectedSystemComponentCss}}</textarea></label>
+          <p class="nexus-design-css-error" data-design-system-component-css-error="{{selectedSystemComponent.id}}" aria-live="polite">Use :scope e :slot(nome) para personalizar somente este componente.</p>
+        </section>
       <section class="nexus-design-studio-section is-current" id="nexus-design-palette" data-design-section-panel="palette" role="region" aria-label="Temas e cores">
         <div class="nexus-design-section-heading"><div><h3>Paleta de cores</h3><p>O preset define a base global do perfil; a paleta ajusta as cores usadas por todos os componentes.</p></div></div>
         <label class="nexus-design-field"><span>Nome do perfil</span><input type="text" maxlength="64" value="{{profile.name}}" data-design-path="name"></label>
