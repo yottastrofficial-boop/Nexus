@@ -22,6 +22,8 @@ assert.equal(validateSheetUIComponentMarkup(checkbox, actionMarkup).valid, true)
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<button>Sem evento</button><div data-nexus-ui-slot="control"></div>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="submit" data-nexus-event="click">Enviar</button><div data-nexus-ui-slot="control"></div>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="button" data-nexus-event="execute">Executar</button><div data-nexus-ui-slot="control"></div>').valid, false);
+assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="button" data-nexus-event="click"><div data-nexus-ui-slot="control"></div></button>').valid, false);
+assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="button" data-nexus-event="click"><button type="button" data-nexus-event="click">Aninhado</button></button><div data-nexus-ui-slot="control"></div>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(getSheetUIComponent("button"), '<div data-nexus-ui-slot="control"></div>').valid, false,
   "Components without a control slot must not lose their native action renderer.");
 assert.equal(validateSheetUIComponentMarkup(getSheetUIComponent("text-field"), "<p>Texto</p>").valid, false,
