@@ -194,6 +194,24 @@ export function installNexusDesignSystem({
       node.dataset.disableElevation = String(options.disableElevation === true);
       node.dataset.disableRipple = String(options.disableRipple === true);
       node.dataset.fullWidth = String(options.fullWidth === true);
+      if (node.dataset.nexusSystemUiPreview !== "true") {
+        if (["text-field", "textarea", "select"].includes(type)) {
+          if (node.style && Object.hasOwn(options, "borderRadius")) node.style.borderRadius = Number(options.borderRadius) + "px";
+          if (node.style && Object.hasOwn(options, "fullWidth")) {
+            if (!Object.hasOwn(node.dataset, "nexusSystemUiOriginalWidth")) node.dataset.nexusSystemUiOriginalWidth = node.style.width ?? "";
+            node.style.width = options.fullWidth === true ? "100%" : node.dataset.nexusSystemUiOriginalWidth;
+          }
+        }
+        if (["checkbox", "radio", "switch"].includes(type) && node.style) {
+          const accent = options.color === "success" ? "var(--nexus-state-success)"
+            : options.color === "warning" ? "var(--nexus-state-warning)"
+              : options.color === "error" ? "var(--nexus-state-danger)"
+                : options.color === "secondary" ? "var(--nexus-ui-muted)"
+                  : options.color === "custom" && /^#[0-9a-f]{6}$/i.test(String(options.customColor ?? "")) ? options.customColor
+                    : "var(--nexus-ui-accent)";
+          node.style.accentColor = accent;
+        }
+      }
       if (node.dataset.nexusSystemUiPreview === "true") {
         const controls = node.matches?.("input,select,textarea,button") ? [node] : [...(node.querySelectorAll?.("input,select,textarea,button") ?? [])];
         const control = controls[0] ?? null;
@@ -513,15 +531,22 @@ export function installNexusDesignSystem({
     }
     if (isNexusApplication) element?.classList?.add("nexus-design-surface");
     if (isNexusApplication) {
-      // Treat unbound NEXUS application buttons as system UI controls. Sheet
-      // component controls carry their own data-nexus-ui-type/slot contract.
-      element?.querySelectorAll?.('button:not([data-nexus-ui-type]):not([data-nexus-system-ui]):not([data-nexus-ui-slot])')
-        .forEach(button => {
-          // Actor sheets, Canvas instances and registered sheet components are
-          // a separate customization domain and must never inherit system UI edits.
-          if (button.closest?.(".nexus-sheet, .nexus-canvas, .nexus-component, .nexus-ui-component")) return;
-          button.dataset.nexusSystemUi = "button";
+      // Mark only unbound controls owned by NEXUS applications. Actor sheets,
+      // Canvas and registered sheet widgets remain a separate customization domain.
+      const markSystemControls = (selector, type) => {
+        element?.querySelectorAll?.(selector).forEach(control => {
+          if (!control?.dataset || control.closest?.(".nexus-sheet, .nexus-canvas, .nexus-component, .nexus-ui-component")) return;
+          if (control.dataset.nexusUiType || control.dataset.nexusSystemUi || control.hasAttribute?.("data-nexus-ui-slot")) return;
+          control.dataset.nexusSystemUi = type;
         });
+      };
+      markSystemControls('button:not([data-nexus-ui-type]):not([data-nexus-system-ui]):not([data-nexus-ui-slot])', "button");
+      markSystemControls('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([data-nexus-ui-type]):not([data-nexus-system-ui])', "text-field");
+      markSystemControls('textarea:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "textarea");
+      markSystemControls('select:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "select");
+      markSystemControls('input[type="checkbox"][role="switch"]:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "switch");
+      markSystemControls('input[type="checkbox"]:not([role="switch"]):not([data-nexus-ui-type]):not([data-nexus-system-ui])', "checkbox");
+      markSystemControls('input[type="radio"]:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "radio");
       const profile = getEffectiveTheme().profile;
       applyComponentOptions(element, profile);
       applySystemUIOptions(element, profile);
