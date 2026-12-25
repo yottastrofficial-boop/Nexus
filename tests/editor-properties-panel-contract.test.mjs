@@ -5,6 +5,7 @@ const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", imp
 const floating = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
 const legacy = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
 const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
+const actorSheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 
 const start = template.indexOf('data-tool-panel="component"');
 const end = template.indexOf('data-tool-panel="aliases"', start);
@@ -51,6 +52,9 @@ for (const hook of [
 assert.match(listeners, /ArrowRight/);
 assert.match(listeners, /ArrowLeft/);
 assert.match(listeners, /data-sheet-ui-advanced-row/);
+assert.match(actorSheet, /data-sheet-ui-advanced-row/);
+assert.match(actorSheet, /aria-selected/);
+assert.match(floating, /\\.nexus-inspector-section, \\.nexus-group-inspector-block\\)\\[hidden\\] \\{\\s*display: none !important/);
 assert.ok(floating.includes(".nexus-inspector-tabs > [role=\"tab\"]:focus-visible"));
 assert.ok(floating.includes(".nexus-inspector-section [data-sheet-ui-instance-css-error].is-invalid"));
 
