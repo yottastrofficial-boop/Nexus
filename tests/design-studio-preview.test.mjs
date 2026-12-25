@@ -27,14 +27,14 @@ test("Design Studio keeps the component preview persistent while customization c
 test("the persistent preview renders the selected system component and its current properties", () => {
   assert.match(template, /data-nexus-system-ui="button"/);
   assert.match(template, /data-nexus-system-ui-preview="true"/);
-  assert.match(template, /data-variant="{{selectedSystemComponentOptions\\.variant}}"/);
-  assert.match(template, /data-size="{{selectedSystemComponentOptions\\.size}}"/);
+  assert.ok(template.includes('data-variant="{{selectedSystemComponentOptions.variant}}" ') || template.includes('data-variant="{{selectedSystemComponentOptions.variant}}" '));
+  assert.ok(template.includes('data-size="{{selectedSystemComponentOptions.size}}" ') || template.includes('data-size="{{selectedSystemComponentOptions.size}}" '));
   assert.match(template, /data-design-system-component-option=/);
   assert.match(template, /data-design-system-component-css=/);
   assert.match(template, /selectedSystemComponentProperties/);
   assert.match(script, /systemComponentOptions/);
   assert.match(script, /systemComponentStyles/);
-  assert.match(script, /_applyPreview\\(\\)/);
+  assert.ok(script.includes("_applyPreview()"));
   assert.match(styles, /data-nexus-system-ui="button"/);
   assert.doesNotMatch(template, /selectedSheetComponent|data-nexus-ui-type="checkbox"/);
 });
