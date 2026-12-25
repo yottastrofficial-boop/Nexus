@@ -62,7 +62,7 @@ O catálogo é uma fundação de domínio, não declara concluída a integraçã
 - O motor visual compila esse CSS em seletores escopados por `data-nexus-system-ui`; as opções de sistema são aplicadas separadamente das opções de ficha.
 - Foram adicionados testes de migração do perfil legado, isolamento dos dois domínios, validação/compilação CSS e preservação das personalizações ao trocar de preset.
 
-O Estúdio já oferece controles para editar as propriedades do Button e uma prévia configurada que responde ao rascunho. As demonstrações comparativas permanecem independentes dessas propriedades para continuar mostrando variantes, tamanhos e estados lado a lado. O motor aplica os valores do perfil aos botões de interface NEXUS marcados durante a renderização, excluindo controles dentro de fichas, Canvas e componentes registrados de ficha; isso ainda não representa a integração completa de todos os componentes nem substitui a homologação visual no Foundry V14.360. A suíte de testes foi atualizada, mas não há execução de CI registrada para os commits mais recentes.
+O Estúdio já oferece controles para editar as propriedades do Button e uma prévia configurada que responde ao rascunho. As demonstrações comparativas permanecem independentes dessas propriedades para continuar mostrando variantes, tamanhos e estados lado a lado. O motor aplica os valores do perfil aos botões de interface NEXUS marcados durante a renderização, excluindo controles dentro de fichas, Canvas e componentes registrados de ficha; isso ainda não representa a integração completa de todos os componentes nem substitui a homologação visual no Foundry V14.360. A suíte de testes e a validação do pacote foram executadas novamente após a integração do Button.
 
 
 ## Atualização após a integração do Button
@@ -71,6 +71,6 @@ O Estúdio já oferece controles para editar as propriedades do Button e uma pr�
 - A prévia do Button recebe as opções do rascunho; os exemplos comparativos continuam independentes para mostrar variantes, tamanhos e estados.
 - Os estilos e propriedades de sistema são aplicados a botões reconhecidos nas aplicações NEXUS/Foundry, excluindo fichas, Canvas e componentes registrados de ficha.
 - Desativado e carregando afetam apenas a prévia de documentação, não os botões reais do Foundry.
-- CI do commit `7d86beb5b96c3b5590efcc16beb20f13b45eac68`: 131/131 scripts com sintaxe válida e 189/189 arquivos de teste aprovados; a validação e a construção do pacote também passaram.
+- CI do commit `06f2c84ac0fa03908810ebf3caa2ff9f133fcab3`: 131/131 scripts com sintaxe válida e 189/189 arquivos de teste aprovados; a validação e a construção do pacote também passaram.
 
-Pendências: campo hexadecimal para a opção de cor personalizada, expansão dos controles e demonstrações aos demais componentes do catálogo e homologação visual no Foundry V14.360. A aprovação da CI não substitui o teste manual dentro do Foundry.
+Pendências: expandir os controles e demonstrações aos demais componentes do catálogo e realizar a homologação visual no Foundry V14.360. A aprovação da CI não substitui o teste manual dentro do Foundry.
