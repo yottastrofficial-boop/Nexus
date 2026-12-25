@@ -210,6 +210,13 @@ export function installNexusDesignSystem({
           helperSlot.textContent = String(options.helperText ?? "");
           helperSlot.hidden = !options.helperText;
         }
+        for (const [key, slotName] of [["startIcon", "leading-icon"], ["endIcon", "trailing-icon"]]) {
+          const slot = node.querySelector?.('[data-nexus-ui-slot="' + slotName + '"]');
+          if (slot && Object.hasOwn(options, key)) {
+            slot.textContent = String(options[key] ?? "");
+            slot.hidden = !options[key];
+          }
+        }
         if (options.error === true) node.dataset.state = "error";
         else if (options.loading === true) node.dataset.state = "loading";
         else if (options.disabled === true) node.dataset.state = "disabled";
