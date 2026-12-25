@@ -4,6 +4,7 @@ import {
   normalizeDesignProfile,
   exportDesignTheme,
   importDesignTheme,
+  importDesignProfile,
   exportDesignThemeCss,
   importDesignThemeCss,
   DESIGN_PROFILE_SCHEMA_VERSION,
@@ -47,6 +48,7 @@ assert.throws(() => importDesignThemeCss("@component checkbox { :scope { color: 
 const packageText = exportDesignTheme(profile);
 const parsed = JSON.parse(packageText);
 assert.equal(parsed.format, DESIGN_THEME_PACKAGE_FORMAT);
+assert.equal(parsed.format, "NEXUS-THEME/1", "The external theme package format remains explicitly versioned.");
 assert.equal(parsed.engine, "NEXUS-UI");
 const imported = importDesignTheme(packageText);
 assert.equal(imported.name, profile.name);
@@ -104,5 +106,39 @@ assert.equal(legacy.name, "Tema legado");
 assert.equal(legacy.palette.panel, profile.palette.panel);
 assert.equal(legacy.componentStyles.checkbox, "");
 assert.equal(legacy.componentOptions.checkbox.variant, "standard");
+
+
+// NEXUS-DESIGN/5 remains importable after the schema-6 system-component split.
+// Sheet component data is preserved; system component data is initialized from
+// schema-6 defaults instead of being read from the sheet customization domain.
+const {
+  systemComponentStyles: _legacySystemStyles,
+  systemComponentOptions: _legacySystemOptions,
+  ...legacyV5Profile
+} = profile;
+legacyV5Profile.schemaVersion = 5;
+legacyV5Profile.componentStyles = { checkbox: profile.componentStyles.checkbox };
+legacyV5Profile.componentOptions = { checkbox: profile.componentOptions.checkbox };
+const importedV5 = importDesignProfile({
+  format: "NEXUS-DESIGN/5",
+  profile: legacyV5Profile
+});
+assert.equal(importedV5.schemaVersion, 6);
+assert.equal(importedV5.componentStyles.checkbox, profile.componentStyles.checkbox);
+assert.deepEqual(importedV5.componentOptions.checkbox, profile.componentOptions.checkbox);
+assert.equal(importedV5.systemComponentStyles.button, "");
+assert.equal(importedV5.systemComponentOptions.button.variant, "contained");
+
+// Explicitly exercise the published NEXUS-THEME/1 package contract rather
+// than relying only on the exported format constant.
+const importedThemeV1 = importDesignTheme(JSON.stringify({
+  format: "NEXUS-THEME/1",
+  engine: "NEXUS-UI",
+  engineVersion: 1,
+  name: profile.name,
+  profile
+}));
+assert.equal(importedThemeV1.name, profile.name);
+assert.equal(importedThemeV1.systemComponentStyles.button, normalizedSystemCss);
 
 console.log("NEXUS external theme package and component styling contracts: OK");
