@@ -1,0 +1,40 @@
+{{#if (eq selectedSystemComponent.id "panel")}}
+            
+            <div class="nexus-system-panel-preview-example">
+              <strong>Prévia configurada</strong>
+              <section class="nexus-system-panel-preview" data-nexus-system-ui="panel" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-elevation="{{selectedSystemComponentOptions.elevation}}">
+                <header data-nexus-ui-slot="header" {{#unless selectedSystemComponentOptions.showHeader}}hidden{{/unless}}><span data-nexus-ui-slot="title">Configurações da sessão</span></header>
+                <p data-nexus-ui-slot="content">Organize controles e informações relacionados em uma superfície própria, sem competir com o conteúdo principal.</p>
+                <footer data-nexus-ui-slot="footer" {{#unless selectedSystemComponentOptions.showFooter}}hidden{{/unless}}><button type="button">Cancelar</button><button type="button">Aplicar</button></footer>
+              </section>
+            </div>
+            <div class="nexus-system-panel-preview-example">
+              <strong>Variantes</strong>
+              <div class="nexus-system-panel-preview-examples">
+                <section class="nexus-system-panel-preview" data-nexus-system-ui="panel" data-nexus-system-ui-static="true" data-variant="flat"><strong>Plano</strong><p data-nexus-ui-slot="content">Sem borda ou elevação.</p></section>
+                <section class="nexus-system-panel-preview" data-nexus-system-ui="panel" data-nexus-system-ui-static="true" data-variant="outlined"><strong>Contornado</strong><p data-nexus-ui-slot="content">Delimitação discreta.</p></section>
+                <section class="nexus-system-panel-preview" data-nexus-system-ui="panel" data-nexus-system-ui-static="true" data-variant="elevated" data-elevation="medium"><strong>Elevado</strong><p data-nexus-ui-slot="content">Separação por profundidade.</p></section>
+              </div>
+            </div>
+          {{/if}}
+
+{{#if (eq selectedSystemComponent.id "card")}}
+            
+            <div class="nexus-system-card-preview-example">
+              <strong>Prévia configurada</strong>
+              <article class="nexus-system-card-preview" data-nexus-system-ui="card" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-elevation="{{selectedSystemComponentOptions.elevation}}" data-clickable="{{selectedSystemComponentOptions.clickable}}">
+                <div data-nexus-ui-slot="media" {{#unless selectedSystemComponentOptions.showMedia}}hidden{{/unless}}>Área de mídia</div>
+                <header data-nexus-ui-slot="header">Resumo do personagem</header>
+                <p data-nexus-ui-slot="content">Uma superfície independente para reunir informações relacionadas, mantendo hierarquia e leitura consistentes.</p>
+                <footer data-nexus-ui-slot="actions" {{#unless selectedSystemComponentOptions.showActions}}hidden{{/unless}}><button type="button">Detalhes</button><button type="button">Abrir</button></footer>
+              </article>
+            </div>
+            <div class="nexus-system-card-preview-example">
+              <strong>Variantes e estrutura</strong>
+              <div class="nexus-system-card-preview-examples">
+                <article class="nexus-system-card-preview" data-nexus-system-ui="card" data-nexus-system-ui-static="true" data-variant="outlined" data-elevation="none"><header data-nexus-ui-slot="header">Contornado</header><p data-nexus-ui-slot="content">Borda sutil e superfície neutra.</p></article>
+                <article class="nexus-system-card-preview" data-nexus-system-ui="card" data-nexus-system-ui-static="true" data-variant="elevated" data-elevation="medium"><div data-nexus-ui-slot="media">Imagem ou ilustração</div><header data-nexus-ui-slot="header">Com mídia</header><p data-nexus-ui-slot="content">Área visual opcional no início do cartão.</p><footer data-nexus-ui-slot="actions"><button type="button">Ação</button></footer></article>
+                <article class="nexus-system-card-preview" data-nexus-system-ui="card" data-nexus-system-ui-static="true" data-variant="filled" data-elevation="none"><header data-nexus-ui-slot="header">Preenchido</header><p data-nexus-ui-slot="content">Ênfase pela superfície, sem elevação.</p></article>
+              </div>
+            </div>
+          {{/if}}
