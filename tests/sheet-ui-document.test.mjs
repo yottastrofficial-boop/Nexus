@@ -19,6 +19,9 @@ assert.equal(validateSheetUIComponentMarkup(checkbox, "<section><p>Sem slot func
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<div data-nexus-ui-slot="control"></div><div data-nexus-ui-slot="control"></div>').valid, false);
 const actionMarkup = '<section><button type="button" data-nexus-event="click" aria-label="Abrir">Abrir</button><div data-nexus-ui-slot="control"></div></section>';
 assert.equal(validateSheetUIComponentMarkup(checkbox, actionMarkup).valid, true);
+assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="button" data-nexus-event="click" data-nexus-interaction="flow_123" aria-label="Abrir">Abrir</button><div data-nexus-ui-slot="control"></div>').valid, true);
+assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="button" data-nexus-event="click" data-nexus-interaction="flow id" aria-label="Abrir">Abrir</button><div data-nexus-ui-slot="control"></div>').valid, false);
+assert.equal(validateSheetUIComponentMarkup(checkbox, '<div data-nexus-interaction="flow_123">Texto</div><div data-nexus-ui-slot="control"></div>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="button" aria-label="Sem evento">Sem evento</button><div data-nexus-ui-slot="control"></div>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="button" data-nexus-event="click">Sem rótulo acessível</button><div data-nexus-ui-slot="control"></div>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="submit" data-nexus-event="click" aria-label="Enviar">Enviar</button><div data-nexus-ui-slot="control"></div>').valid, false);
