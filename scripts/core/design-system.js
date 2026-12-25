@@ -194,6 +194,17 @@ export function installNexusDesignSystem({
       node.dataset.disableElevation = String(options.disableElevation === true);
       node.dataset.disableRipple = String(options.disableRipple === true);
       node.dataset.fullWidth = String(options.fullWidth === true);
+      if (node.dataset.nexusSystemUiPreview === "true") {
+        if (Object.hasOwn(options, "disabled")) node.disabled = options.disabled === true || options.loading === true;
+        if (Object.hasOwn(options, "checked") && "checked" in node) node.checked = options.checked === true;
+        if (options.error === true) node.dataset.state = "error";
+        else if (options.loading === true) node.dataset.state = "loading";
+        else if (options.disabled === true) node.dataset.state = "disabled";
+        else if (Object.hasOwn(options, "checked")) node.dataset.state = options.checked ? "checked" : "default";
+        else node.dataset.state = "default";
+        if (options.error === true) node.setAttribute("aria-invalid", "true");
+        else node.removeAttribute("aria-invalid");
+      }
       if (type === "button") {
         if (node.style) {
           if (options.color === "custom" && /^#[0-9a-f]{6}$/i.test(String(options.customColor ?? ""))) node.style.setProperty?.("--nexus-system-button-accent", options.customColor);
