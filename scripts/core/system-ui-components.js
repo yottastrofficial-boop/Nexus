@@ -275,10 +275,79 @@ export const SYSTEM_UI_COMPONENTS = freeze({
       { id: "width", label: "Largura", description: "Controle do comprimento máximo do texto." }
     ]
   }),
-  alert: define("alert", "Alert", "feedback", "Mensagem de status, sucesso, aviso ou erro.", { slots: ["root", "icon", "message", "action", "close"], variants: ["standard", "outlined", "filled"], props: { severity: option(["info", "success", "warning", "error"], "info") } }),
-  badge: define("badge", "Badge", "feedback", "Indicador compacto de estado ou contagem.", { slots: ["root", "content"], variants: ["standard", "dot", "outlined"], props: { color: option(["default", "primary", "success", "warning", "error", "custom"], "primary"), size: option(["small", "medium"], "medium") } }),
-  progress: define("progress", "Progress", "feedback", "Indicador de progresso determinado ou indeterminado.", { slots: ["root", "track", "bar", "label"], variants: ["linear", "circular"], states: ["determinate", "indeterminate"], props: { thickness: number(1, 16, 4), color: option(["primary", "success", "warning", "error", "custom"], "primary") } }),
-  divider: define("divider", "Divider", "structure", "Separador visual entre conteúdos.", { slots: ["root"], variants: ["full-width", "inset", "middle"], props: { orientation: option(["horizontal", "vertical"], "horizontal"), thickness: number(1, 8, 1) } }),
+  alert: define("alert", "Alerta", "feedback", "Mensagem de status, sucesso, aviso ou erro.", {
+    slots: ["root", "icon", "message", "action", "close"],
+    variants: ["standard", "outlined", "filled"],
+    props: {
+      variant: option(["standard", "outlined", "filled"], "standard"),
+      severity: option(["info", "success", "warning", "error"], "info"),
+      showIcon: bool(true),
+      showAction: bool(false),
+      showClose: bool(false)
+    },
+    defaults: { variant: "standard", severity: "info", showIcon: true, showAction: false, showClose: false },
+    customization: ["colors", "typography", "spacing", "dimensions", "borders", "effects", "states", "icons", "css"],
+    examples: [
+      { id: "severity", label: "Níveis", description: "Informação, sucesso, aviso e erro." },
+      { id: "variants", label: "Variantes", description: "Superfície padrão, contornada e preenchida." },
+      { id: "actions", label: "Ações", description: "Ação contextual e fechamento opcional." }
+    ]
+  }),
+  badge: define("badge", "Badge", "feedback", "Indicador compacto de estado, categoria ou contagem.", {
+    slots: ["root", "content"],
+    variants: ["standard", "dot", "outlined"],
+    props: {
+      variant: option(["standard", "dot", "outlined"], "standard"),
+      color: option(["default", "primary", "success", "warning", "error", "custom"], "primary"),
+      customColor: color("#78b7e8"),
+      size: option(["small", "medium"], "medium"),
+      label: text("3")
+    },
+    defaults: { variant: "standard", color: "primary", size: "medium", label: "3" },
+    customization: ["colors", "typography", "dimensions", "borders", "effects", "css"],
+    examples: [
+      { id: "colors", label: "Cores", description: "Cores semânticas e personalizadas." },
+      { id: "variants", label: "Variantes", description: "Indicador preenchido, contornado e ponto." },
+      { id: "sizes", label: "Tamanhos", description: "Indicadores pequenos e médios." }
+    ]
+  }),
+  progress: define("progress", "Progress", "feedback", "Indicador de progresso determinado ou indeterminado.", {
+    slots: ["root", "track", "bar", "label"],
+    variants: ["linear", "circular"],
+    states: ["determinate", "indeterminate"],
+    props: {
+      variant: option(["linear", "circular"], "linear"),
+      thickness: number(1, 16, 4),
+      color: option(["primary", "success", "warning", "error", "custom"], "primary"),
+      customColor: color("#78b7e8"),
+      value: number(0, 100, 64),
+      indeterminate: bool(false),
+      showLabel: bool(true)
+    },
+    defaults: { variant: "linear", thickness: 4, color: "primary", value: 64, indeterminate: false, showLabel: true },
+    customization: ["colors", "typography", "dimensions", "effects", "states", "css"],
+    examples: [
+      { id: "linear", label: "Linear", description: "Progresso horizontal determinado ou indeterminado." },
+      { id: "circular", label: "Circular", description: "Indicador de progresso radial." },
+      { id: "colors", label: "Cores", description: "Cores semânticas e personalizadas." }
+    ]
+  }),
+  divider: define("divider", "Divider", "structure", "Separador visual entre conteúdos.", {
+    slots: ["root"],
+    variants: ["full-width", "inset", "middle"],
+    props: {
+      variant: option(["full-width", "inset", "middle"], "full-width"),
+      orientation: option(["horizontal", "vertical"], "horizontal"),
+      thickness: number(1, 8, 1)
+    },
+    defaults: { variant: "full-width", orientation: "horizontal", thickness: 1 },
+    customization: ["colors", "spacing", "dimensions", "css"],
+    examples: [
+      { id: "horizontal", label: "Horizontal", description: "Separação entre blocos empilhados." },
+      { id: "vertical", label: "Vertical", description: "Separação entre itens lado a lado." },
+      { id: "inset", label: "Recuos", description: "Separador com recuo total ou parcial." }
+    ]
+  }),
   window: define("window", "Window", "overlays", "Janela principal do sistema Foundry/NEXUS.", { slots: ["root", "header", "title", "controls", "content", "footer"], variants: ["standard", "compact"], customization: ["colors", "typography", "spacing", "dimensions", "borders", "effects", "css"] }),
   "floating-panel": define("floating-panel", "Floating Panel", "surfaces", "Painel flutuante independente para ferramentas do sistema.", { slots: ["root", "header", "title", "content", "footer", "resize-handle"], variants: ["standard", "compact"], customization: ["colors", "typography", "spacing", "dimensions", "borders", "effects", "css"] })
 });
