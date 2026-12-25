@@ -280,6 +280,22 @@ export function installNexusDesignSystem({
           node.style.width = options.fullWidth === true ? "100%" : "";
         }
       }
+      if ((type === "panel" || type === "card") && node.dataset.nexusSystemUiPreview === "true") {
+        if (options.elevation) node.dataset.elevation = options.elevation;
+        if (node.style) {
+          if (Object.hasOwn(options, "padding")) node.style.setProperty?.("--nexus-surface-padding", Number(options.padding) + "px");
+          if (Object.hasOwn(options, "borderRadius")) node.style.setProperty?.("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+          if (type === "panel" && Object.hasOwn(options, "fullWidth")) node.style.width = options.fullWidth ? "100%" : "";
+        }
+        if (type === "card" && Object.hasOwn(options, "clickable")) node.dataset.clickable = String(options.clickable === true);
+        const optionalSlots = type === "panel"
+          ? [["header", "showHeader"], ["footer", "showFooter"]]
+          : [["media", "showMedia"], ["actions", "showActions"]];
+        for (const [slotName, optionName] of optionalSlots) {
+          const slot = node.querySelector?.('[data-nexus-ui-slot="' + slotName + '"]');
+          if (slot && Object.hasOwn(options, optionName)) slot.hidden = options[optionName] !== true;
+        }
+      }
       node.querySelectorAll?.("[data-nexus-ui-slot]").forEach(slot => {
         if (options.variant) slot.dataset.variant = options.variant;
         if (options.size) slot.dataset.size = options.size;
