@@ -126,4 +126,4 @@ A prévia de Abas aceita seleção direta por clique. Essa interação altera o 
 
 Os adaptadores alteram apenas as prévias documentais. Menus e abas reais do Foundry ainda exigem integração específica, com exclusão das fichas e de componentes de ficha.
 
-A CI desta expansão será registrada após a execução do workflow.
+A CI desta expansão passou: 189/189 arquivos de teste, validação do pacote, build do ZIP e upload do artefato concluídos com sucesso. A release foi pulada porque a PR permanece em Draft.
