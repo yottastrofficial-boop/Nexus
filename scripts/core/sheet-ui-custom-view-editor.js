@@ -95,8 +95,8 @@ function normalizeDraftValue(raw) {
 }
 
 const SAFE_ATTRIBUTES = new Set([
-  "class", "title", "aria-label", "role", "data-nexus-ui-slot",
-  "colspan", "rowspan", "scope"
+  "class", "title", "aria-label", "role", "type", "data-nexus-ui-slot",
+  "data-nexus-event", "colspan", "rowspan", "scope"
 ]);
 
 function readSafePath(source, path) {
@@ -135,6 +135,7 @@ export function buildSheetUIComponentCustomViewElement({
     if (sourceNode.nodeType !== 1) return null;
     const tag = sourceNode.tagName.toLowerCase();
     const target = documentRef.createElement(tag);
+    if (tag === "button") target.classList.add("nexus-sheet-ui-button");
     const binding = sourceNode.getAttribute("data-nexus-bind");
     for (const attribute of [...sourceNode.attributes]) {
       const name = attribute.name.toLowerCase();
