@@ -2,6 +2,7 @@ import { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from 
 import { normalizeDesignProfile, createDefaultDesignProfile, profileToThemeLayout } from "./design-profile.js";
 import { buildDesignCustomCss, buildSheetUIComponentCss } from "./design-custom-css.js";
 import { buildSystemUIComponentCss } from "./system-ui-custom-css.js";
+import { buildSystemUIComponentCss } from "./system-ui-custom-css.js";
 export { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "./design-constants.js";
 
 const SYSTEM_ID = "nexus";
@@ -180,6 +181,28 @@ export function installNexusDesignSystem({
     }
   };
 
+  const applySystemUIOptions = (scope, profile) => {
+    if (!scope?.querySelectorAll) return;
+    const nodes = [...(scope.matches?.("[data-nexus-system-ui]") ? [scope] : []), ...scope.querySelectorAll("[data-nexus-system-ui]")];
+    for (const node of nodes) {
+      const type = node.dataset?.nexusSystemUi;
+      const options = profile?.systemComponentOptions?.[type];
+      if (!options) continue;
+      if (options.variant) node.dataset.variant = options.variant;
+      if (options.size) node.dataset.size = options.size;
+      if (type === "button") {
+        if (Number.isFinite(Number(options.borderRadius))) node.style.setProperty("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+        if (Number.isFinite(Number(options.minWidth)) && Number(options.minWidth) > 0) node.style.minWidth = Number(options.minWidth) + "px";
+        if (Number.isFinite(Number(options.minHeight))) node.style.minHeight = Number(options.minHeight) + "px";
+        if (options.fullWidth === true) node.style.width = "100%";
+      }
+      node.querySelectorAll?.("[data-nexus-ui-slot]").forEach(slot => {
+        if (options.variant) slot.dataset.variant = options.variant;
+        if (options.size) slot.dataset.size = options.size;
+      });
+    }
+  };
+
   const apply = () => {
     const root = documentRef?.documentElement;
     const resolved = getEffectiveTheme();
@@ -200,6 +223,7 @@ export function installNexusDesignSystem({
     });
     const customCss = [buildDesignCustomCss(resolved.profile.customCss), buildSheetUIComponentCss(resolved.profile.componentStyles), buildSystemUIComponentCss(resolved.profile.systemComponentStyles)].filter(Boolean).join("\n");
     applyComponentOptions(documentRef, resolved.profile);
+    applySystemUIOptions(documentRef, resolved.profile);
     let style = documentRef?.getElementById?.("nexus-design-custom-css");
     if (customCss) { if (!style) { style = documentRef?.createElement?.("style"); if (style) { style.id = "nexus-design-custom-css"; (documentRef?.head ?? root).append?.(style); } } if (style) style.textContent = customCss; } else style?.remove?.();
     root.classList?.add("nexus-design-system");
@@ -273,7 +297,11 @@ export function installNexusDesignSystem({
       element?.classList?.add("nexus-themed-directory");
     }
     if (isNexusApplication) element?.classList?.add("nexus-design-surface");
-    if (isNexusApplication) applyComponentOptions(element, getEffectiveTheme().profile);
+    if (isNexusApplication) {
+      const profile = getEffectiveTheme().profile;
+      applyComponentOptions(element, profile);
+      applySystemUIOptions(element, profile);
+    }
   };
 
   const register = () => {
