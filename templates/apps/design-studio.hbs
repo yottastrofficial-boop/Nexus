@@ -295,7 +295,7 @@
               <strong>Prévia configurada</strong>
               <div class="nexus-system-dialog-preview" data-nexus-system-ui="dialog" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-width="{{selectedSystemComponentOptions.width}}" data-elevation="{{selectedSystemComponentOptions.elevation}}">
                 <div data-nexus-ui-slot="backdrop" {{#unless selectedSystemComponentOptions.showBackdrop}}hidden{{/unless}}></div>
-                <section data-nexus-ui-slot="surface" role="dialog" aria-modal="true" aria-labelledby="nexus-system-dialog-title">
+                <section data-nexus-ui-slot="surface" role="group" aria-label="Prévia visual de diálogo">
                   <header data-nexus-ui-slot="header"><span id="nexus-system-dialog-title">Confirmar alteração</span><button type="button" data-nexus-ui-slot="close" aria-label="Fechar" title="Fechar" {{#unless selectedSystemComponentOptions.showCloseButton}}hidden{{/unless}}>×</button></header>
                   <p data-nexus-ui-slot="content">As alterações serão aplicadas ao perfil atual. Deseja continuar?</p>
                   <footer data-nexus-ui-slot="actions" {{#unless selectedSystemComponentOptions.showActions}}hidden{{/unless}}><button type="button">Cancelar</button><button type="button">Confirmar</button></footer>
@@ -305,7 +305,7 @@
             <div class="nexus-system-overlay-example">
               <strong>Larguras e variantes</strong>
               <div class="nexus-system-dialog-preview" data-nexus-system-ui="dialog" data-nexus-system-ui-static="true" data-variant="alert" data-width="small" data-elevation="medium">
-                <div data-nexus-ui-slot="backdrop"></div><section data-nexus-ui-slot="surface" role="dialog" aria-label="Alerta"><header data-nexus-ui-slot="header">Atenção</header><p data-nexus-ui-slot="content">Revise os dados antes de prosseguir.</p><footer data-nexus-ui-slot="actions"><button type="button">Voltar</button><button type="button">Continuar</button></footer></section>
+                <div data-nexus-ui-slot="backdrop"></div><section data-nexus-ui-slot="surface" role="group" aria-label="Exemplo visual de alerta"><header data-nexus-ui-slot="header">Atenção</header><p data-nexus-ui-slot="content">Revise os dados antes de prosseguir.</p><footer data-nexus-ui-slot="actions"><button type="button">Voltar</button><button type="button">Continuar</button></footer></section>
               </div>
             </div>
           {{else if (eq selectedSystemComponent.id "popover")}}
@@ -322,8 +322,8 @@
             <div class="nexus-system-popover-example">
               <strong>Prévia configurada</strong>
               <div class="nexus-system-popover-preview" data-nexus-system-ui="popover" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-placement="{{selectedSystemComponentOptions.placement}}">
-                <button type="button" data-nexus-ui-slot="trigger">Abrir opções</button>
-                <div data-nexus-ui-slot="surface"><span data-nexus-ui-slot="arrow" {{#unless selectedSystemComponentOptions.showArrow}}hidden{{/unless}}></span><strong data-nexus-ui-slot="content">Ações disponíveis</strong><button type="button">Editar item</button><button type="button">Duplicar item</button></div>
+                <button type="button" data-nexus-ui-slot="trigger" aria-expanded="true" aria-controls="nexus-system-popover-surface">Abrir opções</button>
+                <div id="nexus-system-popover-surface" data-nexus-ui-slot="surface"><span data-nexus-ui-slot="arrow" {{#unless selectedSystemComponentOptions.showArrow}}hidden{{/unless}}></span><strong data-nexus-ui-slot="content">Ações disponíveis</strong><button type="button">Editar item</button><button type="button">Duplicar item</button></div>
               </div>
             </div>
             <div class="nexus-system-popover-example">
@@ -343,8 +343,8 @@
             <div class="nexus-system-tooltip-example">
               <strong>Prévia configurada</strong>
               <div class="nexus-system-tooltip-preview" data-nexus-system-ui="tooltip" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-placement="{{selectedSystemComponentOptions.placement}}" data-delay="{{selectedSystemComponentOptions.delay}}">
-                <button type="button" data-nexus-ui-slot="trigger">Passe o cursor aqui</button>
-                <div data-nexus-ui-slot="content" role="tooltip">Explica brevemente a função deste controle.<span data-nexus-ui-slot="arrow" {{#unless selectedSystemComponentOptions.showArrow}}hidden{{/unless}}></span></div>
+                <button type="button" data-nexus-ui-slot="trigger" aria-describedby="nexus-system-tooltip-content">Passe o cursor aqui</button>
+                <div id="nexus-system-tooltip-content" data-nexus-ui-slot="content" role="tooltip">Explica brevemente a função deste controle.<span data-nexus-ui-slot="arrow" {{#unless selectedSystemComponentOptions.showArrow}}hidden{{/unless}}></span></div>
               </div>
               <small>O atraso configurado é armazenado como propriedade; esta demonstração mantém a dica visível para facilitar a avaliação visual.</small>
             </div>
