@@ -133,3 +133,9 @@ Somente o que foi realmente feito; nada abaixo foi validado em renderização re
 - **Métricas:** alturas de campo, botão e checkbox seguem os tokens `--nexus-menu-*` (regras antigas com `!important` fixo foram corrigidas); raios fora da escala removidos. Contrato em `tests/menu-metrics-tokens.test.mjs`.
 - **Não alterado:** estrutura de três painéis, cascata de seis níveis, serviços de perfil, contratos NEXUS-DESIGN/5 e NEXUS-THEME/1.
 - **Pendente de homologação no Foundry V14.360:** janelas larga, média e estreita; efeito visual de raio/altura; indicadores e confirmação; herança viva; painéis flutuantes de 400px (regras ainda por `@media` da tela).
+
+## 9. Etapa 1 — rede de segurança (testes; sem mudança de comportamento)
+- `tests/design-studio-component-contract.test.mjs`: contrato por componente dos 22 itens do catálogo (navegação, prévia, controles tipados por propriedade, vínculo controle↔rascunho, contrato de opções/normalização, efeito no adaptador de `design-system.js`) mais verificações de metadados e de slots.
+- `tests/helpers/handlebars-subset.mjs`: interpretador mínimo do subconjunto de Handlebars usado por `design-studio.hbs`. **Não é Handlebars nem navegador**: verifica o markup emitido para um contexto, não layout, CSS, foco ou comportamento no Foundry. Construtos fora do subconjunto lançam erro.
+- Lacunas conhecidas ficam fixadas nos testes (tamanhos `large` no metadado de 4 componentes cujo `size` só aceita small/medium, estado `default` ausente em `progress`, slots só no template ou só no catálogo). Corrigir uma delas exige atualizar a lista, de propósito.
+- Nenhum arquivo de produção, CSS ou template foi alterado. Homologação no Foundry V14.360 continua manual e pendente.
