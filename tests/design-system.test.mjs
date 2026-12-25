@@ -1271,8 +1271,9 @@ test("system component CSS targets both ApplicationV2 roots and nested native su
 test("Estúdio mantém catálogo isolado e possui prévia e exemplos para os 22 componentes do sistema", () => {
   const template = readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8");
   const studio = readFileSync(new URL("../scripts/apps/design-studio.js", import.meta.url), "utf8");
-  assert.equal(SYSTEM_UI_COMPONENTS.length, 22);
-  for (const component of SYSTEM_UI_COMPONENTS) {
+  const components = Object.values(SYSTEM_UI_COMPONENTS);
+  assert.equal(components.length, 22);
+  for (const component of components) {
     assert.ok(Array.isArray(component.examples) && component.examples.length > 0, component.id + " must provide at least one documented example.");
     assert.ok(template.includes('data-nexus-system-ui="' + component.id + '"'), component.id + " must have a dedicated preview in the Estúdio template.");
   }
