@@ -21,7 +21,7 @@ assert.deepEqual(SYSTEM_UI_COMPONENTS["button-group"].props.orientation.values, 
 assert.equal(SYSTEM_UI_COMPONENTS["icon-button"].props.ariaLabel.default, "Adicionar");
 assert.equal(SYSTEM_UI_COMPONENTS["icon-button"].props.tooltip.default, "Adicionar");
 assert.equal(SYSTEM_UI_COMPONENTS["button-group"].props.attached.default, true);
-assert.equal(SYSTEM_UI_COMPONENTS["button-group"].props.spacing.default, 0);
+assert.equal(SYSTEM_UI_COMPONENTS["button-group"].props.spacing.default, 8);
 assert.match(template, /data-nexus-system-ui="icon-button"/);
 assert.match(template, /data-nexus-system-ui="button-group"/);
 
