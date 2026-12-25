@@ -1320,6 +1320,11 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       else if(key==="rows") component.rows=clamp(Number(input.value)||3,1,20);
       else if(key==="columns") component.columns=clamp(Number(input.value)||3,1,12);
       else if(key==="placeholder") component.placeholder=String(input.value).slice(0,100);
+      else if (key === "maxLength") {
+        const requested = Number(input.value);
+        component.maxLength = clamp(Number.isFinite(requested) ? Math.round(requested) : 256, 1, 5000);
+      }
+      else if (key === "readOnly") component.readOnly = input.checked === true;
       else if (["uiVariant", "uiSize", "uiCustomCss"].includes(key)) {
         component.ui ??= { type: component.type, props: {}, value: null, appearance: { schemaVersion: 2, theme: "inherit", variant: "inherit", size: "inherit", customCss: "" } };
         component.ui.appearance = normalizeSheetUIAppearance(component.ui.appearance);
@@ -1369,7 +1374,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       sheet._componentEditorTargetId = id;
       sheet._selectedIds = new Set([id]);
       restoreEditorViewport();
-      if (["actionType","actionTargetId","rollFormula","actionPath","proficiencyLabel0","proficiencyLabel1","proficiencyLabel2","proficiencyLabel3","uiVariant","uiSize","uiCustomCss","uiPlaceholder","uiDescription","uiDisabled","uiOptions","uiHelper","uiText","uiMin","uiMax","uiStep","uiRows","uiSource","uiAlt","uiRequired","uiReadOnly"].includes(key) || (key === "dataPath" && component.type !== "token") || key === "customLabel" || key === "showLabel" || (key === "text" && ["custom-card", "button", "checkbox", "switch", "combobox", "accordion", "typography", "alert", "card", "badge", "chip", "divider"].includes(component.type))) {
+      if (["actionType","actionTargetId","rollFormula","actionPath","proficiencyLabel0","proficiencyLabel1","proficiencyLabel2","proficiencyLabel3","uiVariant","uiSize","uiCustomCss","uiPlaceholder","uiDescription","uiDisabled","uiOptions","uiHelper","uiText","uiMin","uiMax","uiStep","uiRows","uiSource","uiAlt","uiRequired","uiReadOnly","placeholder","maxLength","readOnly"].includes(key) || (key === "dataPath" && component.type !== "token") || key === "customLabel" || key === "showLabel" || (key === "text" && ["custom-card", "button", "checkbox", "switch", "combobox", "accordion", "typography", "alert", "card", "badge", "chip", "divider"].includes(component.type))) {
         await renderSheetIfOpen({ force: true });
         restoreEditorViewport();
         return;
