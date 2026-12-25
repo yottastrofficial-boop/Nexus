@@ -46,7 +46,14 @@ function createStudioClass(profile) {
     getEffectiveTheme: () => ({ profile }), getPolicy: () => ({}), getTargets: () => []
   };
   return createDesignStudioApplicationClass({
-    ApplicationV2: FakeApplicationBase, HandlebarsApplicationMixin: Base => Base, design
+    ApplicationV2: FakeApplicationBase,
+    HandlebarsApplicationMixin: Base => Base,
+    design,
+    renderTemplate: async (path, context) => {
+      const filename = path.split("/").at(-1);
+      const source = readFileSync(new URL("../templates/apps/design-studio/previews/" + filename, import.meta.url), "utf8");
+      return compileHandlebarsSubset(source)(context);
+    }
   });
 }
 
@@ -446,6 +453,9 @@ test("handlebars subset: control flow, parent paths and strictness", () => {
   assert.throws(() => render("{{#if a}}x", { a: 1 }), /unclosed/);
 });
 
-test("the real Studio template only uses constructs the interpreter implements", () => {
+test("the root Studio template delegates component previews and contains no inline CSS", () => {
+  assert.match(templateSource, /\{\{\{selectedSystemComponentPreview\}\}\}/);
+  assert.doesNotMatch(templateSource, /selectedSystemComponent\.id/);
+  assert.doesNotMatch(templateSource, /<style\b/i);
   assert.doesNotThrow(() => compileHandlebarsSubset(templateSource));
 });
