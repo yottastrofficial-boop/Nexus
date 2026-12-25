@@ -140,3 +140,17 @@ As três superfícies de sobreposição possuem agora prévias específicas e pr
 Os adaptadores atualizam atributos, tokens e slots somente nas prévias do Estúdio. Não interceptam nem alteram diálogos, popovers ou tooltips reais do Foundry. Testes dedicados cobrem a atualização de largura, elevação, visibilidade de slots, posicionamento, atraso e dimensões.
 
 A homologação dos componentes nativos continua separada desta camada de documentação visual.
+
+
+## Expansão de feedback e estrutura — Alerta, Badge, Progress e Divider
+
+Foram adicionadas prévias específicas para os componentes de feedback e organização:
+
+- **Alerta:** níveis informativo, sucesso, aviso e erro; variantes padrão, contornada e preenchida; ícone, ação e fechamento opcionais.
+- **Badge:** variantes preenchida, contornada e ponto; cores semânticas ou personalizadas; tamanho e conteúdo editável.
+- **Progress:** indicadores linear e circular; progresso determinado ou indeterminado; valor, espessura, cor semântica/personalizada e rótulo opcional.
+- **Divider:** orientação horizontal/vertical; variantes de largura total, recuada e centralizada; espessura configurável.
+
+Os adaptadores atualizam os atributos e tokens das prévias, mantendo os estados visuais isolados dos controles reais do Foundry. O componente Alerta também ajusta o papel semântico de status para alerta quando a severidade é erro. Os testes cobrem conteúdo, visibilidade dos slots, cores personalizadas, estados, orientação e dimensões.
+
+A próxima etapa do catálogo é completar Window e Floating Panel. Em seguida, revisar a integração de componentes reais do Foundry e o painel direito de configurações globais.
