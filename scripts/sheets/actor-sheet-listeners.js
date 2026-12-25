@@ -544,8 +544,31 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const inspector = event.currentTarget.closest(".nexus-component-inspector");
       if (!inspector || !["card", "appearance", "advanced"].includes(tab)) return;
       sheet._componentInspectorTab = tab;
-      inspector.querySelectorAll("[data-inspector-tab]").forEach(button => button.classList.toggle("active", button.dataset.inspectorTab === tab));
-      inspector.querySelectorAll("[data-inspector-tab-panel]").forEach(panel => { const active = panel.dataset.inspectorTabPanel === tab; panel.hidden = !active; panel.classList.toggle("active", active); });
+      inspector.querySelectorAll("[data-inspector-tab]").forEach(button => {
+        const active = button.dataset.inspectorTab === tab;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", String(active));
+        button.tabIndex = active ? 0 : -1;
+      });
+      inspector.querySelectorAll("[data-inspector-tab-panel]").forEach(panel => {
+        const active = panel.dataset.inspectorTabPanel === tab;
+        panel.hidden = !active;
+        panel.classList.toggle("active", active);
+      });
+    });
+    html.find("[data-inspector-tabs]").on("keydown", event => {
+      const key = event.key;
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) return;
+      const tabs = [...event.currentTarget.querySelectorAll('[role="tab"]:not([disabled])')];
+      if (!tabs.length) return;
+      const currentIndex = tabs.indexOf(event.target.closest('[role="tab"]'));
+      if (currentIndex < 0) return;
+      event.preventDefault();
+      const nextIndex = key === "Home" ? 0
+        : key === "End" ? tabs.length - 1
+          : (currentIndex + (key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[nextIndex].focus();
+      tabs[nextIndex].click();
     });
     html.find("[data-layer-visibility]").on("click", event => { event.preventDefault(); event.stopPropagation(); const [kind,id] = event.currentTarget.dataset.layerVisibility.split(":"); sheet._toggleLayerState(kind,id,"hidden"); });
     html.find("[data-layer-lock]").on("click", event => { event.preventDefault(); event.stopPropagation(); const [kind,id] = event.currentTarget.dataset.layerLock.split(":"); sheet._toggleLayerState(kind,id,"locked"); });
@@ -1044,7 +1067,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (key === "uiCustomCss") {
         const component = getInspectorComponent(input);
         const result = validateSheetUIComponentCss(component?.type, value);
-        const error = input.closest("[data-sheet-ui-appearance-row]")?.querySelector("[data-sheet-ui-instance-css-error]");
+        const error = input.closest("[data-sheet-ui-advanced-row]")?.querySelector("[data-sheet-ui-instance-css-error]");
         if (error) {
           error.textContent = result.valid
             ? "CSS válido · aplicado somente a esta instância."
@@ -1187,7 +1210,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         else if (key === "uiSize") component.ui.appearance.size = ["inherit", "small", "medium", "large"].includes(input.value) ? input.value : "inherit";
         else {
           const result = validateSheetUIComponentCss(component.type, input.value);
-          const error = input.closest("[data-sheet-ui-appearance-row]")?.querySelector("[data-sheet-ui-instance-css-error]");
+          const error = input.closest("[data-sheet-ui-advanced-row]")?.querySelector("[data-sheet-ui-instance-css-error]");
           if (!result.valid) {
             if (error) { error.textContent = result.error; error.classList.add("is-invalid"); }
             return;
