@@ -832,7 +832,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel:not([data-tool-pa
   flex-direction: row !important;
   align-items: center !important;
   gap: 8px !important;
-  min-height: 30px !important;
+  min-height: var(--nexus-menu-compact-height) !important;
 }
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
   input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
@@ -843,7 +843,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
-  min-height: 34px !important;
+  min-height: var(--nexus-menu-field-height) !important;
   padding: var(--nexus-space, 8px) !important;
   border:1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b)) !important;
   border-radius: var(--nexus-radius-control, 6px) !important;
@@ -858,7 +858,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel textarea {
 }
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, .nexus-button):not([aria-label]):not(:has(> i:only-child)):not(.nexus-layer-row):not(.nexus-layer-state):not(.nexus-layer-add-options button):not(.nexus-layer-order-controls button):not(.nexus-inspector-tabs button):not(.nexus-data-mode button):not(.nexus-field-reset) {
   box-sizing: border-box !important;
-  min-height: 32px !important;
+  min-height: var(--nexus-menu-button-height) !important;
   padding: var(--nexus-space, 8px) !important;
   border: 1px solid var(--nexus-panel-border, #40546b) !important;
   border-radius: var(--nexus-radius-control, 6px) !important;

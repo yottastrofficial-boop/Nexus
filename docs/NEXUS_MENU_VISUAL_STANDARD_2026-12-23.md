@@ -122,3 +122,6 @@ A prévia é aplicada a cada edição; não há botão Aplicar. Estados:
 - Trocar de categoria ou de componente preserva o rascunho; recarregar os campos descarta apenas o texto inválido.
 - Fechar o Estúdio com alterações pendentes pede confirmação; confirmar desfaz a prévia.
 - Descartar e trocar de destino restauram o perfil salvo e voltam a "Salvo".
+
+### Lote 5b — alturas que ignoravam os tokens
+Verificação de cascata: duas regras antigas de `nexus-floating-panels.css` com `!important` fixavam campos em 34px e botões em 32px (e as linhas de checkbox em 30px), vencendo os tokens `--nexus-menu-*`; a altura configurada em `--nexus-control-height` não chegava a esses controles. Passaram a usar `--nexus-menu-field-height`, `--nexus-menu-button-height` e `--nexus-menu-compact-height` (checkbox: 30px → 28px por padrão), sem novo `!important`. O Estúdio (`.nexus-design-studio`) não é alcançado pelas regras genéricas de botão dos painéis, então suas regras próprias (especificidade menor) valem de fato. Guardado por `tests/menu-metrics-tokens.test.mjs`. Continua sem renderização real.
