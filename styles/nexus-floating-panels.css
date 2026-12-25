@@ -2628,6 +2628,13 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-
   line-height: 1.35;
 }
 
+/* Custom markup stays a compact layout around the native NEXUS control. */
+.nexus-sheet-ui-custom-view {
+  display: grid;
+  gap: var(--nexus-space, 8px);
+  min-width: 0;
+}
+
 /* Safe custom HTML editor inside the Inspector's advanced tab. */
 .nexus-sheet-ui-custom-view-editor [data-sheet-ui-custom-markup] {
   min-height: 150px;
