@@ -85,7 +85,7 @@ export function createDefaultDesignProfile(themeId = DEFAULT_DESIGN_THEME) {
     componentStyles: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => [type, ""])),
     componentOptions: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => [type, { variant: "standard", size: "medium" }])),
     systemComponentStyles: Object.fromEntries(Object.keys(SYSTEM_UI_COMPONENTS).map(type => [type, ""])),
-    systemComponentOptions: Object.fromEntries(Object.entries(SYSTEM_UI_COMPONENTS).map(([type, definition]) => [type, { ...definition.defaults }])),
+    systemComponentOptions: Object.fromEntries(Object.entries(SYSTEM_UI_COMPONENTS).map(([type, definition]) => [type, Object.fromEntries(Object.entries(definition.props ?? {}).map(([key, schema]) => [key, schema.default]))])),
     typography: {
       family: theme.fontFamily ?? "Inter",
       baseSize: 13,
