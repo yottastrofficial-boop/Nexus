@@ -2256,3 +2256,16 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="checkbox"],
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="radio"],
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="switch"] { --nexus-system-control-accent: var(--nexus-accent, #78b7e8); }
+
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-size="small"] input,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-size="small"] select { min-height: 30px; padding-block: 4px; font-size: .9em; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-size="large"] input,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-size="large"] select { min-height: 42px; padding-block: 9px; font-size: 1.05em; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview input:focus-visible,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview textarea:focus-visible,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview select:focus-visible { outline: 2px solid var(--nexus-system-control-accent, var(--nexus-accent, #78b7e8)); outline-offset: 1px; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="checkbox"][data-color="success"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="switch"][data-color="success"] { --nexus-system-control-accent: var(--nexus-state-success, #3d9b78); }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="checkbox"][data-color="error"] { --nexus-system-control-accent: var(--nexus-state-danger, #c45b62); }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui][data-color="secondary"] { --nexus-system-control-accent: var(--nexus-panel-muted, #8797aa); }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-choice-preview input { accent-color: var(--nexus-system-control-accent, var(--nexus-accent, #78b7e8)); }
