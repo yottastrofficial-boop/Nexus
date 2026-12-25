@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import {
   SHEET_UI_COMPONENT_INSPECTOR_GROUPS,
   SHEET_UI_COMPONENT_RUNTIME_TYPES,
-  getSheetUIComponent,
   getSheetUIComponentInspectorFields,
   getSheetUIComponentInspectorGroups
 } from "../scripts/core/sheet-ui-components.js";
@@ -31,7 +30,7 @@ assert.deepEqual(getSheetUIComponentInspectorFields("table"), [],
 assert.deepEqual(getSheetUIComponentInspectorFields("unknown-component"), []);
 
 assert.ok(getSheetUIComponentInspectorFields("select").includes("options"));
-assert.ok(getSheetUIComponentInspectorInspectorGroups?.("select") ?? true);
+assert.ok(getSheetUIComponentInspectorGroups("select").includes("options"));
 assert.ok(getSheetUIComponentInspectorFields("number-field").includes("range"));
 assert.ok(getSheetUIComponentInspectorFields("textarea").includes("rows"));
 assert.ok(getSheetUIComponentInspectorFields("image").includes("media"));
