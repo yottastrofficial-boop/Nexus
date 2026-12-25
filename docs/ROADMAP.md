@@ -1,3 +1,14 @@
+## Versão 1.0.0.267 — personalização global e editor seguro da ficha
+
+- Integra o Estúdio global de personalização com catálogo independente de 22 componentes em oito famílias, temas, propriedades visuais e CSS validado, sem misturar o domínio da ficha.
+- Aplica opções visuais delimitadas aos controles e superfícies de aplicações NEXUS, preservando estados funcionais e geometrias gerenciadas pelo Foundry.
+- Centraliza os sete menus da ficha, padroniza janelas e melhora acessibilidade e navegação por teclado.
+- Reorganiza o Inspector por contexto, preservando propriedades existentes e ocultando grupos sem campos aplicáveis.
+- Adiciona editor de HTML/CSS seguro por componente, com prévia isolada, validação, desfazer/refazer e fallback para o renderer original.
+- Adiciona eventos declarativos com associação opcional a fluxos do motor de interações, sem JavaScript arbitrário.
+- Mantém renderers legados compatíveis; o campo de texto recebe opções nativas e a tabela aguarda um modelo persistido de linhas, colunas e células.
+- **Validação automatizada:** PR #320 (190/190) e PR #321 (195/195) aprovadas; CI pós-merge executada. A homologação manual no Foundry VTT 14.360 continua pendente e deverá confirmar aparência, foco, persistência, eventos e fallback.
+
 ## Versão 1.0.0.266 — biblioteca de componentes e Estúdio de Aparência
 
 - Reorganiza o Estúdio de Aparência em três painéis: componentes, prévia/edição e categorias de personalização, sem abas horizontais.
