@@ -214,6 +214,24 @@
                 </section>
               </div>
               <div id="nexus-inspector-panel-{{nexus.actor.id}}-advanced" class="nexus-inspector-tab-panel" role="tabpanel" aria-labelledby="nexus-inspector-tab-{{nexus.actor.id}}-advanced" data-inspector-tab-panel="advanced" hidden>
+                <section class="nexus-inspector-section nexus-sheet-ui-custom-view-editor" data-sheet-ui-custom-view-editor hidden>
+                  <h4>HTML personalizado</h4>
+                  <p class="nexus-inspector-help">Edite a estrutura deste componente. O rascunho não altera a ficha até você aplicar.</p>
+                  <label class="nexus-inspector-field nexus-sheet-ui-custom-view-toggle"><input type="checkbox" data-sheet-ui-custom-enabled> Ativar HTML personalizado</label>
+                  <label class="nexus-inspector-field">Estrutura HTML<textarea rows="10" maxlength="24000" data-sheet-ui-custom-markup spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="<section>\n  <p>Conteúdo personalizado</p>\n</section>"></textarea></label>
+                  <div class="nexus-sheet-ui-custom-actions" role="group" aria-label="Ações do editor HTML">
+                    <button type="button" data-sheet-ui-custom-action="undo" disabled>Desfazer</button>
+                    <button type="button" data-sheet-ui-custom-action="redo" disabled>Refazer</button>
+                    <button type="button" data-sheet-ui-custom-action="validate">Validar</button>
+                    <button type="button" data-sheet-ui-custom-action="reset">Restaurar</button>
+                    <button type="button" data-sheet-ui-custom-action="apply" disabled>Aplicar</button>
+                  </div>
+                  <small data-sheet-ui-custom-status aria-live="polite">As alterações permanecem como rascunho até serem aplicadas.</small>
+                  <div class="nexus-sheet-ui-custom-preview-wrap">
+                    <span class="nexus-inspector-help">Prévia isolada</span>
+                    <div data-sheet-ui-custom-preview class="nexus-sheet-ui-custom-preview"></div>
+                  </div>
+                </section>
                 <section class="nexus-inspector-section" data-sheet-ui-advanced-row hidden>
                   <h4>CSS personalizado</h4>
                   <p class="nexus-inspector-help">Aplica estilos somente à instância selecionada. Use <code>:scope</code> e os slots disponíveis para este componente.</p>
