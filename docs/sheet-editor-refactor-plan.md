@@ -24,17 +24,32 @@ O ciclo de vida das janelas continua em `NexusPanelWindow`, e o Foundry continua
 - Ordem de ciclo de vida: style, component, layers, library, aliases, settings, behavior.
 - Ordem visual da barra: settings, style, component, layers, aliases, behavior, library.
 
-## Escopo desta etapa
+## Etapas implementadas
 
-Esta etapa centraliza os metadados e o cálculo de geometria e faz a ficha consumir o mesmo registro para montar a barra e abrir as janelas. Não redesenha ainda o conteúdo interno dos painéis nem altera o Inspector. Essa sequência reduz o risco de combinar refatoração estrutural com mudanças de UX e facilita validar os contratos existentes.
+### Registro e geometria dos menus
+
+O registro compartilhado centraliza os metadados e o cálculo de geometria. A ficha consome a mesma definição para montar a barra e abrir as janelas, sem substituir o ciclo de vida do ApplicationV2.
+
+### Inspector de Propriedades
+
+O Inspector mantém três áreas de trabalho:
+- **Dados:** identificação, vínculo com dados do personagem, conteúdo e configurações funcionais do componente.
+- **Aparência:** superfície do cartão, identificação visual, tipografia, mídia e opções visuais do componente.
+- **Avançado:** CSS personalizado validado e restrito à instância, além da identificação técnica do componente.
+
+O CSS individual foi retirado da área de aparência comum e movido para Avançado. Os campos e seus atributos de integração foram preservados, assim como o formato persistido em `component.ui.appearance.customCss`.
+
+As abas agora usam semântica ARIA de tablist/tab/tabpanel, mantêm `aria-selected` e foco roving, e aceitam navegação por setas, Home e End. A seleção do componente continua sendo controlada pela ficha; trocar de aba não cria um novo estado de seleção.
+
+As seções do Inspector respeitam explicitamente o atributo `hidden`, evitando que a regra visual de layout reexiba controles que não se aplicam ao componente atual.
 
 ## Próximas etapas
 
-1. Revisar e simplificar a hierarquia interna dos painéis sem remover controles funcionais.
-2. Organizar o Inspector em Dados, Aparência e Avançado, preservando os contratos atuais de edição e seleção.
-3. Definir o modelo de documento do componente para suportar HTML/CSS/JavaScript avançado sem comprometer vínculos e comportamento.
-4. Implementar o editor, prévia isolada, validação, histórico e persistência somente após a definição do modelo e da política de segurança.
-5. Homologar no Foundry V14.360.
+1. Revisar os grupos de propriedades específicos por tipo para reduzir duplicações e ocultar campos irrelevantes sem remover funcionalidades.
+2. Definir o modelo de documento do componente para HTML/CSS/JavaScript avançado, incluindo fronteiras entre conteúdo, bindings e eventos.
+3. Definir política de segurança e compatibilidade com Foundry antes de permitir execução de código personalizado.
+4. Implementar editor, prévia isolada, validação, histórico e persistência somente após o modelo e a política de segurança estarem definidos.
+5. Homologar menus, Inspector e editor no Foundry V14.360.
 
 ## Validação
 
