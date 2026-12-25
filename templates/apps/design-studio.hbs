@@ -1,9 +1,5 @@
 <section class="nexus-design-studio-shell nexus-design-studio" data-design-studio>
   <header class="nexus-design-studio-toolbar">
-    <div class="nexus-design-studio-identity">
-      <span class="nexus-design-studio-mark"><i class="fa-solid fa-palette" aria-hidden="true"></i></span>
-      <div><strong>Estúdio de Aparência</strong><small>Personalize a identidade visual sem alterar dados da campanha.</small></div>
-    </div>
     <div class="nexus-design-studio-target">
       <label for="nexus-design-target">Aplicar em</label>
       <select id="nexus-design-target" data-design-target>
@@ -15,7 +11,7 @@
 
   <div class="nexus-design-studio-body nexus-design-studio-layout">
     <aside class="nexus-design-studio-components" aria-label="Componentes">
-      <div class="nexus-design-panel-heading"><strong>Componentes</strong><small>Selecione o componente a personalizar.</small></div>
+      <div class="nexus-design-panel-heading"><strong>Componentes</strong></div>
       <label class="nexus-design-component-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Buscar componente…" data-design-component-search></label>
       <div class="nexus-design-component-tree">
         {{#each systemComponentGroups}}
@@ -24,7 +20,6 @@
           </section>
         {{/each}}
       </div>
-      <div class="nexus-design-component-global"><span>Perfil atual</span><small>As alterações são pré-visualizadas antes de salvar.</small></div>
     </aside>
     <main class="nexus-design-studio-editor">
       <section class="nexus-design-live-preview" aria-label="Prévia do componente selecionado">
@@ -560,6 +555,20 @@
           <p class="nexus-design-css-error" data-design-system-component-css-error="{{selectedSystemComponent.id}}" aria-live="polite">Use :scope e :slot(nome) para personalizar somente este componente.</p>
         </section>
       </section>
+    </main>
+    <aside class="nexus-design-studio-customizations" aria-label="Tipos de personalização">
+      <div class="nexus-design-panel-heading"><strong>Personalização</strong></div>
+      <label class="nexus-design-field nexus-design-preset"><span>Tema</span><select data-design-preset>{{#each presetChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <nav class="nexus-design-customization-nav" aria-label="Tipos de personalização">
+        <button type="button" data-design-customization="palette" class="is-active" aria-pressed="true"><i class="fa-solid fa-swatchbook"></i><span>Temas e cores</span></button>
+        
+        <button type="button" data-design-customization="typography" aria-pressed="false"><i class="fa-solid fa-font"></i><span>Tipografia</span></button>
+        <button type="button" data-design-customization="layout" aria-pressed="false"><i class="fa-solid fa-ruler-combined"></i><span>Layout</span></button>
+        <button type="button" data-design-customization="accessibility" aria-pressed="false"><i class="fa-solid fa-universal-access"></i><span>Acessibilidade</span></button>
+        <button type="button" data-design-customization="advanced" aria-pressed="false"><i class="fa-solid fa-code"></i><span>CSS</span></button>
+        <button type="button" data-design-customization="preferences" aria-pressed="false"><i class="fa-solid fa-sliders"></i><span>Preferências</span></button>
+      </nav>
+      <div class="nexus-design-customization-body">
       <section class="nexus-design-studio-section is-current" id="nexus-design-palette" data-design-section-panel="palette" role="region" aria-label="Temas e cores">
         <div class="nexus-design-section-heading"><div><h3>Paleta de cores</h3><p>O preset define a base global do perfil; a paleta ajusta as cores usadas por todos os componentes.</p></div></div>
         <label class="nexus-design-field"><span>Nome do perfil</span><input type="text" maxlength="64" value="{{profile.name}}" data-design-path="name"></label>
@@ -667,20 +676,7 @@
         </label>
         <p class="nexus-design-preferences-note">A aparência individual respeita a permissão definida pelo Mestre. Os botões de importar, exportar, restaurar e salvar continuam disponíveis no rodapé do estúdio.</p>
       </section>
-    </main>
-    <aside class="nexus-design-studio-customizations" aria-label="Tipos de personalização">
-      <div class="nexus-design-panel-heading"><strong>Personalização</strong><small>Escolha o aspecto que deseja editar.</small></div>
-      <label class="nexus-design-field nexus-design-preset"><span>Tema</span><select data-design-preset>{{#each presetChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-      <nav class="nexus-design-customization-nav" aria-label="Tipos de personalização">
-        <button type="button" data-design-customization="palette" class="is-active" aria-pressed="true"><i class="fa-solid fa-swatchbook"></i><span>Temas e cores</span></button>
-        
-        <button type="button" data-design-customization="typography" aria-pressed="false"><i class="fa-solid fa-font"></i><span>Tipografia</span></button>
-        <button type="button" data-design-customization="layout" aria-pressed="false"><i class="fa-solid fa-ruler-combined"></i><span>Layout</span></button>
-        <button type="button" data-design-customization="accessibility" aria-pressed="false"><i class="fa-solid fa-universal-access"></i><span>Acessibilidade</span></button>
-        <button type="button" data-design-customization="advanced" aria-pressed="false"><i class="fa-solid fa-code"></i><span>CSS</span></button>
-        <button type="button" data-design-customization="preferences" aria-pressed="false"><i class="fa-solid fa-sliders"></i><span>Preferências</span></button>
-      </nav>
-      <div class="nexus-design-panel-footer"><span>Perfil</span><strong>{{profile.name}}</strong><small data-design-edit-state data-state="{{editState}}" role="status" aria-live="polite">{{editStateLabel}}</small></div>
+      </div>
     </aside>
 
 
@@ -689,17 +685,26 @@
 
   <footer class="nexus-design-studio-footer">
     <div class="nexus-design-studio-file-actions">
-      <button type="button" data-design-action="import"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Perfil</button>
-      <button type="button" data-design-action="import-theme"><i class="fa-solid fa-palette" aria-hidden="true"></i> Tema JSON</button>
-      <button type="button" data-design-action="import-theme-css"><i class="fa-solid fa-file-code" aria-hidden="true"></i> CSS externo</button>
-      <button type="button" data-design-action="export-theme"><i class="fa-solid fa-file-export" aria-hidden="true"></i> Tema JSON</button>
-      <button type="button" data-design-action="export-theme-css"><i class="fa-solid fa-code" aria-hidden="true"></i> CSS dos componentes</button>
-      <button type="button" data-design-action="export"><i class="fa-solid fa-file-export" aria-hidden="true"></i> Exportar</button>
-      <button type="button" data-design-action="reset"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Restaurar preset</button>
+      <details class="nexus-design-menu"><summary>Importar</summary>
+        <div class="nexus-design-menu-list" role="menu">
+          <button type="button" role="menuitem" data-design-action="import">Perfil</button>
+          <button type="button" role="menuitem" data-design-action="import-theme">Tema (JSON)</button>
+          <button type="button" role="menuitem" data-design-action="import-theme-css">CSS externo</button>
+        </div>
+      </details>
+      <details class="nexus-design-menu"><summary>Exportar</summary>
+        <div class="nexus-design-menu-list" role="menu">
+          <button type="button" role="menuitem" data-design-action="export">Perfil</button>
+          <button type="button" role="menuitem" data-design-action="export-theme">Tema (JSON)</button>
+          <button type="button" role="menuitem" data-design-action="export-theme-css">CSS dos componentes</button>
+        </div>
+      </details>
+      <button type="button" data-design-action="reset">Restaurar preset</button>
     </div>
     <div class="nexus-design-studio-save-actions">
+      <small data-design-edit-state data-state="{{editState}}" role="status" aria-live="polite">{{editStateLabel}}</small>
       <button type="button" data-design-action="discard">Descartar</button>
-      <button type="button" class="nexus-design-save" data-design-action="save"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Salvar aparência</button>
+      <button type="button" class="nexus-design-save" data-design-action="save"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Salvar</button>
     </div>
   </footer>
 </section>

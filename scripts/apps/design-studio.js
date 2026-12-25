@@ -502,6 +502,7 @@ export function createDesignStudioApplicationClass({
       if (!button) return;
       event.preventDefault();
       const action = button.dataset.designAction;
+      button.closest("details.nexus-design-menu")?.removeAttribute("open");
       if (this._busy) return;
       this._busy = true;
       button.disabled = true;
