@@ -194,3 +194,13 @@ test("window and floating panel components expose dimensional previews", () => {
   assert.ok(designSystem.includes('type === "window"'));
   assert.ok(designSystem.includes('type === "floating-panel"'));
 });
+
+test("native system component styles are scoped to NEXUS application controls", () => {
+  for (const type of ["text-field", "textarea", "select", "checkbox", "radio", "switch"]) {
+    assert.ok(styles.includes('data-nexus-system-ui="' + type + '"'), "native CSS styles " + type);
+  }
+  assert.match(script, /markSystemControls\('input:not\(\[type=/);
+  assert.match(script, /\.nexus-sheet, \.nexus-canvas, \.nexus-component, \.nexus-ui-component/);
+  assert.match(script, /node\.dataset\.nexusSystemUiOriginalWidth/);
+  assert.match(designSystem, /node\.style\.accentColor = accent/);
+});
