@@ -34,6 +34,10 @@ const define = (id, label, category, behavior, slots, extra = {}) => freezeDefin
   slots,
   props: { ...common, size, variant, ...(extra.props ?? {}) },
   defaults: { ...extra.defaults },
+  legacyContract: extra.legacyContract ? Object.freeze({
+    ...extra.legacyContract,
+    inspectorFields: Object.freeze([...(extra.legacyContract.inspectorFields ?? [])])
+  }) : null,
   description: extra.description ?? ""
 });
 
@@ -58,6 +62,13 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
   "text-field": define("text-field", "Campo de texto", "inputs", "text", ["root", "label", "control", "leading-icon", "trailing-icon", "helper", "error"], {
     renderer: "legacy",
     valueKind: "text", supportsLocalState: true, supportsBinding: true,
+    legacyContract: {
+      kind: "native-control",
+      slot: "control",
+      valueSource: "actor-binding-or-local",
+      inspectorFields: ["placeholder", "maxLength", "readOnly"],
+      customView: "requires-native-control-adapter"
+    },
     props: { placeholder: { type: "string", default: "" }, maxLength: { type: "number", min: 1, max: 5000, default: 256 }, readOnly: { type: "boolean", default: false } }
   }),
   textarea: define("textarea", "Área de texto", "inputs", "text", ["root", "label", "control", "helper", "error", "counter"], {
@@ -139,6 +150,13 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
   }),
   table: define("table", "Tabela de dados", "data", "collection", ["root", "table", "header", "row", "cell", "caption", "empty"], {
     renderer: "legacy",
+    legacyContract: {
+      kind: "static-table",
+      slot: "table",
+      valueSource: "fixed-placeholder",
+      inspectorFields: [],
+      customView: "unsupported-without-row-cell-schema"
+    },
     props: { options, striped: { type: "boolean", default: false }, compact: { type: "boolean", default: false } }
   }),
   "tree-view": define("tree-view", "Árvore hierárquica", "data", "tree", ["root", "item", "branch", "label", "icon", "expander", "children"], {
@@ -332,6 +350,11 @@ export function getSheetUIComponentInspectorGroups(type) {
   return Object.freeze(Object.entries(SHEET_UI_COMPONENT_INSPECTOR_GROUPS)
     .filter(([, groupFields]) => groupFields.some(field => fields.has(field)))
     .map(([group]) => group));
+}
+
+export function getSheetUIComponentLegacyContract(type) {
+  const definition = getSheetUIComponent(type);
+  return definition?.renderer === "legacy" ? definition.legacyContract : null;
 }
 
 export function getSheetUIComponent(type) {
