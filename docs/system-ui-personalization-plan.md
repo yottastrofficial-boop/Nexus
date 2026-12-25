@@ -34,7 +34,7 @@ O Button é o componente-piloto e descreve:
 3. **Concluída parcialmente:** Adaptador de prévia e customizador-piloto do Button: variantes, tamanhos, cores, estados, largura total, propriedades e CSS individual.
 4. **Concluída parcialmente:** Aplicação e herança: opções do Button são aplicadas aos controles de interface NEXUS identificados como botões de sistema; o CSS individual usa escopo próprio. O mapeamento completo de todos os componentes ainda não foi feito.
 5. **Categorias globais:** reorganizar tema e categorias globais no painel direito, incluindo dropdown de tema e controles globais de cores, tipografia, espaçamento, bordas, efeitos e CSS.
-6. **Expansão:** criar demonstrações e contratos de edição para campos, seleção, superfícies, navegação, sobreposições e feedback.
+6. **Em andamento:** Button e seis controles de formulário já possuem prévias específicas; expandir os contratos de edição para Button Group, Icon Button, superfícies, navegação, sobreposições e feedback.
 7. **Validação:** executar a suíte Node existente, build do pacote e homologação manual no Foundry V14.360. Não usar Playwright.
 
 ## Critérios de aceite
@@ -62,7 +62,7 @@ O catálogo é uma fundação de domínio. A integração visual está sendo con
 - O motor visual compila esse CSS em seletores escopados por `data-nexus-system-ui`; as opções de sistema são aplicadas separadamente das opções de ficha.
 - Foram adicionados testes de migração do perfil legado, isolamento dos dois domínios, validação/compilação CSS e preservação das personalizações ao trocar de preset.
 
-O Estúdio já oferece controles para editar as propriedades do Button e uma prévia configurada que responde ao rascunho. As demonstrações comparativas permanecem independentes dessas propriedades para continuar mostrando variantes, tamanhos e estados lado a lado. O motor aplica os valores do perfil aos botões de interface NEXUS marcados durante a renderização, excluindo controles dentro de fichas, Canvas e componentes registrados de ficha; isso ainda não representa a integração completa de todos os componentes nem substitui a homologação visual no Foundry V14.360. A suíte de testes e a validação do pacote foram executadas novamente após a integração do Button.
+O Estúdio oferece controles para editar as propriedades do Button e prévias específicas para Text Field, Text Area, Checkbox, Radio, Switch e Select. As propriedades desses controles atualizam as respectivas prévias sem exigir reconstrução do Estúdio; os exemplos comparativos do Button permanecem independentes para mostrar variantes, tamanhos e estados lado a lado. O motor aplica opções de estado aos controles internos das prévias, sem desativar ou alterar campos reais das aplicações. O Button também é aplicado aos botões de interface NEXUS identificados pelo motor atual, excluindo fichas, Canvas e componentes registrados de ficha. Isso ainda não representa a integração completa de todos os componentes nem substitui a homologação visual no Foundry V14.360. A CI anterior passou após a integração do Button; as alterações posteriores ainda aguardam uma nova execução registrada.
 
 
 ## Atualização após a integração do Button
