@@ -534,6 +534,14 @@
             </div>
           {{/if}}
         </div>
+        <section class="nexus-design-component-examples" aria-label="Exemplos do componente">
+          <h3>Exemplos</h3>
+          <ul>
+            {{#each selectedSystemComponent.examples}}
+              <li><strong>{{label}}</strong><p>{{description}}</p></li>
+            {{/each}}
+          </ul>
+        </section>
         <section class="nexus-design-system-component-controls">
           <h3>Propriedades do componente</h3>
           <div class="nexus-design-settings-grid">
