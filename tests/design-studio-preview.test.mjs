@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const template = read("../templates/apps/design-studio.hbs");
 const script = read("../scripts/apps/design-studio.js");
+const designSystem = read("../scripts/core/design-system.js");
 const styles = read("../styles/nexus-design-system.css");
 const legacyStyles = read("../styles/nexus-v1.0.0.css");
 
@@ -62,7 +63,7 @@ test("form-control options are represented in the catalog and live preview contr
     assert.ok(catalog.includes(property + ":"), "catalog declares " + property);
   }
   for (const property of ["options.placeholder", "options.rows", "options.resize", "options.checked", "options.disabled", "options.error", "options.fullWidth", "options.clearable", "options.label", "options.helperText"]) {
-    assert.ok(script.includes(property), "preview engine applies " + property);
+    assert.ok(designSystem.includes(property), "preview engine applies " + property);
   }
   assert.match(template, /data-nexus-ui-slot="helper"/);
   assert.match(template, /selectedSystemComponentOptions\.clearable/);
