@@ -428,6 +428,48 @@ export function installNexusDesignSystem({
           if (slot && Object.hasOwn(options, optionName)) slot.hidden = options[optionName] !== true;
         }
       }
+
+      // Live application adapters are intentionally presentation-only. They do
+      // not hide native controls, change selected values, or alter Foundry window
+      // geometry; structural options remain confined to the documentation preview.
+      if (node.dataset.nexusSystemUiPreview !== "true") {
+        const setVariable = (name, value) => {
+          if (node.style?.setProperty && value !== undefined && value !== null) node.style.setProperty(name, String(value));
+        };
+        if (type === "panel" || type === "card") {
+          if (options.elevation) node.dataset.elevation = options.elevation;
+          if (Object.hasOwn(options, "borderRadius")) setVariable("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+          if (Object.hasOwn(options, "padding")) setVariable("--nexus-system-ui-padding", Number(options.padding) + "px");
+          if (type === "card" && Object.hasOwn(options, "clickable")) node.dataset.clickable = String(options.clickable === true);
+        }
+        if (type === "menu") {
+          if (Object.hasOwn(options, "minWidth")) setVariable("--nexus-popup-min-width", Number(options.minWidth) + "px");
+          if (Object.hasOwn(options, "itemHeight")) setVariable("--nexus-popup-item-height", Number(options.itemHeight) + "px");
+          if (Object.hasOwn(options, "showIcons")) node.dataset.showIcons = String(options.showIcons === true);
+          if (Object.hasOwn(options, "showDividers")) node.dataset.showDividers = String(options.showDividers === true);
+        }
+        if (type === "tabs") {
+          if (options.orientation) node.dataset.orientation = options.orientation;
+          if (Object.hasOwn(options, "showIndicator")) node.dataset.indicator = String(options.showIndicator === true);
+          if (Object.hasOwn(options, "fullWidth")) node.dataset.fullWidth = String(options.fullWidth === true);
+        }
+        if (type === "popover") {
+          if (Object.hasOwn(options, "borderRadius")) setVariable("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+          if (options.elevation) node.dataset.elevation = options.elevation;
+        }
+        if (type === "window" || type === "floating-panel") {
+          if (Object.hasOwn(options, "borderRadius")) setVariable("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+          if (options.elevation) node.dataset.elevation = options.elevation;
+        }
+        if (type === "badge") {
+          if (options.color) node.dataset.color = options.color;
+          if (options.color === "custom" && /^#[0-9a-f]{6}$/i.test(String(options.customColor ?? ""))) setVariable("--nexus-badge-accent", options.customColor);
+        }
+        if (type === "divider") {
+          if (options.orientation) node.dataset.orientation = options.orientation;
+          if (Object.hasOwn(options, "thickness")) setVariable("--nexus-divider-thickness", Number(options.thickness) + "px");
+        }
+      }
       node.querySelectorAll?.("[data-nexus-ui-slot]").forEach(slot => {
         if (options.variant) slot.dataset.variant = options.variant;
         if (options.size) slot.dataset.size = options.size;
@@ -547,6 +589,30 @@ export function installNexusDesignSystem({
       markSystemControls('input[type="checkbox"][role="switch"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),.switch input[type="checkbox"]:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "switch");
       markSystemControls('input[type="checkbox"]:not([role="switch"]):not([data-nexus-ui-type]):not([data-nexus-system-ui])', "checkbox");
       markSystemControls('input[type="radio"]:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "radio");
+
+      // Map only known NEXUS-owned interface surfaces. These selectors deliberately
+      // avoid generic Foundry containers and sheet/canvas content.
+      const markSystemSurfaces = (selector, type) => {
+        const nodes = [
+          ...(element?.matches?.(selector) ? [element] : []),
+          ...(element?.querySelectorAll?.(selector) ?? [])
+        ];
+        for (const surface of nodes) {
+          if (!surface?.dataset || surface.closest?.(".nexus-sheet, .nexus-canvas, .nexus-component, .nexus-ui-component")) continue;
+          if (surface.dataset.nexusUiType || surface.dataset.nexusSystemUi || surface.hasAttribute?.("data-nexus-ui-slot")) continue;
+          surface.dataset.nexusSystemUi = type;
+        }
+      };
+      markSystemSurfaces(".nexus-component-inspector, .nexus-settings-panel, .nexus-library-section-panel, .nexus-library-details", "panel");
+      markSystemSurfaces(".nexus-library-generic-card, .nexus-library-resource-preview-summary", "card");
+      markSystemSurfaces(".nexus-menu-panel, .nexus-library-new-menu, .nexus-library-actions-popover", "menu");
+      markSystemSurfaces(".nexus-library-tabs, .nexus-library-inspector-tabs", "tabs");
+      markSystemSurfaces(".nexus-library-list-filter-popover", "popover");
+      markSystemSurfaces(".nexus-panel-window, .nexus-library-application", "window");
+      markSystemSurfaces(".nexus-tool-panel", "floating-panel");
+      markSystemSurfaces(".nexus-library-shortcut-badge", "badge");
+      markSystemSurfaces(".nexus-library-commandbar-separator", "divider");
+
       const profile = getEffectiveTheme().profile;
       applyComponentOptions(element, profile);
       applySystemUIOptions(element, profile);
