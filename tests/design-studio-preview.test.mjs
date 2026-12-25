@@ -102,3 +102,20 @@ test("action components have dedicated accessible previews and editable contract
   assert.ok(designSystem.includes('type === "button-group" ? controls'));
   assert.ok(designSystem.includes('options.attached === true ? "0px"'));
 });
+
+test("surface components expose dedicated previews and structural properties", () => {
+  const catalog = read("../scripts/core/system-ui-components.js");
+  for (const id of ["panel", "card"]) {
+    assert.match(template, new RegExp('eq selectedSystemComponent\\.id "' + id + '"'));
+    assert.match(template, new RegExp('data-nexus-system-ui="' + id + '"'));
+    assert.match(catalog, new RegExp('(?:^|\\n)\\s*' + id + ': define'));
+  }
+  for (const property of ["padding", "borderRadius", "elevation", "showHeader", "showFooter", "showMedia", "showActions", "clickable"]) {
+    assert.ok(catalog.includes(property + ":"), "catalog declares " + property);
+  }
+  assert.match(template, /class="nexus-system-panel-preview"/);
+  assert.match(template, /class="nexus-system-card-preview"/);
+  assert.ok(designSystem.includes('type === "panel" || type === "card"'));
+  assert.ok(designSystem.includes('["header", "showHeader"]'));
+  assert.ok(designSystem.includes('["media", "showMedia"]'));
+});
