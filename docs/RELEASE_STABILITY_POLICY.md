@@ -1,3 +1,7 @@
+## Atualização de 2026-12-25 — build 1.0.0.267
+
+A build 1.0.0.267 integra as PRs #320 e #321: personalização global da interface separada dos componentes de ficha, adaptadores visuais delimitados, menus centralizados, Inspector contextual e editor seguro de HTML/CSS com eventos declarativos. A validação das PRs passou com 190/190 e 195/195 arquivos de teste, respectivamente. A publicação estável desta build depende da CI pós-merge, construção do ZIP, confirmação do asset e sincronização do manifesto pelo workflow oficial. A homologação visual e funcional manual no Foundry VTT 14.360 continua pendente e não é substituída pelos testes automatizados.
+
 ## Atualização de 2026-12-25 — build 1.0.0.266
 
 A build 1.0.0.266 integra a biblioteca de componentes funcionais e o Estúdio de Aparência em três painéis. A publicação estável depende da validação final, construção do ZIP, confirmação do asset e sincronização do manifesto pelo workflow oficial. A CI da branch passou com 189/189 arquivos de teste; a homologação visual e funcional no Foundry VTT 14.360 continua pendente e não é substituída pelos testes automatizados.
