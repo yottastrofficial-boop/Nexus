@@ -124,7 +124,7 @@ const importedV5 = importDesignProfile({
   profile: legacyV5Profile
 });
 assert.equal(importedV5.schemaVersion, 6);
-assert.equal(importedV5.componentStyles.checkbox, profile.componentStyles.checkbox);
+assert.equal(importedV5.componentStyles.checkbox, validateSheetUIComponentCss("checkbox", profile.componentStyles.checkbox).css);
 assert.deepEqual(importedV5.componentOptions.checkbox, profile.componentOptions.checkbox);
 assert.equal(importedV5.systemComponentStyles.button, "");
 assert.equal(importedV5.systemComponentOptions.button.variant, "contained");
