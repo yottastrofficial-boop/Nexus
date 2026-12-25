@@ -60,7 +60,7 @@ const normalizedComponent = normalizeSheetUIComponent("checkbox", {
 assert.equal(normalizedComponent.value, true);
 assert.deepEqual(normalizedComponent.customView, normalized);
 const withoutCustomView = normalizeSheetUIComponent("checkbox", { value: true });
-assert.equal(withoutCustomView.customView, null);
+assert.equal(Object.hasOwn(withoutCustomView, "customView"), false);
 assert.equal(Object.hasOwn(normalizedComponent.customView, "script"), false);
 
 console.log("NEXUS safe custom-view document contract: OK");
