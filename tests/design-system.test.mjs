@@ -906,3 +906,70 @@ test("dialog popover and tooltip options update their live preview slots", () =>
   assert.equal(tooltip.slots.arrow.hidden, true);
   design.uninstall();
 });
+
+
+test("alert badge progress and divider properties update live preview state", () => {
+  const root = {
+    style: { setProperty() {}, removeProperty() {}, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; } },
+    dataset: {}, classList: { add() {}, remove() {} }
+  };
+  const makeNode = (type, names = []) => {
+    const slots = Object.fromEntries(names.map(name => [name, { hidden: false, textContent: "", dataset: {} }]));
+    return {
+      dataset: { nexusSystemUi: type, nexusSystemUiPreview: "true" },
+      style: { customProperties: new Map(), setProperty(key, value) { this.customProperties.set(key, value); }, removeProperty(key) { this.customProperties.delete(key); } },
+      attributes: {},
+      matches() { return false; },
+      querySelector(selector) {
+        const name = selector.match(/data-nexus-ui-slot="([^"]+)"/)?.[1];
+        return name ? slots[name] ?? null : null;
+      },
+      querySelectorAll(selector) { return selector === "[data-nexus-ui-slot]" ? Object.values(slots) : []; },
+      setAttribute(key, value) { this.attributes[key] = value; },
+      slots
+    };
+  };
+  const alert = makeNode("alert", ["icon", "action", "close", "message"]);
+  const badge = makeNode("badge", ["content"]);
+  const progress = makeNode("progress", ["track", "bar", "label"]);
+  const divider = makeNode("divider");
+  const nodes = [alert, badge, progress, divider];
+  const documentRef = {
+    documentElement: root,
+    querySelectorAll(selector) { return selector === "[data-nexus-system-ui]" ? nodes : []; },
+    getElementById() { return null; }
+  };
+  const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on() { return "hook"; }, off() {} };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  hooks.ready();
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions.alert, { severity: "error", showIcon: false, showAction: true, showClose: true });
+  Object.assign(profile.systemComponentOptions.badge, { label: "9+", color: "custom", customColor: "#aabbcc" });
+  Object.assign(profile.systemComponentOptions.progress, { value: 82, thickness: 8, color: "custom", customColor: "#abcdef", indeterminate: false, showLabel: true });
+  Object.assign(profile.systemComponentOptions.divider, { orientation: "vertical", thickness: 3, variant: "inset" });
+  design.preview(profile);
+  assert.equal(alert.dataset.severity, "error");
+  assert.equal(alert.attributes.role, "alert");
+  assert.equal(alert.slots.icon.hidden, true);
+  assert.equal(alert.slots.action.hidden, false);
+  assert.equal(alert.slots.close.hidden, false);
+  assert.equal(badge.slots.content.textContent, "9+");
+  assert.equal(badge.style.customProperties.get("--nexus-badge-accent"), "#aabbcc");
+  assert.equal(progress.dataset.state, "determinate");
+  assert.equal(progress.style.customProperties.get("--nexus-progress-value"), "82");
+  assert.equal(progress.style.customProperties.get("--nexus-progress-thickness"), "8px");
+  assert.equal(progress.style.customProperties.get("--nexus-progress-color"), "#abcdef");
+  assert.equal(progress.slots.label.textContent, "82%");
+  assert.equal(divider.dataset.orientation, "vertical");
+  assert.equal(divider.attributes["aria-orientation"], "vertical");
+  assert.equal(divider.style.customProperties.get("--nexus-divider-thickness"), "3px");
+  design.uninstall();
+});
