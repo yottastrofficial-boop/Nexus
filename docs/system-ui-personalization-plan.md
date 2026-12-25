@@ -247,3 +247,29 @@ No commit 2723c29c04e3e71abd985e2e74b159ff119a2d5e:
 - Pacote: ZIP validado sem erros de compactação.
 - Release: ignorada porque a PR continua Draft.
 - Homologação manual no Foundry V14.360: pendente.
+
+
+### Demonstrações dos 22 componentes — 2026-12-25
+
+A revisão do catálogo encontrou seis componentes de entrada que tinham prévia, mas não possuíam exemplos declarados: Text Field, Text Area, Checkbox, Radio, Switch e Select. Foram adicionadas demonstrações documentadas para variantes, estados, tamanhos, ajuda, validação, seleção e limpeza.
+
+Agora:
+- os 22 IDs do catálogo possuem uma prévia específica no template;
+- os 22 componentes possuem pelo menos um exemplo declarado;
+- o Estúdio exibe os exemplos do componente selecionado junto à prévia;
+- as propriedades continuam sendo geradas a partir do schema declarativo do catálogo;
+- o contrato de teste impede regressões na cobertura e na separação do catálogo da ficha.
+
+A lista de exemplos usa texto compacto, sem criar cartões adicionais ou painéis aninhados. A tipografia respeita o limite mínimo de 11 px do projeto.
+
+### Verificação final desta rodada
+
+Verificação concluída no commit 0307b4f9dd4bffc43327ccc0571b13745c6f596a:
+- Validate NEXUS: aprovado.
+- Validate and Release: validação, build e upload do pacote aprovados.
+- Suíte: 190/190 arquivos de teste aprovados.
+- ZIP: integridade confirmada.
+- Release: ignorada porque a PR permanece Draft.
+- Foundry V14.360: homologação manual ainda pendente.
+
+A revisão confirmou que o Estúdio e seu template não possuem referências ao catálogo antigo de componentes da ficha. Os seletores nexus-design-studio examinados possuem correspondência no template ou no JavaScript. Não foi feita remoção indiscriminada de CSS ou funções sem prova de que estivessem sem uso.
