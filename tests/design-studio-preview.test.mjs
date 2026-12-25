@@ -38,3 +38,20 @@ test("the persistent preview renders the selected system component and its curre
   assert.match(styles, /data-nexus-system-ui="button"/);
   assert.doesNotMatch(template, /selectedSheetComponent|data-nexus-ui-type="checkbox"/);
 });
+
+
+test("form-control components have dedicated live previews and isolated state handling", () => {
+  for (const id of ["text-field", "textarea", "checkbox", "radio", "switch", "select"]) {
+    assert.match(template, new RegExp('data-nexus-system-ui="' + id + '"'));
+    assert.match(template, new RegExp('eq selectedSystemComponent\\.id "' + id + '"'));
+  }
+  assert.match(template, /data-nexus-system-ui-preview="true"/);
+  assert.match(template, /data-nexus-ui-slot="control"/);
+  assert.match(template, /data-nexus-ui-slot="helper"/);
+  assert.match(styles, /\.nexus-system-control-preview/);
+  assert.match(styles, /\.nexus-system-choice-preview/);
+  assert.match(styles, /\.nexus-system-switch-preview/);
+  assert.match(script, /control = node\.matches\?\.\("input,select,textarea,button"\)/);
+  assert.match(script, /control\.checked = options\.checked === true/);
+  assert.match(script, /control\?\.setAttribute\?\.\("aria-invalid", "true"\)/);
+});
