@@ -202,7 +202,10 @@ export function installNexusDesignSystem({
         if (control && Object.hasOwn(options, "rows") && "rows" in control) control.rows = Number(options.rows);
         if (control && Object.hasOwn(options, "resize") && control.style) control.style.resize = options.resize;
         if (control && Object.hasOwn(options, "fullWidth") && node.style) node.style.width = options.fullWidth ? "100%" : "";
-        if (Object.hasOwn(options, "clearable")) node.dataset.clearable = String(options.clearable === true);
+        if (Object.hasOwn(options, "clearable")) {
+          node.dataset.clearable = String(options.clearable === true);
+          if (type === "select" && control?.options?.[0]) control.options[0].textContent = options.clearable ? "Limpar seleção" : "Selecione uma opção";
+        }
         const labelSlot = node.querySelector?.('[data-nexus-ui-slot="label"]');
         if (labelSlot && Object.hasOwn(options, "label")) labelSlot.textContent = String(options.label ?? "");
         const helperSlot = node.querySelector?.('[data-nexus-ui-slot="helper"]');
