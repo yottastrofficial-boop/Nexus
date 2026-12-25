@@ -1183,6 +1183,10 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           component.ui.appearance = normalizeSheetUIAppearance(component.ui.appearance);
           component.ui.appearance.customCss = result.css;
           refreshSheetUIInstanceStyles(sheet, currentRoot);
+          const customViewEditor = panelWindow?.querySelector?.("[data-sheet-ui-custom-view-editor]")
+            ?? sheet.element?.querySelector?.("[data-sheet-ui-custom-view-editor]");
+          const customViewDraft = customViewDrafts.get(component.id);
+          if (customViewEditor && customViewDraft) syncCustomViewEditor(customViewEditor, component, customViewDraft);
         }
         return;
       }
