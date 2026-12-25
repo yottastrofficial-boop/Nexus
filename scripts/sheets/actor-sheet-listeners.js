@@ -18,8 +18,8 @@ import { filterLayerEntries } from "./layer-filter.js";
 import { validateSheetUIComponentCss } from "../core/design-custom-css.js";
 import { normalizeSheetUIAppearance } from "../core/sheet-ui-components.js";
 import { getSheetUIComponent } from "../core/sheet-ui-components.js";
-import { SheetUIComponentEditorDraft, renderSheetUIComponentCustomViewPreview } from "../core/sheet-ui-custom-view-editor.js";
-import { refreshSheetUIInstanceStyles } from "./actor-sheet-ui-runtime.js";
+import { SheetUIComponentEditorDraft } from "../core/sheet-ui-custom-view-editor.js";
+import { refreshSheetUIInstanceStyles, renderSheetUIComponentCustomViewPreview } from "./actor-sheet-ui-runtime.js";
 
 
 /**
@@ -1062,7 +1062,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     const getCustomViewEditor = element => element?.closest?.("[data-sheet-ui-custom-view-editor]");
     const getCustomViewDraft = element => {
       const component = getInspectorComponent(element);
-      if (!component || getSheetUIComponent(component.type)?.renderer !== "catalog") return null;
+      if (!component || getSheetUIComponent(component.type)?.renderer !== "catalog" || !getSheetUIComponent(component.type).slots.includes("control")) return null;
       let draft = customViewDrafts.get(component.id);
       if (!draft) {
         draft = new SheetUIComponentEditorDraft(component);
@@ -1088,9 +1088,9 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const preview = editor.querySelector("[data-sheet-ui-custom-preview]");
       if (preview) {
         const node = validation.valid && value.enabled
-          ? renderSheetUIComponentCustomViewPreview({
-              component: { type: component.type, customView: { ...value, schemaVersion: 1 } },
-              actor: sheet.actor
+          ? renderSheetUIComponentCustomViewPreview(sheet, {
+              ...component,
+              ui: { ...(component.ui ?? {}), customView: { ...value, schemaVersion: 1 } }
             })
           : null;
         preview.replaceChildren(...(node ? [node] : []));
