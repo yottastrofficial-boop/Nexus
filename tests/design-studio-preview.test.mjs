@@ -158,3 +158,23 @@ test("overlay components expose dedicated dialog, popover and tooltip previews",
   assert.ok(designSystem.includes('type === "popover"'));
   assert.ok(designSystem.includes('type === "tooltip"'));
 });
+
+test("feedback and structure components expose alert badge progress and divider previews", () => {
+  const catalog = read("../scripts/core/system-ui-components.js");
+  for (const id of ["alert", "badge", "progress", "divider"]) {
+    assert.match(template, new RegExp('eq selectedSystemComponent\\.id "' + id + '"'));
+    assert.match(template, new RegExp('data-nexus-system-ui="' + id + '"'));
+    assert.ok(catalog.includes(id + ": define"));
+  }
+  for (const property of ["severity", "showIcon", "showAction", "showClose", "label", "customColor", "value", "indeterminate", "showLabel", "thickness", "orientation"]) {
+    assert.ok(catalog.includes(property + ":"), "catalog declares " + property);
+  }
+  assert.match(template, /class="nexus-system-alert-preview"/);
+  assert.match(template, /class="nexus-system-badge-preview"/);
+  assert.match(template, /class="nexus-system-progress-preview"/);
+  assert.match(template, /class="nexus-system-divider-preview"/);
+  assert.ok(designSystem.includes('type === "alert"'));
+  assert.ok(designSystem.includes('type === "badge"'));
+  assert.ok(designSystem.includes('type === "progress"'));
+  assert.ok(designSystem.includes('type === "divider"'));
+});
