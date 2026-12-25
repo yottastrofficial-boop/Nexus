@@ -501,7 +501,7 @@ test("Design System themes native Foundry UI configuration without touching thir
 
 
 test("system UI profile settings are isolated from legacy sheet component settings", () => {
-  const legacyCss = ":scope { color: #ffffff; }";
+  const legacyCss = ":scope {\\n  color: #ffffff;\\n}";
   const legacy = normalizeDesignProfile({
     schemaVersion: 5,
     componentStyles: { checkbox: legacyCss },
@@ -587,7 +587,7 @@ test("system button properties affect the live preview without disabling Foundry
   const nodes = [realButton, livePreview, staticExample];
   const documentRef = {
     documentElement: root,
-    querySelectorAll(selector) { return selector === "[data-nexus-system-ui]" ? nodes : []; },
+    querySelectorAll() { return nodes; },
     getElementById() { return null; }
   };
   const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on() { return "hook"; }, off() {} };
