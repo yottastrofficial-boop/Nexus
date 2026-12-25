@@ -27,6 +27,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderSheetUIComponents, refreshSheetUIComponents } from "./actor-sheet-ui-runtime.js";
 import { getSheetUIComponent, normalizeSheetUIComponent, SHEET_UI_COMPONENT_RUNTIME_TYPES } from "../core/sheet-ui-components.js";
+import { renderSheetUIComponentCustomViewPreview } from "../core/sheet-ui-custom-view-editor.js";
 import { applyInheritedSheetUIAppearanceLabels } from "../core/design-system.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, normalizeGroupSelection, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
@@ -3819,6 +3820,38 @@ export class NexusActorSheet extends NexusActorSheetBase {
           ? "Abreviações de rolagem ambíguas: " + conflicts.join("; ") + ". Use @caminho.completo para evitar conflitos."
           : "";
         aliasWarning.hidden = !conflicts.length;
+      }
+      const customViewEditor = inspector.querySelector("[data-sheet-ui-custom-view-editor]");
+      const customViewDefinition = one ? getSheetUIComponent(one.type) : null;
+      const supportsCustomView = !!one && customViewDefinition?.renderer === "catalog";
+      if (customViewEditor) {
+        customViewEditor.hidden = !supportsCustomView;
+        if (supportsCustomView) {
+          const markup = customViewEditor.querySelector("[data-sheet-ui-custom-markup]");
+          const enabled = customViewEditor.querySelector("[data-sheet-ui-custom-enabled]");
+          const customView = one.ui?.customView ?? {};
+          if (markup && document.activeElement !== markup) markup.value = String(customView.markup ?? "");
+          if (enabled) enabled.checked = customView.enabled === true;
+          const preview = customViewEditor.querySelector("[data-sheet-ui-custom-preview]");
+          if (preview) {
+            const previewNode = renderSheetUIComponentCustomViewPreview({
+              component: { type: one.type, customView },
+              actor: this.actor
+            });
+            preview.replaceChildren(...(previewNode ? [previewNode] : []));
+            if (!previewNode) {
+              const emptyPreview = document.createElement("span");
+              emptyPreview.className = "nexus-sheet-ui-custom-preview-empty";
+              emptyPreview.textContent = customView.enabled ? "A prévia não está disponível para este HTML." : "Ative o HTML personalizado para visualizar.";
+              preview.append(emptyPreview);
+            }
+          }
+          const customStatus = customViewEditor.querySelector("[data-sheet-ui-custom-status]");
+          if (customStatus) customStatus.textContent = "O rascunho não altera a ficha até você aplicar.";
+          customViewEditor.querySelectorAll("[data-sheet-ui-custom-action]").forEach(button => {
+            button.disabled = ["undo", "redo", "apply"].includes(button.dataset.sheetUiCustomAction);
+          });
+        }
       }
       const technicalId = inspector.querySelector("[data-component-technical-id]");
       const technicalType = inspector.querySelector("[data-component-technical-type]");
