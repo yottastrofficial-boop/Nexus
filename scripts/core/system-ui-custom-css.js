@@ -83,7 +83,10 @@ export function buildSystemUIComponentCss(componentStyles = {}) {
     if (!definition) continue;
     const checked = validateSystemUIComponentCss(type, source);
     if (!checked.valid || !checked.css) continue;
-    const root = 'html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="' + type + '"]';
+    const applicationRoot = 'html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio,.nexus-design-surface)';
+    // A component can be the ApplicationV2 root itself (e.g. a NEXUS window or
+    // DialogV2 instance) or a child surface inside that application.
+    const root = ':is(' + applicationRoot + '[data-nexus-system-ui="' + type + '"], ' + applicationRoot + ' [data-nexus-system-ui="' + type + '"])';
     output.push(...compileCss(checked.css, root, definition));
   }
   return output.join("\n");
