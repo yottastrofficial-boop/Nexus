@@ -19,7 +19,7 @@ import {
   DESIGN_BORDER_STYLE_CHOICES,
 } from "../core/design-profile.js";
 import { DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "../core/design-constants.js";
-import { validateDesignCss, validateSheetUIComponentCss } from "../core/design-custom-css.js";
+import { validateDesignCss } from "../core/design-custom-css.js";
 import { SYSTEM_UI_COMPONENT_CATEGORIES, listSystemUIComponents, getSystemUIComponent } from "../core/system-ui-components.js";
 
 // Foundry's deepClone may preserve non-extensible descriptors on frozen
@@ -391,23 +391,6 @@ export function createDesignStudioApplicationClass({
         this._applyPreview();
         return;
       }
-      const componentCss = event.target?.closest?.("[data-design-component-css]");
-      if (componentCss && this._draft) {
-        const type = componentCss.dataset.designComponentCss;
-        const result = validateSheetUIComponentCss(type, componentCss.value);
-        const error = this.element?.querySelector('[data-design-component-css-error="' + type + '"]');
-        if (error) {
-          error.textContent = result.valid ? "CSS válido · limitado a este componente." : result.error;
-          error.classList.toggle("is-invalid", !result.valid);
-        }
-        this._setCssValidity("component:" + type, result.valid);
-        if (!result.valid) return;
-        this._draft.componentStyles ??= {};
-        this._draft.componentStyles[type] = result.css;
-        this._dirty = true;
-        this._applyPreview();
-        return;
-      }
       const control = event.target?.closest?.("[data-design-path]");
       if (!control || !this._draft) return;
       const path = control.dataset.designPath;
@@ -427,20 +410,6 @@ export function createDesignStudioApplicationClass({
       const preserveOverrides = event.target?.closest?.("[data-design-preserve-component-overrides]");
       if (preserveOverrides) {
         this._preserveComponentOverrides = Boolean(preserveOverrides.checked);
-        return;
-      }
-      const componentOption = event.target?.closest?.("[data-design-component-option]");
-      if (componentOption && this._draft) {
-        const [type, key] = componentOption.dataset.designComponentOption.split(":");
-        if (getSheetUIComponent(type) && ["variant", "size"].includes(key)) {
-          this._draft.componentOptions ??= {};
-          this._draft.componentOptions[type] ??= { variant: "standard", size: "medium" };
-          this._draft.componentOptions[type][key] = componentOption.value;
-          const preview = this.element?.querySelector('.nexus-ui-component[data-nexus-ui-type="' + type + '"]');
-          if (preview) preview.dataset[key === "variant" ? "variant" : "size"] = componentOption.value;
-          this._dirty = true;
-          this._applyPreview();
-        }
         return;
       }
       const control = event.target?.closest?.("[data-design-preset]");
