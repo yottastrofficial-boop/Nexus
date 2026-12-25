@@ -510,7 +510,9 @@ test("system UI profile settings are isolated from legacy sheet component settin
   assert.equal(legacy.componentStyles.checkbox, legacyCss);
   assert.deepEqual(legacy.componentOptions.checkbox, { variant: "soft", size: "small" });
   assert.equal(legacy.systemComponentStyles.button, "");
-  for (const [key, schema] of Object.entries(SYSTEM_UI_COMPONENTS.button.props)) {\n    assert.equal(legacy.systemComponentOptions.button[key], schema.default);\n  }
+  for (const [key, schema] of Object.entries(SYSTEM_UI_COMPONENTS.button.props)) {
+    assert.equal(legacy.systemComponentOptions.button[key], schema.default);
+  }
 
   const profile = normalizeDesignProfile({
     schemaVersion: 6,
@@ -546,7 +548,7 @@ test("system UI component CSS is scoped to declared slots and supported states",
   const compiled = buildSystemUIComponentCss({ button: valid.css });
   assert.match(compiled, /data-nexus-system-ui="button"/);
   assert.match(compiled, /data-nexus-ui-slot="label"/);
-  assert.doesNotMatch(compiled, /html\s*\\{/);
+  assert.doesNotMatch(compiled, /html\s*\{/);
 });
 
 test("applying a new preset preserves both sheet and system component customizations", () => {
