@@ -512,7 +512,7 @@ test("system UI profile settings are isolated from legacy sheet component settin
   });
   assert.equal(profile.componentStyles.checkbox, legacyCss);
   assert.deepEqual(profile.componentOptions.checkbox, { variant: "soft", size: "small" });
-  assert.equal(profile.systemComponentStyles.button, ":scope {\\n  border-radius: 12px;\\n}");
+  assert.equal(profile.systemComponentStyles.button, ":scope {\n  border-radius: 12px;\n}");
   assert.equal(profile.systemComponentOptions.button.color, "success");
   assert.equal(profile.systemComponentOptions.button.variant, "outlined");
   assert.equal(profile.systemComponentOptions.button.size, "large");
@@ -525,7 +525,7 @@ test("system UI profile settings are isolated from legacy sheet component settin
 });
 
 test("system UI component CSS is scoped to declared slots and supported states", () => {
-  const valid = validateSystemUIComponentCss("button", ":scope { border-radius: 12px; }\\n:slot(label):state(hover) { color: #ffffff; }");
+  const valid = validateSystemUIComponentCss("button", ":scope { border-radius: 12px; }\n:slot(label):state(hover) { color: #ffffff; }");
   assert.equal(valid.valid, true);
   assert.match(valid.css, /border-radius: 12px/);
   assert.equal(validateSystemUIComponentCss("button", ".outside { color: red; }").valid, false);
@@ -537,7 +537,7 @@ test("system UI component CSS is scoped to declared slots and supported states",
   const compiled = buildSystemUIComponentCss({ button: valid.css });
   assert.match(compiled, /data-nexus-system-ui="button"/);
   assert.match(compiled, /data-nexus-ui-slot="label"/);
-  assert.doesNotMatch(compiled, /html\\s*\\{/);
+  assert.doesNotMatch(compiled, /html\s*\\{/);
 });
 
 test("applying a new preset preserves both sheet and system component customizations", () => {
