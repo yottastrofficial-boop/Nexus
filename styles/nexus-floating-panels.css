@@ -1353,9 +1353,9 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-button:hover:not
   background: var(--nexus-panel-hover, #30445a);
 }
 html.nexus-design-system .nexus-panel-window .nexus-interaction-button.is-icon {
-  width: 28px;
-  min-width: 28px;
-  min-height: 28px;
+  width: var(--nexus-menu-compact-height);
+  min-width: var(--nexus-menu-compact-height);
+  min-height: var(--nexus-menu-compact-height);
   padding: 4px;
 }
 html.nexus-design-system .nexus-panel-window .nexus-interaction-search-wrap {
@@ -1564,9 +1564,9 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-flow-card-tools 
   gap: 3px;
 }
 html.nexus-design-system .nexus-panel-window .nexus-interaction-flow-card-tools button {
-  width: 27px;
-  min-width: 27px;
-  min-height: 27px;
+  width: var(--nexus-menu-compact-height);
+  min-width: var(--nexus-menu-compact-height);
+  min-height: var(--nexus-menu-compact-height);
   padding: 3px;
 }
 html.nexus-design-system .nexus-panel-window .nexus-interaction-group {
@@ -1593,7 +1593,7 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-group-heading h6
   text-transform: none;
 }
 html.nexus-design-system .nexus-panel-window .nexus-interaction-group-heading button {
-  min-height: 26px;
+  min-height: var(--nexus-menu-compact-height);
   padding: 4px var(--nexus-space, 8px);
   font-size: var(--nexus-type-meta, 11px);
 }
@@ -2175,7 +2175,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-
   background:var(--nexus-panel-surface, #202d3d); box-shadow:var(--nexus-popup-shadow, 0 8px 24px #0008);
 }
 .nexus-panel-window .nexus-layer-add-options button {
-  display:flex; align-items:center; gap:8px; box-sizing:border-box; width:100%; min-height:var(--nexus-menu-button-height, 32px); padding:0 var(--nexus-space, 8px);
+  display:flex; align-items:center; gap:8px; box-sizing:border-box; width:100%; min-height:var(--nexus-popup-item-height, 34px); padding:0 var(--nexus-space, 8px);
   border:0; border-radius:var(--nexus-popup-item-radius, 6px); color:var(--nexus-panel-text, #edf2f8); background:transparent; box-shadow:none;
   text-align:left; cursor:pointer; font:500 12px/1.25 var(--nexus-font-ui, system-ui, sans-serif);
 }
@@ -2312,7 +2312,9 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel button:not(
   .nexus-layer-order-controls button,
   .nexus-layer-add-options button,
   .nexus-field-reset,
-  .nexus-inspector-section-heading button
+  .nexus-inspector-section-heading button,
+  .nexus-interaction-group-heading button,
+  .nexus-interaction-button.is-icon
 ) {
   min-height: var(--nexus-menu-button-height);
   border-radius: var(--nexus-menu-radius);
@@ -2472,10 +2474,10 @@ html.nexus-design-system :is(
   .nexus-panel-window,
   .nexus-library-application,
   .nexus-design-studio
-) :is(.nexus-layer-add-options, .nexus-library-new-menu, .nexus-library-actions-popover) button {
-  min-height: var(--nexus-menu-button-height);
+') :is(.nexus-layer-add-options, .nexus-library-new-menu, .nexus-library-actions-popover) button {
+  min-height: var(--nexus-popup-item-height, 34px);
   border: 0;
-  border-radius: var(--nexus-radius-control, 6px);
+  border-radius: var(--nexus-popup-item-radius, 6px);
   color: inherit;
   background: transparent;
   font-size: 12px;
