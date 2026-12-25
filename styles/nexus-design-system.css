@@ -2211,7 +2211,7 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
   box-sizing: border-box;
   width: 100%;
   min-height: 36px;
-  padding: 7px 10px;
+  padding: var(--nexus-space, 8px);
   border: 1px solid var(--nexus-panel-border);
   border-radius: var(--nexus-ui-radius, 5px);
   background: var(--nexus-input-bg, var(--nexus-panel));
@@ -2260,7 +2260,7 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-size="small"] input,
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-size="small"] select { min-height: 30px; padding-block: 4px; font-size: .9em; }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-size="large"] input,
-html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-size="large"] select { min-height: 42px; padding-block: 9px; font-size: 1.05em; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-size="large"] select { min-height: 42px; padding-block: var(--nexus-space, 8px); font-size: 1.05em; }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview input:focus-visible,
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview textarea:focus-visible,
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview select:focus-visible { outline: 2px solid var(--nexus-system-control-accent, var(--nexus-accent, #78b7e8)); outline-offset: 1px; }
