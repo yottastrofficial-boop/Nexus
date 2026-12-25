@@ -1064,8 +1064,8 @@ test("native NEXUS application controls receive system component styling without
       if (selector.startsWith('input:not(')) return [textField, sheetField];
       if (selector.startsWith("textarea")) return [textarea];
       if (selector.startsWith("select")) return [select];
-      if (selector.includes('[role="switch"]')) return [switchControl];
-      if (selector.includes('input[type="checkbox"]')) return [checkbox];
+      if (selector.startsWith('input[type="checkbox"][role="switch"]')) return [switchControl];
+      if (selector.startsWith('input[type="checkbox"]:not([role="switch"])')) return [checkbox];
       if (selector.includes('input[type="radio"]')) return [radio];
       if (selector === "[data-nexus-system-ui]") return controls.filter(control => control.dataset.nexusSystemUi);
       return [];
