@@ -184,6 +184,7 @@ export function installNexusDesignSystem({
     if (!scope?.querySelectorAll) return;
     const nodes = [...(scope.matches?.("[data-nexus-system-ui]") ? [scope] : []), ...scope.querySelectorAll("[data-nexus-system-ui]")];
     for (const node of nodes) {
+      if (node.dataset?.nexusSystemUiStatic === "true") continue;
       const type = node.dataset?.nexusSystemUi;
       const options = profile?.systemComponentOptions?.[type];
       if (!options) continue;
