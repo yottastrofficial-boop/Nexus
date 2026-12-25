@@ -2662,7 +2662,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-
   gap: 6px;
   margin-top: 10px;
 }
-.nexus-sheet-ui-custom-preview {
+.nexus-sheet-ui-custom-preview:not([data-nexus-custom-view-preview]) {
   min-height: 54px;
   padding: 10px;
   overflow: auto;
