@@ -214,7 +214,7 @@ As opções aplicadas nessas superfícies são apenas visuais. A integração n�
 
 ### Limites ainda abertos
 
-Ainda não há mapeamento de runtime para diálogos, tooltips, alertas e indicadores de progresso reais. Suas demonstrações no Estúdio não devem ser descritas como integração nativa. A aplicação de menus, popovers e abas também precisa de homologação funcional e visual no Foundry V14.360.
+Os diálogos DialogV2 utilizados pela Biblioteca já recebem classes NEXUS e são mapeados como componentes dialog. Ainda não há mapeamento de runtime para tooltips, alertas/notificações e indicadores de progresso reais; suas demonstrações no Estúdio não devem ser descritas como integração nativa. A aplicação de menus, popovers e abas também precisa de homologação funcional e visual no Foundry V14.360.
 
 A limpeza ampla do legado e a revisão final de CSS continuam pendentes após a validação desta primeira integração. Nenhum teste automatizado substitui a homologação manual no Foundry.
 
@@ -232,3 +232,18 @@ No HEAD b8eaa5f8f7e701e73b3718b6e6bd8e55cff4af72:
 - Nenhuma alteração de manifesto ou metadados de sistema foi incluída nesta etapa.
 
 A revisão estática dos estilos do Estúdio não encontrou seletores nexus-design-studio* órfãos nos arquivos de estilo examinados. Não foi feita remoção em massa de CSS com base apenas em ausência de correspondência textual, para evitar apagar classes construídas dinamicamente ou usadas por outros módulos.
+
+
+### Integração DialogV2 — 2026-12-25
+
+As chamadas DialogV2 da Biblioteca agora passam por wrappers que preservam a chamada estática da classe e acrescentam as classes NEXUS na configuração ApplicationV2. O adaptador identifica somente essas instâncias, marca o componente dialog e aplica o estilo de alerta quando a variante correspondente está selecionada. Os diálogos de outros módulos e do próprio Foundry não recebem essas classes.
+
+O compilador de CSS dos componentes agora aceita o componente como raiz da ApplicationV2 ou como elemento descendente, mantendo o escopo sob uma aplicação NEXUS. Isso permite CSS personalizado em janelas e diálogos reais sem ampliar seletores para aplicações externas.
+
+No commit 2723c29c04e3e71abd985e2e74b159ff119a2d5e:
+- Validate NEXUS: aprovado.
+- Validate and Release: validação estática, suíte, build e upload aprovados.
+- Suíte: 190/190 arquivos de teste aprovados.
+- Pacote: ZIP validado sem erros de compactação.
+- Release: ignorada porque a PR continua Draft.
+- Homologação manual no Foundry V14.360: pendente.
