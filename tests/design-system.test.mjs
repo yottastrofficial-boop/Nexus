@@ -1269,7 +1269,11 @@ test("system component CSS targets both ApplicationV2 roots and nested native su
 
 
 test("Estúdio mantém catálogo isolado e possui prévia e exemplos para os 22 componentes do sistema", () => {
-  const template = readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8");
+  const previewFamilies = ["actions", "inputs", "selection", "surfaces", "navigation", "overlays", "feedback", "structure"];
+  const template = [
+    readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8"),
+    ...previewFamilies.map(name => readFileSync(new URL("../templates/apps/design-studio/previews/" + name + ".hbs", import.meta.url), "utf8"))
+  ].join("\\n");
   const studio = readFileSync(new URL("../scripts/apps/design-studio.js", import.meta.url), "utf8");
   const components = Object.values(SYSTEM_UI_COMPONENTS);
   assert.equal(components.length, 22);
