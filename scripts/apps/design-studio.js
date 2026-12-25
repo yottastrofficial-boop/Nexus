@@ -15,8 +15,6 @@ import {
   DESIGN_DENSITY_CHOICES,
   DESIGN_RADIUS_CHOICES,
   DESIGN_CONTRAST_CHOICES,
-  DESIGN_COMPONENT_CATEGORIES,
-  DESIGN_BORDER_STYLE_CHOICES,
 } from "../core/design-profile.js";
 import { DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "../core/design-constants.js";
 import { validateDesignCss } from "../core/design-custom-css.js";
@@ -225,22 +223,6 @@ export function createDesignStudioApplicationClass({
           canvas: "Fundo do Canvas", card: "Cartões", accent: "Cor de destaque",
           highlight: "Destaque forte", button: "Botões"
         })[key] ?? key })),
-        componentStyleCategories: Object.entries(DESIGN_COMPONENT_CATEGORIES).map(([key, category]) => {
-          const style = this._draft.components[key];
-          const path = property => `components.${key}.${property}`;
-          return {
-            key, label: category.label, description: category.description, customCss: this._draft.customCss?.[key] ?? "",
-            colors: [
-              { path: path("background"), label: "Cor de fundo", value: style.background },
-              { path: path("text"), label: "Cor do texto", value: style.text },
-              { path: path("border"), label: "Cor da borda", value: style.border }
-            ],
-            borderStylePath: path("borderStyle"),
-            borderStyles: Object.entries(DESIGN_BORDER_STYLE_CHOICES).map(([value, label]) => ({ value, label, selected: value === style.borderStyle })),
-            borderWidthPath: path("borderWidth"), borderWidth: style.borderWidth,
-            radiusPath: path("radius"), radius: style.radius
-          };
-        }),
         fontChoices: Object.entries(DESIGN_FONT_CHOICES).map(([value, label]) => ({ value, label, selected: value === this._draft.typography.family })),
         densityChoices: Object.entries(DESIGN_DENSITY_CHOICES).map(([value, label]) => ({ value, label, selected: value === this._draft.layout.density })),
         radiusChoices: Object.entries(DESIGN_RADIUS_CHOICES).map(([value, label]) => ({ value, label, selected: value === this._draft.layout.radius })),
@@ -256,10 +238,6 @@ export function createDesignStudioApplicationClass({
           components: listSystemUIComponents({ category: value }).map(item => ({ ...item, selected: item.id === this._selectedComponentType }))
         })),
         selectedSystemComponent: getSystemUIComponent(this._selectedComponentType) ?? getSystemUIComponent("button"),
-        selectedComponentOptions: getSystemUIComponent(this._selectedComponentType)?.defaults ?? {},
-        selectedComponentCss: "",
-        componentVariantChoices: (getSystemUIComponent(this._selectedComponentType)?.variants ?? []).map(value => ({ value, label: value, selected: value === (getSystemUIComponent(this._selectedComponentType)?.defaults?.variant ?? "contained") })),
-        componentSizeChoices: (getSystemUIComponent(this._selectedComponentType)?.sizes ?? []).map(value => ({ value, label: value, selected: value === (getSystemUIComponent(this._selectedComponentType)?.defaults?.size ?? "medium") }))
       };
     }
 
