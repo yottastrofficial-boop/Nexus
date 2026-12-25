@@ -90,6 +90,16 @@ O HTML validado é somente uma estrutura declarativa. Quando o renderer for impl
 - Tipos com renderizador legado não aceitam este contrato até receberem uma implementação própria.
 
 
+
+### Contratos específicos dos renderers legados
+
+Os renderers legados não são convertidos automaticamente para o contrato HTML do catálogo.
+
+- **`text-field`:** mantém o input nativo do Handlebars, com slot `control` e valor por vínculo de propriedade do Actor ou estado local. Seu contrato agora expõe no Inspector `placeholder`, `maxLength` (limitado a 1–5000) e `readOnly`; o HTML aplica essas propriedades sem substituir o input nativo. A edição de HTML continua bloqueada até existir um adaptador que mova e preserve esse controle nativo, seus eventos e sua persistência.
+- **`table`:** permanece um renderer estrutural separado, com slot `table`. O template atual contém uma estrutura estática de seis células, sem contrato de linhas, colunas e células persistidas equivalente ao `asset-table`. Por isso, não recebe edição HTML nem propriedades de tabela que não tenham efeito real. A próxima implementação deve definir o modelo de dados e os slots de linha/célula antes de liberar personalização.
+
+Esses contratos ficam declarados nos metadados dos próprios tipos e são protegidos por testes. Componentes sem slot compatível continuam no renderer original, sem perder o controle funcional.
+
 ### Inspector contextual por tipo de componente
 
 A configuração de campos do Inspector é centralizada em `getSheetUIComponentInspectorFields()`, no catálogo `scripts/core/sheet-ui-components.js`. O catálogo define quais campos contextuais aparecem para cada tipo; a ficha apenas aplica essa definição aos controles existentes.
