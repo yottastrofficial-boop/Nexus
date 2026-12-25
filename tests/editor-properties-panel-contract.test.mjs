@@ -16,6 +16,26 @@ for (const tab of ["card", "appearance", "advanced"]) {
   assert.ok(panel.includes(`data-inspector-tab="${tab}"`), `A aba ${tab} deve permanecer disponível.`);
   assert.ok(panel.includes(`data-inspector-tab-panel="${tab}"`), `O conteúdo da aba ${tab} deve permanecer disponível.`);
 }
+
+const appearanceStart = panel.indexOf('data-inspector-tab-panel="appearance"');
+const advancedStart = panel.indexOf('data-inspector-tab-panel="advanced"');
+assert.ok(appearanceStart > -1 && advancedStart > appearanceStart,
+  "Aparência e Avançado devem manter uma ordem previsível.");
+const appearancePanel = panel.slice(appearanceStart, advancedStart);
+const advancedPanel = panel.slice(advancedStart);
+assert.doesNotMatch(appearancePanel, /data-component-setting="uiCustomCss"/,
+  "CSS de instância não deve ficar misturado aos ajustes visuais comuns.");
+assert.match(advancedPanel, /data-sheet-ui-advanced-row/);
+assert.match(advancedPanel, /data-component-setting="uiCustomCss"/,
+  "O CSS da instância deve ficar em Avançado.");
+assert.match(advancedPanel, /data-sheet-ui-instance-css-error/);
+assert.match(panel, /role="tablist"/);
+for (const tab of ["card", "appearance", "advanced"]) {
+  assert.match(panel, new RegExp(`role="tab"[^>]*data-inspector-tab="${tab}"`));
+  assert.match(panel, new RegExp(`role="tabpanel"[^>]*data-inspector-tab-panel="${tab}"`));
+  assert.ok(panel.includes(`aria-controls="nexus-inspector-panel-{{nexus.actor.id}}-${tab}"`));
+  assert.ok(panel.includes(`aria-labelledby="nexus-inspector-tab-{{nexus.actor.id}}-${tab}"`));
+}
 for (const hook of [
   "data-inspector-context", "data-component-setting=", "data-component-reset=",
   "data-component-setting-reset=", "data-property-presentation-editor",
@@ -28,6 +48,11 @@ for (const hook of [
   "[data-inspector-tab]", "[data-component-setting]", "[data-component-reset]",
   "[data-component-setting-reset]", "[data-group-setting]"
 ]) assert.ok(listeners.includes(hook), `A lógica do editor deve preservar ${hook}.`);
+assert.match(listeners, /ArrowRight/);
+assert.match(listeners, /ArrowLeft/);
+assert.match(listeners, /data-sheet-ui-advanced-row/);
+assert.match(floating, /nexus-inspector-tabs > \\[role="tab"]:focus-visible/);
+assert.match(floating, /nexus-inspector-section \\[data-sheet-ui-instance-css-error\\]\\.is-invalid/);
 
 assert.ok(!legacy.includes(".nexus-inspector-section {"),
   "O CSS legado não deve continuar definindo superfícies do inspetor.");
