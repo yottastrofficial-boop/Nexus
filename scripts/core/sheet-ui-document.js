@@ -67,8 +67,8 @@ function parseAttributes(source, definition) {
     let normalized = value;
     if (name === "class") {
       const tokens = value.trim().split(/\s+/).filter(Boolean);
-      if (!tokens.length || tokens.length > 10 || tokens.some(token => !/^[a-zA-Z_][a-zA-Z0-9_-]{0,47}$/.test(token))) {
-        return { valid: false, error: "Use até 10 classes CSS simples, sem seletores ou caracteres especiais." };
+      if (!tokens.length || tokens.length > 10 || tokens.some(token => !/^custom-[a-zA-Z0-9_-]{1,40}$/.test(token))) {
+        return { valid: false, error: "Use até 10 classes com prefixo custom-, sem nomes reservados do Foundry ou do NEXUS." };
       }
       normalized = tokens.join(" ");
     } else if (name === "title" || name === "aria-label") {
