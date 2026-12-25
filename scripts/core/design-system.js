@@ -311,6 +311,35 @@ export function installNexusDesignSystem({
           if (Object.hasOwn(options, "showLabel")) label.hidden = options.showLabel !== true;
         }
       }
+      if (type === "window" && node.dataset.nexusSystemUiPreview === "true") {
+        if (node.dataset) node.dataset.resizable = String(options.resizable === true);
+        if (node.style) {
+          if (Object.hasOwn(options, "width")) node.style.width = Number(options.width) + "px";
+          if (Object.hasOwn(options, "height")) node.style.minHeight = Number(options.height) + "px";
+          if (Object.hasOwn(options, "borderRadius")) node.style.setProperty?.("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+        }
+        const optionalSlots = [["header", "showHeader"], ["controls", "showControls"], ["footer", "showFooter"]];
+        for (const [slotName, optionName] of optionalSlots) {
+          const slot = node.querySelector?.('[data-nexus-ui-slot="' + slotName + '"]');
+          if (slot && Object.hasOwn(options, optionName)) slot.hidden = options[optionName] !== true;
+        }
+      }
+      if (type === "floating-panel" && node.dataset.nexusSystemUiPreview === "true") {
+        if (options.placement) node.dataset.placement = options.placement;
+        if (options.elevation) node.dataset.elevation = options.elevation;
+        if (node.dataset) node.dataset.resizable = String(options.resizable === true);
+        if (node.style) {
+          if (Object.hasOwn(options, "width")) node.style.width = Number(options.width) + "px";
+          if (Object.hasOwn(options, "height")) node.style.minHeight = Number(options.height) + "px";
+          if (Object.hasOwn(options, "borderRadius")) node.style.setProperty?.("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+        }
+        const header = node.querySelector?.('[data-nexus-ui-slot="header"]');
+        if (header && Object.hasOwn(options, "showHeader")) header.hidden = options.showHeader !== true;
+        const close = node.querySelector?.('[data-nexus-ui-slot="close"]');
+        if (close && Object.hasOwn(options, "showCloseButton")) close.hidden = options.showCloseButton !== true;
+        const resize = node.querySelector?.('[data-nexus-ui-slot="resize-handle"]');
+        if (resize && Object.hasOwn(options, "resizable")) resize.hidden = options.resizable !== true;
+      }
       if (type === "divider" && node.dataset.nexusSystemUiPreview === "true") {
         if (options.orientation) node.dataset.orientation = options.orientation;
         node.setAttribute?.("aria-orientation", options.orientation === "vertical" ? "vertical" : "horizontal");
