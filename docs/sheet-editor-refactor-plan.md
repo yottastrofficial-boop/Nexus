@@ -89,11 +89,27 @@ O HTML validado é somente uma estrutura declarativa. Quando o renderer for impl
 - `props`, `value`, `dataPath`, ações e bindings existentes permanecem independentes do HTML personalizado.
 - Tipos com renderizador legado não aceitam este contrato até receberem uma implementação própria.
 
+
+### Inspector contextual por tipo de componente
+
+A configuração de campos do Inspector é centralizada em `getSheetUIComponentInspectorFields()`, no catálogo `scripts/core/sheet-ui-components.js`. O catálogo define quais campos contextuais aparecem para cada tipo; a ficha apenas aplica essa definição aos controles existentes.
+
+Os campos são apresentados em grupos compactos:
+- **Conteúdo:** descrição, texto auxiliar e texto exibido.
+- **Opções:** texto de orientação e opções de seleção.
+- **Comportamento:** desativação, obrigatoriedade, somente leitura e seleção.
+- **Limites:** mínimo, máximo, intervalo e quantidade de linhas.
+- **Mídia:** origem e texto alternativo.
+
+Grupos sem campos aplicáveis ficam ocultos. O campo de texto genérico dos componentes legados não é exibido em paralelo aos componentes do catálogo, que já possuem propriedades próprias. Nenhuma propriedade persistida foi removida ou renomeada.
+
+A sincronização do Inspector também elimina atribuições duplicadas de propriedades e verificações repetidas de `required`/`readOnly`.
+
 ## Próximas etapas
 
-1. Revisar grupos de propriedades específicos por tipo para reduzir duplicações e ocultar campos irrelevantes sem remover funcionalidades.
-2. Homologar no Foundry V14.360 os menus, Inspector, editor HTML, prévia, inserção do controle nativo e associação individual de botões a fluxos.
-3. Avaliar contratos próprios para os componentes que ainda usam renderizador legado ou não declaram slot `control`.
+1. Homologar no Foundry V14.360 os menus, Inspector contextual, editor HTML, prévia, inserção do controle nativo e associação individual de botões a fluxos.
+2. Definir contratos de integração específicos para os renderers legados (`text-field` e `table`) e para componentes sem slot `control`, sem forçar uma abstração única.
+3. Após a homologação, preparar a integração sequencial das PRs #320 e #321 na `main`, validando a versão do pacote apenas no momento autorizado de publicação.
 
 ## Validação
 
