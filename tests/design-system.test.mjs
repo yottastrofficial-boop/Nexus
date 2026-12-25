@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   DEFAULT_DESIGN_THEME,
   normalizeDesignWorldSettings,
@@ -1240,4 +1241,15 @@ test("native NEXUS surfaces receive explicit system component options without ch
   assert.equal(floatingPanel.style.width, "auto", "Floating panel geometry is not overwritten.");
   assert.equal(floatingPanel.style.height, "auto", "Floating panel geometry is not overwritten.");
   design.uninstall();
+});
+
+
+test("Library DialogV2 factories attach NEXUS classes and do not style unrelated dialogs", () => {
+  const library = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
+  assert.match(library, /const withNexusDialogClasses = options =>/);
+  assert.match(library, /"nexus", "nexus-system-dialog"/);
+  assert.ok((library.match(/openNexusInputDialog\(/g) ?? []).length >= 10);
+  assert.ok((library.match(/openNexusConfirmDialog\(/g) ?? []).length >= 3);
+  assert.equal((library.match(/DialogV2\.input\(\{/g) ?? []).length, 0);
+  assert.equal((library.match(/DialogV2\.confirm\(\{/g) ?? []).length, 0);
 });
