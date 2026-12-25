@@ -70,7 +70,7 @@ Limites atuais: 24.000 caracteres, 600 nós, 12 níveis de profundidade e 8 atri
 
 ### Preservação do controle funcional
 
-Botões HTML são declarativos: exigem `type="button"` e um `data-nexus-event` da lista de eventos suportados. O runtime encaminha esse evento ao motor de interações já existente para o componente; condições e ações continuam configuradas no editor de Comportamentos do NEXUS. Nenhum handler inline ou código arbitrário é aceito. O HTML personalizado só é habilitado para componentes do renderer de catálogo que declaram o slot `control`. O documento precisa conter exatamente um elemento `data-nexus-ui-slot="control"`. Esse elemento funciona como ponto de inserção do controle nativo produzido pelo renderer NEXUS; assim, a personalização altera a estrutura ao redor sem remover o controle, seus eventos, validação ou persistência. Componentes sem esse slot permanecem no renderer original até receberem um contrato próprio. A prévia do Inspector usa o mesmo renderer nativo em modo inerte e aplica o CSS personalizado validado no escopo isolado da instância.
+Botões HTML são declarativos: exigem `type="button"`, `aria-label` e um `data-nexus-event` da lista de eventos suportados. Podem também declarar `data-nexus-interaction="ID"` para selecionar um fluxo específico do componente. O Inspector apresenta os IDs e nomes dos fluxos ativos para evitar referências improvisadas. Quando o atributo é informado, o motor de interações filtra a execução para aquele ID; quando omitido, preserva-se a execução de todos os fluxos compatíveis com o evento, mantendo compatibilidade com marcações anteriores. Referências inexistentes ou desativadas são recusadas no runtime. Condições e ações continuam configuradas no editor de Comportamentos do NEXUS. Nenhum handler inline ou código arbitrário é aceito. O HTML personalizado só é habilitado para componentes do renderer de catálogo que declaram o slot `control`. O documento precisa conter exatamente um elemento `data-nexus-ui-slot="control"`. Esse elemento funciona como ponto de inserção do controle nativo produzido pelo renderer NEXUS; assim, a personalização altera a estrutura ao redor sem remover o controle, seus eventos, validação ou persistência. Componentes sem esse slot permanecem no renderer original até receberem um contrato próprio. A prévia do Inspector usa o mesmo renderer nativo em modo inerte e aplica o CSS personalizado validado no escopo isolado da instância.
 
 ### Fronteiras de segurança
 
@@ -92,10 +92,8 @@ O HTML validado é somente uma estrutura declarativa. Quando o renderer for impl
 ## Próximas etapas
 
 1. Revisar grupos de propriedades específicos por tipo para reduzir duplicações e ocultar campos irrelevantes sem remover funcionalidades.
-2. Construir o editor HTML/CSS no painel Avançado, com rascunho local, validação e histórico de desfazer/refazer.
-3. Criar prévia isolada que consuma somente o markup canônico e resolva vínculos com saída textual segura.
-4. Integrar o renderizador personalizado aos componentes compatíveis, mantendo fallback e reversão ao renderizador de catálogo.
-5. Implementar ações declarativas limitadas e homologar no Foundry V14.360.
+2. Homologar no Foundry V14.360 os menus, Inspector, editor HTML, prévia, inserção do controle nativo e associação individual de botões a fluxos.
+3. Avaliar contratos próprios para os componentes que ainda usam renderizador legado ou não declaram slot `control`.
 
 ## Validação
 
