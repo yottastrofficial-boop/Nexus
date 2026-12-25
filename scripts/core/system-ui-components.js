@@ -85,11 +85,53 @@ export const SYSTEM_UI_COMPONENT_CATEGORIES = freeze({
 
 export const SYSTEM_UI_COMPONENTS = freeze({
   button,
-  "icon-button": define("icon-button", "Icon Button", "actions", "Botão compacto para ações representadas por ícone.", {
+  "icon-button": define("icon-button", "Icon Button", "actions", "Botão compacto para ações representadas por ícone, com nome acessível e dica opcional.", {
     slots: ["root", "icon", "tooltip"], variants: ["standard", "contained", "outlined", "text"],
-    props: { color: option(["primary", "secondary", "success", "warning", "error", "custom"], "primary"), size: option(["small", "medium", "large"], "medium"), disabled: bool(false), borderRadius: number(0, 32, 8) }
+    props: {
+      color: option(["primary", "secondary", "success", "warning", "error", "custom"], "primary"),
+      customColor: color("#78b7e8"),
+      size: option(["small", "medium", "large"], "medium"),
+      variant: option(["standard", "contained", "outlined", "text"], "standard"),
+      icon: text("＋"),
+      ariaLabel: text("Adicionar"),
+      tooltip: text("Adicionar"),
+      disabled: bool(false),
+      borderRadius: number(0, 32, 8),
+      minWidth: number(24, 96, 36),
+      minHeight: number(24, 96, 36)
+    },
+    defaults: { color: "primary", size: "medium", variant: "standard", icon: "＋", ariaLabel: "Adicionar", tooltip: "Adicionar" },
+    customization: ["colors", "dimensions", "borders", "effects", "states", "icons", "css"],
+    examples: [
+      { id: "variants", label: "Variantes", description: "Estilos standard, contained, outlined e text." },
+      { id: "sizes", label: "Tamanhos", description: "Alvos compactos e confortáveis." },
+      { id: "states", label: "Estados", description: "Estados padrão, foco e desativado." },
+      { id: "accessibility", label: "Acessibilidade", description: "Nome acessível e dica contextual." }
+    ]
   }),
-  "button-group": define("button-group", "Button Group", "actions", "Agrupa botões relacionados.", { slots: ["root", "item"], variants: ["contained", "outlined", "text"], props: { orientation: option(["horizontal", "vertical"], "horizontal"), attached: bool(true) } }),
+  "button-group": define("button-group", "Button Group", "actions", "Agrupa ações relacionadas em uma única unidade visual.", {
+    slots: ["root", "item", "separator"],
+    variants: ["contained", "outlined", "text"],
+    states: ["default", "hover", "focus-visible", "active", "disabled"],
+    props: {
+      orientation: option(["horizontal", "vertical"], "horizontal"),
+      attached: bool(true),
+      spacing: number(0, 24, 0),
+      size: option(["small", "medium", "large"], "medium"),
+      color: option(["primary", "secondary"], "primary"),
+      disabled: bool(false),
+      fullWidth: bool(false),
+      borderRadius: number(0, 32, 8)
+    },
+    defaults: { orientation: "horizontal", attached: true, spacing: 0, size: "medium", color: "primary", disabled: false, fullWidth: false, borderRadius: 8 },
+    customization: ["colors", "dimensions", "spacing", "borders", "effects", "states", "css"],
+    examples: [
+      { id: "attached", label: "Ações conectadas", description: "Botões unidos com divisórias compartilhadas." },
+      { id: "spaced", label: "Ações separadas", description: "Botões independentes com espaçamento uniforme." },
+      { id: "vertical", label: "Orientação vertical", description: "Grupo organizado em coluna." },
+      { id: "sizes", label: "Tamanhos", description: "Grupos compactos, médios e grandes." }
+    ]
+  }),
   "text-field": define("text-field", "Text Field", "inputs", "Campo de entrada de texto com label, ajuda, erro e estados.", { slots: ["root", "label", "input", "leading", "trailing", "helper", "error"], variants: ["outlined", "filled", "standard"], states: ["default", "hover", "focus", "disabled", "error", "read-only"], props: { color: option(["primary", "secondary"], "primary"), variant: option(["outlined", "filled", "standard"], "outlined"), size: option(["small", "medium"], "medium"), fullWidth: bool(false), placeholder: text(""), disabled: bool(false), error: bool(false), label: text("Nome"), helperText: text("Texto auxiliar") } }),
   textarea: define("textarea", "Text Area", "inputs", "Campo multilinha com redimensionamento e contador opcional.", { slots: ["root", "label", "control", "helper", "counter"], variants: ["outlined", "filled", "standard"], states: ["default", "hover", "focus", "disabled", "error"], props: { color: option(["primary", "secondary"], "primary"), variant: option(["outlined", "filled", "standard"], "outlined"), size: option(["small", "medium"], "medium"), rows: number(2, 20, 4), resize: option(["none", "vertical", "both"], "vertical"), disabled: bool(false), error: bool(false), label: text("Descrição"), helperText: text("Texto auxiliar") } }),
   checkbox: define("checkbox", "Checkbox", "selection", "Controle para seleção independente ou em grupo.", { slots: ["root", "control", "indicator", "label", "helper"], variants: ["standard", "outlined"], states: ["default", "hover", "focus-visible", "checked", "indeterminate", "disabled"], props: { color: option(["primary", "secondary", "success", "error"], "primary"), variant: option(["standard", "outlined"], "standard"), size: option(["small", "medium", "large"], "medium"), checked: bool(false), disabled: bool(false), label: text("Aceito os termos"), helperText: text("") } }),
