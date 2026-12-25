@@ -43,13 +43,55 @@ As abas agora usam semântica ARIA de tablist/tab/tabpanel, mantêm `aria-select
 
 As seções do Inspector respeitam explicitamente o atributo `hidden`, evitando que a regra visual de layout reexiba controles que não se aplicam ao componente atual.
 
+## Modelo de documento HTML personalizado
+
+O contrato inicial está em `scripts/core/sheet-ui-document.js`. Ele adiciona ao documento normalizado do componente um campo opcional e independente:
+
+```js
+customView: {
+  schemaVersion: 1,
+  enabled: false,
+  markup: "<section><p>Conteúdo</p></section>"
+}
+```
+
+- `customView` é opcional; componentes antigos continuam sem esse campo.
+- O normalizador preserva somente a versão conhecida, o estado booleano e o HTML canônico validado.
+- A aparência CSS continua em `ui.appearance.customCss`; não há duplicação nem migração destrutiva.
+- O campo `enabled` faz parte do contrato, mas o runtime atual ainda não substitui o renderizador padrão por HTML personalizado. Isso depende da implementação da prévia e do renderer seguro.
+
+### Gramática HTML permitida
+
+O documento aceita uma lista explícita de elementos estruturais e de texto (por exemplo: `div`, `section`, `article`, `header`, `footer`, títulos, parágrafos, listas, tabelas, `span`, `strong`, `em`, `code`, `pre`, `details` e `summary`). Os slots `data-nexus-ui-slot` precisam existir no catálogo do componente.
+
+Atributos permitidos são limitados a classes simples, título, rótulo acessível, roles semânticas aprovadas, slots, vínculos de propriedade e atributos tabulares controlados. Vínculos `data-nexus-bind` aceitam somente caminhos simples de propriedades, sem expressões, índices ou segmentos perigosos.
+
+Limites atuais: 24.000 caracteres, 600 nós, 12 níveis de profundidade e 8 atributos por elemento.
+
+### Fronteiras de segurança
+
+O editor não executará JavaScript arbitrário. São rejeitados:
+- `script`, `style`, `iframe`, SVG, formulários e controles HTML nativos;
+- atributos de evento (`onclick`, `oninput` etc.), `style`, IDs e atributos não reconhecidos;
+- URLs em `src` ou `href`, protocolos executáveis e conteúdo externo;
+- seletores CSS globais, escapes de escopo e declarações fora da allowlist já aplicada ao CSS individual.
+
+O HTML validado é somente uma estrutura declarativa. Quando o renderer for implementado, valores de `data-nexus-bind` deverão ser inseridos como texto (`textContent`), nunca interpretados como HTML. Ações e comportamentos deverão usar contratos declarativos ligados a operações NEXUS previamente registradas, sem `eval`, `Function`, módulos dinâmicos ou handlers inline.
+
+### Compatibilidade
+
+- A ausência de `customView` não altera documentos existentes.
+- `ui.appearance.customCss` mantém o formato e o validador atuais.
+- `props`, `value`, `dataPath`, ações e bindings existentes permanecem independentes do HTML personalizado.
+- Tipos com renderizador legado não aceitam este contrato até receberem uma implementação própria.
+
 ## Próximas etapas
 
-1. Revisar os grupos de propriedades específicos por tipo para reduzir duplicações e ocultar campos irrelevantes sem remover funcionalidades.
-2. Definir o modelo de documento do componente para HTML/CSS/JavaScript avançado, incluindo fronteiras entre conteúdo, bindings e eventos.
-3. Definir política de segurança e compatibilidade com Foundry antes de permitir execução de código personalizado.
-4. Implementar editor, prévia isolada, validação, histórico e persistência somente após o modelo e a política de segurança estarem definidos.
-5. Homologar menus, Inspector e editor no Foundry V14.360.
+1. Revisar grupos de propriedades específicos por tipo para reduzir duplicações e ocultar campos irrelevantes sem remover funcionalidades.
+2. Construir o editor HTML/CSS no painel Avançado, com rascunho local, validação e histórico de desfazer/refazer.
+3. Criar prévia isolada que consuma somente o markup canônico e resolva vínculos com saída textual segura.
+4. Integrar o renderizador personalizado aos componentes compatíveis, mantendo fallback e reversão ao renderizador de catálogo.
+5. Implementar ações declarativas limitadas e homologar no Foundry V14.360.
 
 ## Validação
 
