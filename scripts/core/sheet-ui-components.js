@@ -344,11 +344,12 @@ export function normalizeSheetUIComponent(type, raw = {}) {
   } else if (valueKind === "multi") value = Array.isArray(value) ? [...new Set(value.map(String))].slice(0, 100) : [];
   else if (valueKind === "single" || valueKind === "text" || valueKind === "date" || valueKind === "time" || valueKind === "color" || valueKind === "file") value = String(value ?? "");
   else value = null;
+  const customView = normalizeSheetUIComponentCustomView(definition, source.customView);
   return {
     type: definition.id,
     props,
     value,
     appearance: normalizeSheetUIAppearance(source.appearance),
-    customView: normalizeSheetUIComponentCustomView(definition, source.customView)
+    ...(customView ? { customView } : {})
   };
 }
