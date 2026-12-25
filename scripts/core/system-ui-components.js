@@ -17,6 +17,7 @@ const freeze = value => {
 const option = (values, defaultValue) => ({ type: "enum", values, default: defaultValue });
 const bool = defaultValue => ({ type: "boolean", default: defaultValue });
 const text = defaultValue => ({ type: "string", default: defaultValue });
+const color = defaultValue => ({ type: "color", default: defaultValue });
 const number = (min, max, defaultValue) => ({ type: "number", min, max, default: defaultValue });
 
 const define = (id, label, category, description, config = {}) => freeze({
