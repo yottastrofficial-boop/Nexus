@@ -291,6 +291,49 @@ function normalizeProp(value, schema) {
   return schema.default;
 }
 
+
+/**
+ * Contextual fields exposed by the sheet Inspector for each catalog component.
+ * Keep this map declarative so the sheet UI does not maintain parallel type lists.
+ */
+const SHEET_UI_COMPONENT_INSPECTOR_FIELDS = Object.freeze({
+  options: Object.freeze(["combobox","select","multi-select","radio","checkbox-group","switch-group","button-group","segmented-control","list","tree-view","breadcrumb","stepper","tabs","timeline","toolbar","menu-bar","carousel","key-value","command-menu"]),
+  placeholder: Object.freeze(["textarea","number-field","date-picker","time-picker","date-range-picker","select","combobox","multi-select","file-picker","search-field","password-field","email-field","url-field"]),
+  description: Object.freeze(["accordion","collapsible","card","alert","dialog","drawer","popover","tooltip","empty-state","callout","statistic","metric","timeline","command-menu","tree-view"]),
+  disabled: Object.freeze(["button","icon-button","button-group","toolbar","menu-bar","toggle","checkbox","checkbox-group","radio","switch","switch-group","select","combobox","multi-select","textarea","number-field","slider","date-picker","time-picker","date-range-picker","color-picker","file-picker","rating","search-field","password-field","email-field","url-field","segmented-control"]),
+  helper: Object.freeze(["textarea","number-field","slider","date-picker","time-picker","date-range-picker","color-picker","file-picker","rating","select","combobox","multi-select","checkbox-group","switch-group","radio","search-field","password-field","email-field","url-field"]),
+  text: Object.freeze(["typography","alert","card","badge","chip","divider","statistic","metric","empty-state","callout","code-block"]),
+  range: Object.freeze(["number-field","slider","rating","progress"]),
+  rows: Object.freeze(["textarea"]),
+  media: Object.freeze(["avatar","image"]),
+  required: Object.freeze(["textarea","number-field","date-picker","time-picker","date-range-picker","select","combobox","radio","checkbox-group","search-field","password-field","email-field","url-field"]),
+  readOnly: Object.freeze(["textarea","number-field","date-picker","time-picker","color-picker","search-field","password-field","email-field","url-field","file-picker"]),
+  selectable: Object.freeze(["list","tree-view"])
+});
+
+export const SHEET_UI_COMPONENT_INSPECTOR_GROUPS = Object.freeze({
+  content: Object.freeze(["description","helper","text"]),
+  options: Object.freeze(["placeholder","options"]),
+  behavior: Object.freeze(["disabled","required","readOnly","selectable"]),
+  constraints: Object.freeze(["range","rows"]),
+  media: Object.freeze(["media"])
+});
+
+export function getSheetUIComponentInspectorFields(type) {
+  const definition = getSheetUIComponent(type);
+  if (!definition || definition.renderer !== "catalog") return Object.freeze([]);
+  return Object.freeze(Object.entries(SHEET_UI_COMPONENT_INSPECTOR_FIELDS)
+    .filter(([, types]) => types.includes(definition.id))
+    .map(([field]) => field));
+}
+
+export function getSheetUIComponentInspectorGroups(type) {
+  const fields = new Set(getSheetUIComponentInspectorFields(type));
+  return Object.freeze(Object.entries(SHEET_UI_COMPONENT_INSPECTOR_GROUPS)
+    .filter(([, groupFields]) => groupFields.some(field => fields.has(field)))
+    .map(([group]) => group));
+}
+
 export function getSheetUIComponent(type) {
   return Object.hasOwn(SHEET_UI_COMPONENTS, String(type)) ? SHEET_UI_COMPONENTS[String(type)] : null;
 }
