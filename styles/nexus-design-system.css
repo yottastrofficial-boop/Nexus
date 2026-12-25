@@ -2345,7 +2345,7 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
    owned by each Foundry/NEXUS application; these rules affect presentation only. */
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="panel"],
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="card"] {
-  border-radius: var(--nexus-system-ui-radius, var(--nexus-radius-panel, 9px));
+  border-radius: var(--nexus-system-ui-radius, var(--nexus-radius-panel, 9px)) !important;
 }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="panel"][data-elevation="low"],
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="card"][data-elevation="low"] {
@@ -2379,7 +2379,7 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
   flex-direction: column;
   align-items: stretch;
 }
-html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="tabs"][data-indicator="false"] .nexus-library-inspector-tabs > button {
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="tabs"][data-indicator="false"].nexus-library-inspector-tabs > button {
   border-bottom-color: transparent !important;
 }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="popover"] {
@@ -2402,8 +2402,8 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
   background: var(--nexus-badge-accent, var(--nexus-ui-accent));
 }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="divider"][data-orientation="vertical"] {
-  width: var(--nexus-divider-thickness, 1px);
+  width: var(--nexus-divider-thickness, 1px) !important;
 }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="divider"][data-orientation="horizontal"] {
-  height: var(--nexus-divider-thickness, 1px);
+  height: var(--nexus-divider-thickness, 1px) !important;
 }
