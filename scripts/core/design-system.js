@@ -750,6 +750,9 @@ export function installNexusDesignSystem({
     saveProfile,
     preview,
     clearPreview,
+    applySystemUIOptionsTo(scope) {
+      applySystemUIOptions(scope, getEffectiveTheme().profile);
+    },
     registerStudio,
     uninstall
   };
