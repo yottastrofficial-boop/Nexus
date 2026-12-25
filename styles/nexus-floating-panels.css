@@ -120,14 +120,10 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(p, small, .hi
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(section, fieldset, article, .nexus-inspector-subsection, .nexus-group-inspector-block) {
   min-width: 0;
   max-width: 100%;
-}html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-section, .nexus-group-inspector-block)
-{
+}html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-section, .nexus-group-inspector-block) {
   display: flex;
   flex-direction: column;
   gap: 9px;
-}
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-section, .nexus-group-inspector-block)[hidden] {
-  display: none !important;
   margin: 0;
   padding: 0 0 var(--nexus-space, 8px);
   border: 0;
@@ -135,6 +131,9 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspec
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-section, .nexus-group-inspector-block)[hidden] {
+  display: none !important;
 }
 
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(input, select, textarea, button) {
