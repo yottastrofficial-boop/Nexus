@@ -38,3 +38,15 @@
               </div>
             </div>
           {{/if}}
+
+{{#if (eq selectedSystemComponent.id "floating-panel")}}
+            <section class="nexus-system-floating-panel-preview" data-nexus-system-ui="floating-panel" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-placement="{{selectedSystemComponentOptions.placement}}" data-width="{{selectedSystemComponentOptions.width}}" data-height="{{selectedSystemComponentOptions.height}}" data-elevation="{{selectedSystemComponentOptions.elevation}}" data-state="default" role="region" aria-label="Prévia de painel flutuante">
+              <header data-nexus-ui-slot="header" {{#unless selectedSystemComponentOptions.showHeader}}hidden{{/unless}}>
+                <span data-nexus-ui-slot="title">Ferramentas rápidas</span>
+                <button type="button" data-nexus-ui-slot="close" aria-label="Fechar painel" {{#unless selectedSystemComponentOptions.showCloseButton}}hidden{{/unless}}>×</button>
+              </header>
+              <div data-nexus-ui-slot="content">Painel independente para controles contextuais e ferramentas auxiliares.</div>
+              <footer data-nexus-ui-slot="footer">Painel flutuante · {{selectedSystemComponentOptions.placement}}</footer>
+              <span data-nexus-ui-slot="resize-handle" aria-hidden="true" {{#unless selectedSystemComponentOptions.resizable}}hidden{{/unless}}></span>
+            </section>
+          {{/if}}
