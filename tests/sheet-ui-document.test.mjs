@@ -17,6 +17,8 @@ assert.match(valid.markup, /data-nexus-ui-slot="label"/);
 assert.equal(validateSheetUIComponentMarkup(checkbox, "").valid, true);
 assert.equal(validateSheetUIComponentMarkup(checkbox, "<section><p>Sem slot funcional</p></section>").valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<div data-nexus-ui-slot="control"></div><div data-nexus-ui-slot="control"></div>').valid, false);
+assert.equal(validateSheetUIComponentMarkup(getSheetUIComponent("button"), '<div data-nexus-ui-slot="control"></div>').valid, false,
+  "Components without a control slot must not lose their native action renderer.");
 assert.equal(validateSheetUIComponentMarkup(getSheetUIComponent("text-field"), "<p>Texto</p>").valid, false,
   "Legacy renderer types are not enabled for custom markup.");
 assert.equal(validateSheetUIComponentMarkup(null, "<p>Texto</p>").valid, false);
@@ -37,7 +39,8 @@ assert.equal(validateSheetUIComponentMarkup(checkbox, '<div title="A" title="B">
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<p>Texto < não escapado</p>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, "x".repeat(SHEET_UI_CUSTOM_VIEW_LIMITS.maxMarkupLength + 1)).valid, false);
 const tooManyBindings = Array.from({ length: SHEET_UI_CUSTOM_VIEW_LIMITS.maxBindings + 1 },
-  () => '<span data-nexus-bind="attributes.for">x</span>').join("");
+  () => '<span data-nexus-bind="attributes.for">x</span>').join("")
+  + '<div data-nexus-ui-slot="control"></div>';
 assert.equal(validateSheetUIComponentMarkup(checkbox, tooManyBindings).valid, false);
 
 const tooDeep = "<div>".repeat(SHEET_UI_CUSTOM_VIEW_LIMITS.maxDepth + 1)
