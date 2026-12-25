@@ -460,6 +460,7 @@ export function installNexusDesignSystem({
           }
           if (options.elevation) node.dataset.elevation = options.elevation;
         }
+        if (type === "dialog" && options.elevation) node.dataset.elevation = options.elevation;
         if (type === "window" || type === "floating-panel") {
           if (Object.hasOwn(options, "borderRadius")) setVariable("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
           if (options.elevation) node.dataset.elevation = options.elevation;
@@ -561,6 +562,7 @@ export function installNexusDesignSystem({
     const isNexusApplication = element?.classList?.contains?.("nexus")
       || element?.classList?.contains?.("nexus-window")
       || element?.classList?.contains?.("nexus-panel-window")
+      || element?.classList?.contains?.("nexus-system-dialog")
       || name.startsWith("Nexus");
     const isCoreConfiguration = CORE_CONFIGURATION_NAMES.has(name);
 
@@ -611,6 +613,7 @@ export function installNexusDesignSystem({
       markSystemSurfaces(".nexus-menu-panel, .nexus-library-new-menu, .nexus-library-actions-popover", "menu");
       markSystemSurfaces(".nexus-library-tabs, .nexus-library-inspector-tabs", "tabs");
       markSystemSurfaces(".nexus-library-list-filter-popover", "popover");
+      markSystemSurfaces(".nexus-system-dialog", "dialog");
       markSystemSurfaces(".nexus-panel-window, .nexus-library-application", "window");
       markSystemSurfaces(".nexus-tool-panel", "floating-panel");
       markSystemSurfaces(".nexus-library-shortcut-badge", "badge");
