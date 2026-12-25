@@ -48,6 +48,16 @@ export function describeInheritedSheetUIAppearance(profile, type) {
   return { variant: SHEET_UI_VARIANT_LABELS[variant], size: SHEET_UI_SIZE_LABELS[size] };
 }
 
+/** Escreve nas opções "Herdar" do Inspetor o valor efetivo atual do perfil para o tipo. */
+export function applyInheritedSheetUIAppearanceLabels(section, profile, type) {
+  if (typeof section?.querySelector !== "function") return;
+  const inherited = describeInheritedSheetUIAppearance(profile, type);
+  for (const [setting, label] of [["uiVariant", inherited.variant], ["uiSize", inherited.size]]) {
+    const option = section.querySelector(`[data-component-setting="${setting}"] option[value="inherit"]`);
+    if (option) option.textContent = `Herdar do perfil (${label})`;
+  }
+}
+
 const knownTheme = (value, themeIds) => {
   const id = String(value ?? "");
   return themeIds.has(id) ? id : DEFAULT_DESIGN_THEME;

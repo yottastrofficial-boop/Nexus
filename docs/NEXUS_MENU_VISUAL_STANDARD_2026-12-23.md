@@ -21,7 +21,7 @@ Cada painel usa `.nexus-panel-window .nexus-menu-panel`; basta classes de abas j
 1. As abas de Propriedades **não** usavam o padrão: uma camada "1.0.0.61" com `!important` (gap 14px, 34px, 11px, borda inferior) ainda vencia. Removida (23 `!important`) junto com outras duas camadas de abas.
 2. `--nexus-panel-input-bg` não existia: campos dos painéis ficavam com cor fixa em todos os temas. Agora usam `--nexus-panel-input` (do tema).
 3. Dois raios concorrentes para controles (6px e 7px); unificados em 6px para painéis e Estúdio. A Biblioteca mantém o seu.
-4. Estúdio: grade redefinida 5 vezes (inclusive com `!important`) e responsividade por largura da tela; agora uma definição e `@container` pela largura da janela.
+4. Estúdio: grade redefinida 5 vezes (inclusive com `!important`) e responsividade por largura da tela; agora uma definição. (Correção 2026-12-24: a responsividade ainda era por `@media` da tela; só passou a ser por `@container` da janela no Lote 5c.)
 5. Alturas: 33/34/35/30/29/25px para a mesma função; agora campo 34, botão 32, compacta 28.
 
 ## Contraste (calculado nos 12 temas de `THEME_TOKENS`)
@@ -125,3 +125,8 @@ A prévia é aplicada a cada edição; não há botão Aplicar. Estados:
 
 ### Lote 5b — alturas que ignoravam os tokens
 Verificação de cascata: duas regras antigas de `nexus-floating-panels.css` com `!important` fixavam campos em 34px e botões em 32px (e as linhas de checkbox em 30px), vencendo os tokens `--nexus-menu-*`; a altura configurada em `--nexus-control-height` não chegava a esses controles. Passaram a usar `--nexus-menu-field-height`, `--nexus-menu-button-height` e `--nexus-menu-compact-height` (checkbox: 30px → 28px por padrão), sem novo `!important`. O Estúdio (`.nexus-design-studio`) não é alcançado pelas regras genéricas de botão dos painéis, então suas regras próprias (especificidade menor) valem de fato. Guardado por `tests/menu-metrics-tokens.test.mjs`. Continua sem renderização real.
+
+### Lote 5c — responsividade do Estúdio por largura da janela e herança viva no Inspetor
+- **Estúdio:** o layout respondia à largura da **tela** (`@media`), então uma janela estreita numa tela larga nunca reorganizava os painéis. `.nexus-design-studio-shell` agora é um contêiner de tamanho (`nexus-design-studio`) e os pontos de quebra (850px: categorias sob o editor; 600px: uma coluna) usam `@container`. Teste: `tests/design-studio-container-layout.test.mjs`.
+- **Inspetor:** os rótulos "Herdar do perfil (valor)" passaram a ser reaplicados quando o Design System anuncia mudança de perfil (`nexusDesignApplied`: salvar, prévia ou limpar prévia), sem precisar selecionar o componente de novo. A lógica está em `applyInheritedSheetUIAppearanceLabels` (`design-system.js`).
+- **Ainda por `@media` (tela), de propósito não alterado:** os painéis flutuantes (`.nexus-panel-window`, largura padrão 400px) têm regras em 420/520/600/640px. Convertê-las para contêiner mudaria o layout padrão de 400px (ficaria em coluna única) e exige renderização real para decidir os pontos de quebra. Fica como pendência de homologação.

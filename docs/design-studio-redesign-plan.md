@@ -125,3 +125,11 @@ A seleção no painel direito muda o conjunto de controles mostrado abaixo da pr
 - Não usar Playwright.
 - Não introduzir dependências externas, scripts executáveis de tema ou URLs remotas.
 - Não reimplementar os serviços de perfil/tema sem demonstrar necessidade.
+## 8. Estado implementado após a etapa de refinamento (2026-12-24)
+Somente o que foi realmente feito; nada abaixo foi validado em renderização real.
+- **Estados de edição:** a prévia é aplicada a cada edição (sem botão Aplicar). Rodapé ao vivo: *Salvo*, *Prévia aplicada · não salvo*, *Rascunho · CSS inválido não aplicado*. Salvar/Descartar desabilitados quando salvo; salvar bloqueado com CSS inválido pendente; fechar com alterações pede confirmação (`close()` do Estúdio).
+- **Inspetor:** "Herdar do perfil (valor)" mostra o valor efetivo e é atualizado quando o perfil muda (`nexusDesignApplied`).
+- **Responsividade:** o layout do Estúdio usa `@container` pela largura da janela (850px e 600px).
+- **Métricas:** alturas de campo, botão e checkbox seguem os tokens `--nexus-menu-*` (regras antigas com `!important` fixo foram corrigidas); raios fora da escala removidos. Contrato em `tests/menu-metrics-tokens.test.mjs`.
+- **Não alterado:** estrutura de três painéis, cascata de seis níveis, serviços de perfil, contratos NEXUS-DESIGN/5 e NEXUS-THEME/1.
+- **Pendente de homologação no Foundry V14.360:** janelas larga, média e estreita; efeito visual de raio/altura; indicadores e confirmação; herança viva; painéis flutuantes de 400px (regras ainda por `@media` da tela).
