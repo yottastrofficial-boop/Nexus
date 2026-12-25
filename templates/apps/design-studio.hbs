@@ -38,13 +38,13 @@
           <label class="nexus-ui-component" data-nexus-ui-type="switch" data-state="unchecked" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><input type="checkbox" data-nexus-ui-slot="control" role="switch"><span data-nexus-ui-slot="track"><span data-nexus-ui-slot="thumb"></span></span><span data-nexus-ui-slot="label">Alternar recurso</span></label>
           {{else if (eq selectedSystemComponent.id "combobox")}}
           <div class="nexus-ui-component" data-nexus-ui-type="combobox" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
-            <label data-nexus-ui-slot="label" for="nexus-component-combobox">Classe do personagem</label>
+            <label data-nexus-ui-slot="label" for="nexus-component-combobox">Pesquisar opção</label>
             <input id="nexus-component-combobox" data-nexus-ui-slot="input" type="text" list="nexus-component-combobox-options" placeholder="Buscar ou selecionar…">
-            <datalist id="nexus-component-combobox-options"><option value="Combatente"><option value="Explorador"><option value="Místico"><option value="Especialista"></datalist>
+            <datalist id="nexus-component-combobox-options"><option value="Opção A"><option value="Opção B"><option value="Opção C"></datalist>
           </div>
           {{else if (eq selectedSystemComponent.id "accordion")}}
           <details class="nexus-ui-component" data-nexus-ui-type="accordion" data-state="closed" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
-            <summary data-nexus-ui-slot="trigger"><span data-nexus-ui-slot="title">Detalhes do personagem</span><span data-nexus-ui-slot="icon">⌄</span></summary>
+            <summary data-nexus-ui-slot="trigger"><span data-nexus-ui-slot="title">Detalhes do componente</span><span data-nexus-ui-slot="icon">⌄</span></summary>
             <div data-nexus-ui-slot="content">Conteúdo expandido do acordeão. O estado aberto pode receber um estilo independente.</div>
           </details>
           {{else if (eq selectedSystemComponent.id "button")}}
