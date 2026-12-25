@@ -315,17 +315,17 @@ export function exportDesignThemeCss(raw) {
   const profile = normalizeDesignProfile(raw);
   const sheetBlocks = Object.entries(profile.componentStyles)
     .filter(([, css]) => css.trim())
-    .map(([type, css]) => "@component " + type + " {\\n" + css + "\\n}");
+    .map(([type, css]) => "@component " + type + " {\n" + css + "\n}");
   const systemBlocks = Object.entries(profile.systemComponentStyles)
     .filter(([, css]) => css.trim())
-    .map(([type, css]) => "@system-component " + type + " {\\n" + css + "\\n}");
-  return [...sheetBlocks, ...systemBlocks].join("\\n\\n") + "\\n";
+    .map(([type, css]) => "@system-component " + type + " {\n" + css + "\n}");
+  return [...sheetBlocks, ...systemBlocks].join("\n\n") + "\n";
 }
 
 export function importDesignThemeCss(source, baseRaw = null) {
   const input = String(source ?? "");
   if (input.length > 640 * 1024) throw new RangeError("O CSS externo excede o limite de 640 KB.");
-  const clean = input.replace(/\\/\\*[\\s\\S]*?\\*\\//g, "").trim();
+  const clean = input.replace(/\/\*[\s\S]*?\*\//g, "").trim();
   if (!clean) throw new TypeError("O arquivo CSS não contém blocos @component ou @system-component.");
   const profile = normalizeDesignProfile(baseRaw ?? createDefaultDesignProfile());
   const sheetStyles = { ...profile.componentStyles };
@@ -333,9 +333,9 @@ export function importDesignThemeCss(source, baseRaw = null) {
   const seen = new Set();
   let position = 0;
   while (position < clean.length) {
-    while (/\\s/.test(clean[position] ?? "")) position++;
+    while (/\s/.test(clean[position] ?? "")) position++;
     if (position >= clean.length) break;
-    const header = /^@(component|system-component)\\s+([a-z0-9-]+)\\s*\\{/i.exec(clean.slice(position));
+    const header = /^@(component|system-component)\s+([a-z0-9-]+)\s*\{/i.exec(clean.slice(position));
     if (!header) throw new TypeError("Use somente blocos @component nome { ... } ou @system-component nome { ... } no CSS externo.");
     const domain = header[1].toLowerCase();
     const type = header[2].toLowerCase();
