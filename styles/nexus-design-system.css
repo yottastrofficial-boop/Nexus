@@ -2339,3 +2339,71 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
   width:42px;
   height:24px;
 }
+
+
+/* Explicitly mapped native system surfaces. Geometry and interaction remain
+   owned by each Foundry/NEXUS application; these rules affect presentation only. */
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="panel"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="card"] {
+  border-radius: var(--nexus-system-ui-radius, var(--nexus-radius-panel, 9px));
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="panel"][data-elevation="low"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="card"][data-elevation="low"] {
+  box-shadow: 0 1px 4px #0002;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="panel"][data-elevation="medium"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="card"][data-elevation="medium"] {
+  box-shadow: 0 3px 10px #0003;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="panel"][data-elevation="high"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="card"][data-elevation="high"] {
+  box-shadow: 0 8px 22px #0004;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="menu"] {
+  min-width: var(--nexus-popup-min-width, 200px);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="menu"] :is(button,[role="menuitem"]) {
+  min-height: var(--nexus-popup-item-height, 36px);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="menu"][data-show-icons="false"] :is(button,[role="menuitem"]) > :is(i,svg,[data-menu-icon]) {
+  display: none;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="menu"][data-show-dividers="false"] .nexus-library-commandbar-separator {
+  display: none;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="tabs"][data-full-width="true"] > :is(button,.nexus-library-tab) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="tabs"][data-orientation="vertical"] {
+  flex-direction: column;
+  align-items: stretch;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="tabs"][data-indicator="false"] .nexus-library-inspector-tabs > button {
+  border-bottom-color: transparent !important;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="popover"] {
+  border-radius: var(--nexus-popup-radius, var(--nexus-system-ui-radius, 8px));
+  box-shadow: var(--nexus-shadow-overlay, 0 8px 24px #0008);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="window"] {
+  border-radius: var(--nexus-system-ui-radius, var(--nexus-radius-panel, 9px));
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="floating-panel"] {
+  border-radius: var(--nexus-system-ui-radius, var(--nexus-radius-panel, 9px));
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="floating-panel"][data-elevation="low"] {
+  box-shadow: 0 1px 4px #0002;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="floating-panel"][data-elevation="high"] {
+  box-shadow: 0 8px 22px #0004;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="badge"][data-color="custom"] {
+  background: var(--nexus-badge-accent, var(--nexus-ui-accent));
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="divider"][data-orientation="vertical"] {
+  width: var(--nexus-divider-thickness, 1px);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="divider"][data-orientation="horizontal"] {
+  height: var(--nexus-divider-thickness, 1px);
+}
