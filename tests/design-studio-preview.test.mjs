@@ -55,3 +55,15 @@ test("form-control components have dedicated live previews and isolated state ha
   assert.match(script, /control\.checked = options\.checked === true/);
   assert.match(script, /control\?\.setAttribute\?\.\("aria-invalid", "true"\)/);
 });
+
+test("form-control options are represented in the catalog and live preview contract", () => {
+  const catalog = read("../scripts/core/system-ui-components.js");
+  for (const property of ["placeholder", "helperText", "rows", "resize", "checked", "disabled", "error", "clearable"]) {
+    assert.ok(catalog.includes(property + ":"), "catalog declares " + property);
+  }
+  for (const property of ["options.placeholder", "options.rows", "options.resize", "options.checked", "options.disabled", "options.error", "options.fullWidth", "options.clearable", "options.label", "options.helperText"]) {
+    assert.ok(script.includes(property), "preview engine applies " + property);
+  }
+  assert.match(template, /data-nexus-ui-slot="helper"/);
+  assert.match(template, /selectedSystemComponentOptions\.clearable/);
+});
