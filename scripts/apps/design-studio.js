@@ -18,6 +18,7 @@ import {
 } from "../core/design-profile.js";
 import { DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "../core/design-constants.js";
 import { validateDesignCss } from "../core/design-custom-css.js";
+import { validateSystemUIComponentCss } from "../core/system-ui-custom-css.js";
 import { SYSTEM_UI_COMPONENT_CATEGORIES, listSystemUIComponents, getSystemUIComponent } from "../core/system-ui-components.js";
 
 // Foundry's deepClone may preserve non-extensible descriptors on frozen
@@ -238,6 +239,17 @@ export function createDesignStudioApplicationClass({
           components: listSystemUIComponents({ category: value }).map(item => ({ ...item, selected: item.id === this._selectedComponentType }))
         })),
         selectedSystemComponent: getSystemUIComponent(this._selectedComponentType) ?? getSystemUIComponent("button"),
+        selectedSystemComponentOptions: (this._draft.systemComponentOptions ?? {})[this._selectedComponentType] ?? {},
+        selectedSystemComponentCss: (this._draft.systemComponentStyles ?? {})[this._selectedComponentType] ?? "",
+        selectedSystemComponentProperties: Object.entries((getSystemUIComponent(this._selectedComponentType) ?? getSystemUIComponent("button")).props).map(([key, schema]) => ({
+          key,
+          label: ({ color: "Cor", size: "Tamanho", variant: "Variante", fullWidth: "Largura total", disabled: "Desativado", loading: "Carregando", disableElevation: "Sem elevação", disableRipple: "Sem efeito de clique", startIcon: "Ícone inicial", endIcon: "Ícone final", borderRadius: "Raio da borda", minWidth: "Largura mínima", minHeight: "Altura mínima" })[key] ?? key,
+          type: schema.type,
+          value: (this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.[key] ?? schema.default,
+          min: schema.min,
+          max: schema.max,
+          choices: (schema.values ?? []).map(value => ({ value, label: ({ primary: "Primária", secondary: "Secundária", success: "Sucesso", warning: "Aviso", error: "Erro", inherit: "Herdar", custom: "Personalizada", text: "Text", contained: "Contained", outlined: "Outlined", small: "Pequeno", medium: "Médio", large: "Grande" })[value] ?? value, selected: value === ((this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.[key] ?? schema.default) }))
+        })),
       };
     }
 
@@ -349,6 +361,40 @@ export function createDesignStudioApplicationClass({
     }
 
     _onProfileInput(event) {
+      const systemCss = event.target?.closest?.("[data-design-system-component-css]");
+      if (systemCss && this._draft) {
+        const type = systemCss.dataset.designSystemComponentCss;
+        const result = validateSystemUIComponentCss(type, systemCss.value);
+        const error = this.element?.querySelector('[data-design-system-component-css-error="' + type + '"]');
+        if (error) {
+          error.textContent = result.valid ? "CSS válido · limitado a este componente da interface." : result.error;
+          error.classList.toggle("is-invalid", !result.valid);
+        }
+        this._setCssValidity("system-component:" + type, result.valid);
+        if (!result.valid) return;
+        this._draft.systemComponentStyles ??= {};
+        this._draft.systemComponentStyles[type] = result.css;
+        this._dirty = true;
+        this._applyPreview();
+        return;
+      }
+      const systemOption = event.target?.closest?.("[data-design-system-component-option]");
+      if (systemOption && this._draft) {
+        const [type, key] = systemOption.dataset.designSystemComponentOption.split(":");
+        const definition = getSystemUIComponent(type);
+        const schema = definition?.props?.[key];
+        if (!schema) return;
+        const value = schema.type === "boolean" ? systemOption.checked
+          : schema.type === "number" ? Number(systemOption.value)
+          : String(systemOption.value ?? "");
+        this._draft.systemComponentOptions ??= {};
+        this._draft.systemComponentOptions[type] ??= {};
+        this._draft.systemComponentOptions[type][key] = value;
+        this._draft = normalizeDesignProfile(this._draft);
+        this._dirty = true;
+        this._applyPreview();
+        return;
+      }
       const categoryCss = event.target?.closest?.("[data-design-css-path]");
       if (categoryCss && this._draft) {
         const category = categoryCss.dataset.designCssPath;
