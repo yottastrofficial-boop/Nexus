@@ -454,7 +454,10 @@ export function installNexusDesignSystem({
           if (Object.hasOwn(options, "fullWidth")) node.dataset.fullWidth = String(options.fullWidth === true);
         }
         if (type === "popover") {
-          if (Object.hasOwn(options, "borderRadius")) setVariable("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+          if (Object.hasOwn(options, "borderRadius")) {
+            setVariable("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+            setVariable("--nexus-popup-radius", Number(options.borderRadius) + "px");
+          }
           if (options.elevation) node.dataset.elevation = options.elevation;
         }
         if (type === "window" || type === "floating-panel") {
