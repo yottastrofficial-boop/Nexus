@@ -192,16 +192,16 @@ export function installNexusDesignSystem({
       if (options.color) node.dataset.color = options.color;
       if (type === "button") {
         if (Number.isFinite(Number(options.borderRadius))) node.style.borderRadius = Number(options.borderRadius) + "px";
-        if (Number.isFinite(Number(options.minWidth)) && Number(options.minWidth) > 0) node.style.minWidth = Number(options.minWidth) + "px";
-        if (Number.isFinite(Number(options.minHeight))) node.style.minHeight = Number(options.minHeight) + "px";
-        if (options.fullWidth === true) node.style.width = "100%";
-        if (options.disabled === true) {
-          if ("disabled" in node) node.disabled = true;
-          node.querySelectorAll?.("button,input,select,textarea").forEach(control => { control.disabled = true; });
-        }
+        node.style.minWidth = Number(options.minWidth) > 0 ? Number(options.minWidth) + "px" : "";
+        node.style.minHeight = Number.isFinite(Number(options.minHeight)) ? Number(options.minHeight) + "px" : "";
+        node.style.width = options.fullWidth === true ? "100%" : "";
+        if ("disabled" in node) node.disabled = options.disabled === true;
+        node.querySelectorAll?.("button,input,select,textarea").forEach(control => { control.disabled = options.disabled === true; });
         if (options.loading === true) {
           node.dataset.state = "loading";
           node.setAttribute("aria-busy", "true");
+        } else {
+          node.removeAttribute("aria-busy");
         }
       }
       node.querySelectorAll?.("[data-nexus-ui-slot]").forEach(slot => {
