@@ -1078,6 +1078,15 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (markup && document.activeElement !== markup) markup.value = value.markup;
       if (enabled) enabled.checked = value.enabled;
       const validation = draft.validate(getSheetUIComponent(component.type));
+      const interactionHelp = editor.querySelector("[data-sheet-ui-custom-interactions]");
+      if (interactionHelp) {
+        const flows = (Array.isArray(component.interactions) ? component.interactions : [])
+          .filter(flow => flow && flow.enabled !== false && typeof flow.id === "string");
+        interactionHelp.textContent = flows.length
+          ? "Associe um botão a um fluxo com data-nexus-interaction=\"ID\": " + flows
+            .map(flow => String(flow.name || "Sem nome").slice(0, 60) + " (" + flow.id + ")").join(" · ")
+          : "Nenhum fluxo salvo neste componente. Crie um comportamento na aba Comportamentos para associá-lo a um botão.";
+      }
       const status = editor.querySelector("[data-sheet-ui-custom-status]");
       if (status) {
         status.textContent = message || (validation.valid
