@@ -2407,3 +2407,25 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="divider"][data-orientation="horizontal"] {
   height: var(--nexus-divider-thickness, 1px) !important;
 }
+
+
+/* DialogV2 instances opened by NEXUS are tagged explicitly; unrelated Foundry
+   and module dialogs are not included in this selector. */
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="dialog"] {
+  border-radius: var(--nexus-radius-panel, 9px);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="dialog"] > .window-content {
+  border-radius: var(--nexus-radius-panel, 9px);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="dialog"][data-variant="alert"] > .window-content {
+  border-left: 3px solid var(--nexus-state-danger, #c45b62);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="dialog"][data-elevation="low"] {
+  box-shadow: 0 2px 8px #0003;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="dialog"][data-elevation="medium"] {
+  box-shadow: 0 5px 16px #0004;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="dialog"][data-elevation="high"] {
+  box-shadow: 0 10px 28px #0005;
+}
