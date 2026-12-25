@@ -1033,3 +1033,83 @@ test("window and floating panel dimensions and optional slots update correctly",
   assert.equal(panel.slots["resize-handle"].hidden, false);
   design.uninstall();
 });
+
+
+test("native NEXUS application controls receive system component styling without sheet leakage", () => {
+  const handlers = new Map();
+  const root = {
+    style: { setProperty() {}, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; }, removeProperty() {} },
+    dataset: {}, classList: { add() {}, remove() {} }
+  };
+  const makeControl = (type, extra = {}) => ({
+    dataset: {}, style: { width: "calc(100% - 4px)", borderRadius: "", accentColor: "" },
+    disabled: false, checked: false,
+    closest() { return null; },
+    hasAttribute() { return false; },
+    ...extra,
+    type
+  });
+  const textField = makeControl("text");
+  const textarea = makeControl("textarea");
+  const select = makeControl("select");
+  const checkbox = makeControl("checkbox");
+  const radio = makeControl("radio");
+  const switchControl = makeControl("checkbox", { role: "switch" });
+  const sheetField = makeControl("text", { closest(selector) { return selector.includes(".nexus-sheet") ? {} : null; } });
+  const marked = [];
+  const app = {
+    classList: { add() {} },
+    querySelectorAll(selector) {
+      if (selector === 'button:not([data-nexus-ui-type]):not([data-nexus-system-ui]):not([data-nexus-ui-slot])') return [];
+      if (selector.startsWith('input:not(')) return [textField];
+      if (selector.startsWith("textarea")) return [textarea];
+      if (selector.startsWith("select")) return [select];
+      if (selector.includes('[role="switch"]')) return [switchControl];
+      if (selector.includes('input[type="checkbox"]')) return [checkbox];
+      if (selector.includes('input[type="radio"]')) return [radio];
+      if (selector === "[data-nexus-system-ui]") return marked;
+      return [];
+    }
+  };
+  const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on(name, callback) { handlers.set(name, callback); return name; }, off() {} };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef: { documentElement: root }, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions["text-field"], { variant: "filled", size: "small", color: "secondary", fullWidth: true, borderRadius: 12 });
+  Object.assign(profile.systemComponentOptions.textarea, { fullWidth: true, borderRadius: 10 });
+  Object.assign(profile.systemComponentOptions.select, { variant: "standard", fullWidth: true, borderRadius: 8 });
+  Object.assign(profile.systemComponentOptions.checkbox, { color: "success", size: "large", checked: true, disabled: true });
+  Object.assign(profile.systemComponentOptions.radio, { color: "secondary", size: "small" });
+  Object.assign(profile.systemComponentOptions.switch, { color: "success", size: "large" });
+  design.preview(profile);
+  const render = handlers.get("renderApplicationV2");
+  render({ constructor: { name: "NexusSettingsApplication" } }, app);
+  marked.push(textField, textarea, select, checkbox, radio, switchControl);
+  // Reapply after the marker list is populated to simulate the render adapter's post-marking pass.
+  design.preview(profile);
+  assert.equal(textField.dataset.nexusSystemUi, "text-field");
+  assert.equal(textField.dataset.variant, "filled");
+  assert.equal(textField.dataset.size, "small");
+  assert.equal(textField.style.width, "100%");
+  assert.equal(textField.style.borderRadius, "12px");
+  assert.equal(textarea.dataset.nexusSystemUi, "textarea");
+  assert.equal(textarea.style.width, "100%");
+  assert.equal(select.dataset.nexusSystemUi, "select");
+  assert.equal(select.dataset.variant, "standard");
+  assert.equal(checkbox.dataset.nexusSystemUi, "checkbox");
+  assert.equal(checkbox.style.accentColor, "var(--nexus-state-success)");
+  assert.equal(checkbox.checked, false, "Global appearance settings must not change a user's selected value.");
+  assert.equal(checkbox.disabled, false, "Global appearance settings must not disable real controls.");
+  assert.equal(radio.dataset.nexusSystemUi, "radio");
+  assert.equal(switchControl.dataset.nexusSystemUi, "switch");
+  assert.equal(switchControl.style.accentColor, "var(--nexus-state-success)");
+  assert.equal(sheetField.dataset.nexusSystemUi, undefined);
+  design.uninstall();
+});
