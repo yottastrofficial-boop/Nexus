@@ -438,8 +438,15 @@ test("NEXUS themes apply consistently to integrated Foundry and NEXUS applicatio
   render({ constructor: { name: "ActorDirectory" } }, { classList: { add: value => nativeClasses.add(value) } });
   assert.ok(nativeClasses.has("nexus-themed-application"), "Integrated Foundry directories inherit the active NEXUS theme.");
   const nexusClasses = new Set();
-  render({ constructor: { name: "NexusDesignStudio" } }, { classList: { add: value => nexusClasses.add(value) } });
+  const systemButton = { dataset: {}, closest: () => null };
+  const sheetButton = { dataset: {}, closest: selector => selector.includes(".nexus-sheet") ? {} : null };
+  render({ constructor: { name: "NexusDesignStudio" } }, {
+    classList: { add: value => nexusClasses.add(value) },
+    querySelectorAll: () => [systemButton, sheetButton]
+  });
   assert.ok(nexusClasses.has("nexus-themed-application"), "NEXUS applications keep their own design surface.");
+  assert.equal(systemButton.dataset.nexusSystemUi, "button", "Unbound application buttons enter the system UI domain.");
+  assert.equal(sheetButton.dataset.nexusSystemUi, undefined, "Actor-sheet controls remain outside system UI customization.");
   design.uninstall();
 });
 
