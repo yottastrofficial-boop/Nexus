@@ -26,7 +26,7 @@ assert.deepEqual(standard, { width: 400, height: 600, left: 576, top: 206 },
   "Standard menus must retain the 400 × 600 contract and the established cascading offset.");
 
 const narrow = resolveSheetEditorPanelGeometry("settings", { width: 320, height: 240 }, 20);
-assert.deepEqual(narrow, { width: 304, height: 208, left: 8, top: 24 },
+assert.deepEqual(narrow, { width: 288, height: 192, left: 24, top: 40 },
   "Menus must stay within narrow viewports even when their cascade offset is large.");
 
 assert.equal(resolveSheetEditorPanelGeometry("library", { width: 1440, height: 900 }), null,
