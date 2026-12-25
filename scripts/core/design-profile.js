@@ -178,42 +178,6 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
       const checked = validateSheetUIComponentCss(type, typeof rawCss === "string" ? rawCss : "");
       return [type, checked.valid ? checked.css : ""];
     })),
-    systemComponentStyles: Object.fromEntries(Object.keys(SYSTEM_UI_COMPONENTS).map(type => {
-      const rawCss = sourceVersion >= 6 && isRecord(source.systemComponentStyles) ? source.systemComponentStyles[type] : "";
-      const checked = validateSystemUIComponentCss(type, typeof rawCss === "string" ? rawCss : "");
-      return [type, checked.valid ? checked.css : ""];
-    })),
-    systemComponentOptions: Object.fromEntries(Object.entries(SYSTEM_UI_COMPONENTS).map(([type, definition]) => {
-      const rawOptions = sourceVersion >= 6 && isRecord(source.systemComponentOptions) && isRecord(source.systemComponentOptions[type])
-        ? source.systemComponentOptions[type] : {};
-      const normalized = {};
-      for (const [key, schema] of Object.entries(definition.props)) {
-        const value = rawOptions[key];
-        if (schema.type === "enum") normalized[key] = schema.values.includes(value) ? value : schema.default;
-        else if (schema.type === "boolean") normalized[key] = typeof value === "boolean" ? value : schema.default;
-        else if (schema.type === "number") normalized[key] = clamp(value, schema.min, schema.max, schema.default);
-        else normalized[key] = typeof value === "string" ? value.slice(0, 160) : schema.default;
-      }
-      return [type, normalized];
-    })),
-    systemComponentStyles: Object.fromEntries(Object.keys(SYSTEM_UI_COMPONENTS).map(type => {
-      const rawCss = sourceVersion >= 6 && isRecord(source.systemComponentStyles) ? source.systemComponentStyles[type] : "";
-      const checked = validateSystemUIComponentCss(type, typeof rawCss === "string" ? rawCss : "");
-      return [type, checked.valid ? checked.css : ""];
-    })),
-    systemComponentOptions: Object.fromEntries(Object.entries(SYSTEM_UI_COMPONENTS).map(([type, definition]) => {
-      const rawOptions = sourceVersion >= 6 && isRecord(source.systemComponentOptions) && isRecord(source.systemComponentOptions[type])
-        ? source.systemComponentOptions[type] : {};
-      const normalized = {};
-      for (const [key, schema] of Object.entries(definition.props ?? {})) {
-        const value = rawOptions[key];
-        if (schema.type === "enum") normalized[key] = schema.values.includes(value) ? value : schema.default;
-        else if (schema.type === "boolean") normalized[key] = typeof value === "boolean" ? value : schema.default;
-        else if (schema.type === "number") normalized[key] = clamp(value, schema.min, schema.max, schema.default);
-        else if (schema.type === "string") normalized[key] = typeof value === "string" ? value.slice(0, 120) : schema.default;
-      }
-      return [type, normalized];
-    })),
     componentOptions: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => {
       const rawOptions = sourceVersion >= 5 && isRecord(source.componentOptions) && isRecord(source.componentOptions[type])
         ? source.componentOptions[type] : {};
