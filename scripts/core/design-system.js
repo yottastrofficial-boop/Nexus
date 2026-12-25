@@ -191,6 +191,9 @@ export function installNexusDesignSystem({
       if (options.variant) node.dataset.variant = options.variant;
       if (options.size) node.dataset.size = options.size;
       if (options.color) node.dataset.color = options.color;
+      node.dataset.disableElevation = String(options.disableElevation === true);
+      node.dataset.disableRipple = String(options.disableRipple === true);
+      node.dataset.fullWidth = String(options.fullWidth === true);
       if (type === "button") {
         if (Number.isFinite(Number(options.borderRadius))) node.style.borderRadius = Number(options.borderRadius) + "px";
         node.style.minWidth = Number(options.minWidth) > 0 ? Number(options.minWidth) + "px" : "";
