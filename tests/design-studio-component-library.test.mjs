@@ -14,6 +14,17 @@ const sheet = read("../templates/actors/actor-sheet.hbs");
 
 assert.ok(Object.keys(SYSTEM_UI_COMPONENTS).length >= 20);
 assert.ok(SYSTEM_UI_COMPONENTS.button);
+assert.ok(SYSTEM_UI_COMPONENTS["icon-button"]);
+assert.ok(SYSTEM_UI_COMPONENTS["button-group"]);
+assert.deepEqual(SYSTEM_UI_COMPONENTS["icon-button"].variants, ["standard", "contained", "outlined", "text"]);
+assert.deepEqual(SYSTEM_UI_COMPONENTS["button-group"].props.orientation.values, ["horizontal", "vertical"]);
+assert.equal(SYSTEM_UI_COMPONENTS["icon-button"].props.ariaLabel.default, "Adicionar");
+assert.equal(SYSTEM_UI_COMPONENTS["icon-button"].props.tooltip.default, "Adicionar");
+assert.equal(SYSTEM_UI_COMPONENTS["button-group"].props.attached.default, true);
+assert.equal(SYSTEM_UI_COMPONENTS["button-group"].props.spacing.default, 0);
+assert.match(template, /data-nexus-system-ui="icon-button"/);
+assert.match(template, /data-nexus-system-ui="button-group"/);
+
 assert.deepEqual(SYSTEM_UI_COMPONENTS.button.variants, ["text", "contained", "outlined"]);
 assert.deepEqual(SYSTEM_UI_COMPONENTS.button.sizes, ["small", "medium", "large"]);
 
@@ -55,5 +66,7 @@ assert.equal(profile.systemComponentOptions.button.variant, "outlined");
 assert.equal(validateSystemUIComponentCss("button", profile.systemComponentStyles.button).valid, true);
 assert.match(buildSystemUIComponentCss(profile.systemComponentStyles), /data-nexus-system-ui="button"/);
 assert.equal(validateSystemUIComponentCss("button", ".global { color: red; }").valid, false);
+assert.equal(validateSystemUIComponentCss("icon-button", ":slot(icon) { color: #ffffff; }").valid, true);
+assert.equal(validateSystemUIComponentCss("button-group", ":slot(item) { color: #ffffff; }").valid, true);
 
 console.log("NEXUS system UI component catalog and customization contract: OK");
