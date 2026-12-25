@@ -196,6 +196,8 @@ export function installNexusDesignSystem({
       node.dataset.fullWidth = String(options.fullWidth === true);
       if (type === "button") {
         if (node.style) {
+          if (options.color === "custom" && /^#[0-9a-f]{6}$/i.test(String(options.customColor ?? ""))) node.style.setProperty?.("--nexus-system-button-accent", options.customColor);
+          else node.style.removeProperty?.("--nexus-system-button-accent");
           if (Number.isFinite(Number(options.borderRadius))) node.style.borderRadius = Number(options.borderRadius) + "px";
           node.style.minWidth = Number(options.minWidth) > 0 ? Number(options.minWidth) + "px" : "";
           node.style.minHeight = Number.isFinite(Number(options.minHeight)) ? Number(options.minHeight) + "px" : "";
