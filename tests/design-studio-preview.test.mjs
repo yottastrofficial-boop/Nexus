@@ -178,3 +178,19 @@ test("feedback and structure components expose alert badge progress and divider 
   assert.ok(designSystem.includes('type === "progress"'));
   assert.ok(designSystem.includes('type === "divider"'));
 });
+
+test("window and floating panel components expose dimensional previews", () => {
+  const catalog = read("../scripts/core/system-ui-components.js");
+  for (const id of ["window", "floating-panel"]) {
+    assert.match(template, new RegExp('eq selectedSystemComponent\\.id "' + id + '"'));
+    assert.match(template, new RegExp('data-nexus-system-ui="' + id + '"'));
+    assert.ok(catalog.includes('"' + id + '": define') || catalog.includes(id + ": define"));
+  }
+  for (const property of ["width", "height", "showHeader", "showControls", "showFooter", "showCloseButton", "resizable", "placement"]) {
+    assert.ok(catalog.includes(property + ":"), "catalog declares " + property);
+  }
+  assert.match(template, /class="nexus-system-window-preview"/);
+  assert.match(template, /class="nexus-system-floating-panel-preview"/);
+  assert.ok(designSystem.includes('type === "window"'));
+  assert.ok(designSystem.includes('type === "floating-panel"'));
+});
