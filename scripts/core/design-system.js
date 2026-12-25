@@ -1,6 +1,7 @@
 import { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "./design-constants.js";
 import { normalizeDesignProfile, createDefaultDesignProfile, profileToThemeLayout } from "./design-profile.js";
 import { buildDesignCustomCss, buildSheetUIComponentCss } from "./design-custom-css.js";
+import { buildSystemUIComponentCss } from "./system-ui-custom-css.js";
 export { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "./design-constants.js";
 
 const SYSTEM_ID = "nexus";
@@ -197,7 +198,7 @@ export function installNexusDesignSystem({
         });
       }
     });
-    const customCss = [buildDesignCustomCss(resolved.profile.customCss), buildSheetUIComponentCss(resolved.profile.componentStyles)].filter(Boolean).join("\n");
+    const customCss = [buildDesignCustomCss(resolved.profile.customCss), buildSheetUIComponentCss(resolved.profile.componentStyles), buildSystemUIComponentCss(resolved.profile.systemComponentStyles)].filter(Boolean).join("\n");
     applyComponentOptions(documentRef, resolved.profile);
     let style = documentRef?.getElementById?.("nexus-design-custom-css");
     if (customCss) { if (!style) { style = documentRef?.createElement?.("style"); if (style) { style.id = "nexus-design-custom-css"; (documentRef?.head ?? root).append?.(style); } } if (style) style.textContent = customCss; } else style?.remove?.();
