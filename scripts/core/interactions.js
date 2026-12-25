@@ -223,6 +223,7 @@ const conditionPasses=(condition,actor)=>{
   }
 };
 export function interactionMatches(flow,eventName,context={}) {
+  if (context.interactionId && flow?.id !== String(context.interactionId)) return false;
   const modifiers = normalizeModifiers(context.modifiers);
   const triggerMatches = flow?.triggers?.some(trigger =>
     trigger.event === eventName &&
