@@ -1250,6 +1250,7 @@ export function createLibraryCatalogExplorer({
   const renderFolderCard = (folder, preferences) => {
     const children = preferences.folders.filter(item => item.parentId === folder.id).length;
     const card = makeElement("article", "nexus-library-generic-card nexus-library-folder-card");
+    card.dataset.nexusSystemUi = "card";
     card.dataset.libraryFolderEntry = folder.id;
     const button = makeElement("button", "nexus-library-folder-entry nexus-library-generic-item");
     button.type = "button";
@@ -1284,6 +1285,7 @@ export function createLibraryCatalogExplorer({
       : null;
     const displayName = shortcut?.name || resource.name;
     const card = makeElement("article", "nexus-library-generic-card");
+    card.dataset.nexusSystemUi = "card";
     card.dataset.libraryResourceKey = key;
     if (shortcut) {
       card.dataset.libraryShortcutId = shortcut.id;
@@ -1417,6 +1419,7 @@ export function createLibraryCatalogExplorer({
       // Explorer-style shortcut overlay: one link glyph, without badge text or
       // a second action button. Removal remains available through Delete/context menu.
       const badge = makeElement("span", "nexus-library-shortcut-badge");
+      badge.dataset.nexusSystemUi = "badge";
       badge.setAttribute("aria-label", "Atalho; o recurso original será preservado.");
       badge.title = "Atalho para o recurso original";
       badge.append(makeElement("i", "fa-solid fa-arrow-up-right-from-square"));
@@ -1430,6 +1433,7 @@ export function createLibraryCatalogExplorer({
   const renderInspectorTabs = (previewContent, detailsContent) => {
     const root = makeElement("div", "nexus-library-inspector-content");
     const tabs = makeElement("div", "nexus-library-inspector-tabs");
+    tabs.dataset.nexusSystemUi = "tabs";
     tabs.setAttribute("role", "tablist");
     tabs.setAttribute("aria-label", "Visualização do recurso");
     tabs.setAttribute("aria-orientation", "horizontal");
@@ -1485,6 +1489,7 @@ export function createLibraryCatalogExplorer({
     };
     activate(currentInspectorTab);
     root.append(tabs, previewPanel, detailsPanel);
+    globalThis.game?.nexus?.design?.applySystemUIOptionsTo?.(root);
     return { root, detailsPanel };
   };
 
@@ -2112,6 +2117,7 @@ export function createLibraryCatalogExplorer({
       loadMore.dataset.libraryLoadMore = "";
       container.append(loadMore);
     }
+    globalThis.game?.nexus?.design?.applySystemUIOptionsTo?.(container);
     const heading = container.closest("[data-library-section-panel]")?.querySelector("[data-library-collection-heading]");
     const count = container.closest("[data-library-section-panel]")?.querySelector("[data-library-collection-count]");
     if (heading) heading.textContent = "Biblioteca";

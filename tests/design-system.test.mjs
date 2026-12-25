@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   DEFAULT_DESIGN_THEME,
   normalizeDesignWorldSettings,
@@ -11,9 +12,12 @@ import {
 import { THEME_TOKENS, applyThemeTokens } from "../scripts/core/theme.js";
 import { DESIGN_THEME_CHOICES } from "../scripts/core/design-constants.js";
 import { DESIGN_FONT_CHOICES } from "../scripts/core/design-profile.js";
+import { SYSTEM_UI_COMPONENTS } from "../scripts/core/system-ui-components.js";
+import { validateSystemUIComponentCss, buildSystemUIComponentCss } from "../scripts/core/system-ui-custom-css.js";
 import { createDesignStudioApplicationClass } from "../scripts/apps/design-studio.js";
 import {
   createDefaultDesignProfile,
+  applyDesignPreset,
   normalizeDesignProfile,
   getDesignProfileDiagnostics,
   exportDesignProfile,
@@ -156,8 +160,10 @@ test("Design Studio uses ApplicationV2, exposes allowed scopes and blocks unauth
   assert.equal(context.profile.preset, "color-indigo");
   assert.equal(context.targetOptions.length, 1);
   assert.equal(context.targetOptions[0].value, "user");
-  assert.equal(context.componentStyleCategories.length, 5);
-  assert.equal(context.componentStyleCategories[0].colors[0].path, "components.buttons.background");
+  assert.equal(context.systemComponentGroups.length, 8);
+  assert.equal(context.selectedSystemComponent.id, "button");
+  assert.equal(context.selectedSystemComponentProperties.length, 13);
+  assert.equal(context.selectedSystemComponentOptions.variant, "contained");
   assert.ok(context.presetChoices.some(choice => choice.value === "style-cyberpunk"));
   assert.equal(app._canRender({}), true);
 
@@ -433,8 +439,15 @@ test("NEXUS themes apply consistently to integrated Foundry and NEXUS applicatio
   render({ constructor: { name: "ActorDirectory" } }, { classList: { add: value => nativeClasses.add(value) } });
   assert.ok(nativeClasses.has("nexus-themed-application"), "Integrated Foundry directories inherit the active NEXUS theme.");
   const nexusClasses = new Set();
-  render({ constructor: { name: "NexusDesignStudio" } }, { classList: { add: value => nexusClasses.add(value) } });
+  const systemButton = { dataset: {}, closest: () => null };
+  const sheetButton = { dataset: {}, closest: selector => selector.includes(".nexus-sheet") ? {} : null };
+  render({ constructor: { name: "NexusDesignStudio" } }, {
+    classList: { add: value => nexusClasses.add(value) },
+    querySelectorAll: () => [systemButton, sheetButton]
+  });
   assert.ok(nexusClasses.has("nexus-themed-application"), "NEXUS applications keep their own design surface.");
+  assert.equal(systemButton.dataset.nexusSystemUi, "button", "Unbound application buttons enter the system UI domain.");
+  assert.equal(sheetButton.dataset.nexusSystemUi, undefined, "Actor-sheet controls remain outside system UI customization.");
   design.uninstall();
 });
 
@@ -485,4 +498,788 @@ test("Design System themes native Foundry UI configuration without touching thir
   };
   render({ constructor: { name: "ThirdPartyConfiguration" } }, thirdPartyElement);
   assert.equal(thirdPartyClasses.size, 0, "Unregistered third-party applications must remain untouched.");
+});
+
+
+test("system UI profile settings are isolated from legacy sheet component settings", () => {
+  const legacyCss = `:scope {
+  color: #ffffff;
+}`;
+  const legacy = normalizeDesignProfile({
+    schemaVersion: 5,
+    componentStyles: { checkbox: legacyCss },
+    componentOptions: { checkbox: { variant: "soft", size: "small" } }
+  });
+  assert.equal(legacy.componentStyles.checkbox, legacyCss);
+  assert.deepEqual(legacy.componentOptions.checkbox, { variant: "soft", size: "small" });
+  assert.equal(legacy.systemComponentStyles.button, "");
+  for (const [key, schema] of Object.entries(SYSTEM_UI_COMPONENTS.button.props)) {
+    assert.equal(legacy.systemComponentOptions.button[key], schema.default);
+  }
+
+  const profile = normalizeDesignProfile({
+    schemaVersion: 6,
+    componentStyles: { checkbox: legacyCss },
+    componentOptions: { checkbox: { variant: "soft", size: "small" } },
+    systemComponentStyles: { button: ":scope { border-radius: 12px; }" },
+    systemComponentOptions: { button: { color: "custom", customColor: "#abc", variant: "outlined", size: "large", borderRadius: 48, minWidth: 140, minHeight: 42 } }
+  });
+  assert.equal(profile.componentStyles.checkbox, legacyCss);
+  assert.deepEqual(profile.componentOptions.checkbox, { variant: "soft", size: "small" });
+  assert.equal(profile.systemComponentStyles.button, ":scope {\n  border-radius: 12px;\n}");
+  assert.equal(profile.systemComponentOptions.button.color, "custom");
+  assert.equal(profile.systemComponentOptions.button.customColor, "#aabbcc");
+  assert.equal(profile.systemComponentOptions.button.variant, "outlined");
+  assert.equal(profile.systemComponentOptions.button.size, "large");
+  assert.equal(profile.systemComponentOptions.button.borderRadius, 32);
+  assert.equal(profile.systemComponentOptions.button.minWidth, 140);
+  assert.equal(profile.systemComponentOptions.button.minHeight, 42);
+
+  const roundTrip = importDesignProfile(exportDesignProfile(profile));
+  assert.deepEqual(roundTrip, profile);
+});
+
+test("system UI component CSS is scoped to declared slots and supported states", () => {
+  const valid = validateSystemUIComponentCss("button", ":scope { border-radius: 12px; }\n:slot(label):state(hover) { color: #ffffff; }");
+  assert.equal(valid.valid, true);
+  assert.match(valid.css, /border-radius: 12px/);
+  assert.equal(validateSystemUIComponentCss("button", ".outside { color: red; }").valid, false);
+  assert.equal(validateSystemUIComponentCss("button", ":slot(unknown) { color: red; }").valid, false);
+  assert.equal(validateSystemUIComponentCss("button", ":scope { background: url(https://example.invalid/x); }").valid, false);
+  assert.equal(validateSystemUIComponentCss("button", ":scope { color: red !important; }").valid, false);
+  assert.equal(validateSystemUIComponentCss("button", ":scope:variant(ghost) { color: red; }").valid, false);
+
+  const compiled = buildSystemUIComponentCss({ button: valid.css });
+  assert.match(compiled, /data-nexus-system-ui="button"/);
+  assert.match(compiled, /data-nexus-ui-slot="label"/);
+  assert.doesNotMatch(compiled, /html\s*\{/);
+});
+
+test("applying a new preset preserves both sheet and system component customizations", () => {
+  const profile = createDefaultDesignProfile("nexus-dark");
+  profile.componentStyles.checkbox = `:scope {\n  color: #ffffff;\n}`;
+  profile.componentOptions.checkbox = { variant: "soft", size: "small" };
+  profile.systemComponentStyles.button = `:scope {\n  border-radius: 10px;\n}`;
+  profile.systemComponentOptions.button.variant = "outlined";
+  const next = normalizeDesignProfile(applyDesignPreset(profile, "color-blue"));
+  assert.equal(next.componentStyles.checkbox, profile.componentStyles.checkbox);
+  assert.deepEqual(next.componentOptions.checkbox, profile.componentOptions.checkbox);
+  assert.equal(next.systemComponentStyles.button, profile.systemComponentStyles.button);
+  assert.equal(next.systemComponentOptions.button.variant, "outlined");
+});
+
+
+test("system button properties affect the live preview without disabling Foundry controls", () => {
+  const values = new Map();
+  const root = {
+    style: { setProperty(key, value) { values.set(key, value); }, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; }, removeProperty() {} },
+    dataset: {},
+    classList: { add() {}, remove() {} }
+  };
+  const makeNode = ({ staticExample = false, preview = false } = {}) => ({
+    dataset: { nexusSystemUi: "button", ...(staticExample ? { nexusSystemUiStatic: "true" } : {}), ...(preview ? { nexusSystemUiPreview: "true" } : {}), variant: "contained", size: "medium" },
+    style: { borderRadius: "", minWidth: "", minHeight: "", width: "", customProperties: new Map(), setProperty(key, value) { this.customProperties.set(key, value); }, removeProperty(key) { this.customProperties.delete(key); } },
+    disabled: false,
+    attributes: {},
+    querySelectorAll() { return []; },
+    setAttribute(key, value) { this.attributes[key] = value; },
+    removeAttribute(key) { delete this.attributes[key]; }
+  });
+  const realButton = makeNode();
+  const livePreview = makeNode({ preview: true });
+  const staticExample = makeNode({ staticExample: true });
+  const nodes = [realButton, livePreview, staticExample];
+  const documentRef = {
+    documentElement: root,
+    querySelectorAll(selector) { return selector === "[data-nexus-system-ui]" ? nodes : []; },
+    getElementById() { return null; }
+  };
+  const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on() { return "hook"; }, off() {} };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  hooks.ready();
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions.button, {
+    variant: "outlined", size: "large", color: "custom", customColor: "#123456", borderRadius: 12,
+    minWidth: 140, minHeight: 42, fullWidth: true, disabled: true
+  });
+  design.preview(profile);
+  assert.equal(realButton.disabled, false, "A global appearance profile must not disable real Foundry actions.");
+  assert.equal(realButton.dataset.variant, "outlined");
+  assert.equal(realButton.dataset.color, "custom");
+  assert.equal(realButton.style.customProperties.get("--nexus-system-button-accent"), "#123456");
+  assert.equal(realButton.style.borderRadius, "12px");
+  assert.equal(realButton.style.minWidth, "140px");
+  assert.equal(realButton.style.minHeight, "42px");
+  assert.equal(realButton.style.width, "100%");
+  assert.equal(livePreview.disabled, true);
+  assert.equal(livePreview.dataset.state, "disabled");
+  assert.equal(staticExample.dataset.variant, "contained", "Documented comparison examples retain their own variants.");
+  assert.equal(staticExample.dataset.size, "medium");
+
+  profile.systemComponentOptions.button.disabled = false;
+  profile.systemComponentOptions.button.loading = true;
+  design.preview(profile);
+  assert.equal(livePreview.disabled, true);
+  assert.equal(livePreview.dataset.state, "loading");
+  assert.equal(livePreview.attributes["aria-busy"], "true");
+  design.uninstall();
+});
+
+
+test("icon button and button group options update only their live previews", () => {
+  const root = {
+    style: { setProperty() {}, removeProperty() {}, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; } },
+    dataset: {}, classList: { add() {}, remove() {} }
+  };
+  const makeStyle = () => ({
+    borderRadius: "", width: "", height: "", minWidth: "", minHeight: "", gap: "",
+    customProperties: new Map(),
+    setProperty(key, value) { this.customProperties.set(key, value); },
+    removeProperty(key) { this.customProperties.delete(key); }
+  });
+  const iconSlot = { textContent: "＋", dataset: {} };
+  const iconButton = {
+    dataset: { nexusSystemUi: "icon-button", nexusSystemUiPreview: "true", variant: "standard", size: "medium" },
+    style: makeStyle(), disabled: false, attributes: {}, title: "",
+    matches(selector) { return selector.includes("button"); },
+    querySelector() { return iconSlot; },
+    querySelectorAll(selector) { return selector === "[data-nexus-ui-slot]" ? [iconSlot] : []; },
+    setAttribute(key, value) { this.attributes[key] = value; },
+    removeAttribute(key) { delete this.attributes[key]; }
+  };
+  const groupButtons = [{ disabled: false, dataset: { nexusUiSlot: "item" } }, { disabled: false, dataset: { nexusUiSlot: "item" } }];
+  const group = {
+    dataset: { nexusSystemUi: "button-group", nexusSystemUiPreview: "true" },
+    style: makeStyle(),
+    matches() { return false; },
+    querySelectorAll(selector) {
+      if (selector === "input,select,textarea,button") return groupButtons;
+      if (selector === "[data-nexus-ui-slot]") return groupButtons;
+      return [];
+    },
+    querySelector() { return null; }
+  };
+  const nodes = [iconButton, group];
+  const documentRef = {
+    documentElement: root,
+    querySelectorAll(selector) { return selector === "[data-nexus-system-ui]" ? nodes : []; },
+    getElementById() { return null; }
+  };
+  const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on() { return "hook"; }, off() {} };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  hooks.ready();
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions["icon-button"], {
+    icon: "✎", ariaLabel: "Editar registro", tooltip: "Editar", color: "custom",
+    customColor: "#123456", minWidth: 44, minHeight: 44, disabled: true
+  });
+  Object.assign(profile.systemComponentOptions["button-group"], {
+    orientation: "vertical", attached: false, spacing: 12, borderRadius: 6, disabled: true
+  });
+  design.preview(profile);
+  assert.equal(iconSlot.textContent, "✎");
+  assert.equal(iconButton.attributes["aria-label"], "Editar registro");
+  profile.systemComponentOptions["icon-button"].ariaLabel = "";
+  design.preview(profile);
+  assert.equal(iconButton.attributes["aria-label"], "Ação", "Icon actions always retain a non-empty accessible name.");
+  assert.equal(iconButton.title, "Editar");
+  assert.equal(iconButton.disabled, true);
+  assert.equal(iconButton.style.width, "44px");
+  assert.equal(iconButton.style.height, "44px");
+  assert.equal(iconButton.style.customProperties.get("--nexus-system-button-accent"), "#123456");
+  assert.equal(group.dataset.orientation, "vertical");
+  assert.equal(group.dataset.attached, "false");
+  assert.equal(group.style.gap, "12px");
+  assert.equal(group.style.customProperties.get("--nexus-system-ui-radius"), "6px");
+  assert.deepEqual(groupButtons.map(button => button.disabled), [true, true]);
+  design.uninstall();
+});
+
+
+test("panel and card surface options update their live preview structure", () => {
+  const root = {
+    style: { setProperty() {}, removeProperty() {}, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; } },
+    dataset: {}, classList: { add() {}, remove() {} }
+  };
+  const makeSurface = (type, slotNames) => {
+    const slots = Object.fromEntries(slotNames.map(name => [name, { hidden: false, dataset: {} }]));
+    return {
+      dataset: { nexusSystemUi: type, nexusSystemUiPreview: "true" },
+      style: { width: "", customProperties: new Map(), setProperty(key, value) { this.customProperties.set(key, value); } },
+      matches() { return false; },
+      querySelector(selector) {
+        const name = selector.match(/data-nexus-ui-slot="([^"]+)"/)?.[1];
+        return name ? slots[name] ?? null : null;
+      },
+      querySelectorAll(selector) {
+        if (selector === "[data-nexus-ui-slot]") return Object.values(slots);
+        return [];
+      },
+      slots
+    };
+  };
+  const panel = makeSurface("panel", ["header", "footer", "title", "content"]);
+  const card = makeSurface("card", ["media", "header", "content", "actions"]);
+  const nodes = [panel, card];
+  const documentRef = {
+    documentElement: root,
+    querySelectorAll(selector) { return selector === "[data-nexus-system-ui]" ? nodes : []; },
+    getElementById() { return null; }
+  };
+  const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on() { return "hook"; }, off() {} };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  hooks.ready();
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions.panel, {
+    variant: "flat", padding: 24, borderRadius: 14, elevation: "high",
+    showHeader: false, showFooter: true, fullWidth: true
+  });
+  Object.assign(profile.systemComponentOptions.card, {
+    variant: "filled", clickable: true, elevation: "medium", padding: 20,
+    borderRadius: 10, showMedia: true, showActions: false
+  });
+  design.preview(profile);
+  assert.equal(panel.dataset.variant, "flat");
+  assert.equal(panel.dataset.elevation, "high");
+  assert.equal(panel.style.customProperties.get("--nexus-surface-padding"), "24px");
+  assert.equal(panel.style.customProperties.get("--nexus-system-ui-radius"), "14px");
+  assert.equal(panel.style.width, "100%");
+  assert.equal(panel.slots.header.hidden, true);
+  assert.equal(panel.slots.footer.hidden, false);
+  assert.equal(card.dataset.variant, "filled");
+  assert.equal(card.dataset.clickable, "true");
+  assert.equal(card.dataset.elevation, "medium");
+  assert.equal(card.style.customProperties.get("--nexus-surface-padding"), "20px");
+  assert.equal(card.style.customProperties.get("--nexus-system-ui-radius"), "10px");
+  assert.equal(card.slots.media.hidden, false);
+  assert.equal(card.slots.actions.hidden, true);
+  design.uninstall();
+});
+
+
+test("menu and tabs navigation properties update the live preview", () => {
+  const root = {
+    style: { setProperty() {}, removeProperty() {}, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; } },
+    dataset: {}, classList: { add() {}, remove() {} }
+  };
+  const makeStyle = () => ({ customProperties: new Map(), minWidth: "", setProperty(key, value) { this.customProperties.set(key, value); } });
+  const icons = [{ hidden: false, dataset: {} }, { hidden: false, dataset: {} }];
+  const separators = [{ hidden: true, dataset: {} }];
+  const menuSlots = [...icons, ...separators];
+  const menu = {
+    dataset: { nexusSystemUi: "menu", nexusSystemUiPreview: "true" }, style: makeStyle(),
+    matches() { return false; },
+    querySelector() { return null; },
+    querySelectorAll(selector) {
+      if (selector === '[data-nexus-ui-slot="leading"]') return icons;
+      if (selector === '[data-nexus-ui-slot="separator"]') return separators;
+      if (selector === "[data-nexus-ui-slot]") return menuSlots;
+      return [];
+    }
+  };
+  const tabNodes = Array.from({ length: 4 }, (_, index) => ({
+    dataset: { tabIndex: String(index) }, attributes: {}, datasetState: {},
+    setAttribute(key, value) { this.attributes[key] = value; }
+  }));
+  const tabs = {
+    dataset: { nexusSystemUi: "tabs", nexusSystemUiPreview: "true", selectedIndex: "0" },
+    style: makeStyle(), attributes: {},
+    matches() { return false; },
+    querySelector() { return null; },
+    querySelectorAll(selector) { return selector === '[role="tab"]' ? tabNodes : []; },
+    setAttribute(key, value) { this.attributes[key] = value; }
+  };
+  const nodes = [menu, tabs];
+  const documentRef = {
+    documentElement: root,
+    querySelectorAll(selector) { return selector === "[data-nexus-system-ui]" ? nodes : []; },
+    getElementById() { return null; }
+  };
+  const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on() { return "hook"; }, off() {} };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  hooks.ready();
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions.menu, { minWidth: 260, itemHeight: 44, showIcons: false, showDividers: true });
+  Object.assign(profile.systemComponentOptions.tabs, { orientation: "vertical", selectedIndex: 2, showIndicator: false, fullWidth: true });
+  design.preview(profile);
+  assert.equal(menu.style.customProperties.get("--nexus-menu-min-width"), "260px");
+  assert.equal(menu.style.customProperties.get("--nexus-menu-item-height"), "44px");
+  assert.deepEqual(icons.map(slot => slot.hidden), [true, true]);
+  assert.deepEqual(separators.map(slot => slot.hidden), [false]);
+  assert.equal(tabs.dataset.orientation, "vertical");
+  assert.equal(tabs.dataset.selectedIndex, "2");
+  assert.equal(tabs.dataset.indicator, "false");
+  assert.equal(tabs.dataset.fullWidth, "true");
+  assert.equal(tabs.attributes["aria-orientation"], "vertical");
+  assert.deepEqual(tabNodes.map(tab => tab.attributes["aria-selected"]), ["false", "false", "true", "false"]);
+  assert.deepEqual(tabNodes.map(tab => tab.attributes.tabindex), ["-1", "-1", "0", "-1"]);
+  design.uninstall();
+});
+
+
+test("dialog popover and tooltip options update their live preview slots", () => {
+  const root = {
+    style: { setProperty() {}, removeProperty() {}, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; } },
+    dataset: {}, classList: { add() {}, remove() {} }
+  };
+  const makeNode = (type, slotNames) => {
+    const slots = Object.fromEntries(slotNames.map(name => [name, { hidden: false, dataset: {} }]));
+    return {
+      dataset: { nexusSystemUi: type, nexusSystemUiPreview: "true" },
+      style: { customProperties: new Map(), setProperty(key, value) { this.customProperties.set(key, value); } },
+      matches() { return false; },
+      querySelector(selector) {
+        const name = selector.match(/data-nexus-ui-slot="([^"]+)"/)?.[1];
+        return name ? slots[name] ?? null : null;
+      },
+      querySelectorAll(selector) { return selector === "[data-nexus-ui-slot]" ? Object.values(slots) : []; },
+      slots
+    };
+  };
+  const dialog = makeNode("dialog", ["backdrop", "close", "actions", "surface"]);
+  const popover = makeNode("popover", ["arrow", "surface"]);
+  const tooltip = makeNode("tooltip", ["arrow", "content"]);
+  const nodes = [dialog, popover, tooltip];
+  const documentRef = {
+    documentElement: root,
+    querySelectorAll(selector) { return selector === "[data-nexus-system-ui]" ? nodes : []; },
+    getElementById() { return null; }
+  };
+  const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on() { return "hook"; }, off() {} };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  hooks.ready();
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions.dialog, { width: "large", elevation: "low", showBackdrop: false, showCloseButton: false, showActions: true });
+  Object.assign(profile.systemComponentOptions.popover, { placement: "left", borderRadius: 12, showArrow: false });
+  Object.assign(profile.systemComponentOptions.tooltip, { placement: "right", delay: 800, maxWidth: 320, showArrow: false });
+  design.preview(profile);
+  assert.equal(dialog.dataset.width, "large");
+  assert.equal(dialog.dataset.elevation, "low");
+  assert.equal(dialog.slots.backdrop.hidden, true);
+  assert.equal(dialog.slots.close.hidden, true);
+  assert.equal(dialog.slots.actions.hidden, false);
+  assert.equal(popover.dataset.placement, "left");
+  assert.equal(popover.style.customProperties.get("--nexus-system-ui-radius"), "12px");
+  assert.equal(popover.slots.arrow.hidden, true);
+  assert.equal(tooltip.dataset.placement, "right");
+  assert.equal(tooltip.dataset.delay, "800");
+  assert.equal(tooltip.style.customProperties.get("--nexus-tooltip-max-width"), "320px");
+  assert.equal(tooltip.slots.arrow.hidden, true);
+  design.uninstall();
+});
+
+
+test("alert badge progress and divider properties update live preview state", () => {
+  const root = {
+    style: { setProperty() {}, removeProperty() {}, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; } },
+    dataset: {}, classList: { add() {}, remove() {} }
+  };
+  const makeNode = (type, names = []) => {
+    const slots = Object.fromEntries(names.map(name => [name, { hidden: false, textContent: "", dataset: {} }]));
+    return {
+      dataset: { nexusSystemUi: type, nexusSystemUiPreview: "true" },
+      style: { customProperties: new Map(), setProperty(key, value) { this.customProperties.set(key, value); }, removeProperty(key) { this.customProperties.delete(key); } },
+      attributes: {},
+      matches() { return false; },
+      querySelector(selector) {
+        const name = selector.match(/data-nexus-ui-slot="([^"]+)"/)?.[1];
+        return name ? slots[name] ?? null : null;
+      },
+      querySelectorAll(selector) { return selector === "[data-nexus-ui-slot]" ? Object.values(slots) : []; },
+      setAttribute(key, value) { this.attributes[key] = value; },
+      slots
+    };
+  };
+  const alert = makeNode("alert", ["icon", "action", "close", "message"]);
+  const badge = makeNode("badge", ["content"]);
+  const progress = makeNode("progress", ["track", "bar", "label"]);
+  const divider = makeNode("divider");
+  const nodes = [alert, badge, progress, divider];
+  const documentRef = {
+    documentElement: root,
+    querySelectorAll(selector) { return selector === "[data-nexus-system-ui]" ? nodes : []; },
+    getElementById() { return null; }
+  };
+  const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on() { return "hook"; }, off() {} };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  hooks.ready();
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions.alert, { severity: "error", showIcon: false, showAction: true, showClose: true });
+  Object.assign(profile.systemComponentOptions.badge, { label: "9+", color: "custom", customColor: "#aabbcc" });
+  Object.assign(profile.systemComponentOptions.progress, { value: 82, thickness: 8, color: "custom", customColor: "#abcdef", indeterminate: false, showLabel: true });
+  Object.assign(profile.systemComponentOptions.divider, { orientation: "vertical", thickness: 3, variant: "inset" });
+  design.preview(profile);
+  assert.equal(alert.dataset.severity, "error");
+  assert.equal(alert.attributes.role, "alert");
+  assert.equal(alert.slots.icon.hidden, true);
+  assert.equal(alert.slots.action.hidden, false);
+  assert.equal(alert.slots.close.hidden, false);
+  assert.equal(badge.slots.content.textContent, "9+");
+  assert.equal(badge.style.customProperties.get("--nexus-badge-accent"), "#aabbcc");
+  assert.equal(progress.dataset.state, "determinate");
+  assert.equal(progress.style.customProperties.get("--nexus-progress-value"), "82");
+  assert.equal(progress.style.customProperties.get("--nexus-progress-thickness"), "8px");
+  assert.equal(progress.style.customProperties.get("--nexus-progress-color"), "#abcdef");
+  assert.equal(progress.slots.label.textContent, "82%");
+  assert.equal(divider.dataset.orientation, "vertical");
+  assert.equal(divider.attributes["aria-orientation"], "vertical");
+  assert.equal(divider.style.customProperties.get("--nexus-divider-thickness"), "3px");
+  design.uninstall();
+});
+
+
+test("window and floating panel dimensions and optional slots update correctly", () => {
+  const root = {
+    style: { setProperty() {}, removeProperty() {}, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; } },
+    dataset: {}, classList: { add() {}, remove() {} }
+  };
+  const makeNode = (type, names) => {
+    const slots = Object.fromEntries(names.map(name => [name, { hidden: false, dataset: {} }]));
+    return {
+      dataset: { nexusSystemUi: type, nexusSystemUiPreview: "true" },
+      style: { width: "", minHeight: "", customProperties: new Map(), setProperty(key, value) { this.customProperties.set(key, value); } },
+      matches() { return false; },
+      querySelector(selector) {
+        const name = selector.match(/data-nexus-ui-slot="([^"]+)"/)?.[1];
+        return name ? slots[name] ?? null : null;
+      },
+      querySelectorAll(selector) { return selector === "[data-nexus-ui-slot]" ? Object.values(slots) : []; },
+      slots
+    };
+  };
+  const window = makeNode("window", ["header", "controls", "footer", "content"]);
+  const panel = makeNode("floating-panel", ["header", "close", "resize-handle", "content"]);
+  const nodes = [window, panel];
+  const documentRef = {
+    documentElement: root,
+    querySelectorAll(selector) { return selector === "[data-nexus-system-ui]" ? nodes : []; },
+    getElementById() { return null; }
+  };
+  const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on() { return "hook"; }, off() {} };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  hooks.ready();
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions.window, { width: 820, height: 640, borderRadius: 12, showHeader: false, showControls: false, showFooter: true, resizable: false });
+  Object.assign(profile.systemComponentOptions["floating-panel"], { placement: "left", width: 360, height: 500, elevation: "high", borderRadius: 14, showHeader: true, showCloseButton: false, resizable: true });
+  design.preview(profile);
+  assert.equal(window.style.width, "820px");
+  assert.equal(window.style.minHeight, "640px");
+  assert.equal(window.dataset.resizable, "false");
+  assert.equal(window.slots.header.hidden, true);
+  assert.equal(window.slots.controls.hidden, true);
+  assert.equal(window.slots.footer.hidden, false);
+  assert.equal(panel.dataset.placement, "left");
+  assert.equal(panel.dataset.elevation, "high");
+  assert.equal(panel.style.width, "360px");
+  assert.equal(panel.style.minHeight, "500px");
+  assert.equal(panel.style.customProperties.get("--nexus-system-ui-radius"), "14px");
+  assert.equal(panel.slots.header.hidden, false);
+  assert.equal(panel.slots.close.hidden, true);
+  assert.equal(panel.slots["resize-handle"].hidden, false);
+  design.uninstall();
+});
+
+
+test("native NEXUS application controls receive system component styling without sheet leakage", () => {
+  const handlers = new Map();
+  const root = {
+    style: { setProperty() {}, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; }, removeProperty() {} },
+    dataset: {}, classList: { add() {}, remove() {} }
+  };
+  const makeControl = (type, extra = {}) => ({
+    dataset: {}, style: { width: "calc(100% - 4px)", borderRadius: "", accentColor: "" },
+    disabled: false, checked: false,
+    closest() { return null; },
+    hasAttribute() { return false; },
+    ...extra,
+    type
+  });
+  const textField = makeControl("text");
+  const textarea = makeControl("textarea");
+  const select = makeControl("select");
+  const checkbox = makeControl("checkbox");
+  const radio = makeControl("radio");
+  const switchControl = makeControl("checkbox", { role: "switch" });
+  const sheetField = makeControl("text", { closest(selector) { return selector.includes(".nexus-sheet") ? {} : null; } });
+  const controls = [textField, textarea, select, checkbox, radio, switchControl, sheetField];
+  const app = {
+    classList: { add() {} },
+    querySelectorAll(selector) {
+      if (selector === 'button:not([data-nexus-ui-type]):not([data-nexus-system-ui]):not([data-nexus-ui-slot])') return [];
+      if (selector.startsWith('input:not(')) return [textField, sheetField];
+      if (selector.startsWith("textarea")) return [textarea];
+      if (selector.startsWith("select")) return [select];
+      if (selector.startsWith('input[type="checkbox"][role="switch"]')) return [switchControl];
+      if (selector.startsWith('input[type="checkbox"]:not([role="switch"])')) return [checkbox];
+      if (selector.includes('input[type="radio"]')) return [radio];
+      if (selector === "[data-nexus-system-ui]") return controls.filter(control => control.dataset.nexusSystemUi);
+      return [];
+    }
+  };
+  const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on(name, callback) { handlers.set(name, callback); return name; }, off() {} };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef: { documentElement: root }, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions["text-field"], { variant: "filled", size: "small", color: "secondary", fullWidth: true, borderRadius: 12 });
+  Object.assign(profile.systemComponentOptions.textarea, { fullWidth: true, borderRadius: 10 });
+  Object.assign(profile.systemComponentOptions.select, { variant: "standard", fullWidth: true, borderRadius: 8 });
+  Object.assign(profile.systemComponentOptions.checkbox, { color: "success", size: "large", checked: true, disabled: true });
+  Object.assign(profile.systemComponentOptions.radio, { color: "secondary", size: "small" });
+  Object.assign(profile.systemComponentOptions.switch, { color: "success", size: "large" });
+  design.preview(profile);
+  const render = handlers.get("renderApplicationV2");
+  render({ constructor: { name: "NexusSettingsApplication" } }, app);
+  assert.equal(textField.dataset.nexusSystemUi, "text-field");
+  assert.equal(textField.dataset.variant, "filled");
+  assert.equal(textField.dataset.size, "small");
+  assert.equal(textField.style.width, "100%");
+  assert.equal(textField.style.borderRadius, "12px");
+  assert.equal(textarea.dataset.nexusSystemUi, "textarea");
+  assert.equal(textarea.style.width, "100%");
+  assert.equal(select.dataset.nexusSystemUi, "select");
+  assert.equal(select.dataset.variant, "standard");
+  assert.equal(checkbox.dataset.nexusSystemUi, "checkbox");
+  assert.equal(checkbox.style.accentColor, "var(--nexus-state-success)");
+  assert.equal(checkbox.checked, false, "Global appearance settings must not change a user's selected value.");
+  assert.equal(checkbox.disabled, false, "Global appearance settings must not disable real controls.");
+  assert.equal(radio.dataset.nexusSystemUi, "radio");
+  assert.equal(switchControl.dataset.nexusSystemUi, "switch");
+  assert.equal(switchControl.style.accentColor, "var(--nexus-state-success)");
+  assert.equal(sheetField.dataset.nexusSystemUi, undefined);
+  design.uninstall();
+});
+
+
+test("native NEXUS surfaces receive explicit system component options without changing sheet content or window geometry", () => {
+  const handlers = new Map();
+  const makeNode = (extra = {}) => ({
+    dataset: {},
+    style: {
+      width: "auto",
+      height: "auto",
+      customProperties: new Map(),
+      setProperty(key, value) { this.customProperties.set(key, value); },
+      getPropertyValue() { return ""; },
+      getPropertyPriority() { return ""; },
+      removeProperty(key) { this.customProperties.delete(key); }
+    },
+    closest() { return null; },
+    hasAttribute() { return false; },
+    querySelectorAll() { return []; },
+    ...extra
+  });
+  const panel = makeNode();
+  const card = makeNode();
+  const menu = makeNode();
+  const tabs = makeNode();
+  const popover = makeNode();
+  const dialog = makeNode();
+  const floatingPanel = makeNode();
+  const badge = makeNode();
+  const divider = makeNode();
+  const sheetCard = makeNode({ closest(selector) { return selector.includes(".nexus-sheet") ? {} : null; } });
+  const root = makeNode({
+    style: {
+      width: "900px",
+      height: "600px",
+      customProperties: new Map(),
+      setProperty(key, value) { this.customProperties.set(key, value); },
+      removeProperty(key) { this.customProperties.delete(key); }
+    },
+    classList: { add() {}, remove() {} },
+    matches(selector) { return selector.includes(".nexus-library-application"); }
+  });
+  const surfaceSelectors = new Map([
+    [".nexus-component-inspector, .nexus-settings-panel, .nexus-library-section-panel, .nexus-library-details", [panel]],
+    [".nexus-library-generic-card, .nexus-library-resource-preview-summary", [card, sheetCard]],
+    [".nexus-menu-panel, .nexus-library-new-menu, .nexus-library-actions-popover", [menu]],
+    [".nexus-library-tabs, .nexus-library-inspector-tabs", [tabs]],
+    [".nexus-library-list-filter-popover", [popover]],
+    [".nexus-system-dialog", [dialog]],
+    [".nexus-panel-window, .nexus-library-application", []],
+    [".nexus-tool-panel", [floatingPanel]],
+    [".nexus-library-shortcut-badge", [badge]],
+    [".nexus-library-commandbar-separator", [divider]]
+  ]);
+  const allNodes = [root, panel, card, menu, tabs, popover, dialog, floatingPanel, badge, divider, sheetCard];
+  root.querySelectorAll = selector => {
+    if (selector === "[data-nexus-system-ui]") return allNodes.filter(node => node.dataset.nexusSystemUi);
+    return surfaceSelectors.get(selector) ?? [];
+  };
+  const documentRef = {
+    documentElement: makeNode({ classList: { add() {}, remove() {} }, dataset: {} }),
+    querySelectorAll() { return []; },
+    getElementById() { return null; }
+  };
+  const hooks = {
+    once(name, callback) { if (name === "ready") this.ready = callback; },
+    on(name, callback) { handlers.set(name, callback); return name; },
+    off() {}
+  };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions.panel, { borderRadius: 14, padding: 22, elevation: "high" });
+  Object.assign(profile.systemComponentOptions.card, { borderRadius: 12, padding: 18, elevation: "medium" });
+  Object.assign(profile.systemComponentOptions.menu, { minWidth: 280, itemHeight: 42, showIcons: false, showDividers: true });
+  Object.assign(profile.systemComponentOptions.tabs, { orientation: "vertical", fullWidth: true, showIndicator: false });
+  Object.assign(profile.systemComponentOptions.popover, { borderRadius: 10, elevation: "high" });
+  Object.assign(profile.systemComponentOptions.dialog, { variant: "alert", width: "full", elevation: "low" });
+  Object.assign(profile.systemComponentOptions.window, { width: 1200, height: 800, borderRadius: 16 });
+  Object.assign(profile.systemComponentOptions["floating-panel"], { width: 580, height: 700, borderRadius: 12, elevation: "high" });
+  Object.assign(profile.systemComponentOptions.badge, { color: "custom", customColor: "#aabbcc" });
+  Object.assign(profile.systemComponentOptions.divider, { orientation: "vertical", thickness: 4 });
+  design.preview(profile);
+
+  const render = handlers.get("renderApplicationV2");
+  render({ constructor: { name: "NexusLibraryApplication" } }, root);
+
+  assert.equal(root.dataset.nexusSystemUi, "window");
+  assert.equal(panel.dataset.nexusSystemUi, "panel");
+  assert.equal(card.dataset.nexusSystemUi, "card");
+  assert.equal(menu.dataset.nexusSystemUi, "menu");
+  assert.equal(tabs.dataset.nexusSystemUi, "tabs");
+  assert.equal(popover.dataset.nexusSystemUi, "popover");
+  assert.equal(dialog.dataset.nexusSystemUi, "dialog");
+  assert.equal(floatingPanel.dataset.nexusSystemUi, "floating-panel");
+  assert.equal(badge.dataset.nexusSystemUi, "badge");
+  assert.equal(divider.dataset.nexusSystemUi, "divider");
+  assert.equal(sheetCard.dataset.nexusSystemUi, undefined, "Sheet content must remain outside system component customization.");
+
+  assert.equal(panel.style.customProperties.get("--nexus-system-ui-radius"), "14px");
+  assert.equal(panel.style.customProperties.get("--nexus-system-ui-padding"), "22px");
+  assert.equal(card.style.customProperties.get("--nexus-system-ui-radius"), "12px");
+  assert.equal(menu.style.customProperties.get("--nexus-popup-min-width"), "280px");
+  assert.equal(menu.style.customProperties.get("--nexus-popup-item-height"), "42px");
+  assert.equal(menu.dataset.showIcons, "false");
+  assert.equal(menu.dataset.showDividers, "true");
+  assert.equal(tabs.dataset.orientation, "vertical");
+  assert.equal(tabs.dataset.indicator, "false");
+  assert.equal(tabs.dataset.fullWidth, "true");
+  assert.equal(popover.style.customProperties.get("--nexus-system-ui-radius"), "10px");
+  assert.equal(dialog.dataset.variant, "alert");
+  assert.equal(dialog.dataset.elevation, "low");
+  assert.equal(dialog.style.width, "auto", "Dialog width remains managed by Foundry ApplicationV2.");
+  assert.equal(root.style.customProperties.get("--nexus-system-ui-radius"), "16px");
+  assert.equal(floatingPanel.style.customProperties.get("--nexus-system-ui-radius"), "12px");
+  assert.equal(badge.style.customProperties.get("--nexus-badge-accent"), "#aabbcc");
+  assert.equal(divider.dataset.orientation, "vertical");
+  assert.equal(divider.style.customProperties.get("--nexus-divider-thickness"), "4px");
+
+  assert.equal(root.style.width, "900px", "Window width remains managed by Foundry ApplicationV2.");
+  assert.equal(root.style.height, "600px", "Window height remains managed by Foundry ApplicationV2.");
+  assert.equal(floatingPanel.style.width, "auto", "Floating panel geometry is not overwritten.");
+  assert.equal(floatingPanel.style.height, "auto", "Floating panel geometry is not overwritten.");
+  design.uninstall();
+});
+
+
+test("Library DialogV2 factories attach NEXUS classes and do not style unrelated dialogs", () => {
+  const library = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
+  assert.match(library, /const withNexusDialogClasses = options =>/);
+  assert.match(library, /"nexus", "nexus-system-dialog"/);
+  assert.ok((library.match(/openNexusInputDialog\(/g) ?? []).length >= 10);
+  assert.ok((library.match(/openNexusConfirmDialog\(/g) ?? []).length >= 3);
+  assert.equal((library.match(/DialogV2\.input\(\{/g) ?? []).length, 0);
+  assert.equal((library.match(/DialogV2\.confirm\(\{/g) ?? []).length, 0);
+});
+
+
+test("system component CSS targets both ApplicationV2 roots and nested native surfaces", () => {
+  const css = buildSystemUIComponentCss({
+    window: ":scope { border-radius: 12px; }",
+    dialog: ":scope { border-radius: 10px; }"
+  });
+  assert.match(css, /nexus-design-surface\)\[data-nexus-system-ui="window"\]/);
+  assert.match(css, /nexus-design-surface\) \[data-nexus-system-ui="window"\]/);
+  assert.match(css, /nexus-design-surface\)\[data-nexus-system-ui="dialog"\]/);
+  assert.match(css, /border-radius: 12px/);
+  assert.match(css, /border-radius: 10px/);
+});
+
+
+test("Estúdio mantém catálogo isolado e possui prévia e exemplos para os 22 componentes do sistema", () => {
+  const template = readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8");
+  const studio = readFileSync(new URL("../scripts/apps/design-studio.js", import.meta.url), "utf8");
+  const components = Object.values(SYSTEM_UI_COMPONENTS);
+  assert.equal(components.length, 22);
+  assert.match(template, /selectedSystemComponent\.examples/);
+  for (const component of components) {
+    assert.ok(Array.isArray(component.examples) && component.examples.length > 0, component.id + " must provide at least one documented example.");
+    assert.ok(template.includes('data-nexus-system-ui="' + component.id + '"'), component.id + " must have a dedicated preview in the Estúdio template.");
+  }
+  assert.doesNotMatch(studio, /getSheetUIComponent|SHEET_UI_COMPONENTS|selectedSheetComponent|sheetComponentOptions|sheetComponentStyles/);
+  assert.doesNotMatch(template, /getSheetUIComponent|SHEET_UI_COMPONENTS|selectedSheetComponent|sheetComponentOptions|sheetComponentStyles/);
+  assert.match(studio, /systemComponentOptions/);
+  assert.match(studio, /systemComponentStyles/);
 });

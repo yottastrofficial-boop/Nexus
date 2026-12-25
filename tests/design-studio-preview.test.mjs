@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const template = read("../templates/apps/design-studio.hbs");
 const script = read("../scripts/apps/design-studio.js");
+const designSystem = read("../scripts/core/design-system.js");
 const styles = read("../styles/nexus-design-system.css");
 const legacyStyles = read("../styles/nexus-v1.0.0.css");
 
@@ -24,14 +25,182 @@ test("Design Studio keeps the component preview persistent while customization c
   assert.doesNotMatch(script, /\[data-design-section\]/);
 });
 
-test("the persistent preview renders the selected component and its current options", () => {
-  assert.match(template, /data-nexus-ui-type="checkbox"/);
-  assert.match(template, /data-nexus-ui-type="{{selectedSheetComponent\.id}}"/);
-  assert.match(template, /data-variant="{{selectedComponentOptions\.variant}}"/);
-  assert.match(template, /data-size="{{selectedComponentOptions\.size}}"/);
-  assert.match(template, /data-design-component-css=/);
-  assert.match(script, /_applyPreview\(\)/);
-  assert.match(styles, /nexus-design-component-preview/);
-  assert.doesNotMatch(template, /nexus-design-sample-panel|nexus-design-catalog-item/);
+test("the persistent preview renders the selected system component and its current properties", () => {
+  assert.match(template, /data-nexus-system-ui="button"/);
+  assert.match(template, /data-nexus-system-ui-preview="true"/);
+  assert.ok(template.includes('data-variant="{{selectedSystemComponentOptions.variant}}" data-size='));
+  assert.ok(template.includes('data-size="{{selectedSystemComponentOptions.size}}" data-color='));
+  assert.match(template, /data-design-system-component-option=/);
+  assert.match(template, /data-design-system-component-css=/);
+  assert.match(template, /selectedSystemComponentProperties/);
+  assert.match(script, /systemComponentOptions/);
+  assert.match(script, /systemComponentStyles/);
+  assert.ok(script.includes("_applyPreview()"));
+  assert.match(styles, /data-nexus-system-ui="button"/);
+  assert.doesNotMatch(template, /selectedSheetComponent|data-nexus-ui-type="checkbox"/);
 });
 
+
+test("form-control components have dedicated live previews and isolated state handling", () => {
+  for (const id of ["text-field", "textarea", "checkbox", "radio", "switch", "select"]) {
+    assert.match(template, new RegExp('data-nexus-system-ui="' + id + '"'));
+    assert.match(template, new RegExp('eq selectedSystemComponent\\.id "' + id + '"'));
+  }
+  assert.match(template, /data-nexus-system-ui-preview="true"/);
+  assert.match(template, /data-nexus-ui-slot="control"/);
+  assert.match(template, /data-nexus-ui-slot="helper"/);
+  assert.match(styles, /\.nexus-system-control-preview/);
+  assert.match(styles, /\.nexus-system-choice-preview/);
+  assert.match(styles, /\.nexus-system-switch-preview/);
+  assert.ok(designSystem.includes('const controls = node.matches?.("input,select,textarea,button")'));
+  assert.ok(designSystem.includes("const control = controls[0] ?? null"));
+  assert.ok(designSystem.includes("control.checked = options.checked === true"));
+  assert.ok(designSystem.includes('control?.setAttribute?.("aria-invalid", "true")'));
+});
+
+test("form-control options are represented in the catalog and live preview contract", () => {
+  const catalog = read("../scripts/core/system-ui-components.js");
+  for (const property of ["placeholder", "helperText", "rows", "resize", "checked", "disabled", "error", "clearable"]) {
+    assert.ok(catalog.includes(property + ":"), "catalog declares " + property);
+  }
+  for (const property of ["options.placeholder", "options.rows", "options.resize", "options.checked", "options.disabled", "options.error", "options.fullWidth", "options.clearable", "options.label", "options.helperText"]) {
+    assert.ok(designSystem.includes(property), "preview engine applies " + property);
+  }
+  assert.match(template, /data-nexus-ui-slot="helper"/);
+  assert.match(template, /selectedSystemComponentOptions\.clearable/);
+});
+
+test("form variants and optional button icon slots stay editable after first render", () => {
+  const catalog = read("../scripts/core/system-ui-components.js");
+  assert.match(catalog, /variant: option\(\["outlined", "filled", "standard"\]/);
+  assert.match(template, /data-variant="{{selectedSystemComponentOptions\.variant}}"/);
+  assert.match(template, /data-nexus-ui-slot="leading-icon"/);
+  assert.match(template, /data-nexus-ui-slot="trailing-icon"/);
+  assert.ok(designSystem.includes('["startIcon", "leading-icon"]'));
+  assert.ok(designSystem.includes('["endIcon", "trailing-icon"]'));
+});
+
+test("action components have dedicated accessible previews and editable contracts", () => {
+  const catalog = read("../scripts/core/system-ui-components.js");
+  for (const id of ["icon-button", "button-group"]) {
+    assert.match(template, new RegExp('eq selectedSystemComponent\\.id "' + id + '"'));
+    assert.match(template, new RegExp('data-nexus-system-ui="' + id + '"'));
+    assert.match(catalog, new RegExp('"' + id + '": define'));
+  }
+  for (const property of ["icon", "ariaLabel", "tooltip", "orientation", "attached", "spacing", "borderRadius", "minWidth", "minHeight"]) {
+    assert.ok(catalog.includes(property + ":"), "catalog declares " + property);
+  }
+  assert.match(template, /class="nexus-system-icon-button"/);
+  assert.match(template, /aria-label="{{selectedSystemComponentOptions\.ariaLabel}}"/);
+  assert.match(template, /title="{{selectedSystemComponentOptions\.tooltip}}"/);
+  assert.match(template, /class="nexus-system-button-group-preview"/);
+  assert.match(template, /data-orientation="{{selectedSystemComponentOptions\.orientation}}"/);
+  assert.match(template, /data-attached="{{selectedSystemComponentOptions\.attached}}"/);
+  assert.ok(designSystem.includes('Object.hasOwn(options, "ariaLabel")'));
+  assert.ok(designSystem.includes('Object.hasOwn(options, "tooltip")'));
+  assert.ok(designSystem.includes('Object.hasOwn(options, "icon")'));
+  assert.ok(designSystem.includes('type === "button-group" ? controls'));
+  assert.ok(designSystem.includes('options.attached === true ? "0px"'));
+});
+
+test("surface components expose dedicated previews and structural properties", () => {
+  const catalog = read("../scripts/core/system-ui-components.js");
+  for (const id of ["panel", "card"]) {
+    assert.match(template, new RegExp('eq selectedSystemComponent\\.id "' + id + '"'));
+    assert.match(template, new RegExp('data-nexus-system-ui="' + id + '"'));
+    assert.match(catalog, new RegExp('(?:^|\\n)\\s*' + id + ': define'));
+  }
+  for (const property of ["padding", "borderRadius", "elevation", "showHeader", "showFooter", "showMedia", "showActions", "clickable"]) {
+    assert.ok(catalog.includes(property + ":"), "catalog declares " + property);
+  }
+  assert.match(template, /class="nexus-system-panel-preview"/);
+  assert.match(template, /class="nexus-system-card-preview"/);
+  assert.ok(designSystem.includes('type === "panel" || type === "card"'));
+  assert.ok(designSystem.includes('["header", "showHeader"]'));
+  assert.ok(designSystem.includes('["media", "showMedia"]'));
+});
+
+test("navigation components expose menu and tabs previews with stateful properties", () => {
+  const catalog = read("../scripts/core/system-ui-components.js");
+  for (const id of ["menu", "tabs"]) {
+    assert.match(template, new RegExp('eq selectedSystemComponent\\.id "' + id + '"'));
+    assert.match(template, new RegExp('data-nexus-system-ui="' + id + '"'));
+    assert.ok(catalog.includes(id + ": define"));
+  }
+  for (const property of ["showIcons", "showDividers", "minWidth", "itemHeight", "orientation", "selectedIndex", "showIndicator", "fullWidth"]) {
+    assert.ok(catalog.includes(property + ":"), "catalog declares " + property);
+  }
+  assert.match(template, /class="nexus-system-menu-preview"/);
+  assert.match(template, /class="nexus-system-tabs-preview"/);
+  assert.match(template, /data-tab-index="3"/);
+  assert.ok(designSystem.includes('type === "menu"'));
+  assert.ok(designSystem.includes('type === "tabs"'));
+  assert.ok(designSystem.includes('tab.setAttribute?.("aria-selected", String(selected))'));
+  assert.ok(script.includes('data-design-system-component-option="tabs:selectedIndex"'));
+});
+
+test("overlay components expose dedicated dialog, popover and tooltip previews", () => {
+  const catalog = read("../scripts/core/system-ui-components.js");
+  for (const id of ["dialog", "popover", "tooltip"]) {
+    assert.match(template, new RegExp('eq selectedSystemComponent\\.id "' + id + '"'));
+    assert.match(template, new RegExp('data-nexus-system-ui="' + id + '"'));
+    assert.ok(catalog.includes(id + ": define"));
+  }
+  for (const property of ["showBackdrop", "showCloseButton", "showActions", "placement", "showArrow", "delay", "maxWidth"]) {
+    assert.ok(catalog.includes(property + ":"), "catalog declares " + property);
+  }
+  assert.match(template, /class="nexus-system-dialog-preview"/);
+  assert.match(template, /class="nexus-system-popover-preview"/);
+  assert.match(template, /class="nexus-system-tooltip-preview"/);
+  assert.match(template, /aria-describedby="nexus-system-tooltip-content"/);
+  assert.match(template, /aria-controls="nexus-system-popover-surface"/);
+  assert.ok(designSystem.includes('type === "dialog"'));
+  assert.ok(designSystem.includes('type === "popover"'));
+  assert.ok(designSystem.includes('type === "tooltip"'));
+});
+
+test("feedback and structure components expose alert badge progress and divider previews", () => {
+  const catalog = read("../scripts/core/system-ui-components.js");
+  for (const id of ["alert", "badge", "progress", "divider"]) {
+    assert.match(template, new RegExp('eq selectedSystemComponent\\.id "' + id + '"'));
+    assert.match(template, new RegExp('data-nexus-system-ui="' + id + '"'));
+    assert.ok(catalog.includes(id + ": define"));
+  }
+  for (const property of ["severity", "showIcon", "showAction", "showClose", "label", "customColor", "value", "indeterminate", "showLabel", "thickness", "orientation"]) {
+    assert.ok(catalog.includes(property + ":"), "catalog declares " + property);
+  }
+  assert.match(template, /class="nexus-system-alert-preview"/);
+  assert.match(template, /class="nexus-system-badge-preview"/);
+  assert.match(template, /class="nexus-system-progress-preview"/);
+  assert.match(template, /class="nexus-system-divider-preview"/);
+  assert.ok(designSystem.includes('type === "alert"'));
+  assert.ok(designSystem.includes('type === "badge"'));
+  assert.ok(designSystem.includes('type === "progress"'));
+  assert.ok(designSystem.includes('type === "divider"'));
+});
+
+test("window and floating panel components expose dimensional previews", () => {
+  const catalog = read("../scripts/core/system-ui-components.js");
+  for (const id of ["window", "floating-panel"]) {
+    assert.match(template, new RegExp('eq selectedSystemComponent\\.id "' + id + '"'));
+    assert.match(template, new RegExp('data-nexus-system-ui="' + id + '"'));
+    assert.ok(catalog.includes('"' + id + '": define') || catalog.includes(id + ": define"));
+  }
+  for (const property of ["width", "height", "showHeader", "showControls", "showFooter", "showCloseButton", "resizable", "placement"]) {
+    assert.ok(catalog.includes(property + ":"), "catalog declares " + property);
+  }
+  assert.match(template, /class="nexus-system-window-preview"/);
+  assert.match(template, /class="nexus-system-floating-panel-preview"/);
+  assert.ok(designSystem.includes('type === "window"'));
+  assert.ok(designSystem.includes('type === "floating-panel"'));
+});
+
+test("native system component styles are scoped to NEXUS application controls", () => {
+  for (const type of ["text-field", "textarea", "select", "checkbox", "radio", "switch"]) {
+    assert.ok(styles.includes('data-nexus-system-ui="' + type + '"'), "native CSS styles " + type);
+  }
+  assert.ok(designSystem.includes("markSystemControls('input:not([type])"));
+  assert.ok(designSystem.includes(".nexus-sheet, .nexus-canvas, .nexus-component, .nexus-ui-component"));
+  assert.ok(designSystem.includes("node.dataset.nexusSystemUiOriginalWidth"));
+  assert.ok(designSystem.includes("node.style.accentColor = accent"));
+});

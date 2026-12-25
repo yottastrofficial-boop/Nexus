@@ -27,19 +27,23 @@ assert.doesNotMatch(nativeSidebarStyle, /font-family\s*:/i);
 assert.match(css, /\.directory-list \.directory-item/);
 // O Estúdio usa três painéis: componentes, prévia/edição e tipos de personalização.
 const menuCss = readFileSync(new URL("styles/nexus-floating-panels.css", root), "utf8");
-assert.match(menuCss, /nexus-design-studio-layout\{display:grid;grid-template-columns:minmax\(185px,220px\) minmax\(360px,1fr\) minmax\(165px,190px\)/);
-assert.match(menuCss, /nexus-design-studio-editor\{display:grid;grid-template-rows:auto minmax\(0,1fr\)/);
+// A coluna direita passou a hospedar os controles da categoria (paleta, tipografia…), não só a navegação.
+assert.match(menuCss, /nexus-design-studio-layout\{display:grid;grid-template-columns:minmax\(170px,200px\) minmax\(300px,1fr\) minmax\(250px,290px\)/);
+// O centro é uma única área rolável (demonstrações completas); as categorias moram no painel direito.
+assert.match(menuCss, /nexus-design-studio-editor\{min-width:0;min-height:0;overflow:auto/);
+assert.match(template, /<aside class="nexus-design-studio-customizations"[\s\S]*data-design-section-panel="palette"[\s\S]*<\/aside>/);
+assert.doesNotMatch(template.slice(template.indexOf("<main"), template.indexOf("</main>")), /data-design-section-panel/);
 assert.match(template, /data-design-customization="preferences"/);
 assert.match(template, /nexus-design-live-preview/);
 assert.doesNotMatch(template, /nexus-design-studio-preview/);
-assert.match(template, /data-design-category-filter/);
 assert.match(template, /data-design-setting="designAllowPlayerOverrides"/);
 assert.match(template, /data-design-setting="designUserMode"/);
 assert.match(template, /data-design-customization="preferences"/);
 assert.match(app, /data-design-setting/);
 assert.match(template, /data-design-component-item=/);
+assert.match(template, /data-design-system-component-option=/);
+assert.match(template, /data-design-system-component-css=/);
 assert.match(template, /nexus-design-component-preview/);
-assert.match(app, /data-design-category-filter/);
 assert.doesNotMatch(app, /minWidth: 360|minHeight: 420/);
 assert.ok(app.includes("position: { width: 900, height: 600 }"));
 assert.ok(app.includes("const defaultOptions = {"));

@@ -11,16 +11,16 @@ import {
   exportDesignThemeCss,
   importDesignThemeCss,
   DESIGN_PROFILE_PALETTE_KEYS,
+  DESIGN_COMPONENT_CATEGORIES,
   DESIGN_FONT_CHOICES,
   DESIGN_DENSITY_CHOICES,
   DESIGN_RADIUS_CHOICES,
   DESIGN_CONTRAST_CHOICES,
-  DESIGN_COMPONENT_CATEGORIES,
-  DESIGN_BORDER_STYLE_CHOICES,
 } from "../core/design-profile.js";
 import { DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "../core/design-constants.js";
-import { validateDesignCss, validateSheetUIComponentCss } from "../core/design-custom-css.js";
-import { SHEET_UI_COMPONENT_CATEGORIES, listSheetUIComponents, getSheetUIComponent } from "../core/sheet-ui-components.js";
+import { validateDesignCss } from "../core/design-custom-css.js";
+import { validateSystemUIComponentCss } from "../core/system-ui-custom-css.js";
+import { SYSTEM_UI_COMPONENT_CATEGORIES, listSystemUIComponents, getSystemUIComponent } from "../core/system-ui-components.js";
 
 // Foundry's deepClone may preserve non-extensible descriptors on frozen
 // submenu options. ApplicationV2 mutates its merged position object, so clone
@@ -119,7 +119,7 @@ export function createDesignStudioApplicationClass({
       this._dirty = false;
       this._previewing = false;
       this._busy = false;
-      this._selectedComponentType = "checkbox";
+      this._selectedComponentType = "button";
       this._selectedCustomization = "palette";
       this._preserveComponentOverrides = true;
     }
@@ -225,22 +225,6 @@ export function createDesignStudioApplicationClass({
           canvas: "Fundo do Canvas", card: "Cartões", accent: "Cor de destaque",
           highlight: "Destaque forte", button: "Botões"
         })[key] ?? key })),
-        componentStyleCategories: Object.entries(DESIGN_COMPONENT_CATEGORIES).map(([key, category]) => {
-          const style = this._draft.components[key];
-          const path = property => `components.${key}.${property}`;
-          return {
-            key, label: category.label, description: category.description, customCss: this._draft.customCss?.[key] ?? "",
-            colors: [
-              { path: path("background"), label: "Cor de fundo", value: style.background },
-              { path: path("text"), label: "Cor do texto", value: style.text },
-              { path: path("border"), label: "Cor da borda", value: style.border }
-            ],
-            borderStylePath: path("borderStyle"),
-            borderStyles: Object.entries(DESIGN_BORDER_STYLE_CHOICES).map(([value, label]) => ({ value, label, selected: value === style.borderStyle })),
-            borderWidthPath: path("borderWidth"), borderWidth: style.borderWidth,
-            radiusPath: path("radius"), radius: style.radius
-          };
-        }),
         fontChoices: Object.entries(DESIGN_FONT_CHOICES).map(([value, label]) => ({ value, label, selected: value === this._draft.typography.family })),
         densityChoices: Object.entries(DESIGN_DENSITY_CHOICES).map(([value, label]) => ({ value, label, selected: value === this._draft.layout.density })),
         radiusChoices: Object.entries(DESIGN_RADIUS_CHOICES).map(([value, label]) => ({ value, label, selected: value === this._draft.layout.radius })),
@@ -250,16 +234,23 @@ export function createDesignStudioApplicationClass({
         dirty: this._dirty,
         editState: this._editState,
         editStateLabel: DESIGN_EDIT_STATE_LABELS[this._editState],
-        sheetComponentCategories: Object.entries(SHEET_UI_COMPONENT_CATEGORIES).map(([value, label]) => ({ value, label })),
-        sheetComponentGroups: Object.entries(SHEET_UI_COMPONENT_CATEGORIES).map(([value, label]) => ({
-          value, label,
-          components: listSheetUIComponents({ category: value, runtimeOnly: true }).map(item => ({ ...item, selected: item.id === this._selectedComponentType }))
+        systemComponentCategories: Object.entries(SYSTEM_UI_COMPONENT_CATEGORIES).map(([value, category]) => ({ value, label: category.label, description: category.description })),
+        systemComponentGroups: Object.entries(SYSTEM_UI_COMPONENT_CATEGORIES).map(([value, category]) => ({
+          value, label: category.label,
+          components: listSystemUIComponents({ category: value }).map(item => ({ ...item, selected: item.id === this._selectedComponentType }))
         })),
-        selectedSheetComponent: getSheetUIComponent(this._selectedComponentType) ?? getSheetUIComponent("checkbox"),
-        selectedComponentOptions: (this._draft.componentOptions ?? {})[this._selectedComponentType] ?? { variant: "standard", size: "medium" },
-        selectedComponentCss: (this._draft.componentStyles ?? {})[this._selectedComponentType] ?? "",
-        componentVariantChoices: ["standard", "outlined", "filled", "soft", "ghost"].map(value => ({ value, label: ({standard:"Padrão",outlined:"Contornado",filled:"Preenchido",soft:"Suave",ghost:"Discreto"})[value], selected: value === ((this._draft.componentOptions ?? {})[this._selectedComponentType]?.variant ?? "standard") })),
-        componentSizeChoices: ["small", "medium", "large"].map(value => ({ value, label: ({small:"Pequeno",medium:"Médio",large:"Grande"})[value], selected: value === ((this._draft.componentOptions ?? {})[this._selectedComponentType]?.size ?? "medium") }))
+        selectedSystemComponent: getSystemUIComponent(this._selectedComponentType) ?? getSystemUIComponent("button"),
+        selectedSystemComponentOptions: (this._draft.systemComponentOptions ?? {})[this._selectedComponentType] ?? {},
+        selectedSystemComponentCss: (this._draft.systemComponentStyles ?? {})[this._selectedComponentType] ?? "",
+        selectedSystemComponentProperties: Object.entries((getSystemUIComponent(this._selectedComponentType) ?? getSystemUIComponent("button")).props).filter(([key]) => key !== "customColor" || (this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.color === "custom").map(([key, schema]) => ({
+          key,
+          label: ({ color: "Cor", customColor: "Cor personalizada", size: "Tamanho", variant: "Variante", fullWidth: "Largura total", disabled: "Desativado", loading: "Carregando", disableElevation: "Sem elevação", disableRipple: "Sem efeito de clique", startIcon: "Ícone inicial", endIcon: "Ícone final", borderRadius: "Raio da borda", minWidth: "Largura mínima", minHeight: "Altura mínima", icon: "Ícone", ariaLabel: "Nome acessível", tooltip: "Dica de contexto", orientation: "Orientação", attached: "Botões conectados", spacing: "Espaçamento", showHeader: "Exibir cabeçalho", showFooter: "Exibir rodapé", showMedia: "Exibir mídia", showActions: "Exibir ações", showIcons: "Exibir ícones", showDividers: "Exibir divisórias", showIndicator: "Exibir indicador", showBackdrop: "Exibir fundo", showCloseButton: "Exibir botão fechar", showArrow: "Exibir seta", showIcon: "Exibir ícone", showAction: "Exibir ação", showClose: "Exibir fechamento", value: "Progresso", indeterminate: "Indeterminado", showLabel: "Exibir valor", placement: "Posicionamento", delay: "Atraso", maxWidth: "Largura máxima", width: "Largura", height: "Altura", resizable: "Redimensionável", selectedIndex: "Índice selecionado", itemHeight: "Altura dos itens", clickable: "Cartão acionável", padding: "Espaçamento interno", elevation: "Elevação", checked: "Selecionado", indeterminate: "Indeterminado", error: "Estado de erro", placeholder: "Texto de exemplo", rows: "Linhas", resize: "Redimensionamento", clearable: "Permitir limpar", label: "Rótulo", helperText: "Texto auxiliar" })[key] ?? key,
+          type: schema.type,
+          value: (this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.[key] ?? schema.default,
+          min: schema.min,
+          max: schema.max,
+          choices: (schema.values ?? []).map(value => ({ value, label: ({ primary: "Primária", secondary: "Secundária", success: "Sucesso", warning: "Aviso", error: "Erro", inherit: "Herdar", custom: "Personalizada", text: "Text", contained: "Contained", outlined: "Contornado", filled: "Preenchido", standard: "Padrão", small: "Pequeno", medium: "Médio", large: "Grande", horizontal: "Horizontal", vertical: "Vertical", flat: "Plano", elevated: "Elevado", none: "Nenhuma", low: "Baixa", high: "Alta", top: "Acima", right: "Direita", bottom: "Abaixo", left: "Esquerda", alert: "Alerta", menu: "Menu", dark: "Escuro", light: "Claro", full: "Total", info: "Informação", dot: "Ponto", "full-width": "Largura total", inset: "Recuado", middle: "Centralizado", free: "Livre" })[value] ?? value, selected: value === ((this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.[key] ?? schema.default) }))
+        })),
       };
     }
 
@@ -332,7 +323,7 @@ export function createDesignStudioApplicationClass({
         const item = event.target?.closest?.("[data-design-component-item]");
         if (item && root.contains(item)) {
           const nextType = item.dataset.designComponentItem;
-          if (getSheetUIComponent(nextType) && nextType !== this._selectedComponentType) {
+          if (getSystemUIComponent(nextType) && nextType !== this._selectedComponentType) {
             this._selectedComponentType = nextType;
             void this.render({ force: true });
           }
@@ -352,6 +343,29 @@ export function createDesignStudioApplicationClass({
         });
       }, listenerOptions);
       root?.addEventListener("click", event => void this._onStudioAction(event), listenerOptions);
+      root?.addEventListener("click", event => {
+        const tab = event.target?.closest?.('.nexus-system-tabs-preview[data-nexus-system-ui-preview="true"] [role="tab"]');
+        if (!tab || !root.contains(tab) || !this._draft) return;
+        const tabs = tab.closest(".nexus-system-tabs-preview");
+        const index = Number(tab.dataset.tabIndex);
+        if (!tabs || !Number.isInteger(index) || index < 0 || index > 3) return;
+        this._draft.systemComponentOptions ??= {};
+        this._draft.systemComponentOptions.tabs ??= {};
+        this._draft.systemComponentOptions.tabs.selectedIndex = index;
+        this._draft = normalizeDesignProfile(this._draft);
+        const selectedControl = root.querySelector('[data-design-system-component-option="tabs:selectedIndex"]');
+        if (selectedControl) selectedControl.value = String(index);
+        const descriptions = [
+          "Conteúdo da seção geral.",
+          "Conteúdo com detalhes e informações complementares.",
+          "Configurações e permissões disponíveis nesta seção.",
+          "Registro de alterações e eventos recentes."
+        ];
+        const panel = tabs.parentElement?.querySelector?.('[data-nexus-ui-slot="panel"]');
+        if (panel) panel.textContent = descriptions[index];
+        this._dirty = true;
+        this._applyPreview();
+      }, listenerOptions);
       root?.querySelectorAll("[data-design-customization]").forEach(item => {
         const active = item.dataset.designCustomization === this._selectedCustomization;
         item.classList.toggle("is-active", active);
@@ -371,6 +385,40 @@ export function createDesignStudioApplicationClass({
     }
 
     _onProfileInput(event) {
+      const systemCss = event.target?.closest?.("[data-design-system-component-css]");
+      if (systemCss && this._draft) {
+        const type = systemCss.dataset.designSystemComponentCss;
+        const result = validateSystemUIComponentCss(type, systemCss.value);
+        const error = this.element?.querySelector('[data-design-system-component-css-error="' + type + '"]');
+        if (error) {
+          error.textContent = result.valid ? "CSS válido · limitado a este componente da interface." : result.error;
+          error.classList.toggle("is-invalid", !result.valid);
+        }
+        this._setCssValidity("system-component:" + type, result.valid);
+        if (!result.valid) return;
+        this._draft.systemComponentStyles ??= {};
+        this._draft.systemComponentStyles[type] = result.css;
+        this._dirty = true;
+        this._applyPreview();
+        return;
+      }
+      const systemOption = event.target?.closest?.("[data-design-system-component-option]");
+      if (systemOption && this._draft) {
+        const [type, key] = systemOption.dataset.designSystemComponentOption.split(":");
+        const definition = getSystemUIComponent(type);
+        const schema = definition?.props?.[key];
+        if (!schema) return;
+        const value = schema.type === "boolean" ? systemOption.checked
+          : schema.type === "number" ? Number(systemOption.value)
+          : String(systemOption.value ?? "");
+        this._draft.systemComponentOptions ??= {};
+        this._draft.systemComponentOptions[type] ??= {};
+        this._draft.systemComponentOptions[type][key] = value;
+        this._draft = normalizeDesignProfile(this._draft);
+        this._dirty = true;
+        this._applyPreview();
+        return;
+      }
       const categoryCss = event.target?.closest?.("[data-design-css-path]");
       if (categoryCss && this._draft) {
         const category = categoryCss.dataset.designCssPath;
@@ -387,23 +435,6 @@ export function createDesignStudioApplicationClass({
         if (!result.valid) return;
         this._draft.customCss ??= {};
         this._draft.customCss[category] = result.css;
-        this._dirty = true;
-        this._applyPreview();
-        return;
-      }
-      const componentCss = event.target?.closest?.("[data-design-component-css]");
-      if (componentCss && this._draft) {
-        const type = componentCss.dataset.designComponentCss;
-        const result = validateSheetUIComponentCss(type, componentCss.value);
-        const error = this.element?.querySelector('[data-design-component-css-error="' + type + '"]');
-        if (error) {
-          error.textContent = result.valid ? "CSS válido · limitado a este componente." : result.error;
-          error.classList.toggle("is-invalid", !result.valid);
-        }
-        this._setCssValidity("component:" + type, result.valid);
-        if (!result.valid) return;
-        this._draft.componentStyles ??= {};
-        this._draft.componentStyles[type] = result.css;
         this._dirty = true;
         this._applyPreview();
         return;
@@ -427,20 +458,6 @@ export function createDesignStudioApplicationClass({
       const preserveOverrides = event.target?.closest?.("[data-design-preserve-component-overrides]");
       if (preserveOverrides) {
         this._preserveComponentOverrides = Boolean(preserveOverrides.checked);
-        return;
-      }
-      const componentOption = event.target?.closest?.("[data-design-component-option]");
-      if (componentOption && this._draft) {
-        const [type, key] = componentOption.dataset.designComponentOption.split(":");
-        if (getSheetUIComponent(type) && ["variant", "size"].includes(key)) {
-          this._draft.componentOptions ??= {};
-          this._draft.componentOptions[type] ??= { variant: "standard", size: "medium" };
-          this._draft.componentOptions[type][key] = componentOption.value;
-          const preview = this.element?.querySelector('.nexus-ui-component[data-nexus-ui-type="' + type + '"]');
-          if (preview) preview.dataset[key === "variant" ? "variant" : "size"] = componentOption.value;
-          this._dirty = true;
-          this._applyPreview();
-        }
         return;
       }
       const control = event.target?.closest?.("[data-design-preset]");
@@ -485,6 +502,7 @@ export function createDesignStudioApplicationClass({
       if (!button) return;
       event.preventDefault();
       const action = button.dataset.designAction;
+      button.closest("details.nexus-design-menu")?.removeAttribute("open");
       if (this._busy) return;
       this._busy = true;
       button.disabled = true;

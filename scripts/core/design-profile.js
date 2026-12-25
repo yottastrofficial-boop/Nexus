@@ -2,9 +2,11 @@ import { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES } from "./design-constants.j
 import { THEME_TOKENS } from "./theme.js";
 import { validateDesignCss, validateSheetUIComponentCss } from "./design-custom-css.js";
 import { SHEET_UI_COMPONENTS, SHEET_UI_COMPONENT_RUNTIME_TYPES } from "./sheet-ui-components.js";
+import { SYSTEM_UI_COMPONENTS } from "./system-ui-components.js";
+import { validateSystemUIComponentCss } from "./system-ui-custom-css.js";
 
-export const DESIGN_PROFILE_SCHEMA_VERSION = 5;
-export const DESIGN_PROFILE_FORMAT = "NEXUS-DESIGN/5";
+export const DESIGN_PROFILE_SCHEMA_VERSION = 6;
+export const DESIGN_PROFILE_FORMAT = "NEXUS-DESIGN/6";
 export const DESIGN_THEME_PACKAGE_FORMAT = "NEXUS-THEME/1";
 export const DESIGN_COMPONENT_CATEGORIES = Object.freeze({
   buttons: { label: "Botões e controles", description: "Ações, comandos e controles interativos." },
@@ -82,6 +84,8 @@ export function createDefaultDesignProfile(themeId = DEFAULT_DESIGN_THEME) {
     customCss: Object.fromEntries(Object.keys(DESIGN_COMPONENT_CATEGORIES).map(key => [key, ""])),
     componentStyles: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => [type, ""])),
     componentOptions: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => [type, { variant: "standard", size: "medium" }])),
+    systemComponentStyles: Object.fromEntries(Object.keys(SYSTEM_UI_COMPONENTS).map(type => [type, ""])),
+    systemComponentOptions: Object.fromEntries(Object.entries(SYSTEM_UI_COMPONENTS).map(([type, definition]) => [type, Object.fromEntries(Object.entries(definition.props ?? {}).map(([key, schema]) => [key, schema.default]))])),
     typography: {
       family: theme.fontFamily ?? "Inter",
       baseSize: 13,
@@ -114,6 +118,8 @@ export function applyDesignPreset(raw, themeId, { preserveComponentOverrides = t
   if (preserveComponentOverrides) {
     next.componentOptions = current.componentOptions;
     next.componentStyles = current.componentStyles;
+    next.systemComponentOptions = current.systemComponentOptions;
+    next.systemComponentStyles = current.systemComponentStyles;
   }
   return normalizeDesignProfile(next);
 }
@@ -179,6 +185,25 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
         variant: ["standard", "outlined", "filled", "soft", "ghost"].includes(rawOptions.variant) ? rawOptions.variant : "standard",
         size: ["small", "medium", "large"].includes(rawOptions.size) ? rawOptions.size : "medium"
       }];
+    })),
+    systemComponentStyles: Object.fromEntries(Object.keys(SYSTEM_UI_COMPONENTS).map(type => {
+      const rawCss = sourceVersion >= 6 && isRecord(source.systemComponentStyles) ? source.systemComponentStyles[type] : "";
+      const checked = validateSystemUIComponentCss(type, typeof rawCss === "string" ? rawCss : "");
+      return [type, checked.valid ? checked.css : ""];
+    })),
+    systemComponentOptions: Object.fromEntries(Object.entries(SYSTEM_UI_COMPONENTS).map(([type, definition]) => {
+      const rawOptions = sourceVersion >= 6 && isRecord(source.systemComponentOptions) && isRecord(source.systemComponentOptions[type])
+        ? source.systemComponentOptions[type] : {};
+      const normalized = {};
+      for (const [key, schema] of Object.entries(definition.props ?? {})) {
+        const value = rawOptions[key];
+        if (schema.type === "enum") normalized[key] = schema.values.includes(value) ? value : schema.default;
+        else if (schema.type === "boolean") normalized[key] = typeof value === "boolean" ? value : schema.default;
+        else if (schema.type === "number") normalized[key] = clamp(value, schema.min, schema.max, schema.default);
+        else if (schema.type === "color") normalized[key] = normalizeColor(value, schema.default);
+        else normalized[key] = typeof value === "string" ? value.slice(0, 160) : schema.default;
+      }
+      return [type, normalized];
     })),
     typography: {
       family,
@@ -275,36 +300,51 @@ export function importDesignTheme(payload) {
     const result = validateSheetUIComponentCss(type, css);
     if (!result.valid) cssErrors.push(type + ": " + result.error);
   }
+  for (const [type, css] of Object.entries(parsed.profile.systemComponentStyles ?? {})) {
+    if (!Object.hasOwn(SYSTEM_UI_COMPONENTS, type)) {
+      cssErrors.push("Componente de interface desconhecido no tema: " + type);
+      continue;
+    }
+    const result = validateSystemUIComponentCss(type, css);
+    if (!result.valid) cssErrors.push("Interface " + type + ": " + result.error);
+  }
   if (cssErrors.length) throw new TypeError("O tema contém estilos recusados: " + cssErrors.join("; "));
   return profile;
 }
 
 export function exportDesignThemeCss(raw) {
   const profile = normalizeDesignProfile(raw);
-  return Object.entries(profile.componentStyles)
+  const sheetBlocks = Object.entries(profile.componentStyles)
     .filter(([, css]) => css.trim())
-    .map(([type, css]) => "@component " + type + " {\n" + css + "\n}")
-    .join("\n\n") + "\n";
+    .map(([type, css]) => "@component " + type + " {\n" + css + "\n}");
+  const systemBlocks = Object.entries(profile.systemComponentStyles)
+    .filter(([, css]) => css.trim())
+    .map(([type, css]) => "@system-component " + type + " {\n" + css + "\n}");
+  return [...sheetBlocks, ...systemBlocks].join("\n\n") + "\n";
 }
 
 export function importDesignThemeCss(source, baseRaw = null) {
   const input = String(source ?? "");
   if (input.length > 640 * 1024) throw new RangeError("O CSS externo excede o limite de 640 KB.");
   const clean = input.replace(/\/\*[\s\S]*?\*\//g, "").trim();
-  if (!clean) throw new TypeError("O arquivo CSS não contém blocos @component.");
+  if (!clean) throw new TypeError("O arquivo CSS não contém blocos @component ou @system-component.");
   const profile = normalizeDesignProfile(baseRaw ?? createDefaultDesignProfile());
-  const styles = { ...profile.componentStyles };
+  const sheetStyles = { ...profile.componentStyles };
+  const systemStyles = { ...profile.systemComponentStyles };
   const seen = new Set();
   let position = 0;
   while (position < clean.length) {
     while (/\s/.test(clean[position] ?? "")) position++;
     if (position >= clean.length) break;
-    const header = /^@component\s+([a-z0-9-]+)\s*\{/i.exec(clean.slice(position));
-    if (!header) throw new TypeError("Use somente blocos @component nome { ... } no CSS externo.");
-    const type = header[1].toLowerCase();
-    if (!Object.hasOwn(SHEET_UI_COMPONENTS, type)) throw new TypeError("Componente desconhecido no CSS externo: " + type);
-    if (seen.has(type)) throw new TypeError("Bloco duplicado para o componente: " + type);
-    seen.add(type);
+    const header = /^@(component|system-component)\s+([a-z0-9-]+)\s*\{/i.exec(clean.slice(position));
+    if (!header) throw new TypeError("Use somente blocos @component nome { ... } ou @system-component nome { ... } no CSS externo.");
+    const domain = header[1].toLowerCase();
+    const type = header[2].toLowerCase();
+    const identity = domain + ":" + type;
+    if (domain === "component" && !Object.hasOwn(SHEET_UI_COMPONENTS, type)) throw new TypeError("Componente desconhecido no CSS externo: " + type);
+    if (domain === "system-component" && !Object.hasOwn(SYSTEM_UI_COMPONENTS, type)) throw new TypeError("Componente de interface desconhecido no CSS externo: " + type);
+    if (seen.has(identity)) throw new TypeError("Bloco duplicado para o componente: " + type);
+    seen.add(identity);
     const bodyStart = position + header[0].length;
     let depth = 1, cursor = bodyStart;
     while (cursor < clean.length && depth > 0) {
@@ -312,14 +352,25 @@ export function importDesignThemeCss(source, baseRaw = null) {
       else if (clean[cursor] === "}") depth--;
       cursor++;
     }
-    if (depth !== 0) throw new TypeError("Bloco @component incompleto: " + type);
+    if (depth !== 0) throw new TypeError("Bloco @" + domain + " incompleto: " + type);
     const body = clean.slice(bodyStart, cursor - 1).trim();
-    const result = validateSheetUIComponentCss(type, body);
-    if (!result.valid) throw new TypeError("CSS recusado para " + type + ": " + result.error);
-    styles[type] = result.css;
+    if (domain === "component") {
+      const result = validateSheetUIComponentCss(type, body);
+      if (!result.valid) throw new TypeError("CSS recusado para " + type + ": " + result.error);
+      sheetStyles[type] = result.css;
+    } else {
+      const result = validateSystemUIComponentCss(type, body);
+      if (!result.valid) throw new TypeError("CSS recusado para interface " + type + ": " + result.error);
+      systemStyles[type] = result.css;
+    }
     position = cursor;
   }
-  return normalizeDesignProfile({ ...profile, schemaVersion: DESIGN_PROFILE_SCHEMA_VERSION, componentStyles: styles });
+  return normalizeDesignProfile({
+    ...profile,
+    schemaVersion: DESIGN_PROFILE_SCHEMA_VERSION,
+    componentStyles: sheetStyles,
+    systemComponentStyles: systemStyles
+  });
 }
 
 export function importDesignProfile(payload) {
@@ -328,7 +379,7 @@ export function importDesignProfile(payload) {
   let parsed;
   try { parsed = JSON.parse(source); }
   catch { throw new TypeError("O arquivo não contém JSON válido."); }
-  if (!isRecord(parsed) || !["NEXUS-DESIGN/1", "NEXUS-DESIGN/2", "NEXUS-DESIGN/3", "NEXUS-DESIGN/4", DESIGN_PROFILE_FORMAT].includes(parsed.format) || !isRecord(parsed.profile)) {
+  if (!isRecord(parsed) || !["NEXUS-DESIGN/1", "NEXUS-DESIGN/2", "NEXUS-DESIGN/3", "NEXUS-DESIGN/4", "NEXUS-DESIGN/5", DESIGN_PROFILE_FORMAT].includes(parsed.format) || !isRecord(parsed.profile)) {
     throw new TypeError("Formato de perfil NEXUS inválido ou incompatível.");
   }
   if (Number(parsed.profile.schemaVersion ?? 1) > DESIGN_PROFILE_SCHEMA_VERSION) {

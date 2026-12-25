@@ -2153,3 +2153,282 @@ html.nexus-design-system :is(
 .nexus-sheet-ui-clear { flex: 0 0 auto; }
 .nexus-sheet-ui-list-select:focus-visible,
 .nexus-sheet-ui-step:focus-visible { outline: 2px solid var(--nexus-accent, #78b7e8); outline-offset: 2px; }
+
+
+/* System UI component documentation and shared Button presentation. */
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"] {
+  --nexus-system-button-accent: var(--nexus-button-color, var(--nexus-highlight-color, #8da9c8));
+  min-width: var(--nexus-system-ui-min-width, 0);
+  min-height: var(--nexus-system-ui-min-height, 34px);
+  border-color: var(--nexus-system-button-accent);
+  border-radius: var(--nexus-system-ui-radius, var(--nexus-ui-radius));
+  color: var(--nexus-system-button-text, #101820);
+  background: var(--nexus-system-button-accent);
+  box-shadow: var(--nexus-system-button-shadow, none);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-variant="text"] {
+  border-color: transparent;
+  color: var(--nexus-system-button-accent);
+  background: transparent;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-variant="outlined"] {
+  border: 1px solid var(--nexus-system-button-accent);
+  color: var(--nexus-system-button-accent);
+  background: transparent;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-color="success"] { --nexus-system-button-accent: var(--nexus-state-success, #3d9b78); --nexus-system-button-text: #ffffff; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-color="warning"] { --nexus-system-button-accent: var(--nexus-state-warning, #c58a38); --nexus-system-button-text: #1d1a14; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-color="error"] { --nexus-system-button-accent: var(--nexus-state-danger, #c45b62); --nexus-system-button-text: #ffffff; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-color="secondary"] { --nexus-system-button-accent: var(--nexus-panel-muted, #8797aa); --nexus-system-button-text: #101820; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-size="small"] { min-height: 28px; padding: var(--nexus-space, 8px); font-size: .875em; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-size="medium"] { min-height: 34px; padding: var(--nexus-space, 8px); font-size: 1em; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-size="large"] { min-height: 42px; padding: var(--nexus-space, 8px); font-size: 1.075em; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-state="hover"] { filter: brightness(1.12); }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-state="focus-visible"] { outline: 2px solid var(--nexus-system-button-accent); outline-offset: 2px; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-state="active"] { filter: brightness(.88); }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-state="disabled"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-state="loading"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"]:disabled { opacity: .5; cursor: not-allowed; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-disable-elevation="true"] { box-shadow: none; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="button"][data-full-width="true"] { width: 100%; }
+
+
+/* System UI form-control previews. All rules stay within the system component scope. */
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview {
+  display: grid;
+  gap: 7px;
+  width: min(100%, 420px);
+  color: var(--nexus-text, inherit);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview > label {
+  color: var(--nexus-text, inherit);
+  font-size: .9em;
+  font-weight: 600;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview input,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview textarea,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: var(--nexus-space, 8px);
+  border: 1px solid var(--nexus-panel-border);
+  border-radius: var(--nexus-ui-radius, 5px);
+  background: var(--nexus-input-bg, var(--nexus-panel));
+  color: var(--nexus-text, inherit);
+  font: inherit;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview textarea { resize: vertical; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview [aria-invalid="true"] { border-color: var(--nexus-state-danger, #c45b62); }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview small,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-preview-helper { color: var(--nexus-panel-muted); font-size: .82em; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-choice-preview,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  color: var(--nexus-text, inherit);
+  cursor: pointer;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-choice-preview input { accent-color: var(--nexus-accent, #78b7e8); width: 16px; height: 16px; margin: 0; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-preview input { position: absolute; opacity: 0; pointer-events: none; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-track {
+  display: inline-flex;
+  align-items: center;
+  width: 34px;
+  height: 19px;
+  padding: 2px;
+  border-radius: 99px;
+  background: var(--nexus-panel-border);
+  transition: background 120ms ease;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-track > span {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--nexus-text, #fff);
+  transition: transform 120ms ease;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-preview input:checked + .nexus-system-switch-track { background: var(--nexus-accent, #78b7e8); }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-preview input:checked + .nexus-system-switch-track > span { transform: translateX(15px); }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-preview input:focus-visible + .nexus-system-switch-track { outline: 2px solid var(--nexus-accent, #78b7e8); outline-offset: 2px; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="checkbox"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="radio"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="switch"] { --nexus-system-control-accent: var(--nexus-accent, #78b7e8); }
+
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-size="small"] input,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-size="small"] select { min-height: 30px; padding-block: 4px; font-size: .9em; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-size="large"] input,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-size="large"] select { min-height: 42px; padding-block: var(--nexus-space, 8px); font-size: 1.05em; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview input:focus-visible,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview textarea:focus-visible,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview select:focus-visible { outline: 2px solid var(--nexus-system-control-accent, var(--nexus-accent, #78b7e8)); outline-offset: 1px; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="checkbox"][data-color="success"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="switch"][data-color="success"] { --nexus-system-control-accent: var(--nexus-state-success, #3d9b78); }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui="checkbox"][data-color="error"] { --nexus-system-control-accent: var(--nexus-state-danger, #c45b62); }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) [data-nexus-system-ui][data-color="secondary"] { --nexus-system-control-accent: var(--nexus-panel-muted, #8797aa); }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-choice-preview input { accent-color: var(--nexus-system-control-accent, var(--nexus-accent, #78b7e8)); }
+
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-choice-preview[data-size="small"] input { width: 13px; height: 13px; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-choice-preview[data-size="large"] input { width: 19px; height: 19px; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-preview[data-size="small"] .nexus-system-switch-track { width: 29px; height: 17px; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-preview[data-size="large"] .nexus-system-switch-track { width: 40px; height: 23px; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-preview[data-size="large"] .nexus-system-switch-track > span { width: 19px; height: 19px; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-choice-preview:has(input:disabled),
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-preview:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-variant="filled"] input,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-variant="filled"] textarea,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-variant="filled"] select { background: var(--nexus-surface, var(--nexus-panel)); }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-variant="standard"] input,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-variant="standard"] textarea,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-variant="standard"] select { border-color: transparent; border-bottom-color: var(--nexus-panel-border); border-radius: 0; background: transparent; padding-inline: 2px; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-variant="filled"] input,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-variant="filled"] textarea,
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview[data-variant="filled"] select { border-color: transparent; border-bottom: 1px solid var(--nexus-panel-border); border-radius: var(--nexus-ui-radius, 5px) var(--nexus-ui-radius, 5px) 0 0; }
+
+
+/* System UI component properties on native NEXUS application controls.
+   The runtime marks only controls outside actor sheets, Canvas and sheet widgets. */
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="text-field"][data-variant="filled"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="textarea"][data-variant="filled"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="select"][data-variant="filled"] {
+  background:var(--nexus-ui-surface-raised,var(--nexus-ui-field));
+  border-color:transparent;
+  border-bottom-color:var(--nexus-ui-border);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="text-field"][data-variant="standard"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="textarea"][data-variant="standard"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="select"][data-variant="standard"] {
+  border-color:transparent;
+  border-bottom-color:var(--nexus-ui-border);
+  border-radius:0;
+  background:transparent;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) :is([data-nexus-system-ui="text-field"],[data-nexus-system-ui="select"])[data-size="small"] {
+  min-height:28px;
+  padding-block:4px;
+  font-size:.9em;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) :is([data-nexus-system-ui="textarea"])[data-size="small"] {
+  font-size:.9em;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) :is([data-nexus-system-ui="text-field"],[data-nexus-system-ui="textarea"],[data-nexus-system-ui="select"])[data-color="secondary"]:focus {
+  border-color:var(--nexus-ui-muted);
+  outline-color:color-mix(in srgb,var(--nexus-ui-muted) 35%,transparent);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="checkbox"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="radio"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="switch"] {
+  accent-color:var(--nexus-ui-accent);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) :is([data-nexus-system-ui="checkbox"],[data-nexus-system-ui="radio"])[data-size="small"] {
+  width:13px;
+  height:13px;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) :is([data-nexus-system-ui="checkbox"],[data-nexus-system-ui="radio"])[data-size="large"] {
+  width:19px;
+  height:19px;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="switch"][data-size="small"] {
+  width:30px;
+  height:17px;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="switch"][data-size="large"] {
+  width:42px;
+  height:24px;
+}
+
+
+/* Explicitly mapped native system surfaces. Geometry and interaction remain
+   owned by each Foundry/NEXUS application; these rules affect presentation only. */
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="panel"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="card"] {
+  border-radius: var(--nexus-system-ui-radius, var(--nexus-radius-panel, 9px)) !important;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="panel"][data-elevation="low"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="card"][data-elevation="low"] {
+  box-shadow: 0 1px 4px #0002;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="panel"][data-elevation="medium"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="card"][data-elevation="medium"] {
+  box-shadow: 0 3px 10px #0003;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="panel"][data-elevation="high"],
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="card"][data-elevation="high"] {
+  box-shadow: 0 8px 22px #0004;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="menu"] {
+  min-width: var(--nexus-popup-min-width, 200px);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="menu"] :is(button,[role="menuitem"]) {
+  min-height: var(--nexus-popup-item-height, 36px);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="menu"][data-show-icons="false"] :is(button,[role="menuitem"]) > :is(i,svg,[data-menu-icon]) {
+  display: none;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="menu"][data-show-dividers="false"] .nexus-library-commandbar-separator {
+  display: none;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="tabs"][data-full-width="true"] > :is(button,.nexus-library-tab) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="tabs"][data-orientation="vertical"] {
+  flex-direction: column;
+  align-items: stretch;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="tabs"][data-indicator="false"].nexus-library-inspector-tabs > button {
+  border-bottom-color: transparent !important;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="popover"] {
+  border-radius: var(--nexus-popup-radius, var(--nexus-system-ui-radius, 8px));
+  box-shadow: var(--nexus-shadow-overlay, 0 8px 24px #0008);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface)[data-nexus-system-ui="window"] {
+  border-radius: var(--nexus-system-ui-radius, var(--nexus-radius-panel, 9px));
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface)[data-nexus-system-ui="window"] > :is(.window-header,.window-content) {
+  border-radius: var(--nexus-system-ui-radius, var(--nexus-radius-panel, 9px));
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="floating-panel"] {
+  border-radius: var(--nexus-system-ui-radius, var(--nexus-radius-panel, 9px));
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="floating-panel"][data-elevation="low"] {
+  box-shadow: 0 1px 4px #0002;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="floating-panel"][data-elevation="high"] {
+  box-shadow: 0 8px 22px #0004;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="badge"][data-color="custom"] {
+  background: var(--nexus-badge-accent, var(--nexus-ui-accent));
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="divider"][data-orientation="vertical"] {
+  width: var(--nexus-divider-thickness, 1px) !important;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="divider"][data-orientation="horizontal"] {
+  height: var(--nexus-divider-thickness, 1px) !important;
+}
+
+
+/* DialogV2 instances opened by NEXUS are tagged explicitly; unrelated Foundry
+   and module dialogs are not included in this selector. */
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface)[data-nexus-system-ui="dialog"] {
+  border-radius: var(--nexus-radius-panel, 9px);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface)[data-nexus-system-ui="dialog"] > .window-content {
+  border-radius: var(--nexus-radius-panel, 9px);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface)[data-nexus-system-ui="dialog"][data-variant="alert"] > .window-content {
+  border-left: 3px solid var(--nexus-state-danger, #c45b62);
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface)[data-nexus-system-ui="dialog"][data-elevation="low"] {
+  box-shadow: 0 2px 8px #0003;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface)[data-nexus-system-ui="dialog"][data-elevation="medium"] {
+  box-shadow: 0 5px 16px #0004;
+}
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface)[data-nexus-system-ui="dialog"][data-elevation="high"] {
+  box-shadow: 0 10px 28px #0005;
+}

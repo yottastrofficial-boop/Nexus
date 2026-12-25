@@ -1,6 +1,7 @@
 import { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "./design-constants.js";
 import { normalizeDesignProfile, createDefaultDesignProfile, profileToThemeLayout } from "./design-profile.js";
 import { buildDesignCustomCss, buildSheetUIComponentCss } from "./design-custom-css.js";
+import { buildSystemUIComponentCss } from "./system-ui-custom-css.js";
 export { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "./design-constants.js";
 
 const SYSTEM_ID = "nexus";
@@ -179,6 +180,308 @@ export function installNexusDesignSystem({
     }
   };
 
+  const applySystemUIOptions = (scope, profile) => {
+    if (!scope?.querySelectorAll) return;
+    const nodes = [...(scope.matches?.("[data-nexus-system-ui]") ? [scope] : []), ...scope.querySelectorAll("[data-nexus-system-ui]")];
+    for (const node of nodes) {
+      if (node.dataset?.nexusSystemUiStatic === "true") continue;
+      const type = node.dataset?.nexusSystemUi;
+      const options = profile?.systemComponentOptions?.[type];
+      if (!options) continue;
+      if (options.variant) node.dataset.variant = options.variant;
+      if (options.size) node.dataset.size = options.size;
+      if (options.color) node.dataset.color = options.color;
+      node.dataset.disableElevation = String(options.disableElevation === true);
+      node.dataset.disableRipple = String(options.disableRipple === true);
+      node.dataset.fullWidth = String(options.fullWidth === true);
+      if (node.dataset.nexusSystemUiPreview !== "true") {
+        if (["text-field", "textarea", "select"].includes(type)) {
+          if (node.style && Object.hasOwn(options, "borderRadius")) node.style.borderRadius = Number(options.borderRadius) + "px";
+          if (node.style && Object.hasOwn(options, "fullWidth")) {
+            if (!Object.hasOwn(node.dataset, "nexusSystemUiOriginalWidth")) node.dataset.nexusSystemUiOriginalWidth = node.style.width ?? "";
+            node.style.width = options.fullWidth === true ? "100%" : node.dataset.nexusSystemUiOriginalWidth;
+          }
+        }
+        if (["checkbox", "radio", "switch"].includes(type) && node.style) {
+          const accent = options.color === "success" ? "var(--nexus-state-success)"
+            : options.color === "warning" ? "var(--nexus-state-warning)"
+              : options.color === "error" ? "var(--nexus-state-danger)"
+                : options.color === "secondary" ? "var(--nexus-ui-muted)"
+                  : options.color === "custom" && /^#[0-9a-f]{6}$/i.test(String(options.customColor ?? "")) ? options.customColor
+                    : "var(--nexus-ui-accent)";
+          node.style.accentColor = accent;
+        }
+      }
+      if (node.dataset.nexusSystemUiPreview === "true") {
+        const controls = node.matches?.("input,select,textarea,button") ? [node] : [...(node.querySelectorAll?.("input,select,textarea,button") ?? [])];
+        const control = controls[0] ?? null;
+        if (Object.hasOwn(options, "disabled")) {
+          const targets = type === "button-group" ? controls : [control].filter(Boolean);
+          for (const target of targets) target.disabled = options.disabled === true || options.loading === true;
+        }
+        if (control && Object.hasOwn(options, "checked") && "checked" in control) control.checked = options.checked === true;
+        if (control && Object.hasOwn(options, "placeholder")) control.placeholder = String(options.placeholder ?? "");
+        if (control && Object.hasOwn(options, "rows") && "rows" in control) control.rows = Number(options.rows);
+        if (control && Object.hasOwn(options, "resize") && control.style) control.style.resize = options.resize;
+        if (control && Object.hasOwn(options, "fullWidth") && node.style) node.style.width = options.fullWidth ? "100%" : "";
+        if (Object.hasOwn(options, "clearable")) {
+          node.dataset.clearable = String(options.clearable === true);
+          if (type === "select" && control?.options?.[0]) control.options[0].textContent = options.clearable ? "Limpar seleção" : "Selecione uma opção";
+        }
+        const labelSlot = node.querySelector?.('[data-nexus-ui-slot="label"]');
+        if (labelSlot && Object.hasOwn(options, "label")) labelSlot.textContent = String(options.label ?? "");
+        const helperSlot = node.querySelector?.('[data-nexus-ui-slot="helper"]');
+        if (helperSlot && Object.hasOwn(options, "helperText") && options.error !== true) {
+          helperSlot.textContent = String(options.helperText ?? "");
+          helperSlot.hidden = !options.helperText;
+        }
+        if (control && Object.hasOwn(options, "ariaLabel")) control.setAttribute("aria-label", String(options.ariaLabel ?? "").trim() || "Ação");
+        if (control && Object.hasOwn(options, "tooltip")) control.title = String(options.tooltip ?? "");
+        if (control && Object.hasOwn(options, "icon")) {
+          const iconSlot = node.querySelector?.('[data-nexus-ui-slot="icon"]');
+          if (iconSlot) iconSlot.textContent = String(options.icon ?? "");
+        }
+        for (const [key, slotName] of [["startIcon", "leading-icon"], ["endIcon", "trailing-icon"]]) {
+          const slot = node.querySelector?.('[data-nexus-ui-slot="' + slotName + '"]');
+          if (slot && Object.hasOwn(options, key)) {
+            slot.textContent = String(options[key] ?? "");
+            slot.hidden = !options[key];
+          }
+        }
+        if (options.error === true) node.dataset.state = "error";
+        else if (options.loading === true) node.dataset.state = "loading";
+        else if (options.disabled === true) node.dataset.state = "disabled";
+        else if (Object.hasOwn(options, "checked")) node.dataset.state = options.checked ? "checked" : "default";
+        else node.dataset.state = "default";
+        if (control?.dataset) control.dataset.state = node.dataset.state;
+        if (options.error === true) control?.setAttribute?.("aria-invalid", "true");
+        else control?.removeAttribute?.("aria-invalid");
+      }
+      if (type === "button" || type === "icon-button") {
+        if (node.style) {
+          if (options.color === "custom" && /^#[0-9a-f]{6}$/i.test(String(options.customColor ?? ""))) node.style.setProperty?.("--nexus-system-button-accent", options.customColor);
+          else node.style.removeProperty?.("--nexus-system-button-accent");
+          if (Number.isFinite(Number(options.borderRadius))) node.style.borderRadius = Number(options.borderRadius) + "px";
+          node.style.minWidth = Number(options.minWidth) > 0 ? Number(options.minWidth) + "px" : "";
+          node.style.minHeight = Number.isFinite(Number(options.minHeight)) ? Number(options.minHeight) + "px" : "";
+          node.style.width = options.fullWidth === true ? "100%" : "";
+        }
+        if (type === "icon-button" && node.style) {
+          node.style.width = Number(options.minWidth) > 0 ? Number(options.minWidth) + "px" : "";
+          node.style.height = Number(options.minHeight) > 0 ? Number(options.minHeight) + "px" : "";
+        }
+        node.dataset.disableElevation = String(options.disableElevation === true);
+        node.dataset.disableRipple = String(options.disableRipple === true);
+        // Stateful props belong to the live documentation preview, never to every
+        // real application button in Foundry.
+        if (node.dataset.nexusSystemUiPreview === "true") {
+          node.disabled = options.disabled === true || options.loading === true;
+          if (options.loading === true) {
+            node.dataset.state = "loading";
+            node.setAttribute("aria-busy", "true");
+          } else {
+            node.dataset.state = options.disabled === true ? "disabled" : "default";
+            node.removeAttribute("aria-busy");
+          }
+        }
+      }
+      if (type === "button-group" && node.dataset.nexusSystemUiPreview === "true") {
+        if (node.dataset) {
+          if (options.orientation) node.dataset.orientation = options.orientation;
+          if (Object.hasOwn(options, "attached")) node.dataset.attached = String(options.attached === true);
+          if (options.size) node.dataset.size = options.size;
+        }
+        if (node.style) {
+          const spacing = Number(options.spacing);
+          node.style.gap = options.attached === true ? "0px" : (Number.isFinite(spacing) ? spacing : 8) + "px";
+          node.style.setProperty?.("--nexus-system-ui-radius", Number.isFinite(Number(options.borderRadius)) ? Number(options.borderRadius) + "px" : "8px");
+          node.style.width = options.fullWidth === true ? "100%" : "";
+        }
+      }
+      if (type === "alert" && node.dataset.nexusSystemUiPreview === "true") {
+        if (options.severity) node.dataset.severity = options.severity;
+        const optionalSlots = [["icon", "showIcon"], ["action", "showAction"], ["close", "showClose"]];
+        for (const [slotName, optionName] of optionalSlots) {
+          const slot = node.querySelector?.('[data-nexus-ui-slot="' + slotName + '"]');
+          if (slot && Object.hasOwn(options, optionName)) slot.hidden = options[optionName] !== true;
+        }
+        node.setAttribute?.("role", options.severity === "error" ? "alert" : "status");
+      }
+      if (type === "badge" && node.dataset.nexusSystemUiPreview === "true") {
+        const content = node.querySelector?.('[data-nexus-ui-slot="content"]');
+        if (content && Object.hasOwn(options, "label")) content.textContent = String(options.label ?? "");
+        if (node.style && options.color === "custom" && /^#[0-9a-f]{6}$/i.test(String(options.customColor ?? ""))) node.style.setProperty?.("--nexus-badge-accent", options.customColor);
+        else node.style?.removeProperty?.("--nexus-badge-accent");
+        if (content) content.hidden = options.variant === "dot";
+      }
+      if (type === "progress" && node.dataset.nexusSystemUiPreview === "true") {
+        const value = Math.max(0, Math.min(100, Number(options.value) || 0));
+        node.dataset.state = options.indeterminate === true ? "indeterminate" : "determinate";
+        if (node.style) {
+          node.style.setProperty?.("--nexus-progress-value", String(value));
+          if (Object.hasOwn(options, "thickness")) node.style.setProperty?.("--nexus-progress-thickness", Number(options.thickness) + "px");
+          if (options.color === "custom" && /^#[0-9a-f]{6}$/i.test(String(options.customColor ?? ""))) node.style.setProperty?.("--nexus-progress-color", options.customColor);
+          else node.style.removeProperty?.("--nexus-progress-color");
+        }
+        const label = node.querySelector?.('[data-nexus-ui-slot="label"]');
+        if (label) {
+          label.textContent = options.indeterminate === true ? "Carregando" : value + "%";
+          if (Object.hasOwn(options, "showLabel")) label.hidden = options.showLabel !== true;
+        }
+      }
+      if (type === "window" && node.dataset.nexusSystemUiPreview === "true") {
+        if (node.dataset) node.dataset.resizable = String(options.resizable === true);
+        if (node.style) {
+          if (Object.hasOwn(options, "width")) node.style.width = Number(options.width) + "px";
+          if (Object.hasOwn(options, "height")) node.style.minHeight = Number(options.height) + "px";
+          if (Object.hasOwn(options, "borderRadius")) node.style.setProperty?.("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+        }
+        const optionalSlots = [["header", "showHeader"], ["controls", "showControls"], ["footer", "showFooter"]];
+        for (const [slotName, optionName] of optionalSlots) {
+          const slot = node.querySelector?.('[data-nexus-ui-slot="' + slotName + '"]');
+          if (slot && Object.hasOwn(options, optionName)) slot.hidden = options[optionName] !== true;
+        }
+      }
+      if (type === "floating-panel" && node.dataset.nexusSystemUiPreview === "true") {
+        if (options.placement) node.dataset.placement = options.placement;
+        if (options.elevation) node.dataset.elevation = options.elevation;
+        if (node.dataset) node.dataset.resizable = String(options.resizable === true);
+        if (node.style) {
+          if (Object.hasOwn(options, "width")) node.style.width = Number(options.width) + "px";
+          if (Object.hasOwn(options, "height")) node.style.minHeight = Number(options.height) + "px";
+          if (Object.hasOwn(options, "borderRadius")) node.style.setProperty?.("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+        }
+        const header = node.querySelector?.('[data-nexus-ui-slot="header"]');
+        if (header && Object.hasOwn(options, "showHeader")) header.hidden = options.showHeader !== true;
+        const close = node.querySelector?.('[data-nexus-ui-slot="close"]');
+        if (close && Object.hasOwn(options, "showCloseButton")) close.hidden = options.showCloseButton !== true;
+        const resize = node.querySelector?.('[data-nexus-ui-slot="resize-handle"]');
+        if (resize && Object.hasOwn(options, "resizable")) resize.hidden = options.resizable !== true;
+      }
+      if (type === "divider" && node.dataset.nexusSystemUiPreview === "true") {
+        if (options.orientation) node.dataset.orientation = options.orientation;
+        node.setAttribute?.("aria-orientation", options.orientation === "vertical" ? "vertical" : "horizontal");
+        if (node.style && Object.hasOwn(options, "thickness")) node.style.setProperty?.("--nexus-divider-thickness", Number(options.thickness) + "px");
+      }
+      if (type === "dialog" && node.dataset.nexusSystemUiPreview === "true") {
+        if (options.width) node.dataset.width = options.width;
+        if (options.elevation) node.dataset.elevation = options.elevation;
+        const optionalSlots = [["backdrop", "showBackdrop"], ["close", "showCloseButton"], ["actions", "showActions"]];
+        for (const [slotName, optionName] of optionalSlots) {
+          const slot = node.querySelector?.('[data-nexus-ui-slot="' + slotName + '"]');
+          if (slot && Object.hasOwn(options, optionName)) slot.hidden = options[optionName] !== true;
+        }
+      }
+      if (type === "popover" && node.dataset.nexusSystemUiPreview === "true") {
+        if (options.placement) node.dataset.placement = options.placement;
+        if (options.elevation) node.dataset.elevation = options.elevation;
+        if (node.style && Object.hasOwn(options, "borderRadius")) node.style.setProperty?.("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+        const arrow = node.querySelector?.('[data-nexus-ui-slot="arrow"]');
+        if (arrow && Object.hasOwn(options, "showArrow")) arrow.hidden = options.showArrow !== true;
+      }
+      if (type === "tooltip" && node.dataset.nexusSystemUiPreview === "true") {
+        if (options.placement) node.dataset.placement = options.placement;
+        if (Object.hasOwn(options, "delay")) node.dataset.delay = String(options.delay);
+        if (node.style && Object.hasOwn(options, "maxWidth")) node.style.setProperty?.("--nexus-tooltip-max-width", Number(options.maxWidth) + "px");
+        const arrow = node.querySelector?.('[data-nexus-ui-slot="arrow"]');
+        if (arrow && Object.hasOwn(options, "showArrow")) arrow.hidden = options.showArrow !== true;
+      }
+      if (type === "menu" && node.dataset.nexusSystemUiPreview === "true") {
+        if (node.style) {
+          if (Object.hasOwn(options, "minWidth")) node.style.setProperty?.("--nexus-menu-min-width", Number(options.minWidth) + "px");
+          if (Object.hasOwn(options, "itemHeight")) node.style.setProperty?.("--nexus-menu-item-height", Number(options.itemHeight) + "px");
+        }
+        const icons = node.querySelectorAll?.('[data-nexus-ui-slot="leading"]') ?? [];
+        if (Object.hasOwn(options, "showIcons")) icons.forEach(slot => { slot.hidden = options.showIcons !== true; });
+        const dividers = node.querySelectorAll?.('[data-nexus-ui-slot="separator"]') ?? [];
+        if (Object.hasOwn(options, "showDividers")) dividers.forEach(slot => { slot.hidden = options.showDividers !== true; });
+      }
+      if (type === "tabs" && node.dataset.nexusSystemUiPreview === "true") {
+        const orientation = options.orientation === "vertical" ? "vertical" : "horizontal";
+        if (node.dataset) {
+          node.dataset.orientation = orientation;
+          if (Object.hasOwn(options, "selectedIndex")) node.dataset.selectedIndex = String(Math.max(0, Math.min(3, Number(options.selectedIndex) || 0)));
+          if (Object.hasOwn(options, "showIndicator")) node.dataset.indicator = String(options.showIndicator === true);
+          if (Object.hasOwn(options, "fullWidth")) node.dataset.fullWidth = String(options.fullWidth === true);
+        }
+        node.setAttribute?.("aria-orientation", orientation);
+        const selectedIndex = Number(node.dataset.selectedIndex) || 0;
+        node.querySelectorAll?.('[role="tab"]').forEach((tab, index) => {
+          const selected = index === selectedIndex;
+          tab.setAttribute?.("aria-selected", String(selected));
+          tab.setAttribute?.("tabindex", selected ? "0" : "-1");
+        });
+      }
+      if ((type === "panel" || type === "card") && node.dataset.nexusSystemUiPreview === "true") {
+        if (options.elevation) node.dataset.elevation = options.elevation;
+        if (node.style) {
+          if (Object.hasOwn(options, "padding")) node.style.setProperty?.("--nexus-surface-padding", Number(options.padding) + "px");
+          if (Object.hasOwn(options, "borderRadius")) node.style.setProperty?.("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+          if (type === "panel" && Object.hasOwn(options, "fullWidth")) node.style.width = options.fullWidth ? "100%" : "";
+        }
+        if (type === "card" && Object.hasOwn(options, "clickable")) node.dataset.clickable = String(options.clickable === true);
+        const optionalSlots = type === "panel"
+          ? [["header", "showHeader"], ["footer", "showFooter"]]
+          : [["media", "showMedia"], ["actions", "showActions"]];
+        for (const [slotName, optionName] of optionalSlots) {
+          const slot = node.querySelector?.('[data-nexus-ui-slot="' + slotName + '"]');
+          if (slot && Object.hasOwn(options, optionName)) slot.hidden = options[optionName] !== true;
+        }
+      }
+
+      // Live application adapters are intentionally presentation-only. They do
+      // not hide native controls, change selected values, or alter Foundry window
+      // geometry; structural options remain confined to the documentation preview.
+      if (node.dataset.nexusSystemUiPreview !== "true") {
+        const setVariable = (name, value) => {
+          if (node.style?.setProperty && value !== undefined && value !== null) node.style.setProperty(name, String(value));
+        };
+        if (type === "panel" || type === "card") {
+          if (options.elevation) node.dataset.elevation = options.elevation;
+          if (Object.hasOwn(options, "borderRadius")) setVariable("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+          if (Object.hasOwn(options, "padding")) setVariable("--nexus-system-ui-padding", Number(options.padding) + "px");
+          if (type === "card" && Object.hasOwn(options, "clickable")) node.dataset.clickable = String(options.clickable === true);
+        }
+        if (type === "menu") {
+          if (Object.hasOwn(options, "minWidth")) setVariable("--nexus-popup-min-width", Number(options.minWidth) + "px");
+          if (Object.hasOwn(options, "itemHeight")) setVariable("--nexus-popup-item-height", Number(options.itemHeight) + "px");
+          if (Object.hasOwn(options, "showIcons")) node.dataset.showIcons = String(options.showIcons === true);
+          if (Object.hasOwn(options, "showDividers")) node.dataset.showDividers = String(options.showDividers === true);
+        }
+        if (type === "tabs") {
+          if (options.orientation) node.dataset.orientation = options.orientation;
+          if (Object.hasOwn(options, "showIndicator")) node.dataset.indicator = String(options.showIndicator === true);
+          if (Object.hasOwn(options, "fullWidth")) node.dataset.fullWidth = String(options.fullWidth === true);
+        }
+        if (type === "popover") {
+          if (Object.hasOwn(options, "borderRadius")) {
+            setVariable("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+            setVariable("--nexus-popup-radius", Number(options.borderRadius) + "px");
+          }
+          if (options.elevation) node.dataset.elevation = options.elevation;
+        }
+        if (type === "dialog" && options.elevation) node.dataset.elevation = options.elevation;
+        if (type === "window" || type === "floating-panel") {
+          if (Object.hasOwn(options, "borderRadius")) setVariable("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+          if (options.elevation) node.dataset.elevation = options.elevation;
+        }
+        if (type === "badge") {
+          if (options.color) node.dataset.color = options.color;
+          if (options.color === "custom" && /^#[0-9a-f]{6}$/i.test(String(options.customColor ?? ""))) setVariable("--nexus-badge-accent", options.customColor);
+        }
+        if (type === "divider") {
+          if (options.orientation) node.dataset.orientation = options.orientation;
+          if (Object.hasOwn(options, "thickness")) setVariable("--nexus-divider-thickness", Number(options.thickness) + "px");
+        }
+      }
+      node.querySelectorAll?.("[data-nexus-ui-slot]").forEach(slot => {
+        if (options.variant) slot.dataset.variant = options.variant;
+        if (options.size) slot.dataset.size = options.size;
+        if (node.dataset?.state) slot.dataset.state = node.dataset.state;
+      });
+    }
+  };
+
   const apply = () => {
     const root = documentRef?.documentElement;
     const resolved = getEffectiveTheme();
@@ -197,8 +500,9 @@ export function installNexusDesignSystem({
         });
       }
     });
-    const customCss = [buildDesignCustomCss(resolved.profile.customCss), buildSheetUIComponentCss(resolved.profile.componentStyles)].filter(Boolean).join("\n");
+    const customCss = [buildDesignCustomCss(resolved.profile.customCss), buildSheetUIComponentCss(resolved.profile.componentStyles), buildSystemUIComponentCss(resolved.profile.systemComponentStyles)].filter(Boolean).join("\n");
     applyComponentOptions(documentRef, resolved.profile);
+    applySystemUIOptions(documentRef, resolved.profile);
     let style = documentRef?.getElementById?.("nexus-design-custom-css");
     if (customCss) { if (!style) { style = documentRef?.createElement?.("style"); if (style) { style.id = "nexus-design-custom-css"; (documentRef?.head ?? root).append?.(style); } } if (style) style.textContent = customCss; } else style?.remove?.();
     root.classList?.add("nexus-design-system");
@@ -258,6 +562,7 @@ export function installNexusDesignSystem({
     const isNexusApplication = element?.classList?.contains?.("nexus")
       || element?.classList?.contains?.("nexus-window")
       || element?.classList?.contains?.("nexus-panel-window")
+      || element?.classList?.contains?.("nexus-system-dialog")
       || name.startsWith("Nexus");
     const isCoreConfiguration = CORE_CONFIGURATION_NAMES.has(name);
 
@@ -272,7 +577,52 @@ export function installNexusDesignSystem({
       element?.classList?.add("nexus-themed-directory");
     }
     if (isNexusApplication) element?.classList?.add("nexus-design-surface");
-    if (isNexusApplication) applyComponentOptions(element, getEffectiveTheme().profile);
+    if (isNexusApplication) {
+      // Mark only unbound controls owned by NEXUS applications. Actor sheets,
+      // Canvas and registered sheet widgets remain a separate customization domain.
+      const markSystemControls = (selector, type) => {
+        element?.querySelectorAll?.(selector).forEach(control => {
+          if (!control?.dataset || control.closest?.(".nexus-sheet, .nexus-canvas, .nexus-component, .nexus-ui-component")) return;
+          if (control.dataset.nexusUiType || control.dataset.nexusSystemUi || control.hasAttribute?.("data-nexus-ui-slot")) return;
+          control.dataset.nexusSystemUi = type;
+        });
+      };
+      markSystemControls('button:not([data-nexus-ui-type]):not([data-nexus-system-ui]):not([data-nexus-ui-slot])', "button");
+      markSystemControls('input:not([type]):not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="text"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="search"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="email"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="number"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="url"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="password"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="date"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="time"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),input[type="datetime-local"]:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "text-field");
+      markSystemControls('textarea:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "textarea");
+      markSystemControls('select:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "select");
+      markSystemControls('input[type="checkbox"][role="switch"]:not([data-nexus-ui-type]):not([data-nexus-system-ui]),.switch input[type="checkbox"]:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "switch");
+      markSystemControls('input[type="checkbox"]:not([role="switch"]):not([data-nexus-ui-type]):not([data-nexus-system-ui])', "checkbox");
+      markSystemControls('input[type="radio"]:not([data-nexus-ui-type]):not([data-nexus-system-ui])', "radio");
+
+      // Map only known NEXUS-owned interface surfaces. These selectors deliberately
+      // avoid generic Foundry containers and sheet/canvas content.
+      const markSystemSurfaces = (selector, type) => {
+        const nodes = [
+          ...(element?.matches?.(selector) ? [element] : []),
+          ...(element?.querySelectorAll?.(selector) ?? [])
+        ];
+        for (const surface of nodes) {
+          if (!surface?.dataset || surface.closest?.(".nexus-sheet, .nexus-canvas, .nexus-component, .nexus-ui-component")) continue;
+          if (surface.dataset.nexusUiType || surface.dataset.nexusSystemUi || surface.hasAttribute?.("data-nexus-ui-slot")) continue;
+          surface.dataset.nexusSystemUi = type;
+        }
+      };
+      markSystemSurfaces(".nexus-component-inspector, .nexus-settings-panel, .nexus-library-section-panel, .nexus-library-details", "panel");
+      markSystemSurfaces(".nexus-library-generic-card, .nexus-library-resource-preview-summary", "card");
+      markSystemSurfaces(".nexus-menu-panel, .nexus-library-new-menu, .nexus-library-actions-popover", "menu");
+      markSystemSurfaces(".nexus-library-tabs, .nexus-library-inspector-tabs", "tabs");
+      markSystemSurfaces(".nexus-library-list-filter-popover", "popover");
+      markSystemSurfaces(".nexus-system-dialog", "dialog");
+      markSystemSurfaces(".nexus-panel-window, .nexus-library-application", "window");
+      markSystemSurfaces(".nexus-tool-panel", "floating-panel");
+      markSystemSurfaces(".nexus-library-shortcut-badge", "badge");
+      markSystemSurfaces(".nexus-library-commandbar-separator", "divider");
+
+      const profile = getEffectiveTheme().profile;
+      applyComponentOptions(element, profile);
+      applySystemUIOptions(element, profile);
+    }
   };
 
   const register = () => {
@@ -403,6 +753,9 @@ export function installNexusDesignSystem({
     saveProfile,
     preview,
     clearPreview,
+    applySystemUIOptionsTo(scope) {
+      applySystemUIOptions(scope, getEffectiveTheme().profile);
+    },
     registerStudio,
     uninstall
   };
