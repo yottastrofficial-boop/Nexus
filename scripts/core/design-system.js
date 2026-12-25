@@ -195,10 +195,12 @@ export function installNexusDesignSystem({
       node.dataset.disableRipple = String(options.disableRipple === true);
       node.dataset.fullWidth = String(options.fullWidth === true);
       if (type === "button") {
-        if (Number.isFinite(Number(options.borderRadius))) node.style.borderRadius = Number(options.borderRadius) + "px";
-        node.style.minWidth = Number(options.minWidth) > 0 ? Number(options.minWidth) + "px" : "";
-        node.style.minHeight = Number.isFinite(Number(options.minHeight)) ? Number(options.minHeight) + "px" : "";
-        node.style.width = options.fullWidth === true ? "100%" : "";
+        if (node.style) {
+          if (Number.isFinite(Number(options.borderRadius))) node.style.borderRadius = Number(options.borderRadius) + "px";
+          node.style.minWidth = Number(options.minWidth) > 0 ? Number(options.minWidth) + "px" : "";
+          node.style.minHeight = Number.isFinite(Number(options.minHeight)) ? Number(options.minHeight) + "px" : "";
+          node.style.width = options.fullWidth === true ? "100%" : "";
+        }
         node.dataset.disableElevation = String(options.disableElevation === true);
         node.dataset.disableRipple = String(options.disableRipple === true);
         // Stateful props belong to the live documentation preview, never to every
