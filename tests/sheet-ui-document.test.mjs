@@ -20,6 +20,7 @@ assert.equal(validateSheetUIComponentMarkup(checkbox, '<div data-nexus-ui-slot="
 const actionMarkup = '<section><button type="button" data-nexus-event="click" aria-label="Abrir">Abrir</button><div data-nexus-ui-slot="control"></div></section>';
 assert.equal(validateSheetUIComponentMarkup(checkbox, actionMarkup).valid, true);
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<button>Sem evento</button><div data-nexus-ui-slot="control"></div>').valid, false);
+assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="button" data-nexus-event="click">Sem rótulo acessível</button><div data-nexus-ui-slot="control"></div>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="submit" data-nexus-event="click">Enviar</button><div data-nexus-ui-slot="control"></div>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="button" data-nexus-event="execute">Executar</button><div data-nexus-ui-slot="control"></div>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<button type="button" data-nexus-event="click"><div data-nexus-ui-slot="control"></div></button>').valid, false);
