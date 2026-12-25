@@ -521,12 +521,13 @@ test("system UI profile settings are isolated from legacy sheet component settin
     componentStyles: { checkbox: legacyCss },
     componentOptions: { checkbox: { variant: "soft", size: "small" } },
     systemComponentStyles: { button: ":scope { border-radius: 12px; }" },
-    systemComponentOptions: { button: { color: "success", variant: "outlined", size: "large", borderRadius: 48, minWidth: 140, minHeight: 42 } }
+    systemComponentOptions: { button: { color: "custom", customColor: "#abc", variant: "outlined", size: "large", borderRadius: 48, minWidth: 140, minHeight: 42 } }
   });
   assert.equal(profile.componentStyles.checkbox, legacyCss);
   assert.deepEqual(profile.componentOptions.checkbox, { variant: "soft", size: "small" });
   assert.equal(profile.systemComponentStyles.button, ":scope {\n  border-radius: 12px;\n}");
-  assert.equal(profile.systemComponentOptions.button.color, "success");
+  assert.equal(profile.systemComponentOptions.button.color, "custom");
+  assert.equal(profile.systemComponentOptions.button.customColor, "#aabbcc");
   assert.equal(profile.systemComponentOptions.button.variant, "outlined");
   assert.equal(profile.systemComponentOptions.button.size, "large");
   assert.equal(profile.systemComponentOptions.button.borderRadius, 32);
@@ -576,7 +577,7 @@ test("system button properties affect the live preview without disabling Foundry
   };
   const makeNode = ({ staticExample = false, preview = false } = {}) => ({
     dataset: { nexusSystemUi: "button", ...(staticExample ? { nexusSystemUiStatic: "true" } : {}), ...(preview ? { nexusSystemUiPreview: "true" } : {}), variant: "contained", size: "medium" },
-    style: { borderRadius: "", minWidth: "", minHeight: "", width: "" },
+    style: { borderRadius: "", minWidth: "", minHeight: "", width: "", customProperties: new Map(), setProperty(key, value) { this.customProperties.set(key, value); }, removeProperty(key) { this.customProperties.delete(key); } },
     disabled: false,
     attributes: {},
     querySelectorAll() { return []; },
@@ -605,13 +606,14 @@ test("system button properties affect the live preview without disabling Foundry
   hooks.ready();
   const profile = createDefaultDesignProfile();
   Object.assign(profile.systemComponentOptions.button, {
-    variant: "outlined", size: "large", color: "success", borderRadius: 12,
+    variant: "outlined", size: "large", color: "custom", customColor: "#123456", borderRadius: 12,
     minWidth: 140, minHeight: 42, fullWidth: true, disabled: true
   });
   design.preview(profile);
   assert.equal(realButton.disabled, false, "A global appearance profile must not disable real Foundry actions.");
   assert.equal(realButton.dataset.variant, "outlined");
-  assert.equal(realButton.dataset.color, "success");
+  assert.equal(realButton.dataset.color, "custom");
+  assert.equal(realButton.style.customProperties.get("--nexus-system-button-accent"), "#123456");
   assert.equal(realButton.style.borderRadius, "12px");
   assert.equal(realButton.style.minWidth, "140px");
   assert.equal(realButton.style.minHeight, "42px");
