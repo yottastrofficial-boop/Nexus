@@ -32,14 +32,14 @@ assert.match(menuCss, /nexus-design-studio-editor\{display:grid;grid-template-ro
 assert.match(template, /data-design-customization="preferences"/);
 assert.match(template, /nexus-design-live-preview/);
 assert.doesNotMatch(template, /nexus-design-studio-preview/);
-assert.match(template, /data-design-category-filter/);
 assert.match(template, /data-design-setting="designAllowPlayerOverrides"/);
 assert.match(template, /data-design-setting="designUserMode"/);
 assert.match(template, /data-design-customization="preferences"/);
 assert.match(app, /data-design-setting/);
 assert.match(template, /data-design-component-item=/);
+assert.match(template, /data-design-system-component-option=/);
+assert.match(template, /data-design-system-component-css=/);
 assert.match(template, /nexus-design-component-preview/);
-assert.match(app, /data-design-category-filter/);
 assert.doesNotMatch(app, /minWidth: 360|minHeight: 420/);
 assert.ok(app.includes("position: { width: 900, height: 600 }"));
 assert.ok(app.includes("const defaultOptions = {"));
