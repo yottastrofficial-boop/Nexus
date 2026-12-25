@@ -4,6 +4,8 @@ import { validateDesignCss, validateSheetUIComponentCss } from "./design-custom-
 import { SHEET_UI_COMPONENTS, SHEET_UI_COMPONENT_RUNTIME_TYPES } from "./sheet-ui-components.js";
 import { SYSTEM_UI_COMPONENTS } from "./system-ui-components.js";
 import { validateSystemUIComponentCss } from "./system-ui-custom-css.js";
+import { SYSTEM_UI_COMPONENTS } from "./system-ui-components.js";
+import { validateSystemUIComponentCss } from "./system-ui-custom-css.js";
 
 export const DESIGN_PROFILE_SCHEMA_VERSION = 6;
 export const DESIGN_PROFILE_FORMAT = "NEXUS-DESIGN/6";
@@ -86,6 +88,8 @@ export function createDefaultDesignProfile(themeId = DEFAULT_DESIGN_THEME) {
     componentOptions: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => [type, { variant: "standard", size: "medium" }])),
     systemComponentStyles: Object.fromEntries(Object.keys(SYSTEM_UI_COMPONENTS).map(type => [type, ""])),
     systemComponentOptions: Object.fromEntries(Object.entries(SYSTEM_UI_COMPONENTS).map(([type, definition]) => [type, { ...definition.defaults }])),
+    systemComponentStyles: Object.fromEntries(Object.keys(SYSTEM_UI_COMPONENTS).map(type => [type, ""])),
+    systemComponentOptions: Object.fromEntries(Object.entries(SYSTEM_UI_COMPONENTS).map(([type, definition]) => [type, { ...definition.defaults }])),
     typography: {
       family: theme.fontFamily ?? "Inter",
       baseSize: 13,
@@ -117,7 +121,7 @@ export function applyDesignPreset(raw, themeId, { preserveComponentOverrides = t
   next.name = current.name;
   if (preserveComponentOverrides) {
     next.componentOptions = current.componentOptions;
-    next.componentStyles = current.componentStyles;
+    next.componentStyles = current.componentStyles;\n    next.systemComponentOptions = current.systemComponentOptions;\n    next.systemComponentStyles = current.systemComponentStyles;
     next.systemComponentOptions = current.systemComponentOptions;
     next.systemComponentStyles = current.systemComponentStyles;
   }
@@ -193,6 +197,24 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
         else if (schema.type === "boolean") normalized[key] = typeof value === "boolean" ? value : schema.default;
         else if (schema.type === "number") normalized[key] = clamp(value, schema.min, schema.max, schema.default);
         else normalized[key] = typeof value === "string" ? value.slice(0, 160) : schema.default;
+      }
+      return [type, normalized];
+    })),
+    systemComponentStyles: Object.fromEntries(Object.keys(SYSTEM_UI_COMPONENTS).map(type => {
+      const rawCss = sourceVersion >= 6 && isRecord(source.systemComponentStyles) ? source.systemComponentStyles[type] : "";
+      const checked = validateSystemUIComponentCss(type, typeof rawCss === "string" ? rawCss : "");
+      return [type, checked.valid ? checked.css : ""];
+    })),
+    systemComponentOptions: Object.fromEntries(Object.entries(SYSTEM_UI_COMPONENTS).map(([type, definition]) => {
+      const rawOptions = sourceVersion >= 6 && isRecord(source.systemComponentOptions) && isRecord(source.systemComponentOptions[type])
+        ? source.systemComponentOptions[type] : {};
+      const normalized = {};
+      for (const [key, schema] of Object.entries(definition.props ?? {})) {
+        const value = rawOptions[key];
+        if (schema.type === "enum") normalized[key] = schema.values.includes(value) ? value : schema.default;
+        else if (schema.type === "boolean") normalized[key] = typeof value === "boolean" ? value : schema.default;
+        else if (schema.type === "number") normalized[key] = clamp(value, schema.min, schema.max, schema.default);
+        else if (schema.type === "string") normalized[key] = typeof value === "string" ? value.slice(0, 120) : schema.default;
       }
       return [type, normalized];
     })),
