@@ -1,0 +1,120 @@
+/**
+ * NEXUS System UI component catalog.
+ *
+ * This catalog is intentionally separate from sheet-ui-components.js:
+ * it describes the Foundry/NEXUS application interface, not actor-sheet
+ * widgets or RPG data. Definitions are declarative and contain no executable
+ * markup, callbacks, CSS, or Foundry documents.
+ */
+
+const freeze = value => {
+  if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
+  Object.freeze(value);
+  for (const child of Object.values(value)) freeze(child);
+  return value;
+};
+
+const option = (values, defaultValue) => ({ type: "enum", values, default: defaultValue });
+const bool = defaultValue => ({ type: "boolean", default: defaultValue });
+const text = defaultValue => ({ type: "string", default: defaultValue });
+const number = (min, max, defaultValue) => ({ type: "number", min, max, default: defaultValue });
+
+const define = (id, label, category, description, config = {}) => freeze({
+  id,
+  label,
+  category,
+  description,
+  slots: config.slots ?? ["root"],
+  variants: config.variants ?? ["default"],
+  sizes: config.sizes ?? ["small", "medium", "large"],
+  states: config.states ?? ["default", "hover", "focus-visible", "active", "disabled"],
+  props: config.props ?? {},
+  defaults: config.defaults ?? {},
+  customization: config.customization ?? ["colors", "typography", "spacing", "borders", "effects", "css"],
+  examples: config.examples ?? []
+});
+
+const button = define("button", "Button", "actions",
+  "Controle de ação com variantes de ênfase, tamanhos, cores e estados interativos.", {
+    slots: ["root", "label", "leading-icon", "trailing-icon", "loader"],
+    variants: ["text", "contained", "outlined"],
+    sizes: ["small", "medium", "large"],
+    states: ["default", "hover", "focus-visible", "active", "disabled", "loading"],
+    props: {
+      color: option(["primary", "secondary", "success", "warning", "error", "inherit", "custom"], "primary"),
+      size: option(["small", "medium", "large"], "medium"),
+      variant: option(["text", "contained", "outlined"], "contained"),
+      fullWidth: bool(false),
+      disabled: bool(false),
+      loading: bool(false),
+      disableElevation: bool(false),
+      disableRipple: bool(false),
+      startIcon: text(""),
+      endIcon: text(""),
+      borderRadius: number(0, 32, 8),
+      minWidth: number(0, 600, 0),
+      minHeight: number(24, 96, 36)
+    },
+    defaults: { color: "primary", size: "medium", variant: "contained", fullWidth: false },
+    customization: ["colors", "typography", "spacing", "dimensions", "borders", "effects", "states", "icons", "css"],
+    examples: [
+      { id: "basic", label: "Basic button", description: "Comparação das três variantes principais: text, contained e outlined." },
+      { id: "text", label: "Text button", description: "Ação de baixa ênfase, sem superfície preenchida." },
+      { id: "contained", label: "Contained button", description: "Ação de alta ênfase, com preenchimento e elevação configurável." },
+      { id: "outlined", label: "Outlined button", description: "Ação de ênfase intermediária, delimitada por borda." },
+      { id: "sizes", label: "Sizes", description: "Comparação dos tamanhos small, medium e large." },
+      { id: "colors", label: "Colors", description: "Cores semânticas e cores personalizadas." },
+      { id: "states", label: "States", description: "Estados default, hover, focus-visible, active, disabled e loading." },
+      { id: "full-width", label: "Full width", description: "Botão que ocupa toda a largura disponível." },
+      { id: "icons", label: "Buttons with icons", description: "Ícones iniciais e finais, sem obrigar seu uso." }
+    ]
+  });
+
+export const SYSTEM_UI_COMPONENT_CATEGORIES = freeze({
+  actions: { label: "Ações", description: "Controles que executam comandos e ações." },
+  inputs: { label: "Campos", description: "Controles para entrada e edição de valores." },
+  selection: { label: "Seleção", description: "Controles para escolher uma ou mais opções." },
+  surfaces: { label: "Superfícies", description: "Painéis, cartões e contêineres da interface." },
+  navigation: { label: "Navegação", description: "Menus, abas e navegação contextual." },
+  overlays: { label: "Sobreposições", description: "Janelas, diálogos, popovers e dicas." },
+  feedback: { label: "Feedback", description: "Alertas, indicadores e estados de operação." },
+  structure: { label: "Estrutura", description: "Divisores e elementos de organização visual." }
+});
+
+export const SYSTEM_UI_COMPONENTS = freeze({
+  button,
+  "icon-button": define("icon-button", "Icon Button", "actions", "Botão compacto para ações representadas por ícone.", {
+    slots: ["root", "icon", "tooltip"], variants: ["standard", "contained", "outlined", "text"],
+    props: { color: option(["primary", "secondary", "success", "warning", "error", "custom"], "primary"), size: option(["small", "medium", "large"], "medium"), disabled: bool(false), borderRadius: number(0, 32, 8) }
+  }),
+  "button-group": define("button-group", "Button Group", "actions", "Agrupa botões relacionados.", { slots: ["root", "item"], variants: ["contained", "outlined", "text"], props: { orientation: option(["horizontal", "vertical"], "horizontal"), attached: bool(true) } }),
+  "text-field": define("text-field", "Text Field", "inputs", "Campo de entrada de texto com label, ajuda, erro e estados.", { slots: ["root", "label", "input", "leading", "trailing", "helper", "error"], variants: ["outlined", "filled", "standard"], states: ["default", "hover", "focus", "disabled", "error", "read-only"], props: { size: option(["small", "medium"], "medium"), fullWidth: bool(false), placeholder: text(""), disabled: bool(false), error: bool(false) } }),
+  textarea: define("textarea", "Text Area", "inputs", "Campo multilinha com redimensionamento e contador opcional.", { slots: ["root", "label", "control", "helper", "counter"], variants: ["outlined", "filled", "standard"], states: ["default", "hover", "focus", "disabled", "error"], props: { rows: number(2, 20, 4), resize: option(["none", "vertical", "both"], "vertical") } }),
+  checkbox: define("checkbox", "Checkbox", "selection", "Controle para seleção independente ou em grupo.", { slots: ["root", "control", "indicator", "label", "helper"], variants: ["standard", "outlined"], states: ["default", "hover", "focus-visible", "checked", "indeterminate", "disabled"], props: { color: option(["primary", "secondary", "success", "error", "custom"], "primary"), size: option(["small", "medium", "large"], "medium"), disabled: bool(false) } }),
+  radio: define("radio", "Radio", "selection", "Opção exclusiva dentro de um grupo.", { slots: ["root", "control", "indicator", "label"], states: ["default", "hover", "focus-visible", "checked", "disabled"], props: { color: option(["primary", "secondary", "custom"], "primary"), size: option(["small", "medium", "large"], "medium") } }),
+  switch: define("switch", "Switch", "selection", "Alternador binário com trilho e indicador.", { slots: ["root", "track", "thumb", "label"], states: ["default", "hover", "focus-visible", "checked", "disabled"], props: { color: option(["primary", "secondary", "success", "custom"], "primary"), size: option(["small", "medium", "large"], "medium") } }),
+  select: define("select", "Select", "selection", "Seletor de uma opção com menu suspenso.", { slots: ["root", "label", "trigger", "value", "icon", "menu", "option"], variants: ["outlined", "filled", "standard"], states: ["default", "hover", "focus", "open", "disabled", "error"], props: { size: option(["small", "medium"], "medium"), fullWidth: bool(false), clearable: bool(false) } }),
+  panel: define("panel", "Panel", "surfaces", "Superfície para agrupar conteúdo e controles relacionados.", { slots: ["root", "header", "title", "content", "footer"], variants: ["flat", "outlined", "elevated"], states: ["default", "hover", "selected", "disabled"], props: { padding: number(0, 48, 16), borderRadius: number(0, 32, 8), elevation: option(["none", "low", "medium", "high"], "none") } }),
+  card: define("card", "Card", "surfaces", "Contêiner visual para apresentar conteúdo relacionado.", { slots: ["root", "media", "header", "content", "actions"], variants: ["outlined", "elevated", "filled"], props: { clickable: bool(false), elevation: option(["none", "low", "medium", "high"], "low") } }),
+  menu: define("menu", "Menu", "navigation", "Lista de ações ou opções contextuais.", { slots: ["root", "item", "separator", "leading", "trailing"], variants: ["standard", "compact"], states: ["default", "open", "disabled"], props: { minWidth: number(120, 600, 180), itemHeight: number(24, 64, 36) } }),
+  tabs: define("tabs", "Tabs", "navigation", "Navegação entre seções irmãs.", { slots: ["root", "list", "tab", "indicator", "panel"], variants: ["standard", "scrollable", "full-width"], states: ["default", "hover", "focus-visible", "selected", "disabled"], props: { orientation: option(["horizontal", "vertical"], "horizontal") } }),
+  dialog: define("dialog", "Dialog", "overlays", "Janela modal para uma tarefa ou confirmação.", { slots: ["root", "backdrop", "surface", "header", "content", "actions"], variants: ["standard", "alert"], props: { width: option(["small", "medium", "large", "full"], "medium"), elevation: option(["low", "medium", "high"], "high") } }),
+  popover: define("popover", "Popover", "overlays", "Superfície flutuante ancorada a um elemento.", { slots: ["root", "arrow", "content"], variants: ["standard", "menu"], props: { elevation: option(["low", "medium", "high"], "medium"), borderRadius: number(0, 32, 8) } }),
+  tooltip: define("tooltip", "Tooltip", "overlays", "Texto auxiliar exibido em contexto.", { slots: ["root", "arrow", "content"], variants: ["dark", "light"], props: { delay: number(0, 2000, 500), maxWidth: number(80, 500, 240) } }),
+  alert: define("alert", "Alert", "feedback", "Mensagem de status, sucesso, aviso ou erro.", { slots: ["root", "icon", "message", "action", "close"], variants: ["standard", "outlined", "filled"], props: { severity: option(["info", "success", "warning", "error"], "info") } }),
+  badge: define("badge", "Badge", "feedback", "Indicador compacto de estado ou contagem.", { slots: ["root", "content"], variants: ["standard", "dot", "outlined"], props: { color: option(["default", "primary", "success", "warning", "error", "custom"], "primary"), size: option(["small", "medium"], "medium") } }),
+  progress: define("progress", "Progress", "feedback", "Indicador de progresso determinado ou indeterminado.", { slots: ["root", "track", "bar", "label"], variants: ["linear", "circular"], states: ["determinate", "indeterminate"], props: { thickness: number(1, 16, 4), color: option(["primary", "success", "warning", "error", "custom"], "primary") } }),
+  divider: define("divider", "Divider", "structure", "Separador visual entre conteúdos.", { slots: ["root"], variants: ["full-width", "inset", "middle"], props: { orientation: option(["horizontal", "vertical"], "horizontal"), thickness: number(1, 8, 1) } }),
+  window: define("window", "Window", "overlays", "Janela principal do sistema Foundry/NEXUS.", { slots: ["root", "header", "title", "controls", "content", "footer"], variants: ["standard", "compact"], customization: ["colors", "typography", "spacing", "dimensions", "borders", "effects", "css"] }),
+  "floating-panel": define("floating-panel", "Floating Panel", "surfaces", "Painel flutuante independente para ferramentas do sistema.", { slots: ["root", "header", "title", "content", "footer", "resize-handle"], variants: ["standard", "compact"], customization: ["colors", "typography", "spacing", "dimensions", "borders", "effects", "css"] })
+});
+
+export function getSystemUIComponent(id) {
+  return SYSTEM_UI_COMPONENTS[String(id ?? "")] ?? null;
+}
+
+export function listSystemUIComponents({ category = null } = {}) {
+  return Object.values(SYSTEM_UI_COMPONENTS)
+    .filter(component => !category || component.category === category)
+    .map(component => ({ ...component, slots: [...component.slots], variants: [...component.variants], sizes: [...component.sizes], states: [...component.states] }));
+}
