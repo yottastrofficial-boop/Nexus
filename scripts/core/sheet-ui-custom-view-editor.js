@@ -11,7 +11,7 @@ export class SheetUIComponentEditorDraft {
     this.componentId = String(component.id);
     this.componentType = String(component.type);
     this.historyLimit = Math.max(2, Math.min(200, Number(historyLimit) || 100));
-    this.original = normalizeDraftValue(component.customView);
+    this.original = normalizeDraftValue(component.ui?.customView ?? component.customView);
     this.current = { ...this.original };
     this.undoStack = [];
     this.redoStack = [];
