@@ -280,6 +280,32 @@ export function installNexusDesignSystem({
           node.style.width = options.fullWidth === true ? "100%" : "";
         }
       }
+      if (type === "menu" && node.dataset.nexusSystemUiPreview === "true") {
+        if (node.style) {
+          if (Object.hasOwn(options, "minWidth")) node.style.setProperty?.("--nexus-menu-min-width", Number(options.minWidth) + "px");
+          if (Object.hasOwn(options, "itemHeight")) node.style.setProperty?.("--nexus-menu-item-height", Number(options.itemHeight) + "px");
+        }
+        const icons = node.querySelectorAll?.('[data-nexus-ui-slot="leading"]') ?? [];
+        if (Object.hasOwn(options, "showIcons")) icons.forEach(slot => { slot.hidden = options.showIcons !== true; });
+        const dividers = node.querySelectorAll?.('[data-nexus-ui-slot="separator"]') ?? [];
+        if (Object.hasOwn(options, "showDividers")) dividers.forEach(slot => { slot.hidden = options.showDividers !== true; });
+      }
+      if (type === "tabs" && node.dataset.nexusSystemUiPreview === "true") {
+        const orientation = options.orientation === "vertical" ? "vertical" : "horizontal";
+        if (node.dataset) {
+          node.dataset.orientation = orientation;
+          if (Object.hasOwn(options, "selectedIndex")) node.dataset.selectedIndex = String(Math.max(0, Math.min(3, Number(options.selectedIndex) || 0)));
+          if (Object.hasOwn(options, "showIndicator")) node.dataset.indicator = String(options.showIndicator === true);
+          if (Object.hasOwn(options, "fullWidth")) node.dataset.fullWidth = String(options.fullWidth === true);
+        }
+        node.setAttribute?.("aria-orientation", orientation);
+        const selectedIndex = Number(node.dataset.selectedIndex) || 0;
+        node.querySelectorAll?.('[role="tab"]').forEach((tab, index) => {
+          const selected = index === selectedIndex;
+          tab.setAttribute?.("aria-selected", String(selected));
+          tab.setAttribute?.("tabindex", selected ? "0" : "-1");
+        });
+      }
       if ((type === "panel" || type === "card") && node.dataset.nexusSystemUiPreview === "true") {
         if (options.elevation) node.dataset.elevation = options.elevation;
         if (node.style) {
