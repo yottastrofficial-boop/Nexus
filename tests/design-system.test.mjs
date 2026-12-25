@@ -1056,18 +1056,18 @@ test("native NEXUS application controls receive system component styling without
   const radio = makeControl("radio");
   const switchControl = makeControl("checkbox", { role: "switch" });
   const sheetField = makeControl("text", { closest(selector) { return selector.includes(".nexus-sheet") ? {} : null; } });
-  const marked = [];
+  const controls = [textField, textarea, select, checkbox, radio, switchControl, sheetField];
   const app = {
     classList: { add() {} },
     querySelectorAll(selector) {
       if (selector === 'button:not([data-nexus-ui-type]):not([data-nexus-system-ui]):not([data-nexus-ui-slot])') return [];
-      if (selector.startsWith('input:not(')) return [textField];
+      if (selector.startsWith('input:not(')) return [textField, sheetField];
       if (selector.startsWith("textarea")) return [textarea];
       if (selector.startsWith("select")) return [select];
       if (selector.includes('[role="switch"]')) return [switchControl];
       if (selector.includes('input[type="checkbox"]')) return [checkbox];
       if (selector.includes('input[type="radio"]')) return [radio];
-      if (selector === "[data-nexus-system-ui]") return marked;
+      if (selector === "[data-nexus-system-ui]") return controls.filter(control => control.dataset.nexusSystemUi);
       return [];
     }
   };
@@ -1091,9 +1091,6 @@ test("native NEXUS application controls receive system component styling without
   design.preview(profile);
   const render = handlers.get("renderApplicationV2");
   render({ constructor: { name: "NexusSettingsApplication" } }, app);
-  marked.push(textField, textarea, select, checkbox, radio, switchControl);
-  // Reapply after the marker list is populated to simulate the render adapter's post-marking pass.
-  design.preview(profile);
   assert.equal(textField.dataset.nexusSystemUi, "text-field");
   assert.equal(textField.dataset.variant, "filled");
   assert.equal(textField.dataset.size, "small");
