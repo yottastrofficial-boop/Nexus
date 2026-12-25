@@ -106,10 +106,24 @@ A etapa de ações amplia o componente-piloto Button com duas demonstrações in
 
 As propriedades são declaradas no catálogo, aparecem no painel de edição e atualizam as prévias sem reconstruir o Estúdio. As demonstrações comparativas permanecem estáticas em relação ao rascunho para que continuem servindo de referência visual. Os adaptadores aplicam estados apenas às prévias documentais; não desativam ações reais do Foundry.
 
-Testes adicionais verificam a atualização do ícone, do nome acessível e da dica, bem como orientação, espaçamento, raio e desativação uniforme dos botões de um grupo. A CI desta etapa passou: 189/189 arquivos de teste, validação do pacote, build do ZIP e upload do artefato. A etapa de release foi pulada por a PR permanecer em Draft.
+Testes adicionais verificam a atualização do ícone, do nome acessível e da dica, bem como orientação, espaçamento, raio e desativação uniforme dos botões de um grupo. A CI da etapa de ações passou: 189/189 arquivos de teste, validação do pacote, build do ZIP e upload do artefato. A etapa de release foi pulada por a PR permanecer em Draft.
 
 ### Próxima expansão
 
 - **Superfícies:** Panel e Card, com densidade, padding, borda, elevação, cabeçalho, conteúdo e ações.
 - **Navegação:** Menu e Tabs, com orientação, seleção, densidade, itens e estados.
 - Depois, sobreposições, feedback e estrutura, seguidos por adaptadores reais para aplicações Foundry e homologação visual V14.360.
+
+
+## Expansão de navegação — Menu e Abas
+
+Menu e Tabs agora têm demonstrações específicas:
+
+- **Menu:** variantes padrão e compacta; largura mínima; altura dos itens; exibição de ícones; divisórias entre grupos. A prévia apresenta comandos, atalhos e separação de ações.
+- **Abas:** variantes padrão, rolável e largura total; orientação horizontal/vertical; índice selecionado; indicador visual opcional. O estado selecionado atualiza `aria-selected` e a ordem de foco.
+
+A prévia de Abas aceita seleção direta por clique. Essa interação altera o rascunho da propriedade `selectedIndex`, atualiza o conteúdo demonstrativo e mantém a navegação por teclado coerente com a aba ativa. Os exemplos comparativos continuam independentes das configurações do rascunho.
+
+Os adaptadores alteram apenas as prévias documentais. Menus e abas reais do Foundry ainda exigem integração específica, com exclusão das fichas e de componentes de ficha.
+
+A CI desta expansão será registrada após a execução do workflow.
