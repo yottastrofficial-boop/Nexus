@@ -116,14 +116,14 @@ export const SYSTEM_UI_COMPONENTS = freeze({
     props: {
       orientation: option(["horizontal", "vertical"], "horizontal"),
       attached: bool(true),
-      spacing: number(0, 24, 0),
+      spacing: number(0, 24, 8),
       size: option(["small", "medium", "large"], "medium"),
       color: option(["primary", "secondary"], "primary"),
       disabled: bool(false),
       fullWidth: bool(false),
       borderRadius: number(0, 32, 8)
     },
-    defaults: { orientation: "horizontal", attached: true, spacing: 0, size: "medium", color: "primary", disabled: false, fullWidth: false, borderRadius: 8 },
+    defaults: { orientation: "horizontal", attached: true, spacing: 8, size: "medium", color: "primary", disabled: false, fullWidth: false, borderRadius: 8 },
     customization: ["colors", "dimensions", "spacing", "borders", "effects", "states", "css"],
     examples: [
       { id: "attached", label: "Ações conectadas", description: "Botões unidos com divisórias compartilhadas." },
