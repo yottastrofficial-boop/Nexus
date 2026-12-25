@@ -219,6 +219,67 @@
                 <article class="nexus-system-card-preview" data-nexus-system-ui="card" data-nexus-system-ui-static="true" data-variant="filled" data-elevation="none"><header data-nexus-ui-slot="header">Preenchido</header><p data-nexus-ui-slot="content">Ênfase pela superfície, sem elevação.</p></article>
               </div>
             </div>
+          {{else if (eq selectedSystemComponent.id "menu")}}
+            <style>
+              .nexus-system-menu-preview{display:flex;flex-direction:column;gap:2px;width:max-content;min-width:var(--nexus-menu-min-width,200px);max-width:100%;padding:5px;border:1px solid var(--nexus-panel-border);border-radius:var(--nexus-system-ui-radius,8px);background:var(--nexus-menu,var(--nexus-panel));box-shadow:0 4px 14px #0002;color:var(--nexus-text)}
+              .nexus-system-menu-preview [data-nexus-ui-slot="item"]{display:flex;align-items:center;gap:10px;min-height:var(--nexus-menu-item-height,36px);padding:0 10px;border:0;border-radius:4px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+              .nexus-system-menu-preview[data-variant="compact"] [data-nexus-ui-slot="item"]{min-height:28px;padding-inline:8px;font-size:11px}
+              .nexus-system-menu-preview [data-nexus-ui-slot="item"]:hover{background:var(--nexus-hover)}
+              .nexus-system-menu-preview [data-nexus-ui-slot="leading"]{display:inline-flex;width:16px;justify-content:center;color:var(--nexus-panel-muted)}
+              .nexus-system-menu-preview [data-nexus-ui-slot="separator"]{height:1px;margin:4px 6px;background:var(--nexus-panel-border)}
+              .nexus-system-menu-preview [data-nexus-ui-slot="trailing"]{margin-left:auto;color:var(--nexus-panel-muted);font-size:11px}
+              .nexus-system-menu-example{display:grid;gap:9px;padding:10px 0;border-bottom:1px solid var(--nexus-panel-border)}.nexus-system-menu-examples{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+            </style>
+            <div class="nexus-system-menu-example">
+              <strong>Prévia configurada</strong>
+              <nav class="nexus-system-menu-preview" data-nexus-system-ui="menu" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" aria-label="Menu de ações">
+                <button type="button" data-nexus-ui-slot="item"><span data-nexus-ui-slot="leading">＋</span><span>Novo registro</span><span data-nexus-ui-slot="trailing">Ctrl+N</span></button>
+                <button type="button" data-nexus-ui-slot="item"><span data-nexus-ui-slot="leading">✎</span><span>Editar</span></button>
+                <div data-nexus-ui-slot="separator" {{#unless selectedSystemComponentOptions.showDividers}}hidden{{/unless}}></div>
+                <button type="button" data-nexus-ui-slot="item"><span data-nexus-ui-slot="leading">⧉</span><span>Duplicar</span></button>
+                <button type="button" data-nexus-ui-slot="item"><span data-nexus-ui-slot="leading">×</span><span>Excluir</span></button>
+              </nav>
+            </div>
+            <div class="nexus-system-menu-example">
+              <strong>Variantes e composição</strong>
+              <div class="nexus-system-menu-examples">
+                <div><small>Padrão</small><nav class="nexus-system-menu-preview" data-nexus-system-ui="menu" data-nexus-system-ui-static="true" data-variant="standard" aria-label="Menu padrão"><button type="button" data-nexus-ui-slot="item"><span data-nexus-ui-slot="leading">＋</span>Novo</button><button type="button" data-nexus-ui-slot="item"><span data-nexus-ui-slot="leading">✎</span>Editar</button><div data-nexus-ui-slot="separator"></div><button type="button" data-nexus-ui-slot="item"><span data-nexus-ui-slot="leading">×</span>Excluir</button></nav></div>
+                <div><small>Compacto</small><nav class="nexus-system-menu-preview" data-nexus-system-ui="menu" data-nexus-system-ui-static="true" data-variant="compact" aria-label="Menu compacto"><button type="button" data-nexus-ui-slot="item">Abrir</button><button type="button" data-nexus-ui-slot="item">Renomear</button><button type="button" data-nexus-ui-slot="item">Remover</button></nav></div>
+              </div>
+            </div>
+          {{else if (eq selectedSystemComponent.id "tabs")}}
+            <style>
+              .nexus-system-tabs-preview{display:flex;align-items:stretch;gap:4px;max-width:100%;border-bottom:1px solid var(--nexus-panel-border)}
+              .nexus-system-tabs-preview[data-orientation="vertical"]{flex-direction:column;width:max-content;min-width:150px;border-bottom:0;border-right:1px solid var(--nexus-panel-border)}
+              .nexus-system-tabs-preview[data-full-width="true"]{display:flex;width:100%}.nexus-system-tabs-preview[data-full-width="true"] [role="tab"]{flex:1}
+              .nexus-system-tabs-preview[data-variant="scrollable"]{overflow-x:auto;white-space:nowrap}
+              .nexus-system-tabs-preview [role="tab"]{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 14px;border:0;border-radius:0;background:transparent;color:var(--nexus-panel-muted);font:inherit;cursor:pointer}
+              .nexus-system-tabs-preview [role="tab"][aria-selected="true"]{color:var(--nexus-accent);font-weight:600}
+              .nexus-system-tabs-preview[data-indicator="true"] [role="tab"][aria-selected="true"]::after{position:absolute;right:8px;bottom:-1px;left:8px;height:2px;background:var(--nexus-accent);content:""}
+              .nexus-system-tabs-preview[data-orientation="vertical][data-indicator="true"] [role="tab"][aria-selected="true"]::after{top:6px;right:-1px;bottom:6px;left:auto;width:2px;height:auto}
+              .nexus-system-tabs-preview [role="tab"]:focus-visible{outline:2px solid var(--nexus-focus-ring);outline-offset:-2px}
+              .nexus-system-tabs-panel{padding:14px 4px;color:var(--nexus-panel-text,var(--nexus-text));font-size:12px}
+              .nexus-system-tabs-example{display:grid;gap:9px;padding:10px 0;border-bottom:1px solid var(--nexus-panel-border)}.nexus-system-tabs-examples{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+            </style>
+            <div class="nexus-system-tabs-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-tabs-preview-wrap">
+                <div class="nexus-system-tabs-preview" data-nexus-system-ui="tabs" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-orientation="{{selectedSystemComponentOptions.orientation}}" data-selected-index="{{selectedSystemComponentOptions.selectedIndex}}" data-indicator="{{selectedSystemComponentOptions.showIndicator}}" data-full-width="{{selectedSystemComponentOptions.fullWidth}}" role="tablist" aria-orientation="{{selectedSystemComponentOptions.orientation}}">
+                  <button type="button" role="tab" data-tab-index="0" aria-selected="true" tabindex="0">Geral</button>
+                  <button type="button" role="tab" data-tab-index="1" aria-selected="false" tabindex="-1">Detalhes</button>
+                  <button type="button" role="tab" data-tab-index="2" aria-selected="false" tabindex="-1">Permissões</button>
+                  <button type="button" role="tab" data-tab-index="3" aria-selected="false" tabindex="-1">Histórico</button>
+                </div>
+                <div class="nexus-system-tabs-panel" role="tabpanel" data-nexus-ui-slot="panel">Conteúdo da seção selecionada.</div>
+              </div>
+            </div>
+            <div class="nexus-system-tabs-example">
+              <strong>Orientações e variantes</strong>
+              <div class="nexus-system-tabs-examples">
+                <div><small>Horizontal</small><div class="nexus-system-tabs-preview" data-nexus-system-ui="tabs" data-nexus-system-ui-static="true" data-orientation="horizontal" data-indicator="true" role="tablist" aria-label="Abas horizontais"><button type="button" role="tab" aria-selected="true">Principal</button><button type="button" role="tab" aria-selected="false">Inventário</button><button type="button" role="tab" aria-selected="false">Magias</button></div></div>
+                <div><small>Vertical</small><div class="nexus-system-tabs-preview" data-nexus-system-ui="tabs" data-nexus-system-ui-static="true" data-orientation="vertical" data-indicator="true" role="tablist" aria-orientation="vertical"><button type="button" role="tab" aria-selected="true">Resumo</button><button type="button" role="tab" aria-selected="false">Atributos</button><button type="button" role="tab" aria-selected="false">Recursos</button></div></div>
+              </div>
+            </div>
           {{else if (eq selectedSystemComponent.id "text-field")}}
             <div class="nexus-system-control-preview" data-nexus-system-ui="text-field" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" data-state="{{#if selectedSystemComponentOptions.error}}error{{else}}default{{/if}}">
               <label data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</label>
