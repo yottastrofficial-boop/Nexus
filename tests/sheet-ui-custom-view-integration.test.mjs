@@ -40,6 +40,8 @@ assert.match(runtime, /sheet\?\._mode !== "play"/);
 assert.match(runtime, /button\.dataset\.nexusInteraction/);
 assert.match(runtime, /flows\.some\(flow => String\(flow\?\.id/);
 assert.match(runtime, /interactionId \? \{ interactionId \} : \{\}/);
+const interactions = read("../scripts/core/interactions.js");
+assert.match(interactions, /context\.interactionId && flow\?\.id !== String\(context\.interactionId\)/);
 assert.match(listeners, /data-sheet-ui-custom-interactions/);
 assert.match(listeners, /data-nexus-interaction/);
 assert.match(runtime, /\["contextmenu", "rightClick"\]/);
