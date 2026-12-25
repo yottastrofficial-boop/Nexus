@@ -36,7 +36,7 @@ const ALLOWED_ROLES = new Set([
 const RESERVED_PATH_PARTS = new Set(["__proto__", "prototype", "constructor"]);
 const ATTRIBUTE_NAMES = new Set([
   "class", "title", "aria-label", "role", "type", "data-nexus-ui-slot",
-  "data-nexus-bind", "data-nexus-event", "colspan", "rowspan", "scope"
+  "data-nexus-bind", "data-nexus-event", "data-nexus-interaction", "colspan", "rowspan", "scope"
 ]);
 
 const invalid = error => ({ valid: false, markup: "", error });
@@ -91,6 +91,8 @@ function parseAttributes(source, definition, tag) {
       if (tag !== "button" || value !== "button") return { valid: false, error: "Botões personalizados devem usar type=\"button\"." };
     } else if (name === "data-nexus-event") {
       if (tag !== "button" || !CUSTOM_VIEW_EVENTS.has(value)) return { valid: false, error: "Evento declarativo não permitido: " + value + "." };
+    } else if (name === "data-nexus-interaction") {
+      if (tag !== "button" || !/^[a-zA-Z0-9_-]{1,120}$/.test(value)) return { valid: false, error: "Identificador de comportamento inválido." };
     } else if (name === "data-nexus-ui-slot") {
       if (!definition.slots.includes(value)) return { valid: false, error: "Slot não pertence a este componente: " + value + "." };
     } else if (name === "data-nexus-bind") {
