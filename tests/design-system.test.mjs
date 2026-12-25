@@ -501,7 +501,9 @@ test("Design System themes native Foundry UI configuration without touching thir
 
 
 test("system UI profile settings are isolated from legacy sheet component settings", () => {
-  const legacyCss = ":scope {\\n  color: #ffffff;\\n}";
+  const legacyCss = `:scope {
+  color: #ffffff;
+}`;
   const legacy = normalizeDesignProfile({
     schemaVersion: 5,
     componentStyles: { checkbox: legacyCss },
@@ -553,9 +555,9 @@ test("system UI component CSS is scoped to declared slots and supported states",
 
 test("applying a new preset preserves both sheet and system component customizations", () => {
   const profile = createDefaultDesignProfile("nexus-dark");
-  profile.componentStyles.checkbox = ":scope {\\n  color: #ffffff;\\n}";
+  profile.componentStyles.checkbox = `:scope {\n  color: #ffffff;\n}`;
   profile.componentOptions.checkbox = { variant: "soft", size: "small" };
-  profile.systemComponentStyles.button = ":scope {\\n  border-radius: 10px;\\n}";
+  profile.systemComponentStyles.button = `:scope {\n  border-radius: 10px;\n}`;
   profile.systemComponentOptions.button.variant = "outlined";
   const next = normalizeDesignProfile(applyDesignPreset(profile, "color-blue"));
   assert.equal(next.componentStyles.checkbox, profile.componentStyles.checkbox);
