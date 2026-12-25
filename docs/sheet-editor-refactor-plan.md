@@ -68,6 +68,10 @@ Atributos permitidos são limitados a classes com prefixo `custom-`, título, r�
 
 Limites atuais: 24.000 caracteres, 600 nós, 12 níveis de profundidade e 8 atributos por elemento.
 
+### Preservação do controle funcional
+
+O HTML personalizado só é habilitado para componentes do renderer de catálogo que declaram o slot `control`. O documento precisa conter exatamente um elemento `data-nexus-ui-slot="control"`. Esse elemento funciona como ponto de inserção do controle nativo produzido pelo renderer NEXUS; assim, a personalização altera a estrutura ao redor sem remover o controle, seus eventos, validação ou persistência. Componentes sem esse slot permanecem no renderer original até receberem um contrato próprio.
+
 ### Fronteiras de segurança
 
 O editor não executará JavaScript arbitrário. São rejeitados:
