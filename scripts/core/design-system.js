@@ -189,11 +189,20 @@ export function installNexusDesignSystem({
       if (!options) continue;
       if (options.variant) node.dataset.variant = options.variant;
       if (options.size) node.dataset.size = options.size;
+      if (options.color) node.dataset.color = options.color;
       if (type === "button") {
-        if (Number.isFinite(Number(options.borderRadius))) node.style.setProperty("--nexus-system-ui-radius", Number(options.borderRadius) + "px");
+        if (Number.isFinite(Number(options.borderRadius))) node.style.borderRadius = Number(options.borderRadius) + "px";
         if (Number.isFinite(Number(options.minWidth)) && Number(options.minWidth) > 0) node.style.minWidth = Number(options.minWidth) + "px";
         if (Number.isFinite(Number(options.minHeight))) node.style.minHeight = Number(options.minHeight) + "px";
         if (options.fullWidth === true) node.style.width = "100%";
+        if (options.disabled === true) {
+          if ("disabled" in node) node.disabled = true;
+          node.querySelectorAll?.("button,input,select,textarea").forEach(control => { control.disabled = true; });
+        }
+        if (options.loading === true) {
+          node.dataset.state = "loading";
+          node.setAttribute("aria-busy", "true");
+        }
       }
       node.querySelectorAll?.("[data-nexus-ui-slot]").forEach(slot => {
         if (options.variant) slot.dataset.variant = options.variant;
