@@ -973,3 +973,63 @@ test("alert badge progress and divider properties update live preview state", ()
   assert.equal(divider.style.customProperties.get("--nexus-divider-thickness"), "3px");
   design.uninstall();
 });
+
+
+test("window and floating panel dimensions and optional slots update correctly", () => {
+  const root = {
+    style: { setProperty() {}, removeProperty() {}, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; } },
+    dataset: {}, classList: { add() {}, remove() {} }
+  };
+  const makeNode = (type, names) => {
+    const slots = Object.fromEntries(names.map(name => [name, { hidden: false, dataset: {} }]));
+    return {
+      dataset: { nexusSystemUi: type, nexusSystemUiPreview: "true" },
+      style: { width: "", minHeight: "", customProperties: new Map(), setProperty(key, value) { this.customProperties.set(key, value); } },
+      matches() { return false; },
+      querySelector(selector) {
+        const name = selector.match(/data-nexus-ui-slot="([^"]+)"/)?.[1];
+        return name ? slots[name] ?? null : null;
+      },
+      querySelectorAll(selector) { return selector === "[data-nexus-ui-slot]" ? Object.values(slots) : []; },
+      slots
+    };
+  };
+  const window = makeNode("window", ["header", "controls", "footer", "content"]);
+  const panel = makeNode("floating-panel", ["header", "close", "resize-handle", "content"]);
+  const nodes = [window, panel];
+  const documentRef = {
+    documentElement: root,
+    querySelectorAll(selector) { return selector === "[data-nexus-system-ui]" ? nodes : []; },
+    getElementById() { return null; }
+  };
+  const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on() { return "hook"; }, off() {} };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  hooks.ready();
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions.window, { width: 820, height: 640, borderRadius: 12, showHeader: false, showControls: false, showFooter: true, resizable: false });
+  Object.assign(profile.systemComponentOptions["floating-panel"], { placement: "left", width: 360, height: 500, elevation: "high", borderRadius: 14, showHeader: true, showCloseButton: false, resizable: true });
+  design.preview(profile);
+  assert.equal(window.style.width, "820px");
+  assert.equal(window.style.minHeight, "640px");
+  assert.equal(window.dataset.resizable, "false");
+  assert.equal(window.slots.header.hidden, true);
+  assert.equal(window.slots.controls.hidden, true);
+  assert.equal(window.slots.footer.hidden, false);
+  assert.equal(panel.dataset.placement, "left");
+  assert.equal(panel.dataset.elevation, "high");
+  assert.equal(panel.style.width, "360px");
+  assert.equal(panel.style.minHeight, "500px");
+  assert.equal(panel.style.customProperties.get("--nexus-system-ui-radius"), "14px");
+  assert.equal(panel.slots.header.hidden, false);
+  assert.equal(panel.slots.close.hidden, true);
+  assert.equal(panel.slots["resize-handle"].hidden, false);
+  design.uninstall();
+});
