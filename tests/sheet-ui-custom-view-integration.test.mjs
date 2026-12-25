@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+const template = read("../templates/actors/actor-sheet.hbs");
+const listeners = read("../scripts/sheets/actor-sheet-listeners.js");
+const actorSheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+const styles = read("../styles/nexus-floating-panels.css");
+
+for (const control of [
+  "data-sheet-ui-custom-enabled",
+  "data-sheet-ui-custom-markup",
+  "data-sheet-ui-custom-preview",
+  "data-sheet-ui-custom-status"
+]) assert.ok(template.includes(control), `Inspector must expose ${control}.`);
+
+for (const action of ["undo", "redo", "validate", "reset", "apply"]) {
+  assert.ok(template.includes(`data-sheet-ui-custom-action="${action}"`),
+    `Inspector must expose the ${action} action.`);
+  assert.ok(listeners.includes(`"${action}"`),
+    `The ${action} action must have a real listener.`);
+}
+
+assert.match(listeners, /new SheetUIComponentEditorDraft\(component\)/);
+assert.match(listeners, /draft\.validate\(getSheetUIComponent\(component\.type\)\)/);
+assert.match(listeners, /renderSheetUIComponentCustomViewPreview/);
+assert.match(listeners, /const history = sheet\._captureHistory\(\)/);
+assert.match(listeners, /await sheet\._writeLayouts\(layouts, active, \{ history \}\)/);
+assert.match(listeners, /target\.ui\.customView =/);
+assert.match(actorSheet, /this\._sheetUICustomViewDrafts\?\.get\(one\.id\)/);
+assert.match(actorSheet, /customViewDefinition\?\.renderer === "catalog"/);
+assert.match(actorSheet, /renderSheetUIComponentCustomViewPreview/);
+assert.match(styles, /\.nexus-sheet-ui-custom-actions/);
+assert.match(styles, /\.nexus-sheet-ui-custom-preview/);
+
+console.log("NEXUS custom HTML Inspector integration contract: OK");
