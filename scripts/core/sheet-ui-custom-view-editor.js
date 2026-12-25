@@ -135,13 +135,13 @@ export function buildSheetUIComponentCustomViewElement({
     if (sourceNode.nodeType !== 1) return null;
     const tag = sourceNode.tagName.toLowerCase();
     const target = documentRef.createElement(tag);
-    if (tag === "button") target.classList.add("nexus-sheet-ui-button");
     const binding = sourceNode.getAttribute("data-nexus-bind");
     for (const attribute of [...sourceNode.attributes]) {
       const name = attribute.name.toLowerCase();
       if (name === "data-nexus-bind" || !SAFE_ATTRIBUTES.has(name)) continue;
       target.setAttribute(name, attribute.value);
     }
+    if (tag === "button") target.classList.add("nexus-sheet-ui-button");
     if (binding) {
       target.textContent = readSafePath(actor?.system ?? {}, binding);
       return target;
