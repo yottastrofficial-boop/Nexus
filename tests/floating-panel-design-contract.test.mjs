@@ -33,8 +33,10 @@ assert.match(panelDefinitions, /width: 400, height: 600/,
   "The standard editor menu size must remain 400 × 600.");
 assert.match(panelDefinitions, /key: "library"[\\s\\S]*?kind: "external"/,
   "The Library must remain outside the conventional medium-window sizing contract.");
-assert.match(panelDefinitions, /getSheetEditorRailPanels/,
+assert.match(sheet, /getSheetEditorRailPanels\\(\\)\\.map/,
   "The toolbar must be generated from the same menu registry as the panel windows.");
+assert.match(sheet, /\\$\\{railButtons\\}/,
+  "The generated panel controls must be mounted into the floating toolbar.");
 assert.match(panelWindow, /position = \{ \.\.\.\(defaults\.position \?\? \{\}\), width: 400, height: 600 \}/,
   "Floating editor panels must use the fixed 400 × 600 sizing contract.");
 assert.match(panelWindow, /clonePanelWindowOptions\(ApplicationV2\.DEFAULT_OPTIONS/,
