@@ -54,6 +54,9 @@ export class SheetUIComponentEditorDraft {
 
   validate(definition = getSheetUIComponent(this.componentType)) {
     this.validation = validateSheetUIComponentMarkup(definition, this.current.markup);
+    if (this.validation.valid && this.current.enabled && !this.validation.markup.trim()) {
+      this.validation = { valid: false, markup: "", error: "Informe uma estrutura HTML antes de ativar a visualização personalizada." };
+    }
     return { ...this.validation };
   }
 
