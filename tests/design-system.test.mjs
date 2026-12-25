@@ -16,6 +16,7 @@ import { validateSystemUIComponentCss, buildSystemUIComponentCss } from "../scri
 import { createDesignStudioApplicationClass } from "../scripts/apps/design-studio.js";
 import {
   createDefaultDesignProfile,
+  applyDesignPreset,
   normalizeDesignProfile,
   getDesignProfileDiagnostics,
   exportDesignProfile,
