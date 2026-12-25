@@ -169,7 +169,8 @@ export function validateSheetUIComponentMarkup(definition, source) {
     if (tag === "button" && (
       !parsed.attributes.includes('type="button"')
       || !parsed.attributes.some(attribute => attribute.startsWith("data-nexus-event="))
-    )) return invalid("Botões personalizados exigem type=\"button\" e um data-nexus-event permitido.");
+      || !parsed.attributes.some(attribute => attribute.startsWith("aria-label="))
+    )) return invalid("Botões personalizados exigem type=\"button\", aria-label e um data-nexus-event permitido.");
     const hasControlSlot = parsed.attributes.includes('data-nexus-ui-slot="control"');
     if (tag === "button" && (
       stack.includes("button")
