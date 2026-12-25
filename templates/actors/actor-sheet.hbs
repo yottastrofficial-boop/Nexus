@@ -81,25 +81,40 @@
                   <section class="nexus-property-presentation-editor" data-property-presentation-editor data-component-id="" aria-label="Apresentação da propriedade"></section>
 
                   <label class="nexus-inspector-field" data-component-placeholder-row hidden>Texto de orientação<input type="text" maxlength="100" data-component-setting="placeholder"></label>
-                  <label class="nexus-inspector-field" data-sheet-ui-placeholder-row hidden>Texto de orientação do seletor<input type="text" maxlength="120" data-component-setting="uiPlaceholder"></label>
-                  <label class="nexus-inspector-field" data-sheet-ui-description-row hidden>Descrição da seção<textarea rows="2" maxlength="500" data-component-setting="uiDescription"></textarea></label>
-                  <label class="nexus-inspector-field" data-sheet-ui-options-row hidden>Opções do seletor<textarea rows="4" maxlength="4000" data-component-setting="uiOptions" placeholder="Guerreiro&#10;Mago = mage&#10;Ladino = rogue"></textarea><small>Uma opção por linha. Use “rótulo = valor” quando forem diferentes.</small></label>
-                  <label class="nexus-inspector-check" data-sheet-ui-disabled-row hidden><input type="checkbox" data-component-setting="uiDisabled"> Desativar controle</label>
-                  <label class="nexus-inspector-field" data-sheet-ui-helper-row hidden>Texto auxiliar<input type="text" maxlength="300" data-component-setting="uiHelper"></label>
-                  <label class="nexus-inspector-field" data-sheet-ui-text-row hidden>Texto exibido<textarea rows="3" maxlength="2000" data-component-setting="uiText"></textarea></label>
-                  <div class="nexus-inspector-grid" data-sheet-ui-range-row hidden>
-                    <label class="nexus-inspector-field">Mínimo<input type="number" data-component-setting="uiMin"></label>
-                    <label class="nexus-inspector-field">Máximo<input type="number" data-component-setting="uiMax"></label>
-                    <label class="nexus-inspector-field">Intervalo<input type="number" min="0.001" data-component-setting="uiStep"></label>
+                  <div class="nexus-inspector-subsection nexus-sheet-ui-property-group" data-sheet-ui-property-group="content" hidden>
+                    <h5>Conteúdo</h5>
+                    <label class="nexus-inspector-field" data-sheet-ui-description-row hidden>Descrição da seção<textarea rows="2" maxlength="500" data-component-setting="uiDescription"></textarea></label>
+                    <label class="nexus-inspector-field" data-sheet-ui-helper-row hidden>Texto auxiliar<input type="text" maxlength="300" data-component-setting="uiHelper"></label>
+                    <label class="nexus-inspector-field" data-sheet-ui-text-row hidden>Texto exibido<textarea rows="3" maxlength="2000" data-component-setting="uiText"></textarea></label>
                   </div>
-                  <label class="nexus-inspector-field" data-sheet-ui-rows-row hidden>Linhas visíveis<input type="number" min="2" max="30" data-component-setting="uiRows"></label>
-                  <div class="nexus-inspector-grid" data-sheet-ui-media-row hidden>
-                    <label class="nexus-inspector-field">Origem da imagem<input type="text" maxlength="1000" data-component-setting="uiSource" placeholder="Caminho ou URL"></label>
-                    <label class="nexus-inspector-field">Texto alternativo<input type="text" maxlength="240" data-component-setting="uiAlt"></label>
+                  <div class="nexus-inspector-subsection nexus-sheet-ui-property-group" data-sheet-ui-property-group="options" hidden>
+                    <h5>Opções</h5>
+                    <label class="nexus-inspector-field" data-sheet-ui-placeholder-row hidden>Texto de orientação do seletor<input type="text" maxlength="120" data-component-setting="uiPlaceholder"></label>
+                    <label class="nexus-inspector-field" data-sheet-ui-options-row hidden>Opções do seletor<textarea rows="4" maxlength="4000" data-component-setting="uiOptions" placeholder="Guerreiro&#10;Mago = mage&#10;Ladino = rogue"></textarea><small>Uma opção por linha. Use “rótulo = valor” quando forem diferentes.</small></label>
                   </div>
-                  <label class="nexus-inspector-check" data-sheet-ui-required-row hidden><input type="checkbox" data-component-setting="uiRequired"> Campo obrigatório</label>
-                  <label class="nexus-inspector-check" data-sheet-ui-readonly-row hidden><input type="checkbox" data-component-setting="uiReadOnly"> Somente leitura</label>
-                  <label class="nexus-inspector-check" data-sheet-ui-selectable-row hidden><input type="checkbox" data-component-setting="uiSelectable"> Permitir seleção</label>
+                  <div class="nexus-inspector-subsection nexus-sheet-ui-property-group" data-sheet-ui-property-group="behavior" hidden>
+                    <h5>Comportamento</h5>
+                    <label class="nexus-inspector-check" data-sheet-ui-disabled-row hidden><input type="checkbox" data-component-setting="uiDisabled"> Desativar controle</label>
+                    <label class="nexus-inspector-check" data-sheet-ui-required-row hidden><input type="checkbox" data-component-setting="uiRequired"> Campo obrigatório</label>
+                    <label class="nexus-inspector-check" data-sheet-ui-readonly-row hidden><input type="checkbox" data-component-setting="uiReadOnly"> Somente leitura</label>
+                    <label class="nexus-inspector-check" data-sheet-ui-selectable-row hidden><input type="checkbox" data-component-setting="uiSelectable"> Permitir seleção</label>
+                  </div>
+                  <div class="nexus-inspector-subsection nexus-sheet-ui-property-group" data-sheet-ui-property-group="constraints" hidden>
+                    <h5>Limites</h5>
+                    <div class="nexus-inspector-grid" data-sheet-ui-range-row hidden>
+                      <label class="nexus-inspector-field">Mínimo<input type="number" data-component-setting="uiMin"></label>
+                      <label class="nexus-inspector-field">Máximo<input type="number" data-component-setting="uiMax"></label>
+                      <label class="nexus-inspector-field">Intervalo<input type="number" min="0.001" data-component-setting="uiStep"></label>
+                    </div>
+                    <label class="nexus-inspector-field" data-sheet-ui-rows-row hidden>Linhas visíveis<input type="number" min="2" max="30" data-component-setting="uiRows"></label>
+                  </div>
+                  <div class="nexus-inspector-subsection nexus-sheet-ui-property-group" data-sheet-ui-property-group="media" hidden>
+                    <h5>Mídia</h5>
+                    <div class="nexus-inspector-grid" data-sheet-ui-media-row hidden>
+                      <label class="nexus-inspector-field">Origem da imagem<input type="text" maxlength="1000" data-component-setting="uiSource" placeholder="Caminho ou URL"></label>
+                      <label class="nexus-inspector-field">Texto alternativo<input type="text" maxlength="240" data-component-setting="uiAlt"></label>
+                    </div>
+                  </div>
                   <div class="nexus-inspector-grid" data-component-table-settings hidden>
                     <label class="nexus-inspector-field">Linhas<input type="number" min="1" max="20" data-component-setting="rows"></label>
                     <label class="nexus-inspector-field">Colunas<input type="number" min="1" max="12" data-component-setting="columns"></label>
