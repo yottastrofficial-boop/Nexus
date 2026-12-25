@@ -778,3 +778,71 @@ test("panel and card surface options update their live preview structure", () =>
   assert.equal(card.slots.actions.hidden, true);
   design.uninstall();
 });
+
+
+test("menu and tabs navigation properties update the live preview", () => {
+  const root = {
+    style: { setProperty() {}, removeProperty() {}, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; } },
+    dataset: {}, classList: { add() {}, remove() {} }
+  };
+  const makeStyle = () => ({ customProperties: new Map(), minWidth: "", setProperty(key, value) { this.customProperties.set(key, value); } });
+  const icons = [{ hidden: false, dataset: {} }, { hidden: false, dataset: {} }];
+  const separators = [{ hidden: true, dataset: {} }];
+  const menuSlots = [...icons, ...separators];
+  const menu = {
+    dataset: { nexusSystemUi: "menu", nexusSystemUiPreview: "true" }, style: makeStyle(),
+    matches() { return false; },
+    querySelector() { return null; },
+    querySelectorAll(selector) {
+      if (selector === '[data-nexus-ui-slot="leading"]') return icons;
+      if (selector === '[data-nexus-ui-slot="separator"]') return separators;
+      if (selector === "[data-nexus-ui-slot]") return menuSlots;
+      return [];
+    }
+  };
+  const tabNodes = Array.from({ length: 4 }, (_, index) => ({
+    dataset: { tabIndex: String(index) }, attributes: {}, datasetState: {},
+    setAttribute(key, value) { this.attributes[key] = value; }
+  }));
+  const tabs = {
+    dataset: { nexusSystemUi: "tabs", nexusSystemUiPreview: "true", selectedIndex: "0" },
+    style: makeStyle(), attributes: {},
+    matches() { return false; },
+    querySelector() { return null; },
+    querySelectorAll(selector) { return selector === '[role="tab"]' ? tabNodes : []; },
+    setAttribute(key, value) { this.attributes[key] = value; }
+  };
+  const nodes = [menu, tabs];
+  const documentRef = {
+    documentElement: root,
+    querySelectorAll(selector) { return selector === "[data-nexus-system-ui]" ? nodes : []; },
+    getElementById() { return null; }
+  };
+  const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on() { return "hook"; }, off() {} };
+  const gameRef = {
+    user: { isGM: true },
+    settings: {
+      settings: new Map(),
+      register(namespace, key, config) { this.settings.set(namespace + "." + key, config); },
+      get(namespace, key) { return this.settings.get(namespace + "." + key)?.default; }
+    }
+  };
+  const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
+  hooks.ready();
+  const profile = createDefaultDesignProfile();
+  Object.assign(profile.systemComponentOptions.menu, { minWidth: 260, itemHeight: 44, showIcons: false, showDividers: true });
+  Object.assign(profile.systemComponentOptions.tabs, { orientation: "vertical", selectedIndex: 2, showIndicator: false, fullWidth: true });
+  design.preview(profile);
+  assert.equal(menu.style.customProperties.get("--nexus-menu-min-width"), "260px");
+  assert.equal(menu.style.customProperties.get("--nexus-menu-item-height"), "44px");
+  assert.deepEqual(icons.map(slot => slot.hidden), [true, true]);
+  assert.deepEqual(separators.map(slot => slot.hidden), [false]);
+  assert.equal(tabs.dataset.orientation, "vertical");
+  assert.equal(tabs.dataset.selectedIndex, "2");
+  assert.equal(tabs.dataset.indicator, "false");
+  assert.equal(tabs.dataset.fullWidth, "true");
+  assert.equal(tabs.attributes["aria-orientation"], "vertical");
+  assert.deepEqual(tabNodes.map(tab => tab.attributes["aria-selected"]), ["false", "false", "true", "false"]);
+  assert.deepEqual(tabNodes.map(tab => tab.attributes.tabindex), ["-1", "-1", "0", "-1"]);
+  design.uninstall();
+});
