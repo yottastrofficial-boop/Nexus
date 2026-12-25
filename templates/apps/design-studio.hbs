@@ -163,6 +163,62 @@
                 <div><small>Vertical</small><div class="nexus-system-button-group-preview" data-nexus-system-ui="button-group" data-nexus-system-ui-static="true" data-variant="text" data-size="medium" data-orientation="vertical" data-attached="false" role="group" aria-label="Navegação"><button type="button" data-nexus-ui-slot="item">Início</button><button type="button" data-nexus-ui-slot="item">Opções</button><button type="button" data-nexus-ui-slot="item">Ajuda</button></div></div>
               </div>
             </div>
+          {{else if (eq selectedSystemComponent.id "panel")}}
+            <style>
+              .nexus-system-panel-preview{display:flex;flex-direction:column;gap:10px;min-width:0;padding:var(--nexus-surface-padding,16px);border:1px solid transparent;border-radius:var(--nexus-system-ui-radius,8px);background:var(--nexus-panel);color:var(--nexus-text)}
+              .nexus-system-panel-preview[data-variant="outlined"]{border-color:var(--nexus-panel-border)}
+              .nexus-system-panel-preview[data-variant="elevated"]{border-color:var(--nexus-panel-border);box-shadow:var(--nexus-system-surface-shadow,0 4px 14px #0003)}
+              .nexus-system-panel-preview[data-elevation="low"]{box-shadow:0 2px 6px #0002}.nexus-system-panel-preview[data-elevation="medium"]{box-shadow:0 4px 14px #0003}.nexus-system-panel-preview[data-elevation="high"]{box-shadow:0 8px 24px #0004}
+              .nexus-system-panel-preview[data-variant="flat"]{background:transparent}
+              .nexus-system-panel-preview [data-nexus-ui-slot="header"]{padding-bottom:8px;border-bottom:1px solid var(--nexus-panel-border);font-weight:600}
+              .nexus-system-panel-preview [data-nexus-ui-slot="content"]{margin:0;color:var(--nexus-panel-text,var(--nexus-text));line-height:1.5}
+              .nexus-system-panel-preview [data-nexus-ui-slot="footer"]{display:flex;justify-content:flex-end;gap:8px;padding-top:8px;border-top:1px solid var(--nexus-panel-border)}
+              .nexus-system-panel-preview-example{display:grid;gap:9px;padding:10px 0;border-bottom:1px solid var(--nexus-panel-border)}.nexus-system-panel-preview-examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+            </style>
+            <div class="nexus-system-panel-preview-example">
+              <strong>Prévia configurada</strong>
+              <section class="nexus-system-panel-preview" data-nexus-system-ui="panel" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-elevation="{{selectedSystemComponentOptions.elevation}}">
+                <header data-nexus-ui-slot="header" {{#unless selectedSystemComponentOptions.showHeader}}hidden{{/unless}}><span data-nexus-ui-slot="title">Configurações da sessão</span></header>
+                <p data-nexus-ui-slot="content">Organize controles e informações relacionados em uma superfície própria, sem competir com o conteúdo principal.</p>
+                <footer data-nexus-ui-slot="footer" {{#unless selectedSystemComponentOptions.showFooter}}hidden{{/unless}}><button type="button">Cancelar</button><button type="button">Aplicar</button></footer>
+              </section>
+            </div>
+            <div class="nexus-system-panel-preview-example">
+              <strong>Variantes</strong>
+              <div class="nexus-system-panel-preview-examples">
+                <section class="nexus-system-panel-preview" data-nexus-system-ui="panel" data-nexus-system-ui-static="true" data-variant="flat"><strong>Plano</strong><p data-nexus-ui-slot="content">Sem borda ou elevação.</p></section>
+                <section class="nexus-system-panel-preview" data-nexus-system-ui="panel" data-nexus-system-ui-static="true" data-variant="outlined"><strong>Contornado</strong><p data-nexus-ui-slot="content">Delimitação discreta.</p></section>
+                <section class="nexus-system-panel-preview" data-nexus-system-ui="panel" data-nexus-system-ui-static="true" data-variant="elevated" data-elevation="medium"><strong>Elevado</strong><p data-nexus-ui-slot="content">Separação por profundidade.</p></section>
+              </div>
+            </div>
+          {{else if (eq selectedSystemComponent.id "card")}}
+            <style>
+              .nexus-system-card-preview{display:flex;flex-direction:column;gap:10px;max-width:420px;padding:var(--nexus-surface-padding,16px);border:1px solid var(--nexus-panel-border);border-radius:var(--nexus-system-ui-radius,8px);background:var(--nexus-panel);color:var(--nexus-text);transition:box-shadow 140ms ease,transform 140ms ease}
+              .nexus-system-card-preview[data-variant="filled"]{border-color:transparent;background:var(--nexus-surface,var(--nexus-panel))}
+              .nexus-system-card-preview[data-variant="elevated"],.nexus-system-card-preview[data-elevation="low"]{box-shadow:0 2px 6px #0002}.nexus-system-card-preview[data-elevation="medium"]{box-shadow:0 4px 14px #0003}.nexus-system-card-preview[data-elevation="high"]{box-shadow:0 8px 24px #0004}
+              .nexus-system-card-preview[data-clickable="true"]{cursor:pointer}.nexus-system-card-preview[data-clickable="true"]:hover{transform:translateY(-1px);box-shadow:0 6px 18px #0003}.nexus-system-card-preview:focus-visible{outline:2px solid var(--nexus-focus-ring);outline-offset:2px}
+              .nexus-system-card-preview [data-nexus-ui-slot="media"]{display:flex;align-items:center;justify-content:center;min-height:72px;border-radius:calc(var(--nexus-system-ui-radius,8px) * .6);background:var(--nexus-panel-muted-bg,var(--nexus-surface));color:var(--nexus-panel-muted);font-size:12px}
+              .nexus-system-card-preview [data-nexus-ui-slot="header"]{font-weight:600}.nexus-system-card-preview [data-nexus-ui-slot="content"]{margin:0;color:var(--nexus-panel-text,var(--nexus-text));line-height:1.5}
+              .nexus-system-card-preview [data-nexus-ui-slot="actions"]{display:flex;justify-content:flex-end;gap:8px;padding-top:8px;border-top:1px solid var(--nexus-panel-border)}
+              .nexus-system-card-preview-example{display:grid;gap:9px;padding:10px 0;border-bottom:1px solid var(--nexus-panel-border)}.nexus-system-card-preview-examples{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+            </style>
+            <div class="nexus-system-card-preview-example">
+              <strong>Prévia configurada</strong>
+              <article class="nexus-system-card-preview" data-nexus-system-ui="card" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-elevation="{{selectedSystemComponentOptions.elevation}}" data-clickable="{{selectedSystemComponentOptions.clickable}}">
+                <div data-nexus-ui-slot="media" {{#unless selectedSystemComponentOptions.showMedia}}hidden{{/unless}}>Área de mídia</div>
+                <header data-nexus-ui-slot="header">Resumo do personagem</header>
+                <p data-nexus-ui-slot="content">Uma superfície independente para reunir informações relacionadas, mantendo hierarquia e leitura consistentes.</p>
+                <footer data-nexus-ui-slot="actions" {{#unless selectedSystemComponentOptions.showActions}}hidden{{/unless}}><button type="button">Detalhes</button><button type="button">Abrir</button></footer>
+              </article>
+            </div>
+            <div class="nexus-system-card-preview-example">
+              <strong>Variantes e estrutura</strong>
+              <div class="nexus-system-card-preview-examples">
+                <article class="nexus-system-card-preview" data-nexus-system-ui="card" data-nexus-system-ui-static="true" data-variant="outlined" data-elevation="none"><header data-nexus-ui-slot="header">Contornado</header><p data-nexus-ui-slot="content">Borda sutil e superfície neutra.</p></article>
+                <article class="nexus-system-card-preview" data-nexus-system-ui="card" data-nexus-system-ui-static="true" data-variant="elevated" data-elevation="medium"><div data-nexus-ui-slot="media">Imagem ou ilustração</div><header data-nexus-ui-slot="header">Com mídia</header><p data-nexus-ui-slot="content">Área visual opcional no início do cartão.</p><footer data-nexus-ui-slot="actions"><button type="button">Ação</button></footer></article>
+                <article class="nexus-system-card-preview" data-nexus-system-ui="card" data-nexus-system-ui-static="true" data-variant="filled" data-elevation="none"><header data-nexus-ui-slot="header">Preenchido</header><p data-nexus-ui-slot="content">Ênfase pela superfície, sem elevação.</p></article>
+              </div>
+            </div>
           {{else if (eq selectedSystemComponent.id "text-field")}}
             <div class="nexus-system-control-preview" data-nexus-system-ui="text-field" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" data-state="{{#if selectedSystemComponentOptions.error}}error{{else}}default{{/if}}">
               <label data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</label>
