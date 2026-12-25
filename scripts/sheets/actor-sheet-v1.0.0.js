@@ -3868,8 +3868,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const labelPositionRow=inspector.querySelector("[data-component-label-position]"); if(labelPositionRow)labelPositionRow.hidden=!one || ["token", "sheet-resource", "asset-text", "asset-notes", "asset-image", "asset-link"].includes(one.type) || (!one.customLabel && !["level", "attribute"].includes(COMPONENTS[one.type]?.variant ?? one.sheetVariant));
       const rememberedTab = this._componentInspectorTab;
       const activeTab = selectedGroup || !["card", "appearance", "advanced"].includes(rememberedTab) ? "card" : rememberedTab;
-      inspector.querySelectorAll("[data-inspector-tab]").forEach(button=>button.classList.toggle("active",button.dataset.inspectorTab===activeTab));
-      inspector.querySelectorAll("[data-inspector-tab-panel]").forEach(panel=>{const active=panel.dataset.inspectorTabPanel===activeTab;panel.hidden=!active;panel.classList.toggle("active",active);});
+      inspector.querySelectorAll("[data-inspector-tab]").forEach(button=>{
+        const active=button.dataset.inspectorTab===activeTab;
+        button.classList.toggle("active",active);
+        button.setAttribute("aria-selected",String(active));
+        button.tabIndex=active?0:-1;
+      });
+      inspector.querySelectorAll("[data-inspector-tab-panel]").forEach(panel=>{
+        const active=panel.dataset.inspectorTabPanel===activeTab;
+        panel.hidden=!active;
+        panel.classList.toggle("active",active);
+      });
       let effectivePath = null;
       if (one) {
         // Single property picker portal: options are built only by the shared picker.
@@ -4030,7 +4039,9 @@ if (!hasPath) propertyValueInput.value = "";
       if (identitySection) identitySection.hidden = !isNameComponent;
       const actorNameInput = inspector.querySelector('[data-component-setting="actorName"]'); if (actorNameInput) actorNameInput.value = this.actor.name ?? "";
       const dataRow=inspector.querySelector("[data-component-data-row]"); const uiDefinition=one ? getSheetUIComponent(one.type) : null; if(dataRow)dataRow.hidden=!one || (!!uiDefinition && !uiDefinition.supportsBinding && !["text-field","table"].includes(one.type));
-      const uiAppearanceSection=inspector.querySelector("[data-sheet-ui-appearance-row]"); if(uiAppearanceSection)uiAppearanceSection.hidden=!uiDefinition || uiDefinition.renderer!=="catalog";
+      const supportsCatalogAppearance=!!uiDefinition && uiDefinition.renderer==="catalog";
+      const uiAppearanceSection=inspector.querySelector("[data-sheet-ui-appearance-row]"); if(uiAppearanceSection)uiAppearanceSection.hidden=!supportsCatalogAppearance;
+      const uiAdvancedSection=inspector.querySelector("[data-sheet-ui-advanced-row]"); if(uiAdvancedSection)uiAdvancedSection.hidden=!supportsCatalogAppearance;
       if(uiAppearanceSection && one && uiDefinition?.renderer==="catalog"){
         this._nexusInheritedLabelTarget={section:uiAppearanceSection,type:one.type};
         applyInheritedSheetUIAppearanceLabels(uiAppearanceSection,game.nexus?.design?.getEffectiveTheme?.()?.profile,one.type);
