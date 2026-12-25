@@ -237,6 +237,11 @@ html.nexus-design-system :is(
   box-shadow: inset 0 -2px var(--nexus-highlight-color, #78b7e8);
 }
 
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-tabs > [role="tab"]:focus-visible {
+  outline: 2px solid var(--nexus-highlight-color, #78b7e8);
+  outline-offset: -2px;
+}
+
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-context {
   margin: 0 0 10px;
   padding: var(--nexus-space, 8px) 0;
@@ -2579,7 +2584,9 @@ html.nexus-design-system .nexus-design-palette-actions{display:flex;justify-cont
 html.nexus-design-system .nexus-design-palette-actions button{min-height:var(--nexus-menu-compact-height);padding:var(--nexus-space, 8px);border:0;border-radius:var(--nexus-menu-radius);color:var(--nexus-panel-muted);background:transparent;font:inherit;font-size:11px;cursor:pointer}
 html.nexus-design-system .nexus-design-palette-actions button:hover{color:var(--nexus-panel-text);background:var(--nexus-menu-hover)}
 
-.nexus-inspector-subsection [data-sheet-ui-instance-css-error].is-invalid{color:var(--nexus-status-danger,var(--nexus-danger,#e06c75))}
+.nexus-inspector-section [data-sheet-ui-instance-css-error]{display:block;margin-top:4px;color:var(--nexus-panel-muted,#a5b6c9);font-size:var(--nexus-type-meta,11px);line-height:1.45}
+.nexus-inspector-section [data-sheet-ui-instance-css-error].is-invalid{color:var(--nexus-status-danger,var(--nexus-danger,#e06c75))}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-help{margin:0 0 8px;color:var(--nexus-panel-muted,#a5b6c9);font-size:var(--nexus-type-meta,11px);line-height:1.5}
 
 
 /* Component examples are documentation, not separate cards or nested panels. */
