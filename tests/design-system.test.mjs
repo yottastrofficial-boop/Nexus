@@ -11,6 +11,8 @@ import {
 import { THEME_TOKENS, applyThemeTokens } from "../scripts/core/theme.js";
 import { DESIGN_THEME_CHOICES } from "../scripts/core/design-constants.js";
 import { DESIGN_FONT_CHOICES } from "../scripts/core/design-profile.js";
+import { SYSTEM_UI_COMPONENTS } from "../scripts/core/system-ui-components.js";
+import { validateSystemUIComponentCss, buildSystemUIComponentCss } from "../scripts/core/system-ui-custom-css.js";
 import { createDesignStudioApplicationClass } from "../scripts/apps/design-studio.js";
 import {
   createDefaultDesignProfile,
@@ -485,4 +487,67 @@ test("Design System themes native Foundry UI configuration without touching thir
   };
   render({ constructor: { name: "ThirdPartyConfiguration" } }, thirdPartyElement);
   assert.equal(thirdPartyClasses.size, 0, "Unregistered third-party applications must remain untouched.");
+});
+
+
+test("system UI profile settings are isolated from legacy sheet component settings", () => {
+  const legacyCss = ":scope { color: #ffffff; }";
+  const legacy = normalizeDesignProfile({
+    schemaVersion: 5,
+    componentStyles: { checkbox: legacyCss },
+    componentOptions: { checkbox: { variant: "soft", size: "small" } }
+  });
+  assert.equal(legacy.componentStyles.checkbox, legacyCss);
+  assert.deepEqual(legacy.componentOptions.checkbox, { variant: "soft", size: "small" });
+  assert.equal(legacy.systemComponentStyles.button, "");
+  assert.deepEqual(legacy.systemComponentOptions.button, SYSTEM_UI_COMPONENTS.button.defaults);
+
+  const profile = normalizeDesignProfile({
+    schemaVersion: 6,
+    componentStyles: { checkbox: legacyCss },
+    componentOptions: { checkbox: { variant: "soft", size: "small" } },
+    systemComponentStyles: { button: ":scope { border-radius: 12px; }" },
+    systemComponentOptions: { button: { color: "success", variant: "outlined", size: "large", borderRadius: 48, minWidth: 140, minHeight: 42 } }
+  });
+  assert.equal(profile.componentStyles.checkbox, legacyCss);
+  assert.deepEqual(profile.componentOptions.checkbox, { variant: "soft", size: "small" });
+  assert.equal(profile.systemComponentStyles.button, ":scope {\\n  border-radius: 12px;\\n}");
+  assert.equal(profile.systemComponentOptions.button.color, "success");
+  assert.equal(profile.systemComponentOptions.button.variant, "outlined");
+  assert.equal(profile.systemComponentOptions.button.size, "large");
+  assert.equal(profile.systemComponentOptions.button.borderRadius, 32);
+  assert.equal(profile.systemComponentOptions.button.minWidth, 140);
+  assert.equal(profile.systemComponentOptions.button.minHeight, 42);
+
+  const roundTrip = importDesignProfile(exportDesignProfile(profile));
+  assert.deepEqual(roundTrip, profile);
+});
+
+test("system UI component CSS is scoped to declared slots and supported states", () => {
+  const valid = validateSystemUIComponentCss("button", ":scope { border-radius: 12px; }\\n:slot(label):state(hover) { color: #ffffff; }");
+  assert.equal(valid.valid, true);
+  assert.match(valid.css, /border-radius: 12px/);
+  assert.equal(validateSystemUIComponentCss("button", ".outside { color: red; }").valid, false);
+  assert.equal(validateSystemUIComponentCss("button", ":slot(unknown) { color: red; }").valid, false);
+  assert.equal(validateSystemUIComponentCss("button", ":scope { background: url(https://example.invalid/x); }").valid, false);
+  assert.equal(validateSystemUIComponentCss("button", ":scope { color: red !important; }").valid, false);
+  assert.equal(validateSystemUIComponentCss("button", ":scope:variant(ghost) { color: red; }").valid, false);
+
+  const compiled = buildSystemUIComponentCss({ button: valid.css });
+  assert.match(compiled, /data-nexus-system-ui="button"/);
+  assert.match(compiled, /data-nexus-ui-slot="label"/);
+  assert.doesNotMatch(compiled, /html\\s*\\{/);
+});
+
+test("applying a new preset preserves both sheet and system component customizations", () => {
+  const profile = createDefaultDesignProfile("nexus-dark");
+  profile.componentStyles.checkbox = ":scope { color: #ffffff; }";
+  profile.componentOptions.checkbox = { variant: "soft", size: "small" };
+  profile.systemComponentStyles.button = ":scope { border-radius: 10px; }";
+  profile.systemComponentOptions.button.variant = "outlined";
+  const next = normalizeDesignProfile(applyDesignPreset(profile, "color-blue"));
+  assert.equal(next.componentStyles.checkbox, profile.componentStyles.checkbox);
+  assert.deepEqual(next.componentOptions.checkbox, profile.componentOptions.checkbox);
+  assert.equal(next.systemComponentStyles.button, profile.systemComponentStyles.button);
+  assert.equal(next.systemComponentOptions.button.variant, "outlined");
 });
