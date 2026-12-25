@@ -73,11 +73,11 @@ O Estúdio oferece controles para editar as propriedades do Button e prévias es
 - Desativado e carregando afetam apenas a prévia de documentação, não os botões reais do Foundry.
 - CI do commit `06f2c84ac0fa03908810ebf3caa2ff9f133fcab3`: 131/131 scripts com sintaxe válida e 189/189 arquivos de teste aprovados; a validação e a construção do pacote também passaram.
 
-Pendências: expandir os controles e demonstrações aos demais componentes do catálogo e realizar a homologação visual no Foundry V14.360. A aprovação da CI não substitui o teste manual dentro do Foundry.
+Pendências: completar os renderers dos componentes restantes, ampliar a integração com controles reais de aplicações Foundry e realizar a homologação visual no Foundry V14.360. A aprovação da CI não substitui o teste manual dentro do Foundry.
 
-## Expansão dos controles — etapa atual
+## Expansão dos controles — concluída nesta etapa
 
-A etapa seguinte ao Button adiciona demonstrações específicas e propriedades de prévia para:
+A etapa de controles de formulário adicionou demonstrações específicas e propriedades de prévia para:
 
 - **Text Field:** rótulo, placeholder, texto auxiliar, tamanho, largura, cor, desativação e erro.
 - **Text Area:** rótulo, texto auxiliar, quantidade de linhas, redimensionamento, tamanho, cor, desativação e erro.
@@ -90,7 +90,7 @@ Os controles são renderizados no painel de prévia do Estúdio com slots explí
 
 ### Limites e próximos passos
 
-- A prévia desses seis controles está implementada; isso não significa que todos os controles nativos do Foundry já estejam ligados às opções individuais.
+- As prévias desses seis controles estão implementadas; isso não significa que todos os controles nativos do Foundry já estejam ligados às opções individuais.
 - A descoberta e marcação de controles reais deve ser feita por adaptadores específicos por tipo de aplicação/controle, com exclusão explícita de fichas, Canvas, componentes de ficha e interfaces de módulos de terceiros.
 - Ainda faltam demonstrações próprias para superfícies, navegação, sobreposições, feedback e estrutura.
 - As cores semânticas dos controles de formulário herdam os tokens do tema; não foi introduzido um seletor de cor arbitrário em componentes que ainda não tenham a propriedade e o token correspondente.
@@ -106,7 +106,7 @@ A etapa de ações amplia o componente-piloto Button com duas demonstrações in
 
 As propriedades são declaradas no catálogo, aparecem no painel de edição e atualizam as prévias sem reconstruir o Estúdio. As demonstrações comparativas permanecem estáticas em relação ao rascunho para que continuem servindo de referência visual. Os adaptadores aplicam estados apenas às prévias documentais; não desativam ações reais do Foundry.
 
-Testes adicionais verificam a atualização do ícone, do nome acessível e da dica, bem como orientação, espaçamento, raio e desativação uniforme dos botões de um grupo. A aprovação da CI desta etapa ainda será registrada após a execução do workflow.
+Testes adicionais verificam a atualização do ícone, do nome acessível e da dica, bem como orientação, espaçamento, raio e desativação uniforme dos botões de um grupo. A CI desta etapa passou: 189/189 arquivos de teste, validação do pacote, build do ZIP e upload do artefato. A etapa de release foi pulada por a PR permanecer em Draft.
 
 ### Próxima expansão
 
