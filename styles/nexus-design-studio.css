@@ -529,6 +529,17 @@
   .nexus-design-studio .nexus-design-studio-preview { grid-column: 1; overflow: visible; border-left: 0; border-top: 1px solid var(--nexus-panel-border); }
 }
 
+.nexus-design-sample-state {
+  display:flex;
+  align-items:center;
+  min-height:34px;
+  padding: var(--nexus-space, 8px);
+  border:1px solid var(--nexus-panel-border,#3c5067);
+  border-radius:var(--nexus-menu-radius,7px);
+  font-size:11px;
+  font-weight:650;
+}
+
 /* The Design Studio uses in-app section switching, never hash navigation. */
 html.nexus-design-system .nexus-design-studio-section[hidden] { display: none !important; }
 
