@@ -25,7 +25,8 @@ assert.equal(Object.hasOwn(profile.componentOptions, "table"), false);
 
 profile.name = "Tema de teste externo";
 profile.componentStyles.checkbox = ":scope {\n  background-color: #26384b;\n  border-radius: 8px;\n  display: flex;\n  gap: 8px;\n}\n:slot(label) {\n  color: #ffffff;\n}\n:scope:state(checked) {\n  background-color: #315b7d;\n}\n:scope:variant(outlined) {\n  border: 1px solid #78b7e8;\n}\n:scope:size(large) {\n  min-height: 44px;\n}";
-profile.componentOptions.checkbox = { variant: "outlined", size: "large" };\nprofile.systemComponentStyles.button = ":scope { border-radius: 12px; }";
+profile.componentOptions.checkbox = { variant: "outlined", size: "large" };
+profile.systemComponentStyles.button = ":scope { border-radius: 12px; }";
 
 const cssPackage = exportDesignThemeCss(profile);
 assert.match(cssPackage, /@component checkbox/);\nassert.match(cssPackage, /@system-component button/);
