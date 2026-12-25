@@ -249,7 +249,7 @@ export function createDesignStudioApplicationClass({
           value: (this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.[key] ?? schema.default,
           min: schema.min,
           max: schema.max,
-          choices: (schema.values ?? []).map(value => ({ value, label: ({ primary: "Primária", secondary: "Secundária", success: "Sucesso", warning: "Aviso", error: "Erro", inherit: "Herdar", custom: "Personalizada", text: "Text", contained: "Contained", outlined: "Outlined", small: "Pequeno", medium: "Médio", large: "Grande" })[value] ?? value, selected: value === ((this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.[key] ?? schema.default) }))
+          choices: (schema.values ?? []).map(value => ({ value, label: ({ primary: "Primária", secondary: "Secundária", success: "Sucesso", warning: "Aviso", error: "Erro", inherit: "Herdar", custom: "Personalizada", text: "Text", contained: "Contained", outlined: "Contornado", filled: "Preenchido", standard: "Padrão", small: "Pequeno", medium: "Médio", large: "Grande" })[value] ?? value, selected: value === ((this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.[key] ?? schema.default) }))
         })),
       };
     }
