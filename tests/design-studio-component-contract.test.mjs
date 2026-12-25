@@ -451,7 +451,8 @@ test("handlebars subset: control flow, parent paths and strictness", () => {
   assert.throws(() => render("{{#with a}}x{{/with}}", {}), /unsupported block/);
   assert.throws(() => render("{{> partial}}", {}), /unsupported construct/);
   assert.throws(() => render("{{#if (lookup a b)}}x{{/if}}", { a: 1 }), /unsupported helper/);
-  assert.throws(() => render("{{{raw}}}", {}), /triple-stash/);
+  assert.equal(render("{{{selectedSystemComponentPreview}}}", { selectedSystemComponentPreview: "<b>preview</b>" }), "<b>preview</b>");
+  assert.throws(() => render("{{{raw}}}", {}), /trusted component preview/);
   assert.throws(() => render("{{#if a}}x", { a: 1 }), /unclosed/);
 });
 
