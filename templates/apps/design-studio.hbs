@@ -251,7 +251,7 @@
             <style>
               .nexus-system-tabs-preview{display:flex;align-items:stretch;gap:4px;max-width:100%;border-bottom:1px solid var(--nexus-panel-border)}
               .nexus-system-tabs-preview[data-orientation="vertical"]{flex-direction:column;width:max-content;min-width:150px;border-bottom:0;border-right:1px solid var(--nexus-panel-border)}
-              .nexus-system-tabs-preview[data-full-width="true"],.nexus-system-tabs-preview[data-variant="full-width"]{display:flex;width:100%}.nexus-system-tabs-preview[data-full-width="true"] [role="tab"]{flex:1}
+              .nexus-system-tabs-preview[data-full-width="true"],.nexus-system-tabs-preview[data-variant="full-width"]{display:flex;width:100%}.nexus-system-tabs-preview:is([data-full-width="true"],[data-variant="full-width"]) [role="tab"]{flex:1}
               .nexus-system-tabs-preview[data-variant="scrollable"]{overflow-x:auto;white-space:nowrap}
               .nexus-system-tabs-preview [role="tab"]{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 14px;border:0;border-radius:0;background:transparent;color:var(--nexus-panel-muted);font:inherit;cursor:pointer}
               .nexus-system-tabs-preview [role="tab"][aria-selected="true"]{color:var(--nexus-accent);font-weight:600}
