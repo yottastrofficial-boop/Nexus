@@ -29,10 +29,10 @@ O Button é o componente-piloto e descreve:
 
 ## Etapas
 
-1. <badge color="success">Concluída</badge> Fundação do catálogo: separar definições de componentes de sistema das definições de componentes de ficha.
-2. <badge color="success">Concluída</badge> Armazenamento isolado: schema 6, migração compatível com perfis anteriores e validadores CSS por domínio.
-3. <badge color="success">Concluída parcialmente</badge> Adaptador de prévia e customizador-piloto do Button: variantes, tamanhos, cores, estados, largura total, propriedades e CSS individual.
-4. <badge color="success">Concluída parcialmente</badge> Aplicação e herança: opções do Button são aplicadas aos controles de interface NEXUS identificados como botões de sistema; o CSS individual usa escopo próprio. O mapeamento completo de todos os componentes ainda não foi feito.
+1. **Concluída:** Fundação do catálogo: separar definições de componentes de sistema das definições de componentes de ficha.
+2. **Concluída:** Armazenamento isolado: schema 6, migração compatível com perfis anteriores e validadores CSS por domínio.
+3. **Concluída parcialmente:** Adaptador de prévia e customizador-piloto do Button: variantes, tamanhos, cores, estados, largura total, propriedades e CSS individual.
+4. **Concluída parcialmente:** Aplicação e herança: opções do Button são aplicadas aos controles de interface NEXUS identificados como botões de sistema; o CSS individual usa escopo próprio. O mapeamento completo de todos os componentes ainda não foi feito.
 5. **Categorias globais:** reorganizar tema e categorias globais no painel direito, incluindo dropdown de tema e controles globais de cores, tipografia, espaçamento, bordas, efeitos e CSS.
 6. **Expansão:** criar demonstrações e contratos de edição para campos, seleção, superfícies, navegação, sobreposições e feedback.
 7. **Validação:** executar a suíte Node existente, build do pacote e homologação manual no Foundry V14.360. Não usar Playwright.
