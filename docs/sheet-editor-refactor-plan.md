@@ -58,7 +58,7 @@ customView: {
 - `customView` é opcional; componentes antigos continuam sem esse campo.
 - O normalizador preserva somente a versão conhecida, o estado booleano e o HTML canônico validado.
 - A aparência CSS continua em `ui.appearance.customCss`; não há duplicação nem migração destrutiva.
-- O campo `enabled` faz parte do contrato, mas o runtime atual ainda não substitui o renderizador padrão por HTML personalizado. Isso depende da implementação da prévia e do renderer seguro.
+- O campo `enabled` controla a ativação do documento personalizado. O runtime usa o documento validado quando ele é compatível e retorna ao renderer original quando está desativado, inválido ou incompatível.
 
 ### Gramática HTML permitida
 
@@ -80,7 +80,7 @@ O editor não executará JavaScript arbitrário. São rejeitados:
 - URLs em `src` ou `href`, protocolos executáveis e conteúdo externo;
 - seletores CSS globais, escapes de escopo e declarações fora da allowlist já aplicada ao CSS individual.
 
-O HTML validado é somente uma estrutura declarativa. Quando o renderer for implementado, valores de `data-nexus-bind` deverão ser inseridos como texto (`textContent`), nunca interpretados como HTML. Ações e comportamentos deverão usar contratos declarativos ligados a operações NEXUS previamente registradas, sem `eval`, `Function`, módulos dinâmicos ou handlers inline.
+O HTML validado é somente uma estrutura declarativa. Os valores de `data-nexus-bind` são resolvidos e inseridos como texto (`textContent`), nunca interpretados como HTML. Ações e comportamentos usam contratos declarativos ligados a operações NEXUS previamente registradas, sem `eval`, `Function`, módulos dinâmicos ou handlers inline.
 
 ### Compatibilidade
 
@@ -118,9 +118,23 @@ A sincronização do Inspector também elimina atribuições duplicadas de propr
 ## Próximas etapas
 
 1. Homologar no Foundry V14.360 os menus, Inspector contextual, editor HTML, prévia, inserção do controle nativo e associação individual de botões a fluxos.
-2. Definir contratos de integração específicos para os renderers legados (`text-field` e `table`) e para componentes sem slot `control`, sem forçar uma abstração única.
+2. Implementar, quando necessário, um adaptador de HTML específico para o `text-field`, preservando o input nativo; definir o modelo de dados e os slots de linha/célula do `table`; e avaliar separadamente os componentes sem slot `control`.
 3. Após a homologação, preparar a integração sequencial das PRs #320 e #321 na `main`, validando a versão do pacote apenas no momento autorizado de publicação.
 
 ## Validação
 
-Os testes `sheet-editor-panels.test.mjs` e `floating-panel-design-contract.test.mjs` cobrem o registro, a geometria e os contratos visuais dos menus. `sheet-ui-document.test.mjs` cobre o schema opcional, a normalização, a gramática HTML permitida, os limites e a rejeição de conteúdo executável, URLs, atributos de evento, classes reservadas e vínculos inseguros. A homologação no Foundry permanece necessária para confirmar foco, empilhamento e comportamento em execução.
+Os testes `sheet-editor-panels.test.mjs`, `floating-panel-design-contract.test.mjs`, `sheet-ui-document.test.mjs`, `sheet-ui-custom-view-editor.test.mjs`, `sheet-ui-custom-view-integration.test.mjs`, `interaction-flow-creation.test.mjs` e `sheet-ui-inspector.test.mjs` cobrem menus, documento seguro, preview, renderer, eventos declarativos, associação individual de fluxos, propriedades contextuais e contratos legados. A homologação no Foundry permanece necessária para confirmar foco, empilhamento, renderização real e persistência em execução.
+
+
+## Estado consolidado e validação do código
+
+No HEAD de código `f32ce59af3100f5bb1a26f0f58f5b7d011251036`:
+- Sintaxe: 134/134 arquivos aprovados.
+- Suíte: 195/195 arquivos de teste aprovados.
+- Validação do pacote e build Foundry: aprovados.
+- ZIP de validação `nexus-1.0.0.266.zip`: 740.012 bytes.
+- Nenhuma release, manifesto ou versão de sistema foi alterada.
+- Homologação manual no Foundry V14.360 continua pendente.
+
+O commit documental que registra esta consolidação não altera o código validado. A PR permanece Draft e depende da PR #320.
+
