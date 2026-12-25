@@ -51,7 +51,7 @@ assert.equal(parsed.engine, "NEXUS-UI");
 const imported = importDesignTheme(packageText);
 assert.equal(imported.name, profile.name);
 assert.equal(imported.componentStyles.checkbox, validateSheetUIComponentCss("checkbox", profile.componentStyles.checkbox).css);
-assert.equal(imported.systemComponentStyles.button, ":scope {\\n  border-radius: 12px;\\n}");
+assert.equal(imported.systemComponentStyles.button, normalizedSystemCss);
 assert.deepEqual(imported.componentOptions.checkbox, { variant: "outlined", size: "large" });
 
 const built = buildSheetUIComponentCss(imported.componentStyles, { checkbox: { variant: "standard", size: "medium" } });
