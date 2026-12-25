@@ -1121,6 +1121,8 @@ test("native NEXUS surfaces receive explicit system component options without ch
       height: "auto",
       customProperties: new Map(),
       setProperty(key, value) { this.customProperties.set(key, value); },
+      getPropertyValue() { return ""; },
+      getPropertyPriority() { return ""; },
       removeProperty(key) { this.customProperties.delete(key); }
     },
     closest() { return null; },
