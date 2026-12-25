@@ -92,6 +92,77 @@
                 <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" data-state="default" style="width:100%">Ação em largura total</button>
               </div>
             </section>
+          {{else if (eq selectedSystemComponent.id "icon-button")}}
+            <style>
+              .nexus-system-icon-button{display:inline-flex;align-items:center;justify-content:center;width:var(--nexus-icon-button-size,36px);height:var(--nexus-icon-button-size,36px);min-width:var(--nexus-icon-button-size,36px);padding:0;border:1px solid transparent;border-radius:var(--nexus-system-ui-radius,8px);background:transparent;color:var(--nexus-button-color,var(--nexus-text));font:inherit;cursor:pointer;transition:background 140ms ease,border-color 140ms ease}
+              .nexus-system-icon-button[data-variant="contained"]{background:var(--nexus-button-bg);border-color:var(--nexus-button-border,var(--nexus-panel-border));color:var(--nexus-button-text)}
+              .nexus-system-icon-button[data-variant="outlined"]{border-color:var(--nexus-button-border,var(--nexus-panel-border))}
+              .nexus-system-icon-button[data-variant="text"]{border-color:transparent}
+              .nexus-system-icon-button[data-size="small"]{--nexus-icon-button-size:28px;font-size:12px}.nexus-system-icon-button[data-size="large"]{--nexus-icon-button-size:44px;font-size:19px}
+              .nexus-system-icon-button[data-color="success"]{color:var(--nexus-state-success)}.nexus-system-icon-button[data-color="warning"]{color:var(--nexus-state-warning)}.nexus-system-icon-button[data-color="error"]{color:var(--nexus-state-danger)}.nexus-system-icon-button[data-color="secondary"]{color:var(--nexus-panel-muted)}
+              .nexus-system-icon-button:focus-visible{outline:2px solid var(--nexus-focus-ring);outline-offset:2px}.nexus-system-icon-button:disabled{opacity:.5;cursor:not-allowed}
+              .nexus-system-icon-button-example{display:grid;gap:9px;padding:10px 0;border-bottom:1px solid var(--nexus-panel-border)}.nexus-system-icon-button-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+              .nexus-system-icon-glyph{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+            </style>
+            <div class="nexus-system-icon-button-example">
+              <strong>Prévia configurada</strong>
+              <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" aria-label="{{selectedSystemComponentOptions.ariaLabel}}" title="{{selectedSystemComponentOptions.tooltip}}">
+                <span class="nexus-system-icon-glyph" data-nexus-ui-slot="icon">{{selectedSystemComponentOptions.icon}}</span>
+              </button>
+            </div>
+            <div class="nexus-system-icon-button-example">
+              <strong>Variantes</strong>
+              <div class="nexus-system-icon-button-row">
+                <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-static="true" data-variant="standard" data-size="medium" aria-label="Adicionar" title="Adicionar">＋</button>
+                <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" aria-label="Editar" title="Editar">✎</button>
+                <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-static="true" data-variant="outlined" data-size="medium" aria-label="Excluir" title="Excluir">×</button>
+                <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-static="true" data-variant="text" data-size="medium" aria-label="Mais opções" title="Mais opções">⋯</button>
+              </div>
+            </div>
+            <div class="nexus-system-icon-button-example">
+              <strong>Tamanhos e estados</strong>
+              <div class="nexus-system-icon-button-row">
+                <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-static="true" data-variant="outlined" data-size="small" aria-label="Pequeno" title="Pequeno">＋</button>
+                <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-static="true" data-variant="outlined" data-size="medium" aria-label="Médio" title="Médio">＋</button>
+                <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-static="true" data-variant="outlined" data-size="large" aria-label="Grande" title="Grande">＋</button>
+                <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-static="true" data-variant="outlined" data-size="medium" disabled aria-label="Desativado" title="Desativado">＋</button>
+              </div>
+            </div>
+            <p class="nexus-system-component-note">Use sempre um nome acessível que descreva a ação. A dica visual é complementar e não substitui o nome para tecnologias assistivas.</p>
+          {{else if (eq selectedSystemComponent.id "button-group")}}
+            <style>
+              .nexus-system-button-group-preview{display:inline-flex;align-items:stretch;gap:var(--nexus-button-group-gap,0);max-width:100%}
+              .nexus-system-button-group-preview[data-orientation="vertical"]{flex-direction:column;align-items:stretch}
+              .nexus-system-button-group-preview[data-full-width="true"]{display:flex;width:100%}
+              .nexus-system-button-group-preview [data-nexus-ui-slot="item"]{min-height:var(--nexus-control-height,34px);padding:0 12px;border:1px solid var(--nexus-button-border,var(--nexus-panel-border));background:var(--nexus-button-bg);color:var(--nexus-button-text);font:inherit;font-weight:600;cursor:pointer}
+              .nexus-system-button-group-preview [data-nexus-ui-slot="item"]:first-child{border-radius:var(--nexus-system-ui-radius,8px) 0 0 var(--nexus-system-ui-radius,8px)}
+              .nexus-system-button-group-preview [data-nexus-ui-slot="item"]:last-child{border-radius:0 var(--nexus-system-ui-radius,8px) var(--nexus-system-ui-radius,8px) 0}
+              .nexus-system-button-group-preview[data-attached="false"] [data-nexus-ui-slot="item"]{border-radius:var(--nexus-system-ui-radius,8px)}
+              .nexus-system-button-group-preview[data-orientation="vertical"] [data-nexus-ui-slot="item"]:first-child{border-radius:var(--nexus-system-ui-radius,8px) var(--nexus-system-ui-radius,8px) 0 0}
+              .nexus-system-button-group-preview[data-orientation="vertical"] [data-nexus-ui-slot="item"]:last-child{border-radius:0 0 var(--nexus-system-ui-radius,8px) var(--nexus-system-ui-radius,8px)}
+              .nexus-system-button-group-preview[data-attached="true"] [data-nexus-ui-slot="item"]+ [data-nexus-ui-slot="item"]{border-inline-start:0}
+              .nexus-system-button-group-preview[data-orientation="vertical"][data-attached="true"] [data-nexus-ui-slot="item"]+ [data-nexus-ui-slot="item"]{border-inline-start:1px solid var(--nexus-button-border,var(--nexus-panel-border));border-top:0}
+              .nexus-system-button-group-preview[data-variant="outlined"] [data-nexus-ui-slot="item"]{background:transparent;color:var(--nexus-button-color)}
+              .nexus-system-button-group-preview[data-variant="text"] [data-nexus-ui-slot="item"]{background:transparent;border-color:transparent;color:var(--nexus-button-color)}
+              .nexus-system-button-group-preview[data-size="small"] [data-nexus-ui-slot="item"]{min-height:28px;padding-inline:9px;font-size:11px}
+              .nexus-system-button-group-preview[data-size="large"] [data-nexus-ui-slot="item"]{min-height:44px;padding-inline:16px;font-size:14px}
+              .nexus-system-button-group-preview [data-nexus-ui-slot="item"]:disabled{opacity:.5;cursor:not-allowed}
+              .nexus-system-button-group-example{display:grid;gap:9px;padding:10px 0;border-bottom:1px solid var(--nexus-panel-border)}.nexus-system-button-group-examples{display:flex;align-items:flex-start;gap:22px;flex-wrap:wrap}
+            </style>
+            <div class="nexus-system-button-group-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-button-group-preview" data-nexus-system-ui="button-group" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" data-orientation="{{selectedSystemComponentOptions.orientation}}" data-attached="{{selectedSystemComponentOptions.attached}}" role="group" aria-label="Ações relacionadas">
+                <button type="button" data-nexus-ui-slot="item">Anterior</button><button type="button" data-nexus-ui-slot="item">Próximo</button><button type="button" data-nexus-ui-slot="item">Concluir</button>
+              </div>
+            </div>
+            <div class="nexus-system-button-group-example">
+              <strong>Estilos de agrupamento</strong>
+              <div class="nexus-system-button-group-examples">
+                <div><small>Conectados</small><div class="nexus-system-button-group-preview" data-nexus-system-ui="button-group" data-nexus-system-ui-static="true" data-variant="outlined" data-size="medium" data-orientation="horizontal" data-attached="true" role="group" aria-label="Alinhamento"><button type="button" data-nexus-ui-slot="item">Esquerda</button><button type="button" data-nexus-ui-slot="item">Centro</button><button type="button" data-nexus-ui-slot="item">Direita</button></div></div>
+                <div><small>Separados</small><div class="nexus-system-button-group-preview" data-nexus-system-ui="button-group" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" data-orientation="horizontal" data-attached="false" role="group" aria-label="Ações"><button type="button" data-nexus-ui-slot="item">Salvar</button><button type="button" data-nexus-ui-slot="item">Duplicar</button></div></div>
+                <div><small>Vertical</small><div class="nexus-system-button-group-preview" data-nexus-system-ui="button-group" data-nexus-system-ui-static="true" data-variant="text" data-size="medium" data-orientation="vertical" data-attached="false" role="group" aria-label="Navegação"><button type="button" data-nexus-ui-slot="item">Início</button><button type="button" data-nexus-ui-slot="item">Opções</button><button type="button" data-nexus-ui-slot="item">Ajuda</button></div></div>
+              </div>
+            </div>
           {{else if (eq selectedSystemComponent.id "text-field")}}
             <div class="nexus-system-control-preview" data-nexus-system-ui="text-field" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" data-state="{{#if selectedSystemComponentOptions.error}}error{{else}}default{{/if}}">
               <label data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</label>
