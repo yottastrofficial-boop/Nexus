@@ -28,6 +28,8 @@ assert.match(css, /\.directory-list \.directory-item/);
 // O Estúdio usa três painéis: componentes, prévia/edição e tipos de personalização.
 const menuCss = readFileSync(new URL("styles/nexus-floating-panels.css", root), "utf8");
 const studioCss = readFileSync(new URL("styles/nexus-design-studio.css", root), "utf8");
+const studioLoader = readFileSync(new URL("styles/nexus-actor-sheet-quality.css", root), "utf8");
+assert.match(studioLoader, /^@import url\("\.\/nexus-design-studio\.css"\);/);
 // A coluna direita passou a hospedar os controles da categoria (paleta, tipografia…), não só a navegação.
 assert.match(studioCss, /nexus-design-studio-layout\{display:grid;grid-template-columns:minmax\(170px,200px\) minmax\(300px,1fr\) minmax\(250px,290px\)/);
 // O centro é uma única área rolável (demonstrações completas); as categorias moram no painel direito.
