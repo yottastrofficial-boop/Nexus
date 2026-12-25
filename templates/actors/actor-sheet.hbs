@@ -50,13 +50,13 @@
             <h3>Propriedades</h3>
             <p class="nexus-inspector-context" data-inspector-context data-context-kind="empty" aria-live="polite">Selecione um componente ou grupo no Canvas para editar suas propriedades.</p>
             <section class="nexus-component-inspector" hidden>
-              <nav class="nexus-inspector-tabs" data-inspector-tabs aria-label="Propriedades do componente">
-                <button type="button" class="active" data-inspector-tab="card">Dados</button>
-                <button type="button" data-inspector-tab="appearance">Aparência</button>
-                <button type="button" data-inspector-tab="advanced">Avançado</button>
+              <nav class="nexus-inspector-tabs" data-inspector-tabs role="tablist" aria-label="Propriedades do componente">
+                <button type="button" id="nexus-inspector-tab-{{nexus.actor.id}}-card" class="active" role="tab" aria-selected="true" aria-controls="nexus-inspector-panel-{{nexus.actor.id}}-card" tabindex="0" data-inspector-tab="card">Dados</button>
+                <button type="button" id="nexus-inspector-tab-{{nexus.actor.id}}-appearance" role="tab" aria-selected="false" aria-controls="nexus-inspector-panel-{{nexus.actor.id}}-appearance" tabindex="-1" data-inspector-tab="appearance">Aparência</button>
+                <button type="button" id="nexus-inspector-tab-{{nexus.actor.id}}-advanced" role="tab" aria-selected="false" aria-controls="nexus-inspector-panel-{{nexus.actor.id}}-advanced" tabindex="-1" data-inspector-tab="advanced">Avançado</button>
               </nav>
 
-              <div class="nexus-inspector-tab-panel active" data-inspector-tab-panel="card">
+              <div id="nexus-inspector-panel-{{nexus.actor.id}}-card" class="nexus-inspector-tab-panel active" role="tabpanel" aria-labelledby="nexus-inspector-tab-{{nexus.actor.id}}-card" data-inspector-tab-panel="card">
                 <section class="nexus-inspector-section" data-component-identity>
                   <h4>Origem do nome</h4>
                   <label class="nexus-inspector-field" data-component-update-source hidden><input type="checkbox" data-component-setting="updateSource" checked> Permitir editar o nome original</label>
@@ -164,7 +164,7 @@
 
               </div>
 
-              <div class="nexus-inspector-tab-panel" data-inspector-tab-panel="appearance" hidden>
+              <div id="nexus-inspector-panel-{{nexus.actor.id}}-appearance" class="nexus-inspector-tab-panel" role="tabpanel" aria-labelledby="nexus-inspector-tab-{{nexus.actor.id}}-appearance" data-inspector-tab-panel="appearance" hidden>
                 <section class="nexus-inspector-section" data-inspector-card-style>
                   <div class="nexus-inspector-section-heading"><h4>Cartão</h4><button type="button" data-component-reset="style">Restaurar</button></div>
                   <div class="nexus-inspector-grid"><label class="nexus-inspector-field">Fundo<span class="nexus-field-control-row"><nexus-color-picker data-component-setting="backgroundColor" value="#273443"></nexus-color-picker><button type="button" class="nexus-field-reset" data-component-setting-reset="backgroundColor">↺</button></span></label><label class="nexus-inspector-field">Borda<span class="nexus-field-control-row"><nexus-color-picker data-component-setting="borderColor" value="#52647b"></nexus-color-picker><button type="button" class="nexus-field-reset" data-component-setting-reset="borderColor">↺</button></span></label><label class="nexus-inspector-field">Cantos<span class="nexus-field-control-row"><input type="number" min="0" max="32" data-component-setting="borderRadius"><button type="button" class="nexus-field-reset" data-component-setting-reset="borderRadius">↺</button></span></label><label class="nexus-inspector-field">Opacidade (%)<span class="nexus-field-control-row"><input type="number" min="0" max="100" data-component-setting="opacity"><button type="button" class="nexus-field-reset" data-component-setting-reset="opacity">↺</button></span></label></div>
@@ -183,8 +183,7 @@
                       <label class="nexus-inspector-field">Variante<select data-component-setting="uiVariant"><option value="inherit">Herdar do perfil</option><option value="standard">Padrão</option><option value="outlined">Contornado</option><option value="filled">Preenchido</option><option value="soft">Suave</option><option value="ghost">Discreto</option></select></label>
                       <label class="nexus-inspector-field">Tamanho<select data-component-setting="uiSize"><option value="inherit">Herdar do perfil</option><option value="small">Pequeno</option><option value="medium">Médio</option><option value="large">Grande</option></select></label>
                     </div>
-                    <label class="nexus-inspector-field">CSS desta instância<textarea rows="5" maxlength="12000" data-component-setting="uiCustomCss" spellcheck="false" placeholder=":scope { border-radius: 8px; }"></textarea></label>
-                    <small data-sheet-ui-instance-css-error aria-live="polite">Válido apenas para esta instância. Use :scope e os slots do componente.</small>
+
                   </section>
                   </div>
                   <section class="nexus-text-tools" data-text-tools hidden>
@@ -214,7 +213,13 @@
                   <label class="nexus-inspector-field">Orientação<select data-component-setting="sheetOrientation"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></label>
                 </section>
               </div>
-              <div class="nexus-inspector-tab-panel" data-inspector-tab-panel="advanced" hidden>
+              <div id="nexus-inspector-panel-{{nexus.actor.id}}-advanced" class="nexus-inspector-tab-panel" role="tabpanel" aria-labelledby="nexus-inspector-tab-{{nexus.actor.id}}-advanced" data-inspector-tab-panel="advanced" hidden>
+                <section class="nexus-inspector-section" data-sheet-ui-advanced-row hidden>
+                  <h4>CSS personalizado</h4>
+                  <p class="nexus-inspector-help">Aplica estilos somente à instância selecionada. Use <code>:scope</code> e os slots disponíveis para este componente.</p>
+                  <label class="nexus-inspector-field">CSS da instância<textarea rows="8" maxlength="12000" data-component-setting="uiCustomCss" spellcheck="false" placeholder=":scope { border-radius: 8px; }"></textarea></label>
+                  <small data-sheet-ui-instance-css-error aria-live="polite">O CSS será validado antes de ser aplicado.</small>
+                </section>
                 <section class="nexus-inspector-section" data-component-technical>
                   <h4>Identificação técnica</h4>
                   <label class="nexus-inspector-field">ID do componente<input type="text" data-component-technical-id readonly></label>
