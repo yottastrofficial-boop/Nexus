@@ -200,6 +200,7 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
         if (schema.type === "enum") normalized[key] = schema.values.includes(value) ? value : schema.default;
         else if (schema.type === "boolean") normalized[key] = typeof value === "boolean" ? value : schema.default;
         else if (schema.type === "number") normalized[key] = clamp(value, schema.min, schema.max, schema.default);
+        else if (schema.type === "color") normalized[key] = normalizeColor(value, schema.default);
         else normalized[key] = typeof value === "string" ? value.slice(0, 160) : schema.default;
       }
       return [type, normalized];
