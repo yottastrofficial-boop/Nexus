@@ -5,8 +5,6 @@
  * scripts, event handlers, styles, URLs, forms, or arbitrary browser features.
  * Rendering may only consume the canonical markup returned by this validator.
  */
-import { getSheetUIComponent } from "./sheet-ui-components.js";
-
 export const SHEET_UI_CUSTOM_VIEW_SCHEMA_VERSION = 1;
 export const SHEET_UI_CUSTOM_VIEW_LIMITS = Object.freeze({
   maxMarkupLength: 24000,
@@ -104,8 +102,7 @@ function parseAttributes(source, definition) {
  * Arbitrary HTML, executable attributes, scripts, styles, URLs and form
  * controls are rejected instead of being stripped silently.
  */
-export function validateSheetUIComponentMarkup(type, source) {
-  const definition = getSheetUIComponent(type);
+export function validateSheetUIComponentMarkup(definition, source) {
   if (!definition || definition.renderer !== "catalog") return invalid("Componente não compatível com o editor HTML.");
   const markup = String(source ?? "");
   if (markup.length > SHEET_UI_CUSTOM_VIEW_LIMITS.maxMarkupLength) {
@@ -164,9 +161,9 @@ export function validateSheetUIComponentMarkup(type, source) {
  * Normalize the persisted custom view. Invalid input is never made executable;
  * callers must validate edits before writing them to the Actor layout.
  */
-export function normalizeSheetUIComponentCustomView(type, raw = null) {
+export function normalizeSheetUIComponentCustomView(definition, raw = null) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-  const result = validateSheetUIComponentMarkup(type, raw.markup);
+  const result = validateSheetUIComponentMarkup(definition, raw.markup);
   if (!result.valid || !result.markup) return null;
   return {
     schemaVersion: SHEET_UI_CUSTOM_VIEW_SCHEMA_VERSION,
