@@ -107,7 +107,9 @@ function parseAttributes(source, definition) {
  * controls are rejected instead of being stripped silently.
  */
 export function validateSheetUIComponentMarkup(definition, source) {
-  if (!definition || definition.renderer !== "catalog") return invalid("Componente não compatível com o editor HTML.");
+  if (!definition || definition.renderer !== "catalog" || !definition.slots.includes("control")) {
+    return invalid("Este componente não possui um slot de controle compatível com HTML personalizado.");
+  }
   const markup = String(source ?? "");
   if (markup.length > SHEET_UI_CUSTOM_VIEW_LIMITS.maxMarkupLength) {
     return invalid("Limite de 24.000 caracteres para o HTML do componente.");
@@ -120,6 +122,7 @@ export function validateSheetUIComponentMarkup(definition, source) {
   let cursor = 0;
   let nodes = 0;
   let bindings = 0;
+  let controlSlots = 0;
   let match;
 
   while ((match = tokenPattern.exec(markup))) {
@@ -151,6 +154,8 @@ export function validateSheetUIComponentMarkup(definition, source) {
     const parsed = parseAttributes(attributeSource, definition);
     if (!parsed.valid) return invalid(parsed.error);
     bindings += parsed.bindingCount;
+    if (parsed.attributes.includes('data-nexus-ui-slot="control"')) controlSlots += 1;
+    if (controlSlots > 1) return invalid("Use exatamente um slot control para preservar o controle funcional do componente.");
     if (bindings > SHEET_UI_CUSTOM_VIEW_LIMITS.maxBindings) return invalid("Limite de 50 vínculos de propriedade por componente excedido.");
     output.push("<" + tag + (parsed.attributes.length ? " " + parsed.attributes.join(" ") : "") + ">");
     if (!VOID_TAGS.has(tag)) {
@@ -161,6 +166,7 @@ export function validateSheetUIComponentMarkup(definition, source) {
 
   if (cursor !== markup.length) return invalid("Estrutura HTML incompleta.");
   if (stack.length) return invalid("Há elementos HTML sem fechamento: " + stack.slice(-3).join(", ") + ".");
+  if (controlSlots !== 1) return invalid("Inclua exatamente um elemento data-nexus-ui-slot=\"control\" para preservar o controle funcional do componente.");
   return { valid: true, markup: output.join(""), error: "" };
 }
 
