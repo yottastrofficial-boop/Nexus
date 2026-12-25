@@ -589,7 +589,7 @@ test("system button properties affect the live preview without disabling Foundry
   const nodes = [realButton, livePreview, staticExample];
   const documentRef = {
     documentElement: root,
-    querySelectorAll() { return nodes; },
+    querySelectorAll(selector) { return selector === "[data-nexus-system-ui]" ? nodes : []; },
     getElementById() { return null; }
   };
   const hooks = { once(name, callback) { if (name === "ready") this.ready = callback; }, on() { return "hook"; }, off() {} };
