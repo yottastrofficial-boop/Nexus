@@ -30,9 +30,13 @@ assert.equal(validateSheetUIComponentMarkup(checkbox, '<div data-nexus-ui-slot="
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<p data-nexus-bind="system.__proto__.polluted"></p>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<section><p>Sem fechamento</section>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<div class="bad token!">X</div>').valid, false);
+assert.equal(validateSheetUIComponentMarkup(checkbox, '<div class="nexus-sheet">X</div>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<div title="A" title="B">X</div>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, '<p>Texto < não escapado</p>').valid, false);
 assert.equal(validateSheetUIComponentMarkup(checkbox, "x".repeat(SHEET_UI_CUSTOM_VIEW_LIMITS.maxMarkupLength + 1)).valid, false);
+const tooManyBindings = Array.from({ length: SHEET_UI_CUSTOM_VIEW_LIMITS.maxBindings + 1 },
+  () => '<span data-nexus-bind="attributes.for">x</span>').join("");
+assert.equal(validateSheetUIComponentMarkup(checkbox, tooManyBindings).valid, false);
 
 const tooDeep = "<div>".repeat(SHEET_UI_CUSTOM_VIEW_LIMITS.maxDepth + 1)
   + "X"
