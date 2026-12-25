@@ -6,6 +6,7 @@ import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core
 import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme, shouldUseLocalTheme } from "../core/theme.js";
 import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { NexusPanelWindow } from "./panel-window.js";
+import { getSheetEditorPanelDefinition, getSheetEditorPanelKeys, getSheetEditorRailPanels, resolveSheetEditorPanelGeometry } from "./sheet-editor-panels.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
 import { resolveInspectorContext } from "./inspector-context.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
@@ -4069,9 +4070,10 @@ if (!hasPath) propertyValueInput.value = "";
     const leftRail = root.querySelector(".nexus-appearance-rail");
     const sourceDrawer = root.querySelector(".nexus-appearance-drawer");
     const tabs = root.querySelector(".nexus-layout-tabs");
-    const panelKeys = ["style", "component", "layers", "library", "aliases", "settings", "behavior"];
-    const panelTitles = { style: "Aparência global", component: "Propriedades", layers: "Organização", library: "Biblioteca de elementos", aliases: "Estrutura de dados", settings: "Configurações do editor", behavior: "Comportamento" };
-    const panelSizes = Object.fromEntries(panelKeys.filter(key => key !== "library").map(key => [key, [400, 600]]));
+    const panelKeys = getSheetEditorPanelKeys();
+    const railButtons = getSheetEditorRailPanels().map(({ key, label, tooltip, icon }) =>
+      `<button type="button" data-floating-panel="${key}" title="${tooltip}" aria-label="${label}" aria-pressed="false"><i class="fa-solid ${icon}" aria-hidden="true"></i></button>`
+    ).join("");
     this._openAppearancePanels ??= new Set();
     this._nexusPanelWindows ??= new Map();
 
@@ -4081,15 +4083,7 @@ if (!hasPath) propertyValueInput.value = "";
     applyScopedTheme(portal, this._currentLayout ?? DEFAULT_LAYOUT);
     portal.innerHTML = `
       <div class="nexus-floating-left" aria-label="Ferramentas da ficha">
-        <nav class="nexus-floating-left-rail" role="toolbar" aria-label="Ferramentas do editor">
-          <button type="button" data-floating-panel="settings" title="Configurações do editor" aria-label="Configurações do editor" aria-pressed="false"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="style" title="Aparência global" aria-label="Aparência global" aria-pressed="false"><i class="fa-solid fa-palette" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="component" title="Propriedades do elemento selecionado" aria-label="Propriedades" aria-pressed="false"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="layers" title="Camadas e organização" aria-label="Camadas e organização" aria-pressed="false"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="aliases" title="Estrutura de dados" aria-label="Estrutura de dados" aria-pressed="false"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="behavior" title="Comportamento e interações" aria-label="Comportamento e interações" aria-pressed="false"><i class="fa-solid fa-bolt" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="library" title="Biblioteca de elementos" aria-label="Biblioteca de elementos" aria-pressed="false"><i class="fa-solid fa-book-open" aria-hidden="true"></i></button>
-        </nav>
+        <nav class="nexus-floating-left-rail" role="toolbar" aria-label="Ferramentas do editor">${railButtons}</nav>
       </div>
       <div class="nexus-floating-right" aria-label="Navegação de páginas">
         <div class="nexus-floating-library"></div>
@@ -4258,14 +4252,14 @@ if (!hasPath) propertyValueInput.value = "";
         }
         return;
       }
-      const [baseWidth, baseHeight] = panelSizes[key] ?? [420, 560];
-      const width = Math.min(baseWidth, window.innerWidth - 32);
-      const height = Math.min(baseHeight, window.innerHeight - 48);
-      const offset = panelKeys.indexOf(key) * 28;
-      const left = Math.min(Math.max(8, Math.round((window.innerWidth - width) / 2 + offset)), Math.max(8, window.innerWidth - width - 8));
-      const top = Math.min(Math.max(8, Math.round((window.innerHeight - height) / 2 + offset)), Math.max(8, window.innerHeight - height - 8));
+      const definition = getSheetEditorPanelDefinition(key);
+      const geometry = resolveSheetEditorPanelGeometry(key, {
+        width: window.innerWidth,
+        height: window.innerHeight
+      }, panelKeys.indexOf(key));
+      if (!definition || !geometry) return;
       const instance = new NexusPanelWindow({
-        sheet: this, key, panel, title: panelTitles[key], width, height, left, top
+        sheet: this, key, panel, title: definition.title, ...geometry
       });
       this._nexusPanelWindows.set(key, instance);
       this._openAppearancePanels.add(key);
