@@ -178,3 +178,42 @@ Regras de isolamento:
 - Estados de prévia como checked, disabled, loading e error não são copiados para controles reais; o usuário mantém seus valores e interações.
 
 A primeira integração cobre campos e seleção. Painéis, cartões, menus, abas e sobreposições reais ainda precisam de mapeamentos explícitos por aplicação e revisão de seus contratos DOM antes de receber opções globais.
+
+
+## Auditoria de conciliação e integração nativa — 2026-12-25
+
+### Conferência do trabalho anterior
+
+O commit 6b86234c (Claude) reorganizou o Estúdio em três painéis, consolidou o rodapé, ajustou a navegação para larguras menores e adicionou uma verificação de integridade sintática de CSS. O commit alterou design-studio.js, design-studio.hbs, nexus-floating-panels.css e css-syntax-integrity.test.mjs.
+
+A revisão confirmou que essa mudança de layout não substitui nem duplica a fundação de componentes do sistema: catálogo, perfil, validador CSS, prévias e motor de temas continuam sendo responsabilidades únicas. O template já contém prévias específicas para os 22 tipos do catálogo; a próxima verificação deve avaliar a cobertura de propriedades e exemplos, não reconstruir os renderers existentes.
+
+### Contratos de compatibilidade
+
+O código de schema 6 já aceita a importação NEXUS-DESIGN/5 e o pacote externo atual é NEXUS-THEME/1. Foram acrescentados testes explícitos para:
+- importar NEXUS-DESIGN/5, migrar para schema 6 e preservar componentStyles/componentOptions da ficha;
+- inicializar systemComponentStyles e systemComponentOptions com defaults, sem reaproveitar dados da ficha;
+- importar e exportar explicitamente o contrato NEXUS-THEME/1.
+
+### Integração nativa adicionada
+
+A marcação das superfícies usa seletores explícitos de elementos pertencentes ao NEXUS. Não usa seletores genéricos de section, article, .panel ou .card, e mantém a exclusão de .nexus-sheet, .nexus-canvas, .nexus-component e .nexus-ui-component.
+
+Mapeamentos adicionados:
+- **Panel:** inspetor de propriedades, configurações do sistema e superfícies de seção/detalhes da Biblioteca.
+- **Card:** cards de recursos da Biblioteca e resumos de prévia.
+- **Menu:** painel de menu e menus de criação/ações da Biblioteca.
+- **Tabs:** navegação por abas da Biblioteca e do inspetor.
+- **Popover:** popover de filtros da Biblioteca.
+- **Window:** moldura de NexusPanelWindow e janela da Biblioteca.
+- **Floating Panel:** painéis de ferramenta NEXUS.
+- **Badge:** indicador de atalho da Biblioteca.
+- **Divider:** separadores da barra de comandos da Biblioteca.
+
+As opções aplicadas nessas superfícies são apenas visuais. A integração não troca seleção atual, não desabilita controles reais, não esconde cabeçalhos/ações reais e não altera largura, altura, posição ou redimensionamento de janelas Foundry. Propriedades estruturais continuam restritas às prévias até existir um contrato seguro para cada aplicação.
+
+### Limites ainda abertos
+
+Ainda não há mapeamento de runtime para diálogos, tooltips, alertas e indicadores de progresso reais. Suas demonstrações no Estúdio não devem ser descritas como integração nativa. A aplicação de menus, popovers e abas também precisa de homologação funcional e visual no Foundry V14.360.
+
+A limpeza ampla do legado e a revisão final de CSS continuam pendentes após a validação desta primeira integração. Nenhum teste automatizado substitui a homologação manual no Foundry.
