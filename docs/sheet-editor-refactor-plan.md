@@ -64,7 +64,7 @@ customView: {
 
 O documento aceita uma lista explícita de elementos estruturais e de texto (por exemplo: `div`, `section`, `article`, `header`, `footer`, títulos, parágrafos, listas, tabelas, `span`, `strong`, `em`, `code`, `pre`, `details` e `summary`). Os slots `data-nexus-ui-slot` precisam existir no catálogo do componente.
 
-Atributos permitidos são limitados a classes simples, título, rótulo acessível, roles semânticas aprovadas, slots, vínculos de propriedade e atributos tabulares controlados. Vínculos `data-nexus-bind` aceitam somente caminhos simples de propriedades, sem expressões, índices ou segmentos perigosos.
+Atributos permitidos são limitados a classes com prefixo `custom-`, título, rótulo acessível, roles semânticas aprovadas, slots, vínculos de propriedade e atributos tabulares controlados. O prefixo evita colisões com classes internas do Foundry e do NEXUS. Vínculos `data-nexus-bind` aceitam somente caminhos simples de propriedades, sem expressões, índices ou segmentos perigosos.
 
 Limites atuais: 24.000 caracteres, 600 nós, 12 níveis de profundidade e 8 atributos por elemento.
 
