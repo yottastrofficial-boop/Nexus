@@ -117,7 +117,7 @@ export function applyDesignPreset(raw, themeId, { preserveComponentOverrides = t
   next.name = current.name;
   if (preserveComponentOverrides) {
     next.componentOptions = current.componentOptions;
-    next.componentStyles = current.componentStyles;\n    next.systemComponentOptions = current.systemComponentOptions;\n    next.systemComponentStyles = current.systemComponentStyles;
+    next.componentStyles = current.componentStyles;
     next.systemComponentOptions = current.systemComponentOptions;
     next.systemComponentStyles = current.systemComponentStyles;
   }
