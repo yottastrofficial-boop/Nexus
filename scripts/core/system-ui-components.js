@@ -42,6 +42,7 @@ const button = define("button", "Button", "actions",
     states: ["default", "hover", "focus-visible", "active", "disabled", "loading"],
     props: {
       color: option(["primary", "secondary", "success", "warning", "error", "inherit", "custom"], "primary"),
+      customColor: color("#78b7e8"),
       size: option(["small", "medium", "large"], "medium"),
       variant: option(["text", "contained", "outlined"], "contained"),
       fullWidth: bool(false),
