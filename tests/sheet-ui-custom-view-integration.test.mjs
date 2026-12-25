@@ -24,6 +24,12 @@ for (const action of ["undo", "redo", "validate", "reset", "apply"]) {
 assert.match(listeners, /new SheetUIComponentEditorDraft\(component\)/);
 assert.match(listeners, /draft\.validate\(getSheetUIComponent\(component\.type\)\)/);
 assert.match(listeners, /renderSheetUIComponentCustomViewPreview/);
+const runtime = read("../scripts/sheets/actor-sheet-ui-runtime.js");
+assert.match(runtime, /buildSheetUIComponentCustomViewElement/);
+assert.match(runtime, /function renderCustomViewWithDefaultControl/);
+assert.match(runtime, /controlSlot\.replaceChildren\(\.\.\.fallbackContent\.childNodes\)/);
+assert.match(runtime, /root\.inert = true/);
+assert.match(runtime, /export function renderSheetUIComponentCustomViewPreview/);
 assert.match(listeners, /const history = sheet\._captureHistory\(\)/);
 assert.match(listeners, /await sheet\._writeLayouts\(layouts, active, \{ history \}\)/);
 assert.match(listeners, /target\.ui\.customView =/);
