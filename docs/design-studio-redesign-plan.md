@@ -152,3 +152,9 @@ Somente o que foi realmente feito; nada abaixo foi validado em renderização re
 - [x] Adicionar contrato automatizado para a hierarquia e a localização dos controles.
 - [ ] Verificar visualmente em Foundry V14.360 (janelas larga, média e estreita).
 - [ ] Homologar navegação por teclado, foco e persistência após alternar componente/categoria.
+
+### Complemento da Etapa 4 — estilos globais por família
+- [x] Implementar a categoria **Estilos** com edição global das cinco famílias de interface: fundo, texto, borda, tipo/espessura da borda e raio.
+- [x] Fornecer ao template os metadados das famílias e as opções de estilo de borda.
+- [x] Reativar o contexto usado pelos editores de CSS global por categoria, que dependiam da lista de famílias.
+- [ ] Homologar no Foundry a aplicação visual das cinco famílias e a persistência de seus valores.
