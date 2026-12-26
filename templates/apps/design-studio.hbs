@@ -1,5 +1,9 @@
 <section class="nexus-design-studio-shell nexus-design-studio" data-design-studio>
   <header class="nexus-design-studio-toolbar">
+    <div class="nexus-design-studio-identity">
+      <strong>Estúdio de Aparência</strong>
+      <small>Personalização global do sistema</small>
+    </div>
     <div class="nexus-design-studio-target">
       <label for="nexus-design-target">Aplicar em</label>
       <select id="nexus-design-target" data-design-target>
@@ -56,22 +60,10 @@
           <p class="nexus-design-css-error" data-design-system-component-css-error="{{selectedSystemComponent.id}}" aria-live="polite">Use :scope e :slot(nome) para personalizar somente este componente.</p>
         </section>
       </section>
-    </main>
-    <aside class="nexus-design-studio-customizations" aria-label="Tipos de personalização">
-      <div class="nexus-design-panel-heading"><strong>Personalização</strong></div>
-      <label class="nexus-design-field nexus-design-preset"><span>Tema</span><select data-design-preset>{{#each presetChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-      <nav class="nexus-design-customization-nav" aria-label="Tipos de personalização">
-        <button type="button" data-design-customization="palette" class="is-active" aria-pressed="true"><i class="fa-solid fa-swatchbook"></i><span>Temas e cores</span></button>
-        
-        <button type="button" data-design-customization="typography" aria-pressed="false"><i class="fa-solid fa-font"></i><span>Tipografia</span></button>
-        <button type="button" data-design-customization="layout" aria-pressed="false"><i class="fa-solid fa-ruler-combined"></i><span>Layout</span></button>
-        <button type="button" data-design-customization="accessibility" aria-pressed="false"><i class="fa-solid fa-universal-access"></i><span>Acessibilidade</span></button>
-        <button type="button" data-design-customization="advanced" aria-pressed="false"><i class="fa-solid fa-code"></i><span>CSS</span></button>
-        <button type="button" data-design-customization="preferences" aria-pressed="false"><i class="fa-solid fa-sliders"></i><span>Preferências</span></button>
-      </nav>
       <div class="nexus-design-customization-body">
       <section class="nexus-design-studio-section is-current" id="nexus-design-palette" data-design-section-panel="palette" role="region" aria-label="Temas e cores">
         <div class="nexus-design-section-heading"><div><h3>Paleta de cores</h3><p>O preset define a base global do perfil; a paleta ajusta as cores usadas por todos os componentes.</p></div></div>
+        <label class="nexus-design-field nexus-design-preset"><span>Tema base</span><select data-design-preset>{{#each presetChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
         <label class="nexus-design-field"><span>Nome do perfil</span><input type="text" maxlength="64" value="{{profile.name}}" data-design-path="name"></label>
         <label class="nexus-design-preserve-overrides">
           <input type="checkbox" data-design-preserve-component-overrides {{#if preserveComponentOverrides}}checked{{/if}}>
@@ -178,6 +170,19 @@
         <p class="nexus-design-preferences-note">A aparência individual respeita a permissão definida pelo Mestre. Os botões de importar, exportar, restaurar e salvar continuam disponíveis no rodapé do estúdio.</p>
       </section>
       </div>
+    </main>
+    <aside class="nexus-design-studio-customizations" aria-label="Tipos de personalização">
+      <div class="nexus-design-panel-heading"><strong>Personalização</strong></div>
+      <nav class="nexus-design-customization-nav" aria-label="Tipos de personalização">
+        <button type="button" data-design-customization="palette" class="is-active" aria-pressed="true"><i class="fa-solid fa-swatchbook"></i><span>Temas e cores</span></button>
+        
+        <button type="button" data-design-customization="typography" aria-pressed="false"><i class="fa-solid fa-font"></i><span>Tipografia</span></button>
+        <button type="button" data-design-customization="layout" aria-pressed="false"><i class="fa-solid fa-ruler-combined"></i><span>Layout</span></button>
+        <button type="button" data-design-customization="accessibility" aria-pressed="false"><i class="fa-solid fa-universal-access"></i><span>Acessibilidade</span></button>
+        <button type="button" data-design-customization="advanced" aria-pressed="false"><i class="fa-solid fa-code"></i><span>CSS</span></button>
+        <button type="button" data-design-customization="preferences" aria-pressed="false"><i class="fa-solid fa-sliders"></i><span>Preferências</span></button>
+      </nav>
+
     </aside>
 
 
