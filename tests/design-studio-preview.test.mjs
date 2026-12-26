@@ -12,6 +12,8 @@ const legacyStyles = read("../styles/nexus-v1.0.0.css");
 
 test("Design Studio keeps the component preview persistent while customization categories switch", () => {
   assert.match(template, /data-design-customization="palette"/);
+  assert.match(template, /data-design-customization="styles"/);
+  assert.match(template, /data-design-section-panel="styles"/);
   assert.match(template, /data-design-customization="typography"/);
   assert.match(template, /data-design-customization="layout"/);
   assert.match(template, /data-design-customization="accessibility"/);
