@@ -30,9 +30,9 @@ const menuCss = readFileSync(new URL("styles/nexus-floating-panels.css", root), 
 const studioCss = readFileSync(new URL("styles/nexus-design-studio.css", root), "utf8");
 const studioLoader = readFileSync(new URL("styles/nexus-actor-sheet-quality.css", root), "utf8");
 assert.match(studioLoader, /^@import url\("\.\/nexus-design-studio\.css"\);/);
-// A coluna direita passou a hospedar os controles da categoria (paleta, tipografia…), não só a navegação.
+// O painel direito contém somente a navegação; os editores contextuais ficam no centro.
 assert.match(studioCss, /grid-template-columns: minmax\(168px, 190px\) minmax\(360px, 1fr\) minmax\(174px, 208px\)/);
-// O centro é uma única área rolável (demonstrações completas); as categorias moram no painel direito.
+// O centro é uma única área rolável para prévia, propriedades e editores contextuais.
 assert.match(studioCss, /nexus-design-studio-editor\{min-width:0;min-height:0;overflow:auto/);
 assert.match(template, /<main class="nexus-design-studio-editor"[\s\S]*data-design-section-panel="palette"[\s\S]*<\/main>/);
 assert.match(template, /<aside class="nexus-design-studio-customizations"[\s\S]*data-design-customization="palette"[\s\S]*<\/aside>/);
