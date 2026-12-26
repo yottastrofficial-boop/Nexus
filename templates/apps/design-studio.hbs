@@ -16,7 +16,7 @@
   <div class="nexus-design-studio-body nexus-design-studio-layout">
     <aside class="nexus-design-studio-components" aria-label="Componentes">
       <div class="nexus-design-panel-heading"><strong>Componentes</strong></div>
-      <label class="nexus-design-component-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Buscar componente…" data-design-component-search></label>
+      <label class="nexus-design-component-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Buscar componente…" value="{{componentSearchQuery}}" data-design-component-search></label>
       <div class="nexus-design-component-tree">
         {{#each systemComponentGroups}}
           <section class="nexus-design-component-family"><h3>{{label}}</h3>
@@ -28,8 +28,12 @@
     <main class="nexus-design-studio-editor">
       <section class="nexus-design-live-preview" aria-label="Prévia do componente selecionado">
         <div class="nexus-design-live-preview-heading"><strong>Prévia</strong><span>{{selectedSystemComponent.label}}</span></div>
-        <div class="nexus-design-component-preview">
-          {{{selectedSystemComponentPreview}}}
+        <div class="nexus-design-component-preview" aria-live="polite">
+          {{#if previewError}}
+            <p class="nexus-design-preview-error" role="alert">{{previewError}}</p>
+          {{else}}
+            {{{selectedSystemComponentPreview}}}
+          {{/if}}
         </div>
         <section class="nexus-design-component-examples" aria-label="Exemplos do componente">
           <h3>Exemplos</h3>
@@ -60,6 +64,21 @@
           <p class="nexus-design-css-error" data-design-system-component-css-error="{{selectedSystemComponent.id}}" aria-live="polite">Use :scope e :slot(nome) para personalizar somente este componente.</p>
         </section>
       </section>
+
+    </main>
+    <aside class="nexus-design-studio-customizations" aria-label="Tipos de personalização">
+      <div class="nexus-design-panel-heading"><strong>Personalização</strong></div>
+      <nav class="nexus-design-customization-nav" aria-label="Tipos de personalização">
+        <button type="button" data-design-customization="palette" class="{{#if (eq selectedCustomization "palette")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "palette")}}true{{else}}false{{/if}}"><i class="fa-solid fa-swatchbook"></i><span>Temas e cores</span></button>
+        
+        <button type="button" data-design-customization="styles" class="{{#if (eq selectedCustomization "styles")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "styles")}}true{{else}}false{{/if}}"><i class="fa-solid fa-paintbrush" aria-hidden="true"></i><span>Estilos</span></button>
+        <button type="button" data-design-customization="typography" class="{{#if (eq selectedCustomization "typography")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "typography")}}true{{else}}false{{/if}}"><i class="fa-solid fa-font"></i><span>Tipografia</span></button>
+        <button type="button" data-design-customization="layout" class="{{#if (eq selectedCustomization "layout")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "layout")}}true{{else}}false{{/if}}"><i class="fa-solid fa-ruler-combined"></i><span>Layout</span></button>
+        <button type="button" data-design-customization="accessibility" class="{{#if (eq selectedCustomization "accessibility")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "accessibility")}}true{{else}}false{{/if}}"><i class="fa-solid fa-universal-access"></i><span>Acessibilidade</span></button>
+        <button type="button" data-design-customization="advanced" class="{{#if (eq selectedCustomization "advanced")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "advanced")}}true{{else}}false{{/if}}"><i class="fa-solid fa-code"></i><span>CSS</span></button>
+        <button type="button" data-design-customization="preferences" class="{{#if (eq selectedCustomization "preferences")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "preferences")}}true{{else}}false{{/if}}"><i class="fa-solid fa-sliders"></i><span>Preferências</span></button>
+      </nav>
+
       <div class="nexus-design-customization-body">
       <section class="nexus-design-studio-section {{#if (eq selectedCustomization "palette")}}is-current{{/if}}" id="nexus-design-palette" data-design-section-panel="palette" role="region" aria-label="Temas e cores" {{#unless (eq selectedCustomization "palette")}}hidden{{/unless}}>
         <div class="nexus-design-section-heading"><div><h3>Paleta de cores</h3><p>O preset define a base global do perfil; a paleta ajusta as cores usadas por todos os componentes.</p></div></div>
@@ -188,19 +207,6 @@
         <p class="nexus-design-preferences-note">A aparência individual respeita a permissão definida pelo Mestre. Os botões de importar, exportar, restaurar e salvar continuam disponíveis no rodapé do estúdio.</p>
       </section>
       </div>
-    </main>
-    <aside class="nexus-design-studio-customizations" aria-label="Tipos de personalização">
-      <div class="nexus-design-panel-heading"><strong>Personalização</strong></div>
-      <nav class="nexus-design-customization-nav" aria-label="Tipos de personalização">
-        <button type="button" data-design-customization="palette" class="{{#if (eq selectedCustomization "palette")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "palette")}}true{{else}}false{{/if}}"><i class="fa-solid fa-swatchbook"></i><span>Temas e cores</span></button>
-        
-        <button type="button" data-design-customization="styles" class="{{#if (eq selectedCustomization "styles")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "styles")}}true{{else}}false{{/if}}"><i class="fa-solid fa-paintbrush" aria-hidden="true"></i><span>Estilos</span></button>
-        <button type="button" data-design-customization="typography" class="{{#if (eq selectedCustomization "typography")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "typography")}}true{{else}}false{{/if}}"><i class="fa-solid fa-font"></i><span>Tipografia</span></button>
-        <button type="button" data-design-customization="layout" class="{{#if (eq selectedCustomization "layout")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "layout")}}true{{else}}false{{/if}}"><i class="fa-solid fa-ruler-combined"></i><span>Layout</span></button>
-        <button type="button" data-design-customization="accessibility" class="{{#if (eq selectedCustomization "accessibility")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "accessibility")}}true{{else}}false{{/if}}"><i class="fa-solid fa-universal-access"></i><span>Acessibilidade</span></button>
-        <button type="button" data-design-customization="advanced" class="{{#if (eq selectedCustomization "advanced")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "advanced")}}true{{else}}false{{/if}}"><i class="fa-solid fa-code"></i><span>CSS</span></button>
-        <button type="button" data-design-customization="preferences" class="{{#if (eq selectedCustomization "preferences")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "preferences")}}true{{else}}false{{/if}}"><i class="fa-solid fa-sliders"></i><span>Preferências</span></button>
-      </nav>
 
     </aside>
 
