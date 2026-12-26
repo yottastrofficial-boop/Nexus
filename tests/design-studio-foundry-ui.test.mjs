@@ -31,8 +31,8 @@ const studioCss = readFileSync(new URL("styles/nexus-design-studio.css", root), 
 const studioLoader = readFileSync(new URL("styles/nexus-actor-sheet-quality.css", root), "utf8");
 const systemManifest = JSON.parse(readFileSync(new URL("system.json", root), "utf8"));
 assert.doesNotMatch(studioLoader, /^@import\s/i);
-assert.ok(systemManifest.styles.indexOf("styles/nexus-design-studio.css") < systemManifest.styles.indexOf("styles/nexus-actor-sheet-quality.css"),
-  "The Studio stylesheet must load directly before the final quality overrides.");
+assert.ok(systemManifest.styles.indexOf("styles/nexus-actor-sheet-quality.css") < systemManifest.styles.indexOf("styles/nexus-design-studio.css"),
+  "The Studio stylesheet must be registered directly after the stable stylesheet prefix.");
 // O painel direito contém a navegação e os controles da categoria selecionada.
 assert.match(studioCss, /grid-template-columns: minmax\(168px, 190px\) minmax\(320px, 1fr\) minmax\(250px, 310px\)/);
 assert.match(studioCss, /nexus-design-customization-body \{[\s\S]*overflow: auto/);
