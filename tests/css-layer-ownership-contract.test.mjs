@@ -15,8 +15,11 @@ assert.ok(index("styles/nexus-universal-library.css") < index("styles/nexus-desi
 assert.ok(index("styles/nexus-design-system.css") < index("styles/nexus-floating-panels.css"));
 assert.ok(index("styles/nexus-floating-panels.css") < index("styles/nexus-library-final-overrides.css"));
 assert.ok(index("styles/nexus-library-final-overrides.css") < index("styles/nexus-actor-sheet-quality.css"));
-assert.equal(index("styles/nexus-actor-sheet-quality.css"), styles.length - 1,
-  "The final actor-sheet layer must remain last and specialized.");
+ assert.ok(index("styles/nexus-actor-sheet-quality.css") < index("styles/nexus-design-studio.css"));
+assert.equal(index("styles/nexus-design-studio.css"), styles.length - 1,
+  "The isolated Design Studio layer is appended after the stable stylesheet prefix.");
+ assert.equal(index("styles/nexus-actor-sheet-quality.css"), styles.length - 2,
+  "Actor-sheet quality remains the final specialized layer before the isolated Studio layer.");
 
 const base = read("../styles/nexus-v1.0.0.css");
 const design = read("../styles/nexus-design-system.css");
