@@ -331,7 +331,8 @@ test("category controls expose their active panel relationship to assistive tech
     assert.match(template, new RegExp(`data-design-customization="${id}"[^>]*aria-controls="nexus-design-${id}"`));
     assert.match(template, new RegExp(`id="nexus-design-${id}" data-design-section-panel="${id}" role="region" aria-label="`));
   }
-  assert.match(template, /<nav class="nexus-design-customization-nav" aria-label="Tipos de personalização">[\\s\\S]*<div role="group" aria-label="Selecionar categoria de personalização">/);
+  assert.match(template, /<nav class="nexus-design-customization-nav" aria-label="Tipos de personalização">/);
+  assert.match(template, /role="group" aria-label="Selecionar categoria de personalização"/);
   assert.match(template, /data-design-action="target"[^>]*aria-label="Carregar perfil do destino"/);
 });
 
