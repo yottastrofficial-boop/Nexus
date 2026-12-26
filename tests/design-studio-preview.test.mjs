@@ -242,3 +242,11 @@ test("global family style editor exposes only supported profile paths", () => {
   assert.match(script, /borderStyleChoices: Object\.entries\(DESIGN_BORDER_STYLE_CHOICES\)/);
   assert.match(styles, /nexus-design-style-categories/);
 });
+
+
+test("active customization category survives template rerenders", () => {
+  assert.match(script, /selectedCustomization: this\._selectedCustomization/);
+  assert.match(script, /this\._selectedCustomization = category\.dataset\.designCustomization/);
+  assert.match(template, /eq selectedCustomization \\"styles\\"/);
+  assert.match(template, /unless \(eq selectedCustomization \\"styles\\"\)/);
+});
