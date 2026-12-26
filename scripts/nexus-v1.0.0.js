@@ -139,6 +139,7 @@ Hooks.once("init", () => {
     createDesignStudioApplicationClass({
       ApplicationV2: foundry.applications.api.ApplicationV2,
       HandlebarsApplicationMixin: foundry.applications.api.HandlebarsApplicationMixin,
+      renderTemplate: foundry.applications.handlebars?.renderTemplate ?? globalThis.renderTemplate,
       design,
       library
     }), { dependencies: ["design", "design.library"] });
