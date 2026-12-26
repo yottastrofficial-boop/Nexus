@@ -1,3 +1,13 @@
+## 1.0.0.268 — refinamento e estabilização do Estúdio global
+
+- **CSS do Estúdio:** consolida a folha de estilos, remove seletores obsoletos comprovados e preserva as regras compartilhadas com componentes ativos.
+- **Catálogo e prévias:** separa as prévias dos 22 componentes em templates especializados por família, mantendo seus contratos e renderizadores próprios.
+- **Área de edição:** organiza a edição contextual no painel direito e preserva a composição em três áreas do Estúdio.
+- **Estado de navegação:** mantém busca e rolagem do catálogo ao selecionar componentes e restaura a última seleção de componente/categoria ao reabrir o Estúdio na mesma sessão.
+- **Acessibilidade:** nomeia controles icon-only, associa categorias aos painéis correspondentes e expõe estados selecionados e regiões de conteúdo de forma consistente.
+- **Testes:** CI final aprovada nas PRs #322–#329; 197/197 arquivos de teste aprovados, validação do pacote e build Foundry concluídos.
+- **Homologação:** a inspeção visual e funcional em instalação real do Foundry VTT 14.360 continua pendente; a aprovação automatizada não substitui essa etapa.
+
 ## 1.0.0.267 — personalização global e editor seguro da ficha
 
 - **Estúdio global de personalização:** adiciona catálogo próprio com 22 componentes em oito famílias, temas, opções visuais e CSS validado, separado dos componentes e dados da ficha.
