@@ -989,6 +989,11 @@ html.nexus-design-system .nexus-design-preset select {
 }
 
 @container nexus-design-studio (max-width: 520px) {
+  html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(420px, auto) auto;
+    align-content: start;
+  }
   html.nexus-design-system .nexus-design-studio-editor {
     min-height: 420px;
     overflow: auto;
