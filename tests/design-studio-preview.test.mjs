@@ -323,3 +323,21 @@ test("button preview avoids a second copy of the configured state and localizes 
   assert.match(template, />Preenchido<\/span>/);
   assert.match(template, />Contornado<\/span>/);
 });
+
+
+test("category controls expose their active panel relationship to assistive technology", () => {
+  const categoryIds = ["palette", "styles", "typography", "layout", "accessibility", "advanced", "preferences"];
+  for (const id of categoryIds) {
+    assert.match(template, new RegExp(`data-design-customization="${id}"[^>]*aria-controls="nexus-design-${id}"`));
+    assert.match(template, new RegExp(`id="nexus-design-${id}" data-design-section-panel="${id}" role="region" aria-label="`));
+  }
+  assert.match(template, /<nav class="nexus-design-customization-nav"[^>]*role="group"/);
+  assert.match(template, /data-design-action="target"[^>]*aria-label="Carregar perfil do destino"/);
+});
+
+test("icon-only library actions have contextual accessible names", () => {
+  for (const action of ["duplicate-library", "rename-library", "export-library", "delete-library"]) {
+    assert.match(template, new RegExp(`data-design-action="${action}"[^>]*aria-label="`));
+  }
+  assert.doesNotMatch(template, /<i class="fa-solid [^"]+"><\\/i>/);
+});
