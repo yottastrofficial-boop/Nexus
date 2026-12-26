@@ -341,3 +341,28 @@ test("icon-only library actions have contextual accessible names", () => {
   }
   assert.match(template, /<i class="fa-solid fa-copy" aria-hidden="true"><\\/i>/);
 });
+
+
+test("verified obsolete Design Studio preview and catalog selectors are removed", () => {
+  const obsolete = [
+    "nexus-design-preview-card", "nexus-design-preview-top", "nexus-design-preview-dot",
+    "nexus-design-preview-content", "nexus-design-preview-stats", "nexus-design-preview-progress",
+    "nexus-design-preview-actions", "nexus-design-preview-note", "nexus-design-preview-components",
+    "nexus-design-preview-sample", "nexus-design-preview-label", "nexus-design-preview-heading",
+    "nexus-design-sample-panel", "nexus-design-sample-container", "nexus-design-sample-buttons",
+    "nexus-design-sample-type", "nexus-design-sample-scroll", "nexus-design-sample-state",
+    "nexus-design-category-filter", "nexus-design-catalog-item", "nexus-design-catalog-heading",
+    "nexus-design-catalog-item-head", "nexus-design-catalog-sample", "nexus-design-catalog-button",
+    "nexus-design-catalog-panel", "nexus-design-catalog-container", "nexus-design-catalog-highlight",
+    "nexus-design-catalog-input", "nexus-design-studio-preview", "nexus-design-studio-nav",
+    "nexus-design-studio-mark", "nexus-design-component-code", "nexus-design-component-global"
+  ];
+  for (const selector of obsolete) assert.doesNotMatch(styles, new RegExp("\\." + selector + "(?![\\w-])"));
+  assert.match(styles, /\.nexus-design-live-preview/);
+  assert.match(styles, /\.nexus-design-studio-components/);
+  assert.match(styles, /\.nexus-design-studio-customizations/);
+});
+
+test("component catalog search has a programmatic accessible name", () => {
+  assert.match(template, /type="search" aria-label="Buscar componentes"/);
+});
