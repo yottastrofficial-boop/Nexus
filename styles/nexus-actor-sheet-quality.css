@@ -1,6 +1,6 @@
-/* NEXUS — qualidade visual das fichas de atores.
-   Camada final e escopada: melhora componentes nativos da ficha sem interferir
-   na geometria, no posicionamento ou na aparência autoral do Canvas. */
+/* NEXUS — camada final de estilos escopados.
+   Preserva a qualidade visual da ficha e contém os estilos administrativos do
+   Estúdio de Aparência, sem alterar a geometria ou a aparência autoral do Canvas. */
 
 /* Perícias: hierarquia de leitura e controles com área de interação consistente. */
 .nexus-component:has(.nexus-skill-table) {
