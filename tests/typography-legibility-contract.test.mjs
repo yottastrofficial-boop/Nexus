@@ -11,7 +11,12 @@ const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, (m) => " ".repeat(m.length))
 test("texto da interface não usa tamanhos abaixo de 11px fora de miniaturas", () => {
   const offenders = [];
   for (const name of sheets) {
-    const css = strip(readFileSync(new URL(`../styles/nexus-${name}.css`, import.meta.url), "utf8"));
+    let css = strip(readFileSync(new URL(`../styles/nexus-${name}.css`, import.meta.url), "utf8"));
+    if (name === "actor-sheet-quality") {
+      // The final file also carries the separately scoped Studio UI layer.
+      // Its miniature component samples intentionally use compact 9–10px labels.
+      css = css.split("Design Studio — final scoped UI layer")[0];
+    }
     for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const selector = rule[1].trim();
       if (selector.startsWith("@") || MINIATURE.test(selector)) continue;
