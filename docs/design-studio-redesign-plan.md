@@ -158,3 +158,13 @@ Somente o que foi realmente feito; nada abaixo foi validado em renderização re
 - [x] Fornecer ao template os metadados das famílias e as opções de estilo de borda.
 - [x] Reativar o contexto usado pelos editores de CSS global por categoria, que dependiam da lista de famílias.
 - [ ] Homologar no Foundry a aplicação visual das cinco famílias e a persistência de seus valores.
+
+
+## 11. Etapa E — endurecimento de interação e revisão automatizada
+- [x] Restaurar o foco do teclado no componente selecionado após a renderização da prévia, evitando que a navegação por teclado volte ao início da janela.
+- [x] Adicionar contrato automatizado para a restauração de foco.
+- [ ] Verificar foco, ordem de tabulação e estados acessíveis no Foundry V14.360.
+- [ ] Verificar a navegação completa entre componentes e categorias com mouse e teclado.
+- [ ] Verificar persistência após salvar, descartar, fechar e reabrir o Estúdio.
+- [ ] Inspecionar console e comportamento visual em janelas ampla, média e estreita.
+- [ ] Corrigir problemas encontrados na homologação antes de retirar Draft das PRs.
