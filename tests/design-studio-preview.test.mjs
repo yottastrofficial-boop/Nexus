@@ -227,3 +227,17 @@ test("Stage 4 keeps category navigation on the right and contextual editors belo
   assert.match(styles, /grid-template-columns: minmax\(168px, 190px\) minmax\(360px, 1fr\) minmax\(174px, 208px\)/);
   assert.match(styles, /@container nexus-design-studio \(max-width: 720px\)/);
 });
+
+
+test("global family style editor exposes only supported profile paths", () => {
+  assert.match(template, /data-design-customization="styles"/);
+  assert.match(template, /data-design-section-panel="styles"/);
+  assert.match(template, /data-design-path="components\.\{\{key\}\}\.background"/);
+  assert.match(template, /data-design-path="components\.\{\{key\}\}\.text"/);
+  assert.match(template, /data-design-path="components\.\{\{key\}\}\.borderStyle"/);
+  assert.match(template, /data-design-path="components\.\{\{key\}\}\.borderWidth"/);
+  assert.match(template, /data-design-path="components\.\{\{key\}\}\.radius"/);
+  assert.match(script, /componentStyleCategories: Object\.entries\(DESIGN_COMPONENT_CATEGORIES\)/);
+  assert.match(script, /borderStyleChoices: Object\.entries\(DESIGN_BORDER_STYLE_CHOICES\)/);
+  assert.match(styles, /nexus-design-style-categories/);
+});
