@@ -276,7 +276,7 @@ test("active customization category survives template rerenders", () => {
 test("component CSS can style preview descendants but cannot target the Studio root", () => {
   const compiled = buildSystemUIComponentCss({ button: ":scope { display: none; }" });
   assert.match(compiled, /:not\(\.nexus-design-studio\)/);
-  assert.match(compiled, /\.application\.nexus-themed-application \[data-nexus-system-ui="button"\]/);
+  assert.match(compiled, /\[data-nexus-system-ui="button"\]:not\(\.nexus-design-studio\)/);
   assert.doesNotMatch(compiled, /\.nexus-design-studio\[data-nexus-system-ui="button"\]/);
 });
 
