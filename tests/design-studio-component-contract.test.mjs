@@ -40,7 +40,7 @@ const EXPECTED_COMPONENT_IDS = Object.freeze([
 // ---------------------------------------------------------------------------------------
 class FakeApplicationBase { async _prepareContext() { return {}; } }
 
-function createStudioClass(profile) {
+function createStudioClass(profile, renderer = null) {
   const design = {
     getProfile: () => profile, saveProfile() {}, canEditScope: () => true,
     getEffectiveTheme: () => ({ profile }), getPolicy: () => ({}), getTargets: () => []
@@ -49,24 +49,24 @@ function createStudioClass(profile) {
     ApplicationV2: FakeApplicationBase,
     HandlebarsApplicationMixin: Base => Base,
     design,
-    renderTemplate: async (path, context) => {
+    renderTemplate: renderer ?? (async (path, context) => {
       const filename = path.split("/").at(-1);
       const source = readFileSync(new URL("../templates/apps/design-studio/previews/" + filename, import.meta.url), "utf8");
       return compileHandlebarsSubset(source)(context);
-    }
+    })
   });
 }
 
-async function buildContext(id, mutateProfile = () => {}) {
+async function buildContext(id, mutateProfile = () => {}, selectedCustomization = "palette", renderer = null) {
   const profile = createDefaultDesignProfile();
   mutateProfile(profile);
-  const Studio = createStudioClass(profile);
+  const Studio = createStudioClass(profile, renderer);
   const app = Object.create(Studio.prototype);
   app._draft = normalizeDesignProfile(profile);
   app._target = "world";
   app._dirtyFlag = false;
   app._selectedComponentType = id;
-  app._selectedCustomization = "palette";
+  app._selectedCustomization = selectedCustomization;
   return Studio.prototype._prepareContext.call(app, {});
 }
 
@@ -461,4 +461,22 @@ test("the root Studio template delegates component previews and contains no inli
   assert.doesNotMatch(templateSource, /\{\{(?:#if|else if) \(eq selectedSystemComponent\.id/);
   assert.doesNotMatch(templateSource, /<style\b/i);
   assert.doesNotThrow(() => compileHandlebarsSubset(templateSource));
+});
+
+
+test("rendered category controls expose exactly one selected panel and valid relationships", async () => {
+  const categories = ["palette", "styles", "typography", "layout", "accessibility", "advanced", "preferences"];
+  for (const selected of categories) {
+    const { html } = await renderStudio("button", undefined, templateSource, selected);
+    for (const category of categories) {
+      const button = html.match(new RegExp(`<button[^>]*data-design-customization="${category}"[^>]*>`))?.[0];
+      const panel = html.match(new RegExp(`<section[^>]*id="nexus-design-${category}"[^>]*>`))?.[0];
+      assert.ok(button, "missing category button: " + category);
+      assert.ok(panel, "missing category panel: " + category);
+      assert.match(button, new RegExp(`aria-controls="nexus-design-${category}"`));
+      assert.match(button, new RegExp(`aria-pressed="${category === selected ? "true" : "false"}"`));
+      if (category === selected) assert.doesNotMatch(panel, /\\shidden(?:\\s|>)/);
+      else assert.match(panel, /\\shidden(?:\\s|>)/);
+    }
+  }
 });
