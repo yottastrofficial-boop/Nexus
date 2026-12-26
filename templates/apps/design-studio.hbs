@@ -121,7 +121,7 @@
                 <label class="nexus-design-field"><span>Fundo</span><input type="color" value="{{background}}" data-design-path="components.{{key}}.background"></label>
                 <label class="nexus-design-field"><span>Texto</span><input type="color" value="{{text}}" data-design-path="components.{{key}}.text"></label>
                 <label class="nexus-design-field"><span>Borda</span><input type="color" value="{{border}}" data-design-path="components.{{key}}.border"></label>
-                <label class="nexus-design-field"><span>Estilo da borda</span><select data-design-path="components.{{key}}.borderStyle">{{#each ../borderStyleChoices}}<option value="{{value}}" {{#if (eq value ../borderStyle)}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+                <label class="nexus-design-field"><span>Estilo da borda</span><select data-design-path="components.{{key}}.borderStyle">{{#each ../../borderStyleChoices}}<option value="{{value}}" {{#if (eq value ../borderStyle)}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
                 <label class="nexus-design-field"><span>Espessura da borda</span><input type="number" min="0" max="4" step="1" value="{{borderWidth}}" data-design-path="components.{{key}}.borderWidth"></label>
                 <label class="nexus-design-field"><span>Raio dos cantos</span><input type="number" min="0" max="24" step="1" value="{{radius}}" data-design-path="components.{{key}}.radius"></label>
               </div>
