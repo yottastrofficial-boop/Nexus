@@ -225,7 +225,7 @@ test("Stage 4 keeps category navigation on the right and contextual editors belo
   assert.match(template, /nexus-design-studio-identity/);
   assert.match(styles, /Stage 4 — workspace hierarchy/);
   assert.match(styles, /grid-template-columns: minmax\(168px, 190px\) minmax\(360px, 1fr\) minmax\(174px, 208px\)/);
-  assert.match(styles, /@container nexus-design-studio \(max-width: 720px\)/);
+  assert.match(styles, /@container nexus-design-studio \(max-width:\s*720px\)/);
 });
 
 
