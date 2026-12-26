@@ -9,7 +9,7 @@ const previewFamilies = ["actions", "inputs", "selection", "surfaces", "navigati
 const template = [read("../templates/apps/design-studio.hbs"), ...previewFamilies.map(name => read("../templates/apps/design-studio/previews/" + name + ".hbs"))].join("\n");
 const script = read("../scripts/apps/design-studio.js");
 const designSystem = read("../scripts/core/design-system.js");
-const styles = [read("../styles/nexus-design-system.css"), read("../styles/nexus-design-studio.css")].join("\n");
+const styles = [read("../styles/nexus-design-system.css"), read("../styles/nexus-actor-sheet-quality.css")].join("\n");
 const legacyStyles = read("../styles/nexus-v1.0.0.css");
 
 test("Design Studio keeps the component preview persistent while customization categories switch", () => {
