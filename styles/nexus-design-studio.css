@@ -1047,14 +1047,28 @@ html.nexus-design-system .nexus-design-preview-error {
   line-height: 1.45;
 }
 @container nexus-design-studio (max-width:720px) {
+  html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout {
+    grid-template-columns: minmax(145px, 175px) minmax(260px, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
   html.nexus-design-system .nexus-design-studio-customizations {
+    grid-column: 1 / -1;
     max-height: 300px;
     overflow: auto;
+    border-inline-start: 0;
+    border-top: 1px solid var(--nexus-menu-divider);
+    padding-block: var(--nexus-space, 8px);
   }
   html.nexus-design-system .nexus-design-customization-nav {
+    display: flex;
+    flex: 0 0 auto;
+    overflow-x: auto;
+  }
+  html.nexus-design-system .nexus-design-customization-nav button {
     flex: 0 0 auto;
   }
   html.nexus-design-system .nexus-design-customization-body {
+    flex: 0 0 auto;
     min-height: 150px;
     max-height: 210px;
     overflow: auto;
@@ -1064,8 +1078,25 @@ html.nexus-design-system .nexus-design-preview-error {
   }
 }
 @container nexus-design-studio (max-width:520px) {
+  html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(420px, auto) auto;
+    align-content: start;
+    overflow: auto;
+  }
+  html.nexus-design-system .nexus-design-studio-components {
+    max-height: 175px;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--nexus-menu-divider);
+  }
   html.nexus-design-system .nexus-design-studio-customizations {
+    grid-column: auto;
     max-height: 340px;
+  }
+  html.nexus-design-system .nexus-design-studio-editor {
+    min-height: 420px;
+    overflow: auto;
+    padding: 0 var(--nexus-space, 8px) var(--nexus-space, 8px);
   }
   html.nexus-design-system .nexus-design-customization-body {
     max-height: 240px;
