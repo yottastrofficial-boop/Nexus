@@ -135,6 +135,10 @@ export function createDesignStudioApplicationClass({
       this._selectedComponentType = "button";
       this._selectedCustomization = "palette";
       this._restoreComponentFocus = false;
+      this._componentSearchQuery = "";
+      this._componentTreeScrollTop = 0;
+      this._customizationScrollTop = 0;
+      this._editorScrollTop = 0;
       this._preserveComponentOverrides = true;
     }
 
@@ -218,6 +222,7 @@ export function createDesignStudioApplicationClass({
         profile: this._draft,
         target: this._target,
         selectedCustomization: this._selectedCustomization,
+        componentSearchQuery: this._componentSearchQuery,
         preserveComponentOverrides: this._preserveComponentOverrides,
         libraryProfiles,
         hasDesignLibrary: Boolean(this._library),
@@ -272,14 +277,41 @@ export function createDesignStudioApplicationClass({
           value: (this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.[key] ?? schema.default,
           min: schema.min,
           max: schema.max,
-          choices: (schema.values ?? []).map(value => ({ value, label: ({ primary: "Primária", secondary: "Secundária", success: "Sucesso", warning: "Aviso", error: "Erro", inherit: "Herdar", custom: "Personalizada", text: "Text", contained: "Contained", outlined: "Contornado", filled: "Preenchido", standard: "Padrão", small: "Pequeno", medium: "Médio", large: "Grande", horizontal: "Horizontal", vertical: "Vertical", flat: "Plano", elevated: "Elevado", none: "Nenhuma", low: "Baixa", high: "Alta", top: "Acima", right: "Direita", bottom: "Abaixo", left: "Esquerda", alert: "Alerta", menu: "Menu", dark: "Escuro", light: "Claro", full: "Total", info: "Informação", dot: "Ponto", "full-width": "Largura total", inset: "Recuado", middle: "Centralizado", free: "Livre" })[value] ?? value, selected: value === ((this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.[key] ?? schema.default) }))
+          choices: (schema.values ?? []).map(value => ({ value, label: ({ primary: "Primária", secondary: "Secundária", success: "Sucesso", warning: "Aviso", error: "Erro", inherit: "Herdar", custom: "Personalizada", text: "Texto", contained: "Preenchido", outlined: "Contornado", filled: "Preenchido", standard: "Padrão", small: "Pequeno", medium: "Médio", large: "Grande", horizontal: "Horizontal", vertical: "Vertical", flat: "Plano", elevated: "Elevado", none: "Nenhuma", low: "Baixa", high: "Alta", top: "Acima", right: "Direita", bottom: "Abaixo", left: "Esquerda", alert: "Alerta", menu: "Menu", dark: "Escuro", light: "Claro", full: "Total", info: "Informação", dot: "Ponto", "full-width": "Largura total", inset: "Recuado", middle: "Centralizado", free: "Livre" })[value] ?? value, selected: value === ((this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.[key] ?? schema.default) }))
         })),
       }
       const previewTemplate = DESIGN_STUDIO_PREVIEW_TEMPLATES[prepared.selectedSystemComponent?.category];
-      prepared.selectedSystemComponentPreview = typeof renderTemplate === "function" && previewTemplate
-        ? await renderTemplate(previewTemplate, prepared)
-        : "";
+      try {
+        if (typeof renderTemplate !== "function") {
+          throw new Error("A API de renderização de templates do Foundry não está disponível.");
+        }
+        if (!previewTemplate) {
+          throw new Error("Não existe uma prévia registrada para esta família de componentes.");
+        }
+        prepared.selectedSystemComponentPreview = await renderTemplate(previewTemplate, prepared);
+        prepared.previewError = "";
+      } catch (error) {
+        prepared.selectedSystemComponentPreview = "";
+        prepared.previewError = "Não foi possível carregar a prévia deste componente. Verifique a instalação dos templates e o console do Foundry.";
+        globalThis.console?.error?.("NEXUS | Falha ao renderizar a prévia do Estúdio de Aparência.", error);
+      }
       return prepared;
+    }
+
+    _applyComponentSearch(root = this.element) {
+      const search = root?.querySelector?.("[data-design-component-search]");
+      const query = String(search?.value ?? "").trim().toLocaleLowerCase("pt-BR");
+      root?.querySelectorAll?.(".nexus-design-component-family").forEach(family => {
+        let visible = false;
+        family.querySelectorAll("[data-design-component-item]").forEach(item => {
+          const label = String(item.dataset.label ?? "");
+          const id = String(item.dataset.designComponentItem ?? "");
+          const matches = !query || (label + " " + id).toLocaleLowerCase("pt-BR").includes(query);
+          item.hidden = !matches;
+          visible ||= matches;
+        });
+        family.hidden = !visible;
+      });
     }
 
     async _onRender(context, options) {
@@ -352,6 +384,10 @@ export function createDesignStudioApplicationClass({
         if (item && root.contains(item)) {
           const nextType = item.dataset.designComponentItem;
           if (getSystemUIComponent(nextType) && nextType !== this._selectedComponentType) {
+            this._componentSearchQuery = root.querySelector("[data-design-component-search]")?.value ?? "";
+            this._componentTreeScrollTop = root.querySelector(".nexus-design-component-tree")?.scrollTop ?? 0;
+            this._customizationScrollTop = root.querySelector(".nexus-design-customization-body")?.scrollTop ?? 0;
+            this._editorScrollTop = root.querySelector(".nexus-design-studio-editor")?.scrollTop ?? 0;
             this._selectedComponentType = nextType;
             this._restoreComponentFocus = true;
             void this.render({ force: true });
@@ -361,15 +397,8 @@ export function createDesignStudioApplicationClass({
       root?.addEventListener("input", event => {
         const search = event.target?.closest?.("[data-design-component-search]");
         if (!search) return;
-        const query = search.value.trim().toLocaleLowerCase("pt-BR");
-        root.querySelectorAll(".nexus-design-component-family").forEach(family => {
-          let visible = false;
-          family.querySelectorAll("[data-design-component-item]").forEach(item => {
-            const match = !query || (item.dataset.label + " " + item.dataset.designComponentItem).toLocaleLowerCase("pt-BR").includes(query);
-            item.hidden = !match; visible ||= match;
-          });
-          family.hidden = !visible;
-        });
+        this._componentSearchQuery = search.value;
+        this._applyComponentSearch(root);
       }, listenerOptions);
       root?.addEventListener("click", event => void this._onStudioAction(event), listenerOptions);
       root?.addEventListener("click", event => {
@@ -410,6 +439,13 @@ export function createDesignStudioApplicationClass({
         item.classList.toggle("is-active", active);
         item.setAttribute("aria-pressed", String(active));
       });
+      this._applyComponentSearch(root);
+      const componentTree = root?.querySelector?.(".nexus-design-component-tree");
+      if (componentTree) componentTree.scrollTop = this._componentTreeScrollTop;
+      const customizationBody = root?.querySelector?.(".nexus-design-customization-body");
+      if (customizationBody) customizationBody.scrollTop = this._customizationScrollTop;
+      const editor = root?.querySelector?.(".nexus-design-studio-editor");
+      if (editor) editor.scrollTop = this._editorScrollTop;
       if (this._restoreComponentFocus) {
         this._restoreComponentFocus = false;
         const selectedItem = [...(root?.querySelectorAll?.("[data-design-component-item]") ?? [])]
