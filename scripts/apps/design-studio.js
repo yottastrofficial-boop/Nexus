@@ -134,6 +134,7 @@ export function createDesignStudioApplicationClass({
       this._busy = false;
       this._selectedComponentType = "button";
       this._selectedCustomization = "palette";
+      this._restoreComponentFocus = false;
       this._preserveComponentOverrides = true;
     }
 
@@ -352,6 +353,7 @@ export function createDesignStudioApplicationClass({
           const nextType = item.dataset.designComponentItem;
           if (getSystemUIComponent(nextType) && nextType !== this._selectedComponentType) {
             this._selectedComponentType = nextType;
+            this._restoreComponentFocus = true;
             void this.render({ force: true });
           }
         }
@@ -408,6 +410,13 @@ export function createDesignStudioApplicationClass({
         item.classList.toggle("is-active", active);
         item.setAttribute("aria-pressed", String(active));
       });
+      if (this._restoreComponentFocus) {
+        this._restoreComponentFocus = false;
+        const selectedItem = [...(root?.querySelectorAll?.("[data-design-component-item]") ?? [])]
+          .find(item => item.dataset.designComponentItem === this._selectedComponentType);
+        try { selectedItem?.focus?.({ preventScroll: true }); }
+        catch { selectedItem?.focus?.(); }
+      }
       if (this._dirty) this._applyPreview();
     }
 
