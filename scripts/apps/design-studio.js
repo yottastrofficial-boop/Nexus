@@ -15,6 +15,7 @@ import {
   DESIGN_FONT_CHOICES,
   DESIGN_DENSITY_CHOICES,
   DESIGN_RADIUS_CHOICES,
+  DESIGN_BORDER_STYLE_CHOICES,
   DESIGN_CONTRAST_CHOICES,
 } from "../core/design-profile.js";
 import { DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "../core/design-constants.js";
@@ -241,6 +242,14 @@ export function createDesignStudioApplicationClass({
         densityChoices: Object.entries(DESIGN_DENSITY_CHOICES).map(([value, label]) => ({ value, label, selected: value === this._draft.layout.density })),
         radiusChoices: Object.entries(DESIGN_RADIUS_CHOICES).map(([value, label]) => ({ value, label, selected: value === this._draft.layout.radius })),
         contrastChoices: Object.entries(DESIGN_CONTRAST_CHOICES).map(([value, label]) => ({ value, label, selected: value === this._draft.accessibility.contrast })),
+        borderStyleChoices: Object.entries(DESIGN_BORDER_STYLE_CHOICES).map(([value, label]) => ({ value, label })),
+        componentStyleCategories: Object.entries(DESIGN_COMPONENT_CATEGORIES).map(([key, category]) => ({
+          key,
+          label: category.label,
+          description: category.description,
+          ...(this._draft.components?.[key] ?? {}),
+          customCss: this._draft.customCss?.[key] ?? ""
+        })),
         diagnostics,
         warnings: diagnostics.warnings,
         dirty: this._dirty,
