@@ -1,0 +1,15 @@
+{{#if (eq selectedSystemComponent.id "text-field")}}
+            <div class="nexus-system-control-preview" data-nexus-system-ui="text-field" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" data-state="{{#if selectedSystemComponentOptions.error}}error{{else}}default{{/if}}">
+              <label data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</label>
+              <input data-nexus-ui-slot="input" type="text" placeholder="{{selectedSystemComponentOptions.placeholder}}" value="Exemplo de texto" {{#if selectedSystemComponentOptions.disabled}}disabled{{/if}} {{#if selectedSystemComponentOptions.error}}aria-invalid="true"{{/if}}>
+              <small data-nexus-ui-slot="helper">{{#if selectedSystemComponentOptions.error}}Verifique o valor informado.{{else}}{{selectedSystemComponentOptions.helperText}}{{/if}}</small>
+            </div>
+          {{/if}}
+
+{{#if (eq selectedSystemComponent.id "textarea")}}
+            <div class="nexus-system-control-preview" data-nexus-system-ui="textarea" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" data-state="{{#if selectedSystemComponentOptions.error}}error{{else}}default{{/if}}">
+              <label data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</label>
+              <textarea data-nexus-ui-slot="control" rows="{{selectedSystemComponentOptions.rows}}" placeholder="Digite uma descrição..." {{#if selectedSystemComponentOptions.disabled}}disabled{{/if}} {{#if selectedSystemComponentOptions.error}}aria-invalid="true"{{/if}}>Texto de demonstração para visualizar o campo multilinha.</textarea>
+              <small data-nexus-ui-slot="helper">{{#if selectedSystemComponentOptions.error}}Verifique o conteúdo informado.{{else}}{{selectedSystemComponentOptions.helperText}}{{/if}}</small>
+            </div>
+          {{/if}}

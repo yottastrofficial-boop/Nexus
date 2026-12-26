@@ -1,0 +1,84 @@
+{{#if (eq selectedSystemComponent.id "dialog")}}
+            
+            <div class="nexus-system-overlay-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-dialog-preview" data-nexus-system-ui="dialog" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-width="{{selectedSystemComponentOptions.width}}" data-elevation="{{selectedSystemComponentOptions.elevation}}">
+                <div data-nexus-ui-slot="backdrop" {{#unless selectedSystemComponentOptions.showBackdrop}}hidden{{/unless}}></div>
+                <section data-nexus-ui-slot="surface" role="group" aria-label="Prévia visual de diálogo">
+                  <header data-nexus-ui-slot="header"><span id="nexus-system-dialog-title">Confirmar alteração</span><button type="button" data-nexus-ui-slot="close" aria-label="Fechar" title="Fechar" {{#unless selectedSystemComponentOptions.showCloseButton}}hidden{{/unless}}>×</button></header>
+                  <p data-nexus-ui-slot="content">As alterações serão aplicadas ao perfil atual. Deseja continuar?</p>
+                  <footer data-nexus-ui-slot="actions" {{#unless selectedSystemComponentOptions.showActions}}hidden{{/unless}}><button type="button">Cancelar</button><button type="button">Confirmar</button></footer>
+                </section>
+              </div>
+            </div>
+            <div class="nexus-system-overlay-example">
+              <strong>Larguras e variantes</strong>
+              <div class="nexus-system-dialog-preview" data-nexus-system-ui="dialog" data-nexus-system-ui-static="true" data-variant="alert" data-width="small" data-elevation="medium">
+                <div data-nexus-ui-slot="backdrop"></div><section data-nexus-ui-slot="surface" role="group" aria-label="Exemplo visual de alerta"><header data-nexus-ui-slot="header">Atenção</header><p data-nexus-ui-slot="content">Revise os dados antes de prosseguir.</p><footer data-nexus-ui-slot="actions"><button type="button">Voltar</button><button type="button">Continuar</button></footer></section>
+              </div>
+            </div>
+          {{/if}}
+
+{{#if (eq selectedSystemComponent.id "popover")}}
+            
+            <div class="nexus-system-popover-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-popover-preview" data-nexus-system-ui="popover" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-placement="{{selectedSystemComponentOptions.placement}}">
+                <button type="button" data-nexus-ui-slot="trigger" aria-expanded="true" aria-controls="nexus-system-popover-surface">Abrir opções</button>
+                <div id="nexus-system-popover-surface" data-nexus-ui-slot="surface"><span data-nexus-ui-slot="arrow" {{#unless selectedSystemComponentOptions.showArrow}}hidden{{/unless}}></span><strong data-nexus-ui-slot="content">Ações disponíveis</strong><button type="button">Editar item</button><button type="button">Duplicar item</button></div>
+              </div>
+            </div>
+            <div class="nexus-system-popover-example">
+              <strong>Posicionamento e conteúdo</strong>
+              <div class="nexus-system-popover-preview" data-nexus-system-ui="popover" data-nexus-system-ui-static="true" data-variant="menu" data-placement="right"><button type="button" data-nexus-ui-slot="trigger">Mais ações</button><div data-nexus-ui-slot="surface"><span data-nexus-ui-slot="arrow"></span><div data-nexus-ui-slot="content"><button type="button">Abrir</button><button type="button">Renomear</button><button type="button">Remover</button></div></div></div>
+            </div>
+          {{/if}}
+
+{{#if (eq selectedSystemComponent.id "tooltip")}}
+            
+            <div class="nexus-system-tooltip-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-tooltip-preview" data-nexus-system-ui="tooltip" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-placement="{{selectedSystemComponentOptions.placement}}" data-delay="{{selectedSystemComponentOptions.delay}}">
+                <button type="button" data-nexus-ui-slot="trigger" aria-describedby="nexus-system-tooltip-content">Passe o cursor aqui</button>
+                <div id="nexus-system-tooltip-content" data-nexus-ui-slot="content" role="tooltip">Explica brevemente a função deste controle.<span data-nexus-ui-slot="arrow" {{#unless selectedSystemComponentOptions.showArrow}}hidden{{/unless}}></span></div>
+              </div>
+              <small>O atraso configurado é armazenado como propriedade; esta demonstração mantém a dica visível para facilitar a avaliação visual.</small>
+            </div>
+            <div class="nexus-system-tooltip-example">
+              <strong>Variantes</strong>
+              <div class="nexus-system-tooltip-preview" data-nexus-system-ui="tooltip" data-nexus-system-ui-static="true" data-variant="light" data-placement="top"><button type="button" data-nexus-ui-slot="trigger">Ajuda</button><div data-nexus-ui-slot="content" role="tooltip">Dica com superfície clara</div></div>
+            </div>
+          {{/if}}
+
+{{#if (eq selectedSystemComponent.id "window")}}
+            
+            <div class="nexus-system-window-example">
+              <strong>Prévia configurada</strong>
+              <section class="nexus-system-window-preview" data-nexus-system-ui="window" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-width="{{selectedSystemComponentOptions.width}}" data-height="{{selectedSystemComponentOptions.height}}" data-resizable="{{selectedSystemComponentOptions.resizable}}">
+                <header data-nexus-ui-slot="header" {{#unless selectedSystemComponentOptions.showHeader}}hidden{{/unless}}><span data-nexus-ui-slot="title">NEXUS · Configurações</span><div data-nexus-ui-slot="controls" {{#unless selectedSystemComponentOptions.showControls}}hidden{{/unless}}><button type="button" aria-label="Minimizar">−</button><button type="button" aria-label="Maximizar">□</button><button type="button" aria-label="Fechar">×</button></div></header>
+                <div data-nexus-ui-slot="content">Conteúdo principal da aplicação. A janela organiza ferramentas e informações sem interferir na ficha ou no Canvas.</div>
+                <footer data-nexus-ui-slot="footer" {{#unless selectedSystemComponentOptions.showFooter}}hidden{{/unless}}>Estado da aplicação · Pronto</footer>
+              </section>
+            </div>
+            <div class="nexus-system-window-example">
+              <strong>Variação compacta</strong>
+              <section class="nexus-system-window-preview" data-nexus-system-ui="window" data-nexus-system-ui-static="true" data-variant="compact" style="max-width:420px"><header data-nexus-ui-slot="header"><span>Ferramentas</span><div data-nexus-ui-slot="controls"><button type="button" aria-label="Fechar">×</button></div></header><div data-nexus-ui-slot="content">Uma janela auxiliar com cabeçalho reduzido.</div></section>
+            </div>
+          {{/if}}
+
+{{#if (eq selectedSystemComponent.id "floating-panel")}}
+            
+            <div class="nexus-system-floating-panel-example">
+              <strong>Prévia configurada</strong>
+              <section class="nexus-system-floating-panel-preview" data-nexus-system-ui="floating-panel" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-placement="{{selectedSystemComponentOptions.placement}}" data-elevation="{{selectedSystemComponentOptions.elevation}}" data-resizable="{{selectedSystemComponentOptions.resizable}}">
+                <header data-nexus-ui-slot="header" {{#unless selectedSystemComponentOptions.showHeader}}hidden{{/unless}}><span data-nexus-ui-slot="title">Biblioteca de ferramentas</span><button type="button" data-nexus-ui-slot="close" aria-label="Fechar painel" {{#unless selectedSystemComponentOptions.showCloseButton}}hidden{{/unless}}>×</button></header>
+                <div data-nexus-ui-slot="content">Painel independente para ações frequentes, filtros e ferramentas contextuais.</div>
+                <footer data-nexus-ui-slot="footer">Posição: {{selectedSystemComponentOptions.placement}}</footer>
+                <span data-nexus-ui-slot="resize-handle" {{#unless selectedSystemComponentOptions.resizable}}hidden{{/unless}}></span>
+              </section>
+            </div>
+            <div class="nexus-system-floating-panel-example">
+              <strong>Densidade e posicionamento</strong>
+              <section class="nexus-system-floating-panel-preview" data-nexus-system-ui="floating-panel" data-nexus-system-ui-static="true" data-variant="compact" data-placement="left" data-elevation="low" style="max-width:280px"><header data-nexus-ui-slot="header"><span>Painel lateral</span><button type="button" aria-label="Fechar">×</button></header><div data-nexus-ui-slot="content">Conteúdo compacto com menor espaçamento.</div></section>
+            </div>
+          {{/if}}

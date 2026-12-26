@@ -1,0 +1,12 @@
+{{#if (eq selectedSystemComponent.id "divider")}}
+            
+            <div class="nexus-system-divider-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-divider-example"><span>Conteúdo anterior</span><div class="nexus-system-divider-preview" data-nexus-system-ui="divider" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-orientation="{{selectedSystemComponentOptions.orientation}}" role="separator" aria-orientation="{{selectedSystemComponentOptions.orientation}}"></div><span>Conteúdo seguinte</span></div>
+            </div>
+            <div class="nexus-system-divider-example">
+              <strong>Orientações e recuos</strong>
+              <div><span>Item A</span><div class="nexus-system-divider-preview" data-nexus-system-ui="divider" data-nexus-system-ui-static="true" data-variant="inset"></div><span>Item B</span><div class="nexus-system-divider-preview" data-nexus-system-ui="divider" data-nexus-system-ui-static="true" data-variant="middle"></div><span>Item C</span></div>
+              <div class="nexus-system-divider-row"><span>Esquerda</span><div class="nexus-system-divider-preview" data-nexus-system-ui="divider" data-nexus-system-ui-static="true" data-orientation="vertical" role="separator" aria-orientation="vertical"></div><span>Direita</span></div>
+            </div>
+          {{/if}}

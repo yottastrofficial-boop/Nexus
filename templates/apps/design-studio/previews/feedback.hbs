@@ -1,0 +1,57 @@
+{{#if (eq selectedSystemComponent.id "alert")}}
+            
+            <div class="nexus-system-feedback-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-alert-preview" data-nexus-system-ui="alert" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-severity="{{selectedSystemComponentOptions.severity}}" role="status">
+                <span data-nexus-ui-slot="icon" {{#unless selectedSystemComponentOptions.showIcon}}hidden{{/unless}}>ⓘ</span>
+                <span data-nexus-ui-slot="message">As alterações foram salvas e já estão disponíveis.</span>
+                <button type="button" data-nexus-ui-slot="action" {{#unless selectedSystemComponentOptions.showAction}}hidden{{/unless}}>Desfazer</button>
+                <button type="button" data-nexus-ui-slot="close" aria-label="Fechar" {{#unless selectedSystemComponentOptions.showClose}}hidden{{/unless}}>×</button>
+              </div>
+            </div>
+            <div class="nexus-system-feedback-example">
+              <strong>Níveis de severidade</strong>
+              <div class="nexus-system-feedback-row">
+                <div class="nexus-system-alert-preview" data-nexus-system-ui="alert" data-nexus-system-ui-static="true" data-variant="standard" data-severity="info"><span data-nexus-ui-slot="icon">ⓘ</span><span data-nexus-ui-slot="message">Informação</span></div>
+                <div class="nexus-system-alert-preview" data-nexus-system-ui="alert" data-nexus-system-ui-static="true" data-variant="standard" data-severity="success"><span data-nexus-ui-slot="icon">✓</span><span data-nexus-ui-slot="message">Sucesso</span></div>
+                <div class="nexus-system-alert-preview" data-nexus-system-ui="alert" data-nexus-system-ui-static="true" data-variant="outlined" data-severity="warning"><span data-nexus-ui-slot="icon">!</span><span data-nexus-ui-slot="message">Aviso</span></div>
+                <div class="nexus-system-alert-preview" data-nexus-system-ui="alert" data-nexus-system-ui-static="true" data-variant="filled" data-severity="error"><span data-nexus-ui-slot="icon">×</span><span data-nexus-ui-slot="message">Erro</span></div>
+              </div>
+            </div>
+          {{/if}}
+
+{{#if (eq selectedSystemComponent.id "badge")}}
+            
+            <div class="nexus-system-badge-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-badge-anchor"><span>Notificações</span><span class="nexus-system-badge-preview" data-nexus-system-ui="badge" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}"><span data-nexus-ui-slot="content">{{selectedSystemComponentOptions.label}}</span></span></div>
+            </div>
+            <div class="nexus-system-badge-example">
+              <strong>Variantes e tamanhos</strong>
+              <div class="nexus-system-feedback-row">
+                <span class="nexus-system-badge-preview" data-nexus-system-ui="badge" data-nexus-system-ui-static="true" data-variant="standard" data-size="medium" data-color="primary">3</span>
+                <span class="nexus-system-badge-preview" data-nexus-system-ui="badge" data-nexus-system-ui-static="true" data-variant="outlined" data-size="medium" data-color="success">OK</span>
+                <span class="nexus-system-badge-preview" data-nexus-system-ui="badge" data-nexus-system-ui-static="true" data-variant="dot" data-size="small" data-color="error"></span>
+                <span class="nexus-system-badge-preview" data-nexus-system-ui="badge" data-nexus-system-ui-static="true" data-variant="standard" data-size="small" data-color="warning">12</span>
+              </div>
+            </div>
+          {{/if}}
+
+{{#if (eq selectedSystemComponent.id "progress")}}
+            
+            <div class="nexus-system-progress-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-progress-preview" data-nexus-system-ui="progress" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-state="{{#if selectedSystemComponentOptions.indeterminate}}indeterminate{{else}}determinate{{/if}}">
+                <div data-nexus-ui-slot="track"><div data-nexus-ui-slot="bar"></div></div>
+                <span data-nexus-ui-slot="label" {{#unless selectedSystemComponentOptions.showLabel}}hidden{{/unless}}>{{selectedSystemComponentOptions.value}}%</span>
+              </div>
+            </div>
+            <div class="nexus-system-progress-example">
+              <strong>Formas e estados</strong>
+              <div class="nexus-system-feedback-row">
+                <div class="nexus-system-progress-preview" data-nexus-system-ui="progress" data-nexus-system-ui-static="true" data-variant="linear" data-state="determinate"><div data-nexus-ui-slot="track"><div data-nexus-ui-slot="bar" style="width:38%"></div></div><span data-nexus-ui-slot="label">38%</span></div>
+                <div class="nexus-system-progress-preview" data-nexus-system-ui="progress" data-nexus-system-ui-static="true" data-variant="linear" data-state="indeterminate"><div data-nexus-ui-slot="track"><div data-nexus-ui-slot="bar"></div></div><span data-nexus-ui-slot="label">Carregando</span></div>
+                <div class="nexus-system-progress-preview" data-nexus-system-ui="progress" data-nexus-system-ui-static="true" data-variant="circular" data-state="determinate" style="--nexus-progress-value:72;--nexus-progress-thickness:6px"><div data-nexus-ui-slot="track"><div data-nexus-ui-slot="bar"></div></div><span data-nexus-ui-slot="label">72%</span></div>
+              </div>
+            </div>
+          {{/if}}

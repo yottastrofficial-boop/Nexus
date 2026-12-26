@@ -1,0 +1,101 @@
+{{#if (eq selectedSystemComponent.id "button")}}
+            
+            <div class="nexus-system-button-example"><strong>Prévia configurada</strong><button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" data-state="{{#if selectedSystemComponentOptions.loading}}loading{{else if selectedSystemComponentOptions.disabled}}disabled{{else}}default{{/if}}"> <span data-nexus-ui-slot="leading-icon" {{#unless selectedSystemComponentOptions.startIcon}}hidden{{/unless}}>{{selectedSystemComponentOptions.startIcon}}</span><span data-nexus-ui-slot="label">Executar ação</span> <span data-nexus-ui-slot="trailing-icon" {{#unless selectedSystemComponentOptions.endIcon}}hidden{{/unless}}>{{selectedSystemComponentOptions.endIcon}}</span></button></div>
+            <section class="nexus-system-button-docs">
+              <div class="nexus-system-button-example nexus-system-button-current">
+                <strong>Prévia das propriedades atuais</strong>
+                <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" data-state="default">
+                  {{#if selectedSystemComponentOptions.startIcon}}<span data-nexus-ui-slot="leading-icon">{{selectedSystemComponentOptions.startIcon}}</span>{{/if}}
+                  <span data-nexus-ui-slot="label">Executar ação</span>
+                  {{#if selectedSystemComponentOptions.endIcon}}<span data-nexus-ui-slot="trailing-icon">{{selectedSystemComponentOptions.endIcon}}</span>{{/if}}
+                </button>
+              </div>
+              <div class="nexus-system-button-example">
+                <strong>Variantes</strong>
+                <div class="nexus-system-button-row">
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="text" data-size="{{selectedSystemComponentOptions.size}}" data-state="default"><span data-nexus-ui-slot="label">Text</span></button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-nexus-ui-slot="label" data-variant="contained" data-size="{{selectedSystemComponentOptions.size}}" data-state="default"><span data-nexus-ui-slot="label">Contained</span></button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-nexus-ui-slot="label" data-variant="outlined" data-size="{{selectedSystemComponentOptions.size}}" data-state="default"><span data-nexus-ui-slot="label">Outlined</span></button>
+                </div>
+              </div>
+              <div class="nexus-system-button-example">
+                <strong>Tamanhos</strong>
+                <div class="nexus-system-button-row">
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="small" data-state="default">Pequeno</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="medium" data-state="default">Médio</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="large" data-state="default">Grande</button>
+                </div>
+              </div>
+              <div class="nexus-system-button-example">
+                <strong>Cores semânticas</strong>
+                <div class="nexus-system-button-row">
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" data-state="default" data-color="primary">Primária</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" data-state="default" data-color="success">Sucesso</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" data-state="default" data-color="warning">Aviso</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" data-state="default" data-color="error">Erro</button>
+                </div>
+              </div>
+              <div class="nexus-system-button-example">
+                <strong>Estados</strong>
+                <div class="nexus-system-button-row">
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" data-state="default">Padrão</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" data-state="hover">Hover</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" data-state="focus-visible">Foco</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" data-state="active">Ativo</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" data-state="disabled" disabled>Desativado</button>
+                  <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" data-state="loading" disabled>Carregando…</button>
+                </div>
+              </div>
+              <div class="nexus-system-button-example">
+                <strong>Largura total</strong>
+                <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" data-state="default" style="width:100%">Ação em largura total</button>
+              </div>
+            </section>
+          {{/if}}
+
+{{#if (eq selectedSystemComponent.id "icon-button")}}
+            
+            <div class="nexus-system-icon-button-example">
+              <strong>Prévia configurada</strong>
+              <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" aria-label="{{selectedSystemComponentOptions.ariaLabel}}" title="{{selectedSystemComponentOptions.tooltip}}">
+                <span class="nexus-system-icon-glyph" data-nexus-ui-slot="icon">{{selectedSystemComponentOptions.icon}}</span>
+              </button>
+            </div>
+            <div class="nexus-system-icon-button-example">
+              <strong>Variantes</strong>
+              <div class="nexus-system-icon-button-row">
+                <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-static="true" data-variant="standard" data-size="medium" aria-label="Adicionar" title="Adicionar">＋</button>
+                <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" aria-label="Editar" title="Editar">✎</button>
+                <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-static="true" data-variant="outlined" data-size="medium" aria-label="Excluir" title="Excluir">×</button>
+                <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-static="true" data-variant="text" data-size="medium" aria-label="Mais opções" title="Mais opções">⋯</button>
+              </div>
+            </div>
+            <div class="nexus-system-icon-button-example">
+              <strong>Tamanhos e estados</strong>
+              <div class="nexus-system-icon-button-row">
+                <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-static="true" data-variant="outlined" data-size="small" aria-label="Pequeno" title="Pequeno">＋</button>
+                <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-static="true" data-variant="outlined" data-size="medium" aria-label="Médio" title="Médio">＋</button>
+                <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-static="true" data-variant="outlined" data-size="large" aria-label="Grande" title="Grande">＋</button>
+                <button type="button" class="nexus-system-icon-button" data-nexus-system-ui="icon-button" data-nexus-system-ui-static="true" data-variant="outlined" data-size="medium" disabled aria-label="Desativado" title="Desativado">＋</button>
+              </div>
+            </div>
+            <p class="nexus-system-component-note">Use sempre um nome acessível que descreva a ação. A dica visual é complementar e não substitui o nome para tecnologias assistivas.</p>
+          {{/if}}
+
+{{#if (eq selectedSystemComponent.id "button-group")}}
+            
+            <div class="nexus-system-button-group-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-button-group-preview" data-nexus-system-ui="button-group" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" data-orientation="{{selectedSystemComponentOptions.orientation}}" data-attached="{{selectedSystemComponentOptions.attached}}" role="group" aria-label="Ações relacionadas">
+                <button type="button" data-nexus-ui-slot="item">Anterior</button><button type="button" data-nexus-ui-slot="item">Próximo</button><button type="button" data-nexus-ui-slot="item">Concluir</button>
+              </div>
+            </div>
+            <div class="nexus-system-button-group-example">
+              <strong>Estilos de agrupamento</strong>
+              <div class="nexus-system-button-group-examples">
+                <div><small>Conectados</small><div class="nexus-system-button-group-preview" data-nexus-system-ui="button-group" data-nexus-system-ui-static="true" data-variant="outlined" data-size="medium" data-orientation="horizontal" data-attached="true" role="group" aria-label="Alinhamento"><button type="button" data-nexus-ui-slot="item">Esquerda</button><button type="button" data-nexus-ui-slot="item">Centro</button><button type="button" data-nexus-ui-slot="item">Direita</button></div></div>
+                <div><small>Separados</small><div class="nexus-system-button-group-preview" data-nexus-system-ui="button-group" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" data-orientation="horizontal" data-attached="false" role="group" aria-label="Ações"><button type="button" data-nexus-ui-slot="item">Salvar</button><button type="button" data-nexus-ui-slot="item">Duplicar</button></div></div>
+                <div><small>Vertical</small><div class="nexus-system-button-group-preview" data-nexus-system-ui="button-group" data-nexus-system-ui-static="true" data-variant="text" data-size="medium" data-orientation="vertical" data-attached="false" role="group" aria-label="Navegação"><button type="button" data-nexus-ui-slot="item">Início</button><button type="button" data-nexus-ui-slot="item">Opções</button><button type="button" data-nexus-ui-slot="item">Ajuda</button></div></div>
+              </div>
+            </div>
+          {{/if}}

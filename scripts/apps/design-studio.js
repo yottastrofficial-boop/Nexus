@@ -61,11 +61,23 @@ function setPath(target, path, value) {
   return false;
 }
 
+const DESIGN_STUDIO_PREVIEW_TEMPLATES = Object.freeze({
+  actions: "systems/nexus/templates/apps/design-studio/previews/actions.hbs",
+  inputs: "systems/nexus/templates/apps/design-studio/previews/inputs.hbs",
+  selection: "systems/nexus/templates/apps/design-studio/previews/selection.hbs",
+  surfaces: "systems/nexus/templates/apps/design-studio/previews/surfaces.hbs",
+  navigation: "systems/nexus/templates/apps/design-studio/previews/navigation.hbs",
+  overlays: "systems/nexus/templates/apps/design-studio/previews/overlays.hbs",
+  feedback: "systems/nexus/templates/apps/design-studio/previews/feedback.hbs",
+  structure: "systems/nexus/templates/apps/design-studio/previews/structure.hbs"
+});
+
 export function createDesignStudioApplicationClass({
   ApplicationV2,
   HandlebarsApplicationMixin,
   design,
-  library = null
+  library = null,
+  renderTemplate = globalThis.renderTemplate
 } = {}) {
   if (typeof ApplicationV2 !== "function" || typeof HandlebarsApplicationMixin !== "function") {
     throw new TypeError("ApplicationV2 e HandlebarsApplicationMixin são obrigatórios.");
@@ -199,7 +211,7 @@ export function createDesignStudioApplicationClass({
         libraryUnavailable = true;
         globalThis.console?.warn?.("NEXUS | Biblioteca de Aparências indisponível.", error);
       }
-      return {
+      const prepared = {
         ...context,
         profile: this._draft,
         target: this._target,
@@ -251,7 +263,12 @@ export function createDesignStudioApplicationClass({
           max: schema.max,
           choices: (schema.values ?? []).map(value => ({ value, label: ({ primary: "Primária", secondary: "Secundária", success: "Sucesso", warning: "Aviso", error: "Erro", inherit: "Herdar", custom: "Personalizada", text: "Text", contained: "Contained", outlined: "Contornado", filled: "Preenchido", standard: "Padrão", small: "Pequeno", medium: "Médio", large: "Grande", horizontal: "Horizontal", vertical: "Vertical", flat: "Plano", elevated: "Elevado", none: "Nenhuma", low: "Baixa", high: "Alta", top: "Acima", right: "Direita", bottom: "Abaixo", left: "Esquerda", alert: "Alerta", menu: "Menu", dark: "Escuro", light: "Claro", full: "Total", info: "Informação", dot: "Ponto", "full-width": "Largura total", inset: "Recuado", middle: "Centralizado", free: "Livre" })[value] ?? value, selected: value === ((this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.[key] ?? schema.default) }))
         })),
-      };
+      }
+      const previewTemplate = DESIGN_STUDIO_PREVIEW_TEMPLATES[prepared.selectedSystemComponent?.category];
+      prepared.selectedSystemComponentPreview = typeof renderTemplate === "function" && previewTemplate
+        ? await renderTemplate(previewTemplate, prepared)
+        : "";
+      return prepared;
     }
 
     async _onRender(context, options) {

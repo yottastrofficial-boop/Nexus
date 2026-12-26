@@ -46,7 +46,14 @@ function createStudioClass(profile) {
     getEffectiveTheme: () => ({ profile }), getPolicy: () => ({}), getTargets: () => []
   };
   return createDesignStudioApplicationClass({
-    ApplicationV2: FakeApplicationBase, HandlebarsApplicationMixin: Base => Base, design
+    ApplicationV2: FakeApplicationBase,
+    HandlebarsApplicationMixin: Base => Base,
+    design,
+    renderTemplate: async (path, context) => {
+      const filename = path.split("/").at(-1);
+      const source = readFileSync(new URL("../templates/apps/design-studio/previews/" + filename, import.meta.url), "utf8");
+      return compileHandlebarsSubset(source)(context);
+    }
   });
 }
 
@@ -394,10 +401,12 @@ for (const id of EXPECTED_COMPONENT_IDS) {
 // ---------------------------------------------------------------------------------------
 // 3. The net must catch regressions (mutation checks against a broken copy of the template)
 // ---------------------------------------------------------------------------------------
-test("removing a component preview from the template is detected", async () => {
-  const broken = templateSource.replace('(eq selectedSystemComponent.id "tabs")', '(eq selectedSystemComponent.id "tabs-removed")');
-  assert.notEqual(broken, templateSource, "mutation must change the template");
-  const { html } = await renderStudio("tabs", undefined, broken);
+test("removing a component preview from its family partial is detected", async () => {
+  const navigationSource = readFileSync(new URL("../templates/apps/design-studio/previews/navigation.hbs", import.meta.url), "utf8");
+  const broken = navigationSource.replace('(eq selectedSystemComponent.id "tabs")', '(eq selectedSystemComponent.id "tabs-removed")');
+  assert.notEqual(broken, navigationSource, "mutation must change the navigation partial");
+  const context = await buildContext("tabs");
+  const html = compileHandlebarsSubset(broken)(context);
   assert.notDeepEqual(checkPreview("tabs", html), [], "a missing preview branch must be reported");
 });
 
@@ -442,10 +451,14 @@ test("handlebars subset: control flow, parent paths and strictness", () => {
   assert.throws(() => render("{{#with a}}x{{/with}}", {}), /unsupported block/);
   assert.throws(() => render("{{> partial}}", {}), /unsupported construct/);
   assert.throws(() => render("{{#if (lookup a b)}}x{{/if}}", { a: 1 }), /unsupported helper/);
-  assert.throws(() => render("{{{raw}}}", {}), /triple-stash/);
+  assert.equal(render("{{{selectedSystemComponentPreview}}}", { selectedSystemComponentPreview: "<b>preview</b>" }), "<b>preview</b>");
+  assert.throws(() => render("{{{raw}}}", {}), /trusted component preview/);
   assert.throws(() => render("{{#if a}}x", { a: 1 }), /unclosed/);
 });
 
-test("the real Studio template only uses constructs the interpreter implements", () => {
+test("the root Studio template delegates component previews and contains no inline CSS", () => {
+  assert.match(templateSource, /\{\{\{selectedSystemComponentPreview\}\}\}/);
+  assert.doesNotMatch(templateSource, /\{\{(?:#if|else if) \(eq selectedSystemComponent\.id/);
+  assert.doesNotMatch(templateSource, /<style\b/i);
   assert.doesNotThrow(() => compileHandlebarsSubset(templateSource));
 });
