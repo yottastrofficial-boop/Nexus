@@ -233,18 +233,7 @@
 .nexus-design-studio-identity > div { display: grid; gap: 3px; }
 .nexus-design-studio-identity strong { font-size: 14px; }
 .nexus-design-studio-identity small,
-.nexus-design-studio-target label,
-.nexus-design-preview-heading span { color: var(--nexus-panel-muted); font-size: 11px; }
-.nexus-design-studio-mark {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 auto;
-  border-radius: var(--nexus-radius-panel);
-  color: var(--nexus-panel-text);
-  background: var(--nexus-panel-accent);
-}
+.nexus-design-studio-target label{ color: var(--nexus-panel-muted); font-size: 11px; }
 .nexus-design-studio-target { flex-wrap: wrap; justify-content: flex-end; }
 .nexus-design-studio-target label { width: 100%; text-align: right; }
 .nexus-design-studio select,
@@ -277,8 +266,6 @@
   min-height: 0;
   overflow: hidden;
 }
-/* Abas do Estúdio: geometria e estados vêm do padrão de abas em nexus-floating-panels.css. */
-.nexus-design-studio-nav { grid-column: 1 / -1; }
 .nexus-design-studio-editor { min-width: 0; overflow: auto; padding: var(--nexus-space, 8px); }
 .nexus-design-studio-section { display: grid; gap: 14px; }
 .nexus-design-section-heading h3 { margin: 0 0 4px; font-size: 14px; }
@@ -323,29 +310,10 @@
 .nexus-design-success { color: var(--nexus-state-success); }
 .nexus-design-warning,
 .nexus-design-success { margin: 0; font-size: 11px; }
-.nexus-design-studio-preview { display: flex; flex-direction: column; gap: 12px; padding: var(--nexus-space, 8px); border-left: 1px solid var(--nexus-panel-border); background: var(--nexus-panel-bg); }
-.nexus-design-preview-heading { display: grid; gap: 4px; }
-.nexus-design-preview-card { overflow: hidden; border: 1px solid var(--nexus-panel-border); border-radius: var(--nexus-radius-panel); background: var(--nexus-panel-surface); box-shadow: var(--nexus-card-shadow); }
-.nexus-design-preview-top { display: flex; align-items: center; gap: 7px; padding: var(--nexus-space, 8px); color: var(--nexus-panel-muted); background: var(--nexus-window-header-bg); font-size: var(--nexus-type-meta, 11px); letter-spacing: .08em; }
-.nexus-design-preview-top i { margin-left: auto; }
-.nexus-design-preview-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--nexus-highlight-color); }
-.nexus-design-preview-content { display: grid; gap: 8px; padding: var(--nexus-space, 8px); }
-.nexus-design-preview-content > small,
-.nexus-design-preview-stats small { color: var(--nexus-panel-muted); font-size: var(--nexus-type-meta, 11px); letter-spacing: .08em; }
-.nexus-design-preview-content h3 { margin: 0; font-size: 15px; }
-.nexus-design-preview-content p { margin: 0; color: var(--nexus-panel-muted); font-size: var(--nexus-type-meta, 11px); }
-.nexus-design-preview-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-.nexus-design-preview-stats > div { display: grid; gap: 4px; padding: var(--nexus-space, 8px); border: 1px solid var(--nexus-panel-border); border-radius: var(--nexus-radius-small); background: var(--nexus-panel-bg); }
-.nexus-design-preview-stats strong { font-size: 14px; }
-.nexus-design-preview-progress { height: 7px; overflow: hidden; border-radius: 99px; background: var(--nexus-panel-input); }
-.nexus-design-preview-progress span { display: block; width: 80%; height: 100%; background: var(--nexus-highlight-color); }
-.nexus-design-preview-actions { display: flex; gap: 6px; }
-.nexus-design-preview-actions button { flex: 1; min-height: 29px; font-size: var(--nexus-type-meta, 11px); }
-.nexus-design-preview-note { margin: 0; color: var(--nexus-panel-muted); font-size: var(--nexus-type-meta, 11px); line-height: 1.45; }
 .nexus-design-studio-footer { border-top: 1px solid var(--nexus-panel-border); border-bottom: 0; }
 .nexus-design-studio-save-actions { justify-content: flex-end; }
 .nexus-design-studio .nexus-design-save { color: var(--nexus-panel-text); background: var(--nexus-button-primary); border-color: var(--nexus-highlight-color); }
-@media (max-width: 620px) {
+@media (max-width: 620px){
   .nexus-design-studio-toolbar,
   .nexus-design-studio-footer { align-items: stretch; flex-direction: column; }
   .nexus-design-studio-target { justify-content: flex-start; }
@@ -392,72 +360,18 @@
 /* Design Studio — compact toolbar, balanced preview and clearer component samples. */
 .nexus-design-studio .nexus-design-studio-toolbar { flex:0 0 auto; min-height:58px; padding: var(--nexus-space, 8px); gap:14px; }
 .nexus-design-studio .nexus-design-studio-identity { gap:10px; }
-.nexus-design-studio .nexus-design-studio-mark { width:34px; height:34px; }
 .nexus-design-studio .nexus-design-studio-identity strong { font-size:13px; line-height:1.2; }
 .nexus-design-studio .nexus-design-studio-identity small { font-size:var(--nexus-type-meta, 11px); line-height:1.3; }
 .nexus-design-studio .nexus-design-studio-target { flex:0 1 310px; flex-wrap:nowrap; justify-content:flex-end; align-items:center; gap:8px; min-width:0; }
 .nexus-design-studio .nexus-design-studio-target label { flex:0 0 auto; width:auto; text-align:right; white-space:nowrap; }
 .nexus-design-studio .nexus-design-studio-target select { flex:1 1 170px; width:auto; min-width:120px; }
 .nexus-design-studio .nexus-design-studio-target button { flex:0 0 34px; min-width:34px; min-height:34px; padding:0; }
-.nexus-design-studio .nexus-design-studio-editor,
-.nexus-design-studio .nexus-design-studio-preview {
+.nexus-design-studio .nexus-design-studio-editor{
   min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
   scrollbar-color:var(--nexus-scrollbar-thumb,#7188a4) var(--nexus-scrollbar-track,#172332);
 }
 .nexus-design-studio .nexus-design-studio-editor { padding: var(--nexus-menu-space-4, 16px); }
-.nexus-design-studio .nexus-design-studio-preview { min-width:0; padding: var(--nexus-space, 8px); }
-.nexus-design-studio .nexus-design-preview-card { flex:0 0 auto; }
-.nexus-design-studio .nexus-design-preview-components,
-.nexus-design-studio .nexus-design-preview-sample { display:grid; gap:8px; min-width:0; }
-.nexus-design-studio .nexus-design-preview-label { color:var(--nexus-panel-muted); font-size:var(--nexus-type-meta, 11px); font-weight:700; letter-spacing:.07em; }
-.nexus-design-studio .nexus-design-sample-panel {
-  display:grid; gap:8px; min-width:0; padding: var(--nexus-space, 8px); border:1px solid var(--nexus-panel-border);
-  border-radius:var(--nexus-radius-panel,8px); background:var(--nexus-panel-surface); box-shadow:var(--nexus-card-shadow,none);
-}
-.nexus-design-studio .nexus-design-sample-panel > strong { font-size:11px; }
-.nexus-design-studio .nexus-design-sample-container {
-  display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; padding: var(--nexus-space, 8px);
-  border:1px solid var(--nexus-panel-border); border-radius:var(--nexus-radius-small,6px);
-  background:var(--nexus-panel-bg); color:var(--nexus-panel-muted); font-size:var(--nexus-type-meta, 11px);
-}
-.nexus-design-studio .nexus-design-sample-container b { color:var(--nexus-panel-text); }
-.nexus-design-studio .nexus-design-sample-buttons { display:flex; flex-wrap:wrap; gap:7px; }
-.nexus-design-studio .nexus-design-sample-buttons button {
-  flex:1 1 80px; min-height:32px; padding: var(--nexus-space, 8px); background:var(--nexus-button-primary,var(--nexus-panel-accent));
-  border-color:var(--nexus-button-border,var(--nexus-panel-border)); color:var(--nexus-button-text,var(--nexus-panel-text));
-}
-.nexus-design-studio .nexus-design-sample-buttons button.is-secondary {
-  background:var(--nexus-button-secondary-bg,var(--nexus-panel-surface));
-  border-color:var(--nexus-button-secondary-border,var(--nexus-panel-border));
-  color:var(--nexus-button-secondary-text,var(--nexus-panel-text));
-}
-.nexus-design-studio .nexus-design-sample-type {
-  display:grid; gap:7px; min-width:0; padding: var(--nexus-space, 8px); border:1px solid var(--nexus-panel-border);
-  border-radius:var(--nexus-radius-panel,8px); background:var(--nexus-panel-surface);
-}
-.nexus-design-studio .nexus-design-sample-type > strong { font-size:11px; }
-.nexus-design-studio .nexus-design-sample-type > span { color:var(--nexus-panel-muted); font-size:var(--nexus-type-meta, 11px); }
-.nexus-design-studio .nexus-design-sample-type :is(input,select,textarea) {
-  box-sizing:border-box; width:100%; min-width:0; min-height:30px; padding: var(--nexus-space, 8px);
-  border:1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b)); border-radius:var(--nexus-radius-small,6px);
-  background:var(--nexus-panel-input); color:var(--nexus-panel-text); font:inherit;
-}
-.nexus-design-studio .nexus-design-sample-scroll {
-  display:grid; gap:5px; max-height:88px; min-height:76px; overflow-y:auto; padding: var(--nexus-space, 8px);
-  border:1px solid var(--nexus-panel-border); border-radius:var(--nexus-radius-small,6px);
-  background:var(--nexus-panel-input); scrollbar-width:thin;
-  scrollbar-color:var(--nexus-scrollbar-thumb,#7188a4) var(--nexus-scrollbar-track,#172332);
-}
-.nexus-design-studio .nexus-design-sample-scroll > span {
-  display:block; padding: var(--nexus-space, 8px); border:1px solid var(--nexus-panel-border); border-radius:var(--nexus-radius-control, 4px);
-  background:var(--nexus-panel-surface); color:var(--nexus-panel-text); font-size:var(--nexus-type-meta, 11px);
-}
-.nexus-design-studio :is(.nexus-design-studio-preview,.nexus-design-studio-editor,.nexus-design-sample-scroll)::-webkit-scrollbar { width:9px; height:9px; }
-.nexus-design-studio :is(.nexus-design-studio-preview,.nexus-design-studio-editor,.nexus-design-sample-scroll)::-webkit-scrollbar-track { border-radius:var(--nexus-radius-surface, 8px); background:var(--nexus-scrollbar-track,#172332); }
-.nexus-design-studio :is(.nexus-design-studio-preview,.nexus-design-studio-editor,.nexus-design-sample-scroll)::-webkit-scrollbar-thumb {
-  border:2px solid var(--nexus-scrollbar-track,#172332); border-radius:8px; background:var(--nexus-scrollbar-thumb,#7188a4);
-}
-@media (max-width:620px) {
+@media (max-width:620px){
   .nexus-design-studio .nexus-design-studio-toolbar { align-items:stretch; flex-direction:column; }
   .nexus-design-studio .nexus-design-studio-target { flex:1 1 auto; justify-content:flex-start; }
   .nexus-design-studio .nexus-design-studio-target label { text-align:left; }
@@ -485,11 +399,6 @@
   align-items:center;
   min-width:0;
   gap:10px;
-}
-.nexus-design-studio .nexus-design-studio-toolbar .nexus-design-studio-mark {
-  flex:0 0 34px;
-  width:34px;
-  height:34px;
 }
 .nexus-design-studio .nexus-design-studio-toolbar .nexus-design-studio-identity > div {
   min-width:0;
@@ -545,84 +454,20 @@
   gap:0;
   min-height:0;
 }
-.nexus-design-studio .nexus-design-studio-preview {
-  display:flex;
-  flex-direction:column;
-  min-width:0;
-  min-height:0;
-  overflow-x:hidden;
-  overflow-y:auto;
-  padding: var(--nexus-space, 8px);
-  gap:10px;
-}
-.nexus-design-studio .nexus-design-preview-card,
-.nexus-design-studio .nexus-design-sample-panel,
-.nexus-design-studio .nexus-design-sample-type,
-.nexus-design-studio .nexus-design-sample-scroll {
-  box-sizing:border-box;
-  width:100%;
-  min-width:0;
-}
-.nexus-design-studio .nexus-design-preview-content { gap:9px; padding: var(--nexus-space, 8px); }
-.nexus-design-studio .nexus-design-preview-actions button {
-  min-width:0;
-  min-height:32px;
-  padding: var(--nexus-space, 8px);
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.nexus-design-studio .nexus-design-sample-buttons button {
-  min-width:92px;
-  min-height:34px;
-  border-radius:var(--nexus-radius-small,6px);
-  transition:background-color .15s ease,border-color .15s ease,transform .15s ease;
-}
-.nexus-design-studio .nexus-design-sample-buttons button.is-secondary {
-  border-style:solid;
-  border-width:1px;
-  background:var(--nexus-button-secondary-bg,var(--nexus-panel-surface));
-  border-color:var(--nexus-button-secondary-border,var(--nexus-panel-border));
-  color:var(--nexus-button-secondary-text,var(--nexus-panel-text));
-}
-.nexus-design-studio .nexus-design-sample-buttons button:hover {
-  border-color:var(--nexus-highlight-color);
-}
-.nexus-design-studio .nexus-design-sample-panel {
-  padding: var(--nexus-space, 8px);
-  border-radius:var(--nexus-radius-panel,8px);
-  background:var(--nexus-panel-surface);
-  box-shadow:var(--nexus-card-shadow,none);
-}
-.nexus-design-studio .nexus-design-sample-container {
-  min-height:34px;
-  border-radius:var(--nexus-radius-small,6px);
-}
-.nexus-design-studio .nexus-design-sample-scroll {
-  min-height:86px;
-  max-height:100px;
-  overscroll-behavior:contain;
-  scrollbar-gutter:stable;
-}
-.nexus-design-studio .nexus-design-sample-scroll::-webkit-scrollbar,
-.nexus-design-studio .nexus-design-studio-preview::-webkit-scrollbar,
-.nexus-design-studio .nexus-design-studio-editor::-webkit-scrollbar {
+.nexus-design-studio .nexus-design-studio-editor::-webkit-scrollbar{
   width:8px;
   height:8px;
 }
-.nexus-design-studio .nexus-design-sample-scroll::-webkit-scrollbar-track,
-.nexus-design-studio .nexus-design-studio-preview::-webkit-scrollbar-track,
-.nexus-design-studio .nexus-design-studio-editor::-webkit-scrollbar-track {
+.nexus-design-studio .nexus-design-studio-editor::-webkit-scrollbar-track{
   border-radius:var(--nexus-radius-surface, 8px);
   background:var(--nexus-scrollbar-track,#172332);
 }
-.nexus-design-studio .nexus-design-sample-scroll::-webkit-scrollbar-thumb,
-.nexus-design-studio .nexus-design-studio-preview::-webkit-scrollbar-thumb,
-.nexus-design-studio .nexus-design-studio-editor::-webkit-scrollbar-thumb {
+.nexus-design-studio .nexus-design-studio-editor::-webkit-scrollbar-thumb{
   border:2px solid var(--nexus-scrollbar-track,#172332);
   border-radius:8px;
   background:var(--nexus-scrollbar-thumb,#7188a4);
 }
-@media (max-width:620px) {
+@media (max-width:620px){
   .nexus-design-studio .nexus-design-studio-shell > .nexus-design-studio-toolbar {
     flex:0 0 auto;
     min-height:64px;
@@ -650,12 +495,10 @@
 .nexus-design-style-category[open] > summary { border-bottom:1px solid var(--nexus-panel-border,#3c5067); }
 .nexus-design-style-category[open] > summary > i { transform:rotate(180deg); }
 .nexus-design-style-category > .nexus-design-settings-grid { padding: var(--nexus-space, 8px); }
-@media (prefers-reduced-motion: reduce) { .nexus-design-style-category > summary > i { transition:none; } }
+@media (prefers-reduced-motion: reduce){ .nexus-design-style-category > summary > i { transition:none; } }
 
 /* Estúdio: navegação compacta, editor central e catálogo de preview à direita. */
 .nexus-design-studio { min-width: min(96vw, 720px) !important; max-width: 96vw !important; }
-.nexus-design-category-filter { max-width: 100%; }
-.nexus-design-category-filter select { width: 100%; }
 .nexus-design-style-category {
   overflow: clip; border: 1px solid var(--nexus-panel-border); border-radius: var(--nexus-radius-surface, 8px);
   background: var(--nexus-panel-surface);
@@ -668,64 +511,16 @@
 .nexus-design-style-category > summary::-webkit-details-marker { display: none; }
 .nexus-design-style-category > summary strong { font-size: 12px; }
 .nexus-design-style-category > summary small { display: block; margin-top: 3px; color: var(--nexus-panel-muted); font-size: var(--nexus-type-meta, 11px); }
-.nexus-design-style-category[hidden], .nexus-design-catalog-item[hidden] { display: none !important; }
+.nexus-design-style-category[hidden]{ display: none !important; }
 .nexus-design-style-category .nexus-design-settings-grid {
   padding: var(--nexus-space, 8px); border-top: 1px solid var(--nexus-panel-border);
 }
-.nexus-design-studio-preview {
-  min-width: 0; overflow: auto; padding: var(--nexus-space, 8px);
-  border-left: 1px solid var(--nexus-panel-border);
-  background: color-mix(in srgb, var(--nexus-panel-bg) 90%, black);
-}
-.nexus-design-preview-components { display: grid; gap: 10px; }
-.nexus-design-preview-sample {
-  padding: var(--nexus-space, 8px); border: 1px solid var(--nexus-panel-border);
-  border-radius: var(--nexus-radius-surface, 7px); background: var(--nexus-panel-surface);
-}
-.nexus-design-catalog-heading {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
-  margin: 14px 0 9px; padding-top: var(--nexus-space, 8px); border-top: 1px solid var(--nexus-panel-border);
-}
-.nexus-design-catalog-heading strong { font-size: 12px; }
-.nexus-design-catalog-heading span { color: var(--nexus-panel-muted); font-size: var(--nexus-type-meta, 11px); }
-.nexus-design-catalog-item {
-  display: grid; gap: 8px; margin-bottom: 8px; padding: var(--nexus-space, 8px);
-  border: 1px solid var(--nexus-panel-border); border-radius: var(--nexus-radius-surface, 7px); background: var(--nexus-panel-surface);
-}
-.nexus-design-catalog-item-head strong { display: block; font-size: 11px; }
-.nexus-design-catalog-item-head small { display: block; margin-top: 3px; color: var(--nexus-panel-muted); font-size: var(--nexus-type-meta, 11px); line-height: 1.35; }
-.nexus-design-catalog-sample { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
-.nexus-design-catalog-button, .nexus-design-catalog-panel, .nexus-design-catalog-container,
-.nexus-design-catalog-highlight, .nexus-design-catalog-input {
-  min-width: 0; max-width: 100%; border:1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b));
-  border-radius: var(--nexus-radius-small, 6px); color: var(--nexus-panel-text);
-  background: var(--nexus-panel-surface); font: inherit; font-size: var(--nexus-type-meta, 11px);
-}
-.nexus-design-catalog-button { padding: var(--nexus-space, 8px); background: var(--nexus-panel-accent); }
-.nexus-design-catalog-button.is-secondary { background: transparent; }
-.nexus-design-catalog-panel, .nexus-design-catalog-container { display: grid; gap: 4px; width: 100%; padding: var(--nexus-space, 8px); }
-.nexus-design-catalog-panel span, .nexus-design-catalog-container span { color: var(--nexus-panel-muted); }
-.nexus-design-catalog-highlight { padding: var(--nexus-space, 8px); border-color: var(--nexus-highlight-color); background: color-mix(in srgb, var(--nexus-highlight-color) 12%, transparent); }
-.nexus-design-catalog-input { width: 100%; padding: var(--nexus-space, 8px); background: var(--nexus-panel-input); }
-.nexus-design-preview-note { margin: 10px 0 0; color: var(--nexus-panel-muted); font-size: var(--nexus-type-meta, 11px); line-height: 1.5; }
 .nexus-design-studio-footer { flex-wrap: wrap; border-top: 1px solid var(--nexus-panel-border); border-bottom: 0; }
 /* Responsividade do Estúdio: segue a largura da janela, não a da tela. A prévia desce para baixo do editor. */
 .nexus-design-studio-shell { container-type: inline-size; }
-@container (max-width: 680px) {
+@container (max-width: 680px){
   .nexus-design-studio .nexus-design-studio-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; overflow: auto; }
   .nexus-design-studio .nexus-design-studio-editor { overflow: visible; }
-  .nexus-design-studio .nexus-design-studio-preview { grid-column: 1; overflow: visible; border-left: 0; border-top: 1px solid var(--nexus-panel-border); }
-}
-
-.nexus-design-sample-state {
-  display:flex;
-  align-items:center;
-  min-height:34px;
-  padding: var(--nexus-space, 8px);
-  border:1px solid var(--nexus-panel-border,#3c5067);
-  border-radius:var(--nexus-menu-radius,7px);
-  font-size:11px;
-  font-weight:650;
 }
 
 /* The Design Studio uses in-app section switching, never hash navigation. */
@@ -782,17 +577,6 @@ html.nexus-design-system .nexus-design-studio .nexus-design-preferences-note {
 .nexus-design-studio details.nexus-ui-component [data-nexus-ui-slot="content"] {
   padding-block: var(--nexus-space, 8px) 2px;
 }
-.nexus-design-studio .nexus-design-component-code {
-  display: grid;
-  gap: 8px;
-}
-.nexus-design-studio .nexus-design-component-code textarea {
-  width: 100%;
-  min-height: 190px;
-  resize: vertical;
-  font-family: var(--nexus-font-mono, ui-monospace, monospace);
-  tab-size: 2;
-}
 .nexus-design-studio .nexus-design-css-error.is-invalid { color: #ef8d8d; }
 
 .nexus-design-studio .nexus-ui-component[data-variant="outlined"] {
@@ -832,12 +616,10 @@ html.nexus-design-system .nexus-design-component-item{display:flex;width:100%;mi
 html.nexus-design-system .nexus-design-component-item:hover{background:var(--nexus-menu-hover)}
 html.nexus-design-system .nexus-design-component-item.is-active{background:var(--nexus-menu-selected);box-shadow:inset 2px 0 var(--nexus-highlight-color)}
 html.nexus-design-system .nexus-design-component-item[hidden],html.nexus-design-system .nexus-design-component-family[hidden]{display:none}
-html.nexus-design-system .nexus-design-component-global{display:grid;gap:3px;margin-top:auto;padding-top:calc(var(--nexus-space, 8px) * 1.25);border-top:1px solid var(--nexus-menu-divider);font-size:11px;color:var(--nexus-panel-muted)}
 html.nexus-design-system .nexus-design-studio-save-actions [data-design-edit-state]{margin-inline-end:auto;font-size:11px;color:var(--nexus-panel-muted)}
 html.nexus-design-system .nexus-design-studio-save-actions [data-design-edit-state][data-state="applied"]{color:var(--nexus-highlight-color)}
 html.nexus-design-system .nexus-design-studio-save-actions [data-design-edit-state][data-state="draft"]{color:var(--nexus-state-danger,#d65a5a)}
 html.nexus-design-system .nexus-design-studio-save-actions button:disabled{opacity:.5;cursor:default}
-html.nexus-design-system .nexus-design-component-global strong{font-size:12px;color:var(--nexus-panel-text)}
 html.nexus-design-system .nexus-design-studio-toolbar .nexus-design-studio-target{margin-inline-start:auto;justify-self:end}
 html.nexus-design-system .nexus-design-customization-nav{display:grid;gap:2px}
 html.nexus-design-system .nexus-design-customization-nav button{display:flex;align-items:center;gap:9px;min-height:var(--nexus-menu-compact-height);padding:var(--nexus-space, 8px);border:0;border-radius:var(--nexus-menu-radius);color:var(--nexus-panel-muted);background:transparent;text-align:start;font:inherit;cursor:pointer}
@@ -1234,7 +1016,7 @@ html.nexus-design-system .nexus-design-preview-error {
   font-size: 12px;
   line-height: 1.45;
 }
-@container nexus-design-studio (max-width:720px) {
+@container nexus-design-studio (max-width:720px){
   html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout {
     grid-template-columns: minmax(145px, 175px) minmax(260px, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
@@ -1265,7 +1047,7 @@ html.nexus-design-system .nexus-design-preview-error {
     grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   }
 }
-@container nexus-design-studio (max-width:520px) {
+@container nexus-design-studio (max-width:520px){
   html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout {
     grid-template-columns: 1fr;
     grid-template-rows: auto minmax(420px, auto) auto;

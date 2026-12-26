@@ -323,3 +323,47 @@ test("button preview avoids a second copy of the configured state and localizes 
   assert.match(template, />Preenchido<\/span>/);
   assert.match(template, />Contornado<\/span>/);
 });
+
+
+test("category controls expose their active panel relationship to assistive technology", () => {
+  const categoryIds = ["palette", "styles", "typography", "layout", "accessibility", "advanced", "preferences"];
+  for (const id of categoryIds) {
+    assert.match(template, new RegExp(`data-design-customization="${id}"[^>]*aria-controls="nexus-design-${id}"`));
+    assert.match(template, new RegExp(`id="nexus-design-${id}" data-design-section-panel="${id}" role="region" aria-label="`));
+  }
+  assert.match(template, /<nav class="nexus-design-customization-nav" aria-label="Tipos de personalização">/);
+  assert.match(template, /role="group" aria-label="Selecionar categoria de personalização"/);
+  assert.match(template, /data-design-action="target"[^>]*aria-label="Carregar perfil do destino"/);
+});
+
+test("icon-only library actions have contextual accessible names", () => {
+  for (const action of ["duplicate-library", "rename-library", "export-library", "delete-library"]) {
+    assert.match(template, new RegExp(`data-design-action="${action}"[^>]*aria-label="`));
+  }
+  assert.match(template, /fa-copy" aria-hidden="true"/);
+});
+
+
+test("verified obsolete Design Studio preview and catalog selectors are removed", () => {
+  const obsolete = [
+    "nexus-design-preview-card", "nexus-design-preview-top", "nexus-design-preview-dot",
+    "nexus-design-preview-content", "nexus-design-preview-stats", "nexus-design-preview-progress",
+    "nexus-design-preview-actions", "nexus-design-preview-note", "nexus-design-preview-components",
+    "nexus-design-preview-sample", "nexus-design-preview-label", "nexus-design-preview-heading",
+    "nexus-design-sample-panel", "nexus-design-sample-container", "nexus-design-sample-buttons",
+    "nexus-design-sample-type", "nexus-design-sample-scroll", "nexus-design-sample-state",
+    "nexus-design-category-filter", "nexus-design-catalog-item", "nexus-design-catalog-heading",
+    "nexus-design-catalog-item-head", "nexus-design-catalog-sample", "nexus-design-catalog-button",
+    "nexus-design-catalog-panel", "nexus-design-catalog-container", "nexus-design-catalog-highlight",
+    "nexus-design-catalog-input", "nexus-design-studio-preview", "nexus-design-studio-nav",
+    "nexus-design-studio-mark", "nexus-design-component-code", "nexus-design-component-global"
+  ];
+  for (const selector of obsolete) assert.doesNotMatch(styles, new RegExp("\\." + selector + "(?![\\w-])"));
+  assert.match(styles, /\.nexus-design-live-preview/);
+  assert.match(styles, /\.nexus-design-studio-components/);
+  assert.match(styles, /\.nexus-design-studio-customizations/);
+});
+
+test("component catalog search has a programmatic accessible name", () => {
+  assert.match(template, /type="search" aria-label="Buscar componentes"/);
+});
