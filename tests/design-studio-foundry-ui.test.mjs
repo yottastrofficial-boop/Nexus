@@ -27,12 +27,12 @@ assert.doesNotMatch(nativeSidebarStyle, /font-family\s*:/i);
 assert.match(css, /\.directory-list \.directory-item/);
 // O Estúdio usa três painéis: componentes, prévia/edição e tipos de personalização.
 const menuCss = readFileSync(new URL("styles/nexus-floating-panels.css", root), "utf8");
-const studioCss = readFileSync(new URL("styles/nexus-design-studio.css", root), "utf8");
-const studioLoader = readFileSync(new URL("styles/nexus-actor-sheet-quality.css", root), "utf8");
+const studioCss = readFileSync(new URL("styles/nexus-actor-sheet-quality.css", root), "utf8");
+const studioLoader = studioCss;
 const systemManifest = JSON.parse(readFileSync(new URL("system.json", root), "utf8"));
 assert.doesNotMatch(studioLoader, /^@import\s/i);
-assert.ok(systemManifest.styles.indexOf("styles/nexus-actor-sheet-quality.css") < systemManifest.styles.indexOf("styles/nexus-design-studio.css"),
-  "The Studio stylesheet must be registered directly after the stable stylesheet prefix.");
+assert.equal(systemManifest.styles.at(-1), "styles/nexus-actor-sheet-quality.css",
+  "The scoped Studio layer must not require a new stylesheet entry or reorder the stable manifest.");
 // O painel direito contém a navegação e os controles da categoria selecionada.
 assert.match(studioCss, /grid-template-columns: minmax\(168px, 190px\) minmax\(320px, 1fr\) minmax\(250px, 310px\)/);
 assert.match(studioCss, /nexus-design-customization-body \{[\s\S]*overflow: auto/);
