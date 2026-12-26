@@ -1003,3 +1003,71 @@ html.nexus-design-system .nexus-design-style-category input[type="color"] {
   background: transparent;
   cursor: pointer;
 }
+
+
+/* Stage F — category controls live in the right column, beside category navigation. */
+html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout {
+  grid-template-columns: minmax(168px, 190px) minmax(320px, 1fr) minmax(250px, 310px);
+}
+html.nexus-design-system .nexus-design-studio-customizations {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+html.nexus-design-system .nexus-design-customization-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 4px;
+  padding: 12px 4px 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--nexus-menu-divider);
+}
+html.nexus-design-system .nexus-design-customization-body > [data-design-section-panel] {
+  display: none;
+}
+html.nexus-design-system .nexus-design-customization-body > [data-design-section-panel].is-current {
+  display: grid;
+  gap: 12px;
+}
+html.nexus-design-system .nexus-design-customization-body .nexus-design-settings-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+html.nexus-design-system .nexus-design-customization-body .nexus-design-color-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+html.nexus-design-system .nexus-design-preview-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--nexus-state-danger, #d65a5a);
+  color: var(--nexus-panel-text);
+  background: var(--nexus-panel-surface);
+  font-size: 12px;
+  line-height: 1.45;
+}
+@container nexus-design-studio (max-width:720px) {
+  html.nexus-design-system .nexus-design-studio-customizations {
+    max-height: 300px;
+    overflow: auto;
+  }
+  html.nexus-design-system .nexus-design-customization-nav {
+    flex: 0 0 auto;
+  }
+  html.nexus-design-system .nexus-design-customization-body {
+    min-height: 150px;
+    max-height: 210px;
+    overflow: auto;
+  }
+  html.nexus-design-system .nexus-design-customization-body .nexus-design-settings-grid {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  }
+}
+@container nexus-design-studio (max-width:520px) {
+  html.nexus-design-system .nexus-design-studio-customizations {
+    max-height: 340px;
+  }
+  html.nexus-design-system .nexus-design-customization-body {
+    max-height: 240px;
+  }
+}
