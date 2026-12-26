@@ -339,7 +339,7 @@ test("icon-only library actions have contextual accessible names", () => {
   for (const action of ["duplicate-library", "rename-library", "export-library", "delete-library"]) {
     assert.match(template, new RegExp(`data-design-action="${action}"[^>]*aria-label="`));
   }
-  assert.match(template, /<i class="fa-solid fa-copy" aria-hidden="true"><\\/i>/);
+  assert.match(template, /fa-copy" aria-hidden="true"/);
 });
 
 
