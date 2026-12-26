@@ -61,7 +61,7 @@
         </section>
       </section>
       <div class="nexus-design-customization-body">
-      <section class="nexus-design-studio-section {{#if (eq selectedCustomization \"palette\")}}is-current{{/if}}" id="nexus-design-palette" data-design-section-panel="palette" role="region" aria-label="Temas e cores" {{#unless (eq selectedCustomization \"palette\")}}hidden{{/unless}}>
+      <section class="nexus-design-studio-section {{#if (eq selectedCustomization "palette")}}is-current{{/if}}" id="nexus-design-palette" data-design-section-panel="palette" role="region" aria-label="Temas e cores" {{#unless (eq selectedCustomization "palette")}}hidden{{/unless}}>
         <div class="nexus-design-section-heading"><div><h3>Paleta de cores</h3><p>O preset define a base global do perfil; a paleta ajusta as cores usadas por todos os componentes.</p></div></div>
         <label class="nexus-design-field nexus-design-preset"><span>Tema base</span><select data-design-preset>{{#each presetChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
         <label class="nexus-design-field"><span>Nome do perfil</span><input type="text" maxlength="64" value="{{profile.name}}" data-design-path="name"></label>
@@ -111,7 +111,7 @@
               {{/if}}
       </section>
 
-      <section class="nexus-design-studio-section {{#if (eq selectedCustomization \"styles\")}}is-current{{/if}}" id="nexus-design-styles" data-design-section-panel="styles" role="region" {{#unless (eq selectedCustomization \"styles\")}}hidden{{/unless}}>
+      <section class="nexus-design-studio-section {{#if (eq selectedCustomization "styles")}}is-current{{/if}}" id="nexus-design-styles" data-design-section-panel="styles" role="region" {{#unless (eq selectedCustomization "styles")}}hidden{{/unless}}>
         <div class="nexus-design-section-heading"><div><h3>Estilos globais</h3><p>Defina a aparência-base das famílias de interface. Componentes individuais podem manter exceções próprias.</p></div></div>
         <div class="nexus-design-style-categories">
           {{#each componentStyleCategories}}
@@ -129,7 +129,7 @@
           {{/each}}
         </div>
       </section>
-      <section class="nexus-design-studio-section {{#if (eq selectedCustomization \"typography\")}}is-current{{/if}}" id="nexus-design-typography" data-design-section-panel="typography" role="region" {{#unless (eq selectedCustomization \"typography\")}}hidden{{/unless}}>
+      <section class="nexus-design-studio-section {{#if (eq selectedCustomization "typography")}}is-current{{/if}}" id="nexus-design-typography" data-design-section-panel="typography" role="region" {{#unless (eq selectedCustomization "typography")}}hidden{{/unless}}>
         <div class="nexus-design-section-heading"><div><h3>Tipografia</h3><p>Controle a família tipográfica e a hierarquia de leitura.</p></div></div>
         <div class="nexus-design-settings-grid">
           <label class="nexus-design-field"><span>Família tipográfica</span><select data-design-path="typography.family">{{#each fontChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
@@ -141,7 +141,7 @@
         <div class="nexus-design-type-preview"><strong>O destino de NEXUS</strong><p>Uma interface clara ajuda a organizar informações, reconhecer prioridades e acompanhar a sessão sem competir com o conteúdo da ficha.</p><span>Texto auxiliar · Exemplo de hierarquia visual</span></div>
       </section>
 
-      <section class="nexus-design-studio-section {{#if (eq selectedCustomization \"layout\")}}is-current{{/if}}" id="nexus-design-layout" data-design-section-panel="layout" role="region" {{#unless (eq selectedCustomization \"layout\")}}hidden{{/unless}}>
+      <section class="nexus-design-studio-section {{#if (eq selectedCustomization "layout")}}is-current{{/if}}" id="nexus-design-layout" data-design-section-panel="layout" role="region" {{#unless (eq selectedCustomization "layout")}}hidden{{/unless}}>
         <div class="nexus-design-section-heading"><div><h3>Layout e densidade</h3><p>Ajuste o ritmo visual e o tamanho dos controles.</p></div></div>
         <div class="nexus-design-settings-grid">
           <label class="nexus-design-field"><span>Densidade</span><select data-design-path="layout.density">{{#each densityChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
@@ -151,7 +151,7 @@
         </div>
       </section>
 
-      <section class="nexus-design-studio-section {{#if (eq selectedCustomization \"advanced\")}}is-current{{/if}}" id="nexus-design-advanced" data-design-section-panel="advanced" role="region" {{#unless (eq selectedCustomization \"advanced\")}}hidden{{/unless}}>
+      <section class="nexus-design-studio-section {{#if (eq selectedCustomization "advanced")}}is-current{{/if}}" id="nexus-design-advanced" data-design-section-panel="advanced" role="region" {{#unless (eq selectedCustomization "advanced")}}hidden{{/unless}}>
 <div class="nexus-design-section-heading"><div><h3>Personalização avançada por CSS</h3><p>Edite cada categoria com regras escopadas. A prévia atualiza ao digitar; salvar o perfil persiste as alterações.</p></div></div>
 <div class="nexus-design-css-guidance"><strong>Como funciona</strong><p>Use <code>:scope</code>, <code>:scope:hover</code> e <code>:scope:focus-visible</code>. Há suporte a sombras, transformações, transições e animações NEXUS.</p><small>Seletores globais, URLs externas, imports e código executável são bloqueados. O CSS fica limitado à categoria escolhida.</small></div>
 
@@ -164,7 +164,7 @@
   transform: translateY(-2px);
   box-shadow: 0 8px 22px #0007;
 }</code></pre></section>
-<section class="nexus-design-studio-section {{#if (eq selectedCustomization \"accessibility\")}}is-current{{/if}}" id="nexus-design-accessibility" data-design-section-panel="accessibility" role="region" {{#unless (eq selectedCustomization \"accessibility\")}}hidden{{/unless}}>
+<section class="nexus-design-studio-section {{#if (eq selectedCustomization "accessibility")}}is-current{{/if}}" id="nexus-design-accessibility" data-design-section-panel="accessibility" role="region" {{#unless (eq selectedCustomization "accessibility")}}hidden{{/unless}}>
         <div class="nexus-design-section-heading"><div><h3>Acessibilidade</h3><p>Verificações de contraste são recomendações; o perfil continua editável.</p></div></div>
         <div class="nexus-design-settings-grid">
           <label class="nexus-design-field"><span>Nível de contraste</span><select data-design-path="accessibility.contrast">{{#each contrastChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
@@ -175,7 +175,7 @@
         </ul>
         <p class="{{#if warnings.length}}nexus-design-warning{{else}}nexus-design-success{{/if}}" data-design-diagnostics-message>{{#if warnings.length}}<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Alguns pares de cores precisam de mais contraste. Revise a paleta antes de compartilhar.{{else}}<i class="fa-solid fa-check" aria-hidden="true"></i> Os pares de texto avaliados atendem ao contraste selecionado.{{/if}}</p>
       </section>
-      <section class="nexus-design-studio-section {{#if (eq selectedCustomization \"preferences\")}}is-current{{/if}}" id="nexus-design-preferences" data-design-section-panel="preferences" role="region" {{#unless (eq selectedCustomization \"preferences\")}}hidden{{/unless}}>
+      <section class="nexus-design-studio-section {{#if (eq selectedCustomization "preferences")}}is-current{{/if}}" id="nexus-design-preferences" data-design-section-panel="preferences" role="region" {{#unless (eq selectedCustomization "preferences")}}hidden{{/unless}}>
         <div class="nexus-design-section-heading"><div><h3>Preferências de aparência</h3><p>As opções de aparência e personalização ficam reunidas neste estúdio.</p></div></div>
         {{#if canEditWorld}}
         <label class="nexus-design-check"><input type="checkbox" data-design-setting="designAllowPlayerOverrides" {{#if worldAllowPlayerOverrides}}checked{{/if}}><span>Permitir temas e perfis individuais</span></label>
@@ -192,14 +192,14 @@
     <aside class="nexus-design-studio-customizations" aria-label="Tipos de personalização">
       <div class="nexus-design-panel-heading"><strong>Personalização</strong></div>
       <nav class="nexus-design-customization-nav" aria-label="Tipos de personalização">
-        <button type="button" data-design-customization="palette" class="{{#if (eq selectedCustomization \"palette\")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization \"palette\")}}true{{else}}false{{/if}}"><i class="fa-solid fa-swatchbook"></i><span>Temas e cores</span></button>
+        <button type="button" data-design-customization="palette" class="{{#if (eq selectedCustomization "palette")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "palette")}}true{{else}}false{{/if}}"><i class="fa-solid fa-swatchbook"></i><span>Temas e cores</span></button>
         
-        <button type="button" data-design-customization="styles" class="{{#if (eq selectedCustomization \"styles\")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization \"styles\")}}true{{else}}false{{/if}}"><i class="fa-solid fa-paintbrush" aria-hidden="true"></i><span>Estilos</span></button>
-        <button type="button" data-design-customization="typography" class="{{#if (eq selectedCustomization \"typography\")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization \"typography\")}}true{{else}}false{{/if}}"><i class="fa-solid fa-font"></i><span>Tipografia</span></button>
-        <button type="button" data-design-customization="layout" class="{{#if (eq selectedCustomization \"layout\")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization \"layout\")}}true{{else}}false{{/if}}"><i class="fa-solid fa-ruler-combined"></i><span>Layout</span></button>
-        <button type="button" data-design-customization="accessibility" class="{{#if (eq selectedCustomization \"accessibility\")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization \"accessibility\")}}true{{else}}false{{/if}}"><i class="fa-solid fa-universal-access"></i><span>Acessibilidade</span></button>
-        <button type="button" data-design-customization="advanced" class="{{#if (eq selectedCustomization \"advanced\")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization \"advanced\")}}true{{else}}false{{/if}}"><i class="fa-solid fa-code"></i><span>CSS</span></button>
-        <button type="button" data-design-customization="preferences" class="{{#if (eq selectedCustomization \"preferences\")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization \"preferences\")}}true{{else}}false{{/if}}"><i class="fa-solid fa-sliders"></i><span>Preferências</span></button>
+        <button type="button" data-design-customization="styles" class="{{#if (eq selectedCustomization "styles")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "styles")}}true{{else}}false{{/if}}"><i class="fa-solid fa-paintbrush" aria-hidden="true"></i><span>Estilos</span></button>
+        <button type="button" data-design-customization="typography" class="{{#if (eq selectedCustomization "typography")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "typography")}}true{{else}}false{{/if}}"><i class="fa-solid fa-font"></i><span>Tipografia</span></button>
+        <button type="button" data-design-customization="layout" class="{{#if (eq selectedCustomization "layout")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "layout")}}true{{else}}false{{/if}}"><i class="fa-solid fa-ruler-combined"></i><span>Layout</span></button>
+        <button type="button" data-design-customization="accessibility" class="{{#if (eq selectedCustomization "accessibility")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "accessibility")}}true{{else}}false{{/if}}"><i class="fa-solid fa-universal-access"></i><span>Acessibilidade</span></button>
+        <button type="button" data-design-customization="advanced" class="{{#if (eq selectedCustomization "advanced")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "advanced")}}true{{else}}false{{/if}}"><i class="fa-solid fa-code"></i><span>CSS</span></button>
+        <button type="button" data-design-customization="preferences" class="{{#if (eq selectedCustomization "preferences")}}is-active{{/if}}" aria-pressed="{{#if (eq selectedCustomization "preferences")}}true{{else}}false{{/if}}"><i class="fa-solid fa-sliders"></i><span>Preferências</span></button>
       </nav>
 
     </aside>
