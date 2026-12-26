@@ -475,8 +475,8 @@ test("rendered category controls expose exactly one selected panel and valid rel
       assert.ok(panel, "missing category panel: " + category);
       assert.match(button, new RegExp(`aria-controls="nexus-design-${category}"`));
       assert.match(button, new RegExp(`aria-pressed="${category === selected ? "true" : "false"}"`));
-      if (category === selected) assert.doesNotMatch(panel, /\\shidden(?:\\s|>)/);
-      else assert.match(panel, /\\shidden(?:\\s|>)/);
+      if (category === selected) assert.equal(panel.includes(" hidden"), false);
+      else assert.equal(panel.includes(" hidden"), true);
     }
   }
 });
