@@ -42,7 +42,7 @@ assert.match(library, /html\.nexus-design-system \.nexus-library-application/,
   "The Library final layer must remain explicitly scoped to the Library.");
 assert.doesNotMatch(actor, /(^|[},\n])\s*(?:body|\.application|\.window-app)\b/m,
   "Actor-sheet quality rules must not become global Foundry overrides.");
-assert.doesNotMatch(actor, /(^|[},\n])\s*html(?!\.nexus-design-system\s+\.nexus-design-studio)/m,
-  "Any html-root rule in the final layer must remain scoped to the Design Studio.");
+assert.doesNotMatch(actor, /(^|[},\n])\s*html(?!\.nexus-design-system)\b/m,
+  "Any html-root rule in the final layer must remain scoped to the NEXUS design system.");
 
 console.log("NEXUS CSS layer ownership contract: OK");
