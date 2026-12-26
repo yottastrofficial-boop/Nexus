@@ -70,8 +70,8 @@ async function buildContext(id, mutateProfile = () => {}, selectedCustomization 
   return Studio.prototype._prepareContext.call(app, {});
 }
 
-async function renderStudio(id, mutateProfile, source = templateSource) {
-  const context = await buildContext(id, mutateProfile);
+async function renderStudio(id, mutateProfile, source = templateSource, selectedCustomization = "palette", renderer = null) {
+  const context = await buildContext(id, mutateProfile, selectedCustomization, renderer);
   return { context, html: compileHandlebarsSubset(source)(context) };
 }
 
