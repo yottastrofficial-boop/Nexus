@@ -999,3 +999,43 @@ html.nexus-design-system .nexus-design-preset select {
     overflow: auto;
   }
 }
+
+/* Global family styles — shared category defaults, separate from per-component options. */
+html.nexus-design-system .nexus-design-style-categories {
+  display: grid;
+  gap: 18px;
+}
+html.nexus-design-system .nexus-design-style-category {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--nexus-menu-divider);
+}
+html.nexus-design-system .nexus-design-style-category:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+html.nexus-design-system .nexus-design-style-category-heading h4 {
+  margin: 0;
+  color: var(--nexus-panel-text);
+  font-size: 12px;
+  font-weight: 650;
+}
+html.nexus-design-system .nexus-design-style-category-heading p {
+  margin: 3px 0 0;
+  color: var(--nexus-panel-muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+html.nexus-design-system .nexus-design-style-category .nexus-design-settings-grid {
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px 14px;
+}
+html.nexus-design-system .nexus-design-style-category input[type="color"] {
+  width: 36px;
+  height: 30px;
+  padding: 1px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
