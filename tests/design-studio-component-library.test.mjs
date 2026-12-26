@@ -9,9 +9,9 @@ const studio = read("../scripts/apps/design-studio.js");
 const previewFamilies = ["actions", "inputs", "selection", "surfaces", "navigation", "overlays", "feedback", "structure"];
 const template = [read("../templates/apps/design-studio.hbs"), ...previewFamilies.map(name => read("../templates/apps/design-studio/previews/" + name + ".hbs"))].join("\n");
 const designSystem = read("../scripts/core/design-system.js");
-const styles = [read("../styles/nexus-design-system.css"), read("../styles/nexus-design-studio.css")].join("\n");
+const styles = [read("../styles/nexus-design-system.css"), read("../styles/nexus-actor-sheet-quality.css")].join("\n");
 const menuFoundation = read("../styles/nexus-floating-panels.css");
-const studioStyles = read("../styles/nexus-design-studio.css");
+const studioStyles = read("../styles/nexus-actor-sheet-quality.css");
 const sheet = read("../templates/actors/actor-sheet.hbs");
 
 assert.ok(Object.keys(SYSTEM_UI_COMPONENTS).length >= 20);

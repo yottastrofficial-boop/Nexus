@@ -27,17 +27,19 @@ assert.doesNotMatch(nativeSidebarStyle, /font-family\s*:/i);
 assert.match(css, /\.directory-list \.directory-item/);
 // O Estúdio usa três painéis: componentes, prévia/edição e tipos de personalização.
 const menuCss = readFileSync(new URL("styles/nexus-floating-panels.css", root), "utf8");
-const studioCss = readFileSync(new URL("styles/nexus-design-studio.css", root), "utf8");
-const studioLoader = readFileSync(new URL("styles/nexus-actor-sheet-quality.css", root), "utf8");
-assert.match(studioLoader, /^@import url\("\.\/nexus-design-studio\.css"\);/);
-// O painel direito contém somente a navegação; os editores contextuais ficam no centro.
-assert.match(studioCss, /grid-template-columns: minmax\(168px, 190px\) minmax\(360px, 1fr\) minmax\(174px, 208px\)/);
-// O centro é uma única área rolável para prévia, propriedades e editores contextuais.
-assert.match(studioCss, /nexus-design-studio-editor\{min-width:0;min-height:0;overflow:auto/);
-assert.match(template, /<main class="nexus-design-studio-editor"[\s\S]*data-design-section-panel="palette"[\s\S]*<\/main>/);
-assert.match(template, /<aside class="nexus-design-studio-customizations"[\s\S]*data-design-customization="palette"[\s\S]*<\/aside>/);
+const studioCss = readFileSync(new URL("styles/nexus-actor-sheet-quality.css", root), "utf8");
+const studioLoader = studioCss;
+const systemManifest = JSON.parse(readFileSync(new URL("system.json", root), "utf8"));
+assert.doesNotMatch(studioLoader, /^@import\s/i);
+assert.equal(systemManifest.styles.at(-1), "styles/nexus-actor-sheet-quality.css",
+  "The scoped Studio layer must not require a new stylesheet entry or reorder the stable manifest.");
+// O painel direito contém a navegação e os controles da categoria selecionada.
+assert.match(studioCss, /grid-template-columns: minmax\(168px, 190px\) minmax\(320px, 1fr\) minmax\(250px, 310px\)/);
+assert.match(studioCss, /nexus-design-customization-body \{[\s\S]*overflow: auto/);
+assert.match(template, /<main class="nexus-design-studio-editor"[\s\S]*nexus-design-live-preview[\s\S]*nexus-design-system-component-controls[\s\S]*<\/main>/);
+assert.match(template, /<aside class="nexus-design-studio-customizations"[\s\S]*data-design-customization="palette"[\s\S]*data-design-section-panel="palette"[\s\S]*<\/aside>/);
 const customizationAside = template.slice(template.indexOf('<aside class="nexus-design-studio-customizations"'), template.indexOf("</aside>", template.indexOf('<aside class="nexus-design-studio-customizations"')));
-assert.doesNotMatch(customizationAside, /data-design-section-panel|data-design-preset/);
+assert.match(customizationAside, /data-design-section-panel|data-design-preset/);
 assert.match(template, /data-design-customization="preferences"/);
 assert.match(template, /nexus-design-live-preview/);
 assert.doesNotMatch(template, /nexus-design-studio-preview/);
@@ -82,6 +84,9 @@ assert.match(template, /data-design-section-panel="palette"/);
 assert.match(app, /this\._selectedCustomization/);
 assert.match(app, /data-design-component-item/);
 assert.match(app, /this\._restoreComponentFocus = true/);
+assert.match(app, /this\._componentSearchQuery = root\.querySelector/);
+assert.match(app, /this\._componentTreeScrollTop = root\.querySelector/);
+assert.match(app, /this\._applyComponentSearch\(root\)/);
 assert.match(app, /selectedItem\?\.focus\?\.\(\{ preventScroll: true \}\)/);
 assert.match(app, /this\._restoreComponentFocus = false/);
 assert.doesNotMatch(app, /\[data-design-section\]/);

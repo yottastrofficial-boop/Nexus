@@ -21,8 +21,9 @@ assert.ok(system.styles.indexOf("styles/nexus-design-system.css") < system.style
   "The specialized floating-window shell must load after the Design System.");
 const libraryStyleIndex = system.styles.indexOf("styles/nexus-library-final-overrides.css");
 const actorSheetStyleIndex = system.styles.indexOf("styles/nexus-actor-sheet-quality.css");
+
 assert.ok(libraryStyleIndex >= 0 && actorSheetStyleIndex === system.styles.length - 1 && libraryStyleIndex < actorSheetStyleIndex,
-  "The Library cascade must load after shared/floating styles, while actor-sheet quality remains the final specialized layer.");
+  "The Library cascade must load after shared/floating styles, while the final actor-sheet stylesheet retains its stable position.");
 
 const panelDefinitions = read("../scripts/sheets/sheet-editor-panels.js");
 assert.match(sheet, /getSheetEditorPanelKeys\(\)/,

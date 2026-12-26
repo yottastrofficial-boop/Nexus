@@ -16,7 +16,7 @@ assert.ok(index("styles/nexus-design-system.css") < index("styles/nexus-floating
 assert.ok(index("styles/nexus-floating-panels.css") < index("styles/nexus-library-final-overrides.css"));
 assert.ok(index("styles/nexus-library-final-overrides.css") < index("styles/nexus-actor-sheet-quality.css"));
 assert.equal(index("styles/nexus-actor-sheet-quality.css"), styles.length - 1,
-  "The final actor-sheet layer must remain last and specialized.");
+  "The final actor-sheet and isolated Studio layer must remain last.");
 
 const base = read("../styles/nexus-v1.0.0.css");
 const design = read("../styles/nexus-design-system.css");
@@ -40,7 +40,9 @@ assert.match(floating, /nexus-inspector-tabs, \.nexus-data-mode/,
   "Inspector navigation must be owned by the floating editor layer.");
 assert.match(library, /html\.nexus-design-system \.nexus-library-application/,
   "The Library final layer must remain explicitly scoped to the Library.");
-assert.doesNotMatch(actor, /(^|[},\n])\s*(?:html|body|\.application|\.window-app)\b/m,
+assert.doesNotMatch(actor, /(^|[},\n])\s*(?:body|\.application|\.window-app)\b/m,
   "Actor-sheet quality rules must not become global Foundry overrides.");
+assert.doesNotMatch(actor, /(^|[},\n])\s*html(?!\.nexus-design-system)\b/m,
+  "Any html-root rule in the final layer must remain scoped to the NEXUS design system.");
 
 console.log("NEXUS CSS layer ownership contract: OK");

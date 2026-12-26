@@ -1,13 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { buildSystemUIComponentCss } from "../scripts/core/system-ui-custom-css.js";
+import { createDesignStudioApplicationClass } from "../scripts/apps/design-studio.js";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const previewFamilies = ["actions", "inputs", "selection", "surfaces", "navigation", "overlays", "feedback", "structure"];
 const template = [read("../templates/apps/design-studio.hbs"), ...previewFamilies.map(name => read("../templates/apps/design-studio/previews/" + name + ".hbs"))].join("\n");
 const script = read("../scripts/apps/design-studio.js");
 const designSystem = read("../scripts/core/design-system.js");
-const styles = [read("../styles/nexus-design-system.css"), read("../styles/nexus-design-studio.css")].join("\n");
+const styles = [read("../styles/nexus-design-system.css"), read("../styles/nexus-actor-sheet-quality.css")].join("\n");
 const legacyStyles = read("../styles/nexus-v1.0.0.css");
 
 test("Design Studio keeps the component preview persistent while customization categories switch", () => {
@@ -209,7 +211,7 @@ test("native system component styles are scoped to NEXUS application controls", 
 });
 
 
-test("Stage 4 keeps category navigation on the right and contextual editors below the preview", () => {
+test("Stage F keeps category navigation and its active editor together in the right column", () => {
   const mainStart = template.indexOf('<main class="nexus-design-studio-editor">');
   const mainEnd = template.indexOf("</main>", mainStart);
   const asideStart = template.indexOf('<aside class="nexus-design-studio-customizations"');
@@ -217,15 +219,34 @@ test("Stage 4 keeps category navigation on the right and contextual editors belo
   assert.ok(mainStart >= 0 && mainEnd > mainStart && asideStart > mainEnd);
   const center = template.slice(mainStart, mainEnd);
   const right = template.slice(asideStart, asideEnd);
-  assert.ok(center.indexOf("nexus-design-live-preview") < center.indexOf("nexus-design-customization-body"));
-  assert.match(center, /data-design-section-panel="palette"/);
-  assert.match(center, /data-design-preset/);
-  assert.doesNotMatch(right, /nexus-design-customization-body|data-design-preset/);
+  assert.match(center, /nexus-design-live-preview/);
+  assert.match(center, /nexus-design-system-component-controls/);
+  assert.doesNotMatch(center, /nexus-design-customization-body|data-design-section-panel/);
   assert.match(right, /data-design-customization="palette"/);
-  assert.match(template, /nexus-design-studio-identity/);
-  assert.match(styles, /Stage 4 — workspace hierarchy/);
-  assert.match(styles, /grid-template-columns: minmax\(168px, 190px\) minmax\(360px, 1fr\) minmax\(174px, 208px\)/);
-  assert.match(styles, /@container nexus-design-studio \(max-width:\s*720px\)/);
+  assert.match(right, /data-design-section-panel="palette"/);
+  assert.match(right, /data-design-preset/);
+  assert.match(right, /data-design-section-panel="styles"/);
+  assert.match(styles, /Stage F — category controls live in the right column/);
+  assert.match(styles, /grid-template-columns: minmax\(168px, 190px\) minmax\(320px, 1fr\) minmax\(250px, 310px\)/);
+  assert.match(styles, /\.nexus-design-customization-body \{[\s\S]*overflow: auto/);
+});
+
+test("component selection preserves catalog search and scroll state across the preview rerender", () => {
+  assert.match(template, /value="{{componentSearchQuery}}" data-design-component-search/);
+  assert.match(script, /componentSearchQuery: this\._componentSearchQuery/);
+  assert.match(script, /this\._componentSearchQuery = root\.querySelector\("\[data-design-component-search\]"\)\?\.value/);
+  assert.match(script, /this\._componentTreeScrollTop = root\.querySelector\("\.nexus-design-component-tree"\)\?\.scrollTop/);
+  assert.match(script, /this\._applyComponentSearch\(root\)/);
+  assert.match(script, /componentTree\.scrollTop = this\._componentTreeScrollTop/);
+  assert.match(script, /selectedItem\?\.focus\?\.\(\{ preventScroll: true \}\)/);
+});
+
+test("preview rendering uses the Foundry V14 Handlebars API and reports failures visibly", () => {
+  const bootstrap = read("../scripts/nexus-v1.0.0.js");
+  assert.match(bootstrap, /foundry\.applications\.handlebars\?\.renderTemplate/);
+  assert.match(script, /Não foi possível carregar a prévia deste componente/);
+  assert.match(template, /previewError/);
+  assert.match(script, /typeof renderTemplate !== "function"/);
 });
 
 
@@ -249,4 +270,56 @@ test("active customization category survives template rerenders", () => {
   assert.match(script, /this\._selectedCustomization = category\.dataset\.designCustomization/);
   assert.match(template, /eq selectedCustomization "styles"/);
   assert.match(template, /unless \(eq selectedCustomization "styles"\)/);
+});
+
+
+test("component CSS can style preview descendants but cannot target the Studio root", () => {
+  const compiled = buildSystemUIComponentCss({ button: ":scope { display: none; }" });
+  assert.match(compiled, /:not\(\.nexus-design-studio\)/);
+  assert.match(compiled, /\[data-nexus-system-ui="button"\]:not\(\.nexus-design-studio\)/);
+  assert.doesNotMatch(compiled, /\.nexus-design-studio\[data-nexus-system-ui="button"\]/);
+});
+
+
+test("catalog search helper filters component items and hides empty families", () => {
+  const Studio = createDesignStudioApplicationClass({
+    ApplicationV2: class {},
+    HandlebarsApplicationMixin: Base => class extends Base {},
+    design: { getProfile: () => ({}), saveProfile: () => {}, canEditScope: () => true },
+    renderTemplate: async () => ""
+  });
+  const app = new Studio();
+  const items = [
+    { dataset: { label: "Botão", designComponentItem: "button" }, hidden: false },
+    { dataset: { label: "Campo de texto", designComponentItem: "text-field" }, hidden: false }
+  ];
+  const family = {
+    hidden: false,
+    querySelectorAll: selector => selector === "[data-design-component-item]" ? items : []
+  };
+  const search = { value: "campo" };
+  const root = {
+    querySelector: selector => selector === "[data-design-component-search]" ? search : null,
+    querySelectorAll: selector => selector === ".nexus-design-component-family" ? [family] : []
+  };
+
+  app._applyComponentSearch(root);
+  assert.equal(items[0].hidden, true);
+  assert.equal(items[1].hidden, false);
+  assert.equal(family.hidden, false);
+
+  search.value = "não existe";
+  app._applyComponentSearch(root);
+  assert.equal(items[0].hidden, true);
+  assert.equal(items[1].hidden, true);
+  assert.equal(family.hidden, true);
+});
+
+
+test("button preview avoids a second copy of the configured state and localizes variants", () => {
+  assert.doesNotMatch(template, /nexus-system-button-current/);
+  assert.match(template, /Prévia configurada/);
+  assert.match(template, />Texto<\/span>/);
+  assert.match(template, />Preenchido<\/span>/);
+  assert.match(template, />Contornado<\/span>/);
 });
