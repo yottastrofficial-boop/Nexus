@@ -68,7 +68,8 @@
     </main>
     <aside class="nexus-design-studio-customizations" aria-label="Tipos de personalização">
       <div class="nexus-design-panel-heading"><strong>Personalização</strong></div>
-      <nav class="nexus-design-customization-nav" aria-label="Tipos de personalização" role="group">
+      <nav class="nexus-design-customization-nav" aria-label="Tipos de personalização">
+        <div role="group" aria-label="Selecionar categoria de personalização">
         <button type="button" data-design-customization="palette" class="{{#if (eq selectedCustomization "palette")}}is-active{{/if}}" aria-controls="nexus-design-palette" aria-pressed="{{#if (eq selectedCustomization "palette")}}true{{else}}false{{/if}}"><i class="fa-solid fa-swatchbook" aria-hidden="true"></i><span>Temas e cores</span></button>
         
         <button type="button" data-design-customization="styles" class="{{#if (eq selectedCustomization "styles")}}is-active{{/if}}" aria-controls="nexus-design-styles" aria-pressed="{{#if (eq selectedCustomization "styles")}}true{{else}}false{{/if}}"><i class="fa-solid fa-paintbrush" aria-hidden="true"></i><span>Estilos</span></button>
@@ -77,6 +78,7 @@
         <button type="button" data-design-customization="accessibility" class="{{#if (eq selectedCustomization "accessibility")}}is-active{{/if}}" aria-controls="nexus-design-accessibility" aria-pressed="{{#if (eq selectedCustomization "accessibility")}}true{{else}}false{{/if}}"><i class="fa-solid fa-universal-access" aria-hidden="true"></i><span>Acessibilidade</span></button>
         <button type="button" data-design-customization="advanced" class="{{#if (eq selectedCustomization "advanced")}}is-active{{/if}}" aria-controls="nexus-design-advanced" aria-pressed="{{#if (eq selectedCustomization "advanced")}}true{{else}}false{{/if}}"><i class="fa-solid fa-code" aria-hidden="true"></i><span>CSS</span></button>
         <button type="button" data-design-customization="preferences" class="{{#if (eq selectedCustomization "preferences")}}is-active{{/if}}" aria-controls="nexus-design-preferences" aria-pressed="{{#if (eq selectedCustomization "preferences")}}true{{else}}false{{/if}}"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Preferências</span></button>
+        </div>
       </nav>
 
       <div class="nexus-design-customization-body">
