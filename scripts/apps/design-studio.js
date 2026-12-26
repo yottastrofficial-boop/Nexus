@@ -73,6 +73,10 @@ const DESIGN_STUDIO_PREVIEW_TEMPLATES = Object.freeze({
   structure: "systems/nexus/templates/apps/design-studio/previews/structure.hbs"
 });
 
+const DESIGN_STUDIO_CUSTOMIZATION_IDS = Object.freeze([
+  "palette", "styles", "typography", "layout", "accessibility", "advanced", "preferences"
+]);
+
 export function createDesignStudioApplicationClass({
   ApplicationV2,
   HandlebarsApplicationMixin,
@@ -112,6 +116,11 @@ export function createDesignStudioApplicationClass({
   });
 
   return class NexusDesignStudio extends BaseApplication {
+    // UI selection is session state, not profile data or a Foundry setting.
+    // Reopening the Studio in the same page session restores the last workspace.
+    static lastSelectedComponentType = "button";
+    static lastSelectedCustomization = "palette";
+
     static get DEFAULT_OPTIONS() {
       // Foundry may normalize nested ApplicationV2 options in-place. Return a
       // fresh mutable tree for every access instead of sharing freeze-prone state.
@@ -132,14 +141,30 @@ export function createDesignStudioApplicationClass({
       this._dirty = false;
       this._previewing = false;
       this._busy = false;
-      this._selectedComponentType = "button";
-      this._selectedCustomization = "palette";
+      this._selectedComponentType = getSystemUIComponent(this.constructor.lastSelectedComponentType)
+        ? this.constructor.lastSelectedComponentType : "button";
+      this._selectedCustomization = DESIGN_STUDIO_CUSTOMIZATION_IDS.includes(this.constructor.lastSelectedCustomization)
+        ? this.constructor.lastSelectedCustomization : "palette";
       this._restoreComponentFocus = false;
       this._componentSearchQuery = "";
       this._componentTreeScrollTop = 0;
       this._customizationScrollTop = 0;
       this._editorScrollTop = 0;
       this._preserveComponentOverrides = true;
+    }
+
+    _setSelectedComponentType(value) {
+      if (!getSystemUIComponent(value)) return false;
+      this._selectedComponentType = value;
+      this.constructor.lastSelectedComponentType = value;
+      return true;
+    }
+
+    _setSelectedCustomization(value) {
+      if (!DESIGN_STUDIO_CUSTOMIZATION_IDS.includes(value)) return false;
+      this._selectedCustomization = value;
+      this.constructor.lastSelectedCustomization = value;
+      return true;
     }
 
     // Estados de edição: "saved" (persistido), "applied" (prévia reflete o rascunho,
@@ -367,7 +392,7 @@ export function createDesignStudioApplicationClass({
         const category = event.target?.closest?.("[data-design-customization]");
         if (category && root.contains(category)) {
           event.preventDefault();
-          this._selectedCustomization = category.dataset.designCustomization;
+          if (!this._setSelectedCustomization(category.dataset.designCustomization)) return;
           root.querySelectorAll("[data-design-customization]").forEach(item => {
             const active = item === category;
             item.classList.toggle("is-active", active);
@@ -383,7 +408,7 @@ export function createDesignStudioApplicationClass({
         const item = event.target?.closest?.("[data-design-component-item]");
         if (item && root.contains(item)) {
           const nextType = item.dataset.designComponentItem;
-          if (getSystemUIComponent(nextType) && nextType !== this._selectedComponentType) {
+          if (nextType !== this._selectedComponentType && this._setSelectedComponentType(nextType)) {
             this._componentSearchQuery = root.querySelector("[data-design-component-search]")?.value ?? "";
             this._componentTreeScrollTop = root.querySelector(".nexus-design-component-tree")?.scrollTop ?? 0;
             this._customizationScrollTop = root.querySelector(".nexus-design-customization-body")?.scrollTop ?? 0;
