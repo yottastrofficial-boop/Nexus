@@ -5,7 +5,7 @@ const read = file => readFileSync(new URL(`../styles/${file}`, import.meta.url),
 const panels = read("nexus-floating-panels.css");
 const system = read("nexus-design-system.css");
 const v1 = read("nexus-v1.0.0.css");
-const studioStyles = read("nexus-design-studio.css");
+const studioStyles = read("nexus-actor-sheet-quality.css");
 
 // Abas permanecem nos painéis que usam tabs; o Estúdio atual usa navegação lateral de personalização.
 assert.match(panels, /--nexus-menu-tab-height:\s*38px/);
