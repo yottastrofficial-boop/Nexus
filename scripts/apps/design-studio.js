@@ -216,6 +216,7 @@ export function createDesignStudioApplicationClass({
         ...context,
         profile: this._draft,
         target: this._target,
+        selectedCustomization: this._selectedCustomization,
         preserveComponentOverrides: this._preserveComponentOverrides,
         libraryProfiles,
         hasDesignLibrary: Boolean(this._library),
