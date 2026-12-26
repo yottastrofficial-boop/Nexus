@@ -314,3 +314,12 @@ test("catalog search helper filters component items and hides empty families", (
   assert.equal(items[1].hidden, true);
   assert.equal(family.hidden, true);
 });
+
+
+test("button preview avoids a second copy of the configured state and localizes variants", () => {
+  assert.doesNotMatch(template, /nexus-system-button-current/);
+  assert.match(template, /Prévia configurada/);
+  assert.match(template, />Texto<\/span>/);
+  assert.match(template, />Preenchido<\/span>/);
+  assert.match(template, />Contornado<\/span>/);
+});
