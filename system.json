@@ -2,7 +2,7 @@
   "id": "nexus",
   "title": "NEXUS RPG",
   "description": "Sistema de RPG de mesa modular para Foundry VTT, com fichas personalizáveis, editor Canvas, Biblioteca integrada, Estúdio global de personalização e editor seguro de componentes.",
-  "version": "1.0.0.267",
+  "version": "1.0.0.268",
   "compatibility": {
     "minimum": "14",
     "verified": "14.360"
