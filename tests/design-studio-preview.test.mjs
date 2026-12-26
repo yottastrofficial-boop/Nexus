@@ -23,7 +23,7 @@ test("Design Studio keeps the component preview persistent while customization c
   assert.match(template, /data-design-section-panel="palette"/);
   assert.match(template, /data-design-section-panel="preferences"/);
   assert.match(template, /nexus-design-live-preview/);
-  assert.match(script, /this\._selectedCustomization = category\.dataset\.designCustomization/);
+  assert.match(script, /this\._setSelectedCustomization\(category\.dataset\.designCustomization\)/);
   assert.match(script, /panel\.dataset\.designSectionPanel === this\._selectedCustomization/);
   assert.ok(script.includes("this._selectedComponentType = nextType"));
   assert.doesNotMatch(template, /nexus-design-studio-preview/);
@@ -267,7 +267,7 @@ test("global family style editor exposes only supported profile paths", () => {
 
 test("active customization category survives template rerenders", () => {
   assert.match(script, /selectedCustomization: this\._selectedCustomization/);
-  assert.match(script, /this\._selectedCustomization = category\.dataset\.designCustomization/);
+  assert.match(script, /this\._setSelectedCustomization\(category\.dataset\.designCustomization\)/);
   assert.match(template, /eq selectedCustomization "styles"/);
   assert.match(template, /unless \(eq selectedCustomization "styles"\)/);
 });
