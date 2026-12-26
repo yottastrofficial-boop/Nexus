@@ -247,6 +247,6 @@ test("global family style editor exposes only supported profile paths", () => {
 test("active customization category survives template rerenders", () => {
   assert.match(script, /selectedCustomization: this\._selectedCustomization/);
   assert.match(script, /this\._selectedCustomization = category\.dataset\.designCustomization/);
-  assert.match(template, /eq selectedCustomization \\"styles\\"/);
-  assert.match(template, /unless \(eq selectedCustomization \\"styles\\"\)/);
+  assert.match(template, /eq selectedCustomization "styles"/);
+  assert.match(template, /unless \(eq selectedCustomization "styles"\)/);
 });
