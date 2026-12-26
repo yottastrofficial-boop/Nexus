@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildSystemUIComponentCss } from "../scripts/core/system-ui-custom-css.js";
+import { createDesignStudioApplicationClass } from "../scripts/apps/design-studio.js";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const previewFamilies = ["actions", "inputs", "selection", "surfaces", "navigation", "overlays", "feedback", "structure"];
@@ -277,4 +278,39 @@ test("component CSS can style preview descendants but cannot target the Studio r
   assert.match(compiled, /:not\(\.nexus-design-studio\)/);
   assert.match(compiled, /\.application\.nexus-themed-application \[data-nexus-system-ui="button"\]/);
   assert.doesNotMatch(compiled, /\.nexus-design-studio\[data-nexus-system-ui="button"\]/);
+});
+
+
+test("catalog search helper filters component items and hides empty families", () => {
+  const Studio = createDesignStudioApplicationClass({
+    ApplicationV2: class {},
+    HandlebarsApplicationMixin: Base => class extends Base {},
+    design: { getProfile: () => ({}), saveProfile: () => {}, canEditScope: () => true },
+    renderTemplate: async () => ""
+  });
+  const app = new Studio();
+  const items = [
+    { dataset: { label: "Botão", designComponentItem: "button" }, hidden: false },
+    { dataset: { label: "Campo de texto", designComponentItem: "text-field" }, hidden: false }
+  ];
+  const family = {
+    hidden: false,
+    querySelectorAll: selector => selector === "[data-design-component-item]" ? items : []
+  };
+  const search = { value: "campo" };
+  const root = {
+    querySelector: selector => selector === "[data-design-component-search]" ? search : null,
+    querySelectorAll: selector => selector === ".nexus-design-component-family" ? [family] : []
+  };
+
+  app._applyComponentSearch(root);
+  assert.equal(items[0].hidden, true);
+  assert.equal(items[1].hidden, false);
+  assert.equal(family.hidden, false);
+
+  search.value = "não existe";
+  app._applyComponentSearch(root);
+  assert.equal(items[0].hidden, true);
+  assert.equal(items[1].hidden, true);
+  assert.equal(family.hidden, true);
 });
