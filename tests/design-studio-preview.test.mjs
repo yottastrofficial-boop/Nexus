@@ -237,6 +237,7 @@ test("global family style editor exposes only supported profile paths", () => {
   assert.match(template, /data-design-path="components\.\{\{key\}\}\.borderStyle"/);
   assert.match(template, /data-design-path="components\.\{\{key\}\}\.borderWidth"/);
   assert.match(template, /data-design-path="components\.\{\{key\}\}\.radius"/);
+  assert.match(template, /\{\{#each \.\.\/\.\.\/borderStyleChoices\}\}/);
   assert.match(script, /componentStyleCategories: Object\.entries\(DESIGN_COMPONENT_CATEGORIES\)/);
   assert.match(script, /borderStyleChoices: Object\.entries\(DESIGN_BORDER_STYLE_CHOICES\)/);
   assert.match(styles, /nexus-design-style-categories/);
