@@ -12,6 +12,8 @@ const legacyStyles = read("../styles/nexus-v1.0.0.css");
 
 test("Design Studio keeps the component preview persistent while customization categories switch", () => {
   assert.match(template, /data-design-customization="palette"/);
+  assert.match(template, /data-design-customization="styles"/);
+  assert.match(template, /data-design-section-panel="styles"/);
   assert.match(template, /data-design-customization="typography"/);
   assert.match(template, /data-design-customization="layout"/);
   assert.match(template, /data-design-customization="accessibility"/);
@@ -204,4 +206,47 @@ test("native system component styles are scoped to NEXUS application controls", 
   assert.ok(designSystem.includes(".nexus-sheet, .nexus-canvas, .nexus-component, .nexus-ui-component"));
   assert.ok(designSystem.includes("node.dataset.nexusSystemUiOriginalWidth"));
   assert.ok(designSystem.includes("node.style.accentColor = accent"));
+});
+
+
+test("Stage 4 keeps category navigation on the right and contextual editors below the preview", () => {
+  const mainStart = template.indexOf('<main class="nexus-design-studio-editor">');
+  const mainEnd = template.indexOf("</main>", mainStart);
+  const asideStart = template.indexOf('<aside class="nexus-design-studio-customizations"');
+  const asideEnd = template.indexOf("</aside>", asideStart);
+  assert.ok(mainStart >= 0 && mainEnd > mainStart && asideStart > mainEnd);
+  const center = template.slice(mainStart, mainEnd);
+  const right = template.slice(asideStart, asideEnd);
+  assert.ok(center.indexOf("nexus-design-live-preview") < center.indexOf("nexus-design-customization-body"));
+  assert.match(center, /data-design-section-panel="palette"/);
+  assert.match(center, /data-design-preset/);
+  assert.doesNotMatch(right, /nexus-design-customization-body|data-design-preset/);
+  assert.match(right, /data-design-customization="palette"/);
+  assert.match(template, /nexus-design-studio-identity/);
+  assert.match(styles, /Stage 4 — workspace hierarchy/);
+  assert.match(styles, /grid-template-columns: minmax\(168px, 190px\) minmax\(360px, 1fr\) minmax\(174px, 208px\)/);
+  assert.match(styles, /@container nexus-design-studio \(max-width:\s*720px\)/);
+});
+
+
+test("global family style editor exposes only supported profile paths", () => {
+  assert.match(template, /data-design-customization="styles"/);
+  assert.match(template, /data-design-section-panel="styles"/);
+  assert.match(template, /data-design-path="components\.\{\{key\}\}\.background"/);
+  assert.match(template, /data-design-path="components\.\{\{key\}\}\.text"/);
+  assert.match(template, /data-design-path="components\.\{\{key\}\}\.borderStyle"/);
+  assert.match(template, /data-design-path="components\.\{\{key\}\}\.borderWidth"/);
+  assert.match(template, /data-design-path="components\.\{\{key\}\}\.radius"/);
+  assert.match(template, /\{\{#each \.\.\/\.\.\/borderStyleChoices\}\}/);
+  assert.match(script, /componentStyleCategories: Object\.entries\(DESIGN_COMPONENT_CATEGORIES\)/);
+  assert.match(script, /borderStyleChoices: Object\.entries\(DESIGN_BORDER_STYLE_CHOICES\)/);
+  assert.match(styles, /nexus-design-style-categories/);
+});
+
+
+test("active customization category survives template rerenders", () => {
+  assert.match(script, /selectedCustomization: this\._selectedCustomization/);
+  assert.match(script, /this\._selectedCustomization = category\.dataset\.designCustomization/);
+  assert.match(template, /eq selectedCustomization "styles"/);
+  assert.match(template, /unless \(eq selectedCustomization "styles"\)/);
 });

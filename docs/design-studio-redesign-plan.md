@@ -139,3 +139,22 @@ Somente o que foi realmente feito; nada abaixo foi validado em renderização re
 - `tests/helpers/handlebars-subset.mjs`: interpretador mínimo do subconjunto de Handlebars usado por `design-studio.hbs`. **Não é Handlebars nem navegador**: verifica o markup emitido para um contexto, não layout, CSS, foco ou comportamento no Foundry. Construtos fora do subconjunto lançam erro.
 - Lacunas conhecidas ficam fixadas nos testes (tamanhos `large` no metadado de 4 componentes cujo `size` só aceita small/medium, estado `default` ausente em `progress`, slots só no template ou só no catálogo). Corrigir uma delas exige atualizar a lista, de propósito.
 - Nenhum arquivo de produção, CSS ou template foi alterado. Homologação no Foundry V14.360 continua manual e pendente.
+
+
+## 10. Etapa 4 — hierarquia visual do espaço de trabalho
+- [x] Identificação discreta do Estúdio e do escopo global no cabeçalho.
+- [x] Manter o catálogo de componentes no painel esquerdo, sem controles de estilo nesse painel.
+- [x] Manter a prévia e as propriedades do componente no painel central.
+- [x] Mover os editores contextuais das categorias para o painel central, abaixo da prévia.
+- [x] Manter no painel direito somente a navegação entre tipos de personalização.
+- [x] Mover a seleção do tema base para a seção Temas e cores, junto das operações de paleta.
+- [x] Ajustar as proporções das três colunas e os pontos de quebra para a largura real da janela.
+- [x] Adicionar contrato automatizado para a hierarquia e a localização dos controles.
+- [ ] Verificar visualmente em Foundry V14.360 (janelas larga, média e estreita).
+- [ ] Homologar navegação por teclado, foco e persistência após alternar componente/categoria.
+
+### Complemento da Etapa 4 — estilos globais por família
+- [x] Implementar a categoria **Estilos** com edição global das cinco famílias de interface: fundo, texto, borda, tipo/espessura da borda e raio.
+- [x] Fornecer ao template os metadados das famílias e as opções de estilo de borda.
+- [x] Reativar o contexto usado pelos editores de CSS global por categoria, que dependiam da lista de famílias.
+- [ ] Homologar no Foundry a aplicação visual das cinco famílias e a persistência de seus valores.
