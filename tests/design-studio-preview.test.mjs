@@ -205,3 +205,23 @@ test("native system component styles are scoped to NEXUS application controls", 
   assert.ok(designSystem.includes("node.dataset.nexusSystemUiOriginalWidth"));
   assert.ok(designSystem.includes("node.style.accentColor = accent"));
 });
+
+
+test("Stage 4 keeps category navigation on the right and contextual editors below the preview", () => {
+  const mainStart = template.indexOf('<main class="nexus-design-studio-editor">');
+  const mainEnd = template.indexOf("</main>", mainStart);
+  const asideStart = template.indexOf('<aside class="nexus-design-studio-customizations"');
+  const asideEnd = template.indexOf("</aside>", asideStart);
+  assert.ok(mainStart >= 0 && mainEnd > mainStart && asideStart > mainEnd);
+  const center = template.slice(mainStart, mainEnd);
+  const right = template.slice(asideStart, asideEnd);
+  assert.ok(center.indexOf("nexus-design-live-preview") < center.indexOf("nexus-design-customization-body"));
+  assert.match(center, /data-design-section-panel="palette"/);
+  assert.match(center, /data-design-preset/);
+  assert.doesNotMatch(right, /nexus-design-customization-body|data-design-preset/);
+  assert.match(right, /data-design-customization="palette"/);
+  assert.match(template, /nexus-design-studio-identity/);
+  assert.match(styles, /Stage 4 — workspace hierarchy/);
+  assert.match(styles, /grid-template-columns: minmax\(168px, 190px\) minmax\(360px, 1fr\) minmax\(174px, 208px\)/);
+  assert.match(styles, /@container nexus-design-studio \(max-width: 720px\)/);
+});
