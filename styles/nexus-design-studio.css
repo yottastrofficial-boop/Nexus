@@ -885,3 +885,105 @@ html.nexus-design-system .nexus-design-palette-actions button:hover{color:var(--
               .nexus-system-divider-preview[data-orientation="vertical"]{width:var(--nexus-divider-thickness,1px);height:76px;margin-inline:12px}
               .nexus-system-divider-example{display:grid;gap:12px;padding:var(--nexus-space, 8px) 0;border-bottom:1px solid var(--nexus-panel-border)}
               .nexus-system-divider-row{display:flex;align-items:center;gap:12px;min-height:80px}
+
+
+/* Stage 4 — workspace hierarchy: catalog | preview and editor | category navigation. */
+html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout {
+  grid-template-columns: minmax(168px, 190px) minmax(360px, 1fr) minmax(174px, 208px);
+}
+html.nexus-design-system .nexus-design-studio-toolbar {
+  min-height: 58px;
+  padding: 9px 14px;
+}
+html.nexus-design-system .nexus-design-studio-identity {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+html.nexus-design-system .nexus-design-studio-identity strong {
+  color: var(--nexus-panel-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+html.nexus-design-system .nexus-design-studio-identity small {
+  color: var(--nexus-panel-muted);
+  font-size: 10px;
+  line-height: 1.3;
+}
+html.nexus-design-system .nexus-design-studio-customizations {
+  gap: 8px;
+  padding: 14px 10px;
+}
+html.nexus-design-system .nexus-design-studio-customizations .nexus-design-panel-heading {
+  margin: 0 4px 4px;
+}
+html.nexus-design-system .nexus-design-customization-nav {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+html.nexus-design-system .nexus-design-customization-nav button {
+  min-height: 34px;
+  padding: 0 9px;
+  font-size: 11px;
+}
+html.nexus-design-system .nexus-design-customization-nav button.is-active {
+  box-shadow: inset 2px 0 var(--nexus-highlight-color);
+}
+html.nexus-design-system .nexus-design-studio-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 18px 18px;
+}
+html.nexus-design-system .nexus-design-live-preview {
+  flex: 0 0 auto;
+  padding: 18px 0 16px;
+}
+html.nexus-design-system .nexus-design-customization-body {
+  flex: 0 0 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 18px 0 8px;
+  overflow: visible;
+  border-top: 1px solid var(--nexus-menu-divider);
+}
+html.nexus-design-system .nexus-design-customization-body > [data-design-section-panel] {
+  display: none;
+}
+html.nexus-design-system .nexus-design-customization-body > [data-design-section-panel].is-current {
+  display: grid;
+  gap: 14px;
+}
+html.nexus-design-system .nexus-design-preset {
+  max-width: 360px;
+}
+html.nexus-design-system .nexus-design-preset select {
+  width: 100%;
+}
+@container nexus-design-studio (max-width: 720px) {
+  html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout {
+    grid-template-columns: minmax(145px, 170px) minmax(260px, 1fr);
+  }
+  html.nexus-design-system .nexus-design-studio-customizations {
+    grid-column: 1 / -1;
+    border-inline-start: 0;
+    border-top: 1px solid var(--nexus-menu-divider);
+  }
+  html.nexus-design-system .nexus-design-customization-nav {
+    display: flex;
+    overflow-x: auto;
+  }
+  html.nexus-design-system .nexus-design-customization-nav button {
+    flex: 0 0 auto;
+  }
+}
+@container nexus-design-studio (max-width: 520px) {
+  html.nexus-design-system .nexus-design-studio-editor {
+    padding-inline: 10px;
+  }
+  html.nexus-design-system .nexus-design-studio-customizations {
+    grid-column: auto;
+  }
+}
