@@ -27,10 +27,13 @@ assert.doesNotMatch(nativeSidebarStyle, /font-family\s*:/i);
 assert.match(css, /\.directory-list \.directory-item/);
 // O Estúdio usa três painéis: componentes, prévia/edição e tipos de personalização.
 const menuCss = readFileSync(new URL("styles/nexus-floating-panels.css", root), "utf8");
+const studioCss = readFileSync(new URL("styles/nexus-design-studio.css", root), "utf8");
+const studioLoader = readFileSync(new URL("styles/nexus-actor-sheet-quality.css", root), "utf8");
+assert.match(studioLoader, /^@import url\("\.\/nexus-design-studio\.css"\);/);
 // A coluna direita passou a hospedar os controles da categoria (paleta, tipografia…), não só a navegação.
-assert.match(menuCss, /nexus-design-studio-layout\{display:grid;grid-template-columns:minmax\(170px,200px\) minmax\(300px,1fr\) minmax\(250px,290px\)/);
+assert.match(studioCss, /nexus-design-studio-layout\{display:grid;grid-template-columns:minmax\(170px,200px\) minmax\(300px,1fr\) minmax\(250px,290px\)/);
 // O centro é uma única área rolável (demonstrações completas); as categorias moram no painel direito.
-assert.match(menuCss, /nexus-design-studio-editor\{min-width:0;min-height:0;overflow:auto/);
+assert.match(studioCss, /nexus-design-studio-editor\{min-width:0;min-height:0;overflow:auto/);
 assert.match(template, /<aside class="nexus-design-studio-customizations"[\s\S]*data-design-section-panel="palette"[\s\S]*<\/aside>/);
 assert.doesNotMatch(template.slice(template.indexOf("<main"), template.indexOf("</main>")), /data-design-section-panel/);
 assert.match(template, /data-design-customization="preferences"/);
@@ -52,7 +55,7 @@ assert.ok(app.includes("return clone(defaultOptions);"));
 assert.ok(app.includes("constructor(_submenuOptions = {})"));
 assert.ok(app.includes("super({});"),
   "The Settings submenu's frozen options must not be forwarded into ApplicationV2.");
-assert.match(css, /\.nexus-design-studio \{ min-width: min\(96vw, 720px\) !important; max-width: 96vw !important; \}/);
+assert.match(studioCss, /\.nexus-design-studio \{ min-width: min\(96vw, 720px\) !important; max-width: 96vw !important; \}/);
 assert.match(bootstrap, /DesignStudioMenuApplication = DesignStudioApplication/);
 assert.match(bootstrap, /registerStudio\(DesignStudioMenuApplication\)/);
 assert.match(bootstrap, /game\.nexus\.design\.openStudio = \(\) =>/);

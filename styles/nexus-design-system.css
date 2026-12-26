@@ -844,9 +844,6 @@ html.nexus-design-system:not([data-nexus-theme="foundry"]) :is(.application, .wi
 html.nexus-design-system .nexus-panel-window .window-header :is(.header-control, .window-control, button):hover {
   color: var(--nexus-ui-text); background: var(--nexus-ui-surface-hover) !important;
 }
-/* The Design Studio uses in-app section switching, never hash navigation. */
-html.nexus-design-system .nexus-design-studio-section[hidden] { display: none !important; }
-
 /* Minimal in-sheet editor layout: navigation and inspectors stay inside the sheet. */
 html.nexus-design-system .nexus-sheet .nexus-workspace {
   display: grid !important;
@@ -1403,12 +1400,6 @@ html.nexus-design-system .nexus-sheet .nexus-canvas {
   box-sizing: content-box !important;
   flex: 0 0 auto !important;
 }
-html.nexus-design-system .nexus-design-studio .nexus-design-preferences-note {
-  color: var(--nexus-panel-muted);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
 /* 1.0.0.171 — Search has one border-owning wrapper and a transparent native input. */
 html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-wrap {
   box-sizing: border-box !important;
@@ -1812,85 +1803,6 @@ html.nexus-design-system :is(
   outline-offset: 2px;
   border-color: var(--nexus-focus-ring, var(--nexus-ui-accent));
 }
-
-
-/* Live component preview and contextual CSS editor. */
-.nexus-design-studio .nexus-design-component-preview {
-  display: grid;
-  gap: 10px;
-  padding: var(--nexus-space, 8px);
-  background: var(--nexus-ui-surface, #202d3d);
-  border: 1px solid var(--nexus-ui-border, #465466);
-  border-radius: var(--nexus-radius-md, 8px);
-}
-.nexus-design-studio .nexus-ui-component {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 38px;
-  color: var(--nexus-ui-text, #edf2f7);
-  font: inherit;
-}
-.nexus-design-studio .nexus-ui-component [data-nexus-ui-slot="label"] {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  cursor: pointer;
-}
-.nexus-design-studio .nexus-ui-component input,
-.nexus-design-studio .nexus-ui-component button {
-  font: inherit;
-}
-.nexus-design-studio .nexus-ui-component [data-nexus-ui-slot="control"] {
-  accent-color: var(--nexus-ui-accent, #78b7e8);
-}
-.nexus-design-studio .nexus-ui-component details,
-.nexus-design-studio details.nexus-ui-component {
-  display: block;
-}
-.nexus-design-studio details.nexus-ui-component summary {
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.nexus-design-studio details.nexus-ui-component [data-nexus-ui-slot="content"] {
-  padding-block: var(--nexus-space, 8px) 2px;
-}
-.nexus-design-studio .nexus-design-component-code {
-  display: grid;
-  gap: 8px;
-}
-.nexus-design-studio .nexus-design-component-code textarea {
-  width: 100%;
-  min-height: 190px;
-  resize: vertical;
-  font-family: var(--nexus-font-mono, ui-monospace, monospace);
-  tab-size: 2;
-}
-.nexus-design-studio .nexus-design-css-error.is-invalid { color: #ef8d8d; }
-
-.nexus-design-studio .nexus-ui-component[data-variant="outlined"] {
-  background: transparent;
-  border: 1px solid var(--nexus-ui-border, #64748b);
-}
-.nexus-design-studio .nexus-ui-component[data-variant="filled"] {
-  background: var(--nexus-ui-accent, #315b7d);
-  border: 1px solid transparent;
-}
-.nexus-design-studio .nexus-ui-component[data-variant="soft"] {
-  background: color-mix(in srgb, var(--nexus-ui-accent, #78b7e8) 16%, transparent);
-  border: 1px solid transparent;
-}
-.nexus-design-studio .nexus-ui-component[data-variant="ghost"] {
-  background: transparent;
-  border-color: transparent;
-}
-.nexus-design-studio .nexus-ui-component[data-size="small"] { font-size: .875em; min-height: 28px; }
-.nexus-design-studio .nexus-ui-component[data-size="medium"] { font-size: 1em; min-height: 34px; }
-.nexus-design-studio .nexus-ui-component[data-size="large"] { font-size: 1.125em; min-height: 42px; }
 
 
 /* Theme variants also reach the matching controls already rendered on sheets. */

@@ -5,6 +5,7 @@ const read = file => readFileSync(new URL(`../styles/${file}`, import.meta.url),
 const panels = read("nexus-floating-panels.css");
 const system = read("nexus-design-system.css");
 const v1 = read("nexus-v1.0.0.css");
+const studioStyles = read("nexus-design-studio.css");
 
 // Abas permanecem nos painéis que usam tabs; o Estúdio atual usa navegação lateral de personalização.
 assert.match(panels, /--nexus-menu-tab-height:\s*38px/);
@@ -47,7 +48,7 @@ assert.doesNotMatch(v1WithoutMotion, /\.nexus-panel-window \.nexus-inspector-tab
 assert.doesNotMatch(v1WithoutMotion, /\.nexus-panel-window \.nexus-inspector-tabs button/);
 assert.doesNotMatch(v1WithoutMotion, /\.nexus-inspector-tabs button\.active/);
 // Estúdio: responsividade pela largura da janela (container query), sem esconder a prévia.
-assert.match(v1, /\.nexus-design-studio-shell \{ container-type: inline-size; \}/);
+assert.match(studioStyles, /\.nexus-design-studio-shell \{ container-type: inline-size; \}/);
 assert.doesNotMatch(v1, /\.nexus-design-studio-preview \{ display:\s*none;? \}/);
 
 const toRgb = hex => hex.slice(1).match(/../g).map(c => parseInt(c, 16));

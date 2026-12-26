@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const manifest = JSON.parse(readFileSync(new URL("../system.json", import.meta.url), "utf8"));
 const designSystem = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
 const legacyStyles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+const studioStyles = readFileSync(new URL("../styles/nexus-design-studio.css", import.meta.url), "utf8");
 const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const libraryTemplate = readFileSync(new URL("../templates/library/library.hbs", import.meta.url), "utf8");
 const libraryApplication = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
@@ -83,7 +84,7 @@ assert.match(legacyStyles, /\.nexus-floating-tabs\s*\{[\s\S]*?overflow-y:auto !i
   "Floating layout buttons must remain vertically scrollable without an attached sidebar panel.");
 assert.match(legacyStyles, /\.nexus-panel-window/,
   "Appearance tools must retain independent native panel windows.");
-assert.match(legacyStyles, /\.nexus-design-studio-toolbar[\s\S]*?min-height:\s*58px/,
+assert.match(studioStyles, /\.nexus-design-studio-toolbar[\s\S]*?min-height:\s*58px/,
   "The Design Studio toolbar must remain compact.");
 assert.doesNotMatch(designSystem, /fa-style-family|Font Awesome 6 Free|\.fa-solid[^{}]*font-family/i,
   "The Design System must leave Font Awesome font selection to Foundry's native styles.");

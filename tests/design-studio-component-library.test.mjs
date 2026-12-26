@@ -10,6 +10,7 @@ const template = read("../templates/apps/design-studio.hbs");
 const designSystem = read("../scripts/core/design-system.js");
 const styles = read("../styles/nexus-design-system.css");
 const menuFoundation = read("../styles/nexus-floating-panels.css");
+const studioStyles = read("../styles/nexus-design-studio.css");
 const sheet = read("../templates/actors/actor-sheet.hbs");
 
 assert.ok(Object.keys(SYSTEM_UI_COMPONENTS).length >= 20);
@@ -55,8 +56,8 @@ assert.match(designSystem, /nexusSystemUiPreview === "true"/);
 assert.match(styles, /data-nexus-system-ui="button"/);
 assert.match(styles, /data-variant="outlined"/);
 assert.match(styles, /data-size="large"/);
-assert.match(menuFoundation, /nexus-design-studio-layout/);
-assert.match(menuFoundation, /nexus-design-live-preview/);
+assert.match(studioStyles, /nexus-design-studio-layout/);
+assert.match(studioStyles, /nexus-design-live-preview/);
 assert.match(sheet, /data-nexus-ui-type="{{component.type}}"/);
 
 const profile = createDefaultDesignProfile();
