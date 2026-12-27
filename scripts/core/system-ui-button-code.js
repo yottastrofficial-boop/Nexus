@@ -96,16 +96,16 @@ export function generateSystemUIButtonCode(profile) {
 
   const custom = validateSystemUIComponentCss("button", profile?.systemComponentStyles?.button ?? "");
   if (custom.valid && custom.css) {
-    const compiled = custom.css.replace(/([^{}]+)\\{([^{}]*)\\}/g, (_match, rawSelector, declarations) => {
+    const compiled = custom.css.replace(/([^{}]+)\{([^{}]*)\}/g, (_match, rawSelector, declarations) => {
       const selector = rawSelector.trim()
         .replace(/:scope/g, ".nexus-demo-button")
-        .replace(/:slot\\(([a-z0-9-]+)\\)/g, '.nexus-demo-button [data-nexus-ui-slot="$1"]')
-        .replace(/:state\\(([a-z-]+)\\)/g, '[data-state="$1"]')
-        .replace(/:variant\\(([a-z-]+)\\)/g, '[data-variant="$1"]')
-        .replace(/:size\\((small|medium|large)\\)/g, '[data-size="$1"]');
+        .replace(/:slot\(([a-z0-9-]+)\)/g, '.nexus-demo-button [data-nexus-ui-slot="$1"]')
+        .replace(/:state\(([a-z-]+)\)/g, '[data-state="$1"]')
+        .replace(/:variant\(([a-z-]+)\)/g, '[data-variant="$1"]')
+        .replace(/:size\((small|medium|large)\)/g, '[data-size="$1"]');
       return selector + " { " + declarations.trim() + " }";
     });
-    return Object.freeze({ html, css: css + "\\n\\n" + compiled, options: Object.freeze({ ...options }) });
+    return Object.freeze({ html, css: css + "\n\n" + compiled, options: Object.freeze({ ...options }) });
   }
   return Object.freeze({ html, css, options: Object.freeze({ ...options }) });
 }
