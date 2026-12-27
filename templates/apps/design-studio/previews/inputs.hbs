@@ -4,7 +4,7 @@
               <div class="nexus-system-slider-preview" data-nexus-system-ui="slider" data-nexus-system-ui-preview="true" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}">
                 <label data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</label>
                 <input data-nexus-ui-slot="control" data-nexus-slider-control="true" type="range" min="{{selectedSystemComponentOptions.min}}" max="{{selectedSystemComponentOptions.max}}" step="{{selectedSystemComponentOptions.step}}" value="{{selectedSystemComponentOptions.value}}" aria-label="{{selectedSystemComponentOptions.label}}" {{#if selectedSystemComponentOptions.disabled}}disabled{{/if}}>
-                <output data-nexus-ui-slot="value" for="">{{selectedSystemComponentOptions.value}}</output>
+                <output data-nexus-ui-slot="value">{{selectedSystemComponentOptions.value}}</output>
               </div>
             </div>
             <div class="nexus-system-slider-example">
