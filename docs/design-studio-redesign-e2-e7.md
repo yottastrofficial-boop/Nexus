@@ -57,3 +57,18 @@ A primeira fatia da migração dos 22 componentes usa `tabs` como piloto de rend
 - Testes adicionados ao piloto verificam catálogo, separação estilo/comportamento, template, escrita no namespace `systemUI`, projeção legada e aplicação pelo adaptador.
 
 **Limites:** esta fatia verifica o contrato e as escritas do adaptador em nós simulados; não prova o layout pintado, interação real de teclado, foco ou acessibilidade no Foundry. A homologação visual de E4 ainda não foi executada no Foundry V14.360. Antes de migrar o próximo lote, a CI deve passar e o piloto Tabs precisa de revisão; os renderizadores menu, dialog, popover, tooltip, window, floating-panel e button-group continuam pendentes.
+
+
+## E5b — lote de componentes simples (27/12/2026)
+
+Segundo lote da migração, após o piloto Tabs. A edição por cascata passa a cobrir também `icon-button`, `panel`, `card`, `alert`, `badge`, `progress` e `divider`.
+
+- A lista de componentes migrados é explícita no catálogo (`SYSTEM_UI_CASCADE_COMPONENT_IDS`); os 13 componentes restantes ainda usam o editor legado até seus lotes.
+- Todas as propriedades classificadas como estilo desses sete componentes passam a ser editadas no namespace `systemUI`; propriedades de comportamento continuam em `systemComponentOptions`.
+- A UI continua dirigida pelo schema: tipos, limites, opções, origem e nível de herança vêm do catálogo/resolvedor.
+- O nível Variante é automaticamente corrigido para Componente quando o componente não oferece múltiplas variantes.
+- O resolvedor agora valida overrides em cada componente antes de aplicá-los. Um valor de família válido para um componente, mas inválido no schema de outro, é ignorado nesse outro componente e não produz estilo inválido.
+- A herança global de raio permanece ativada somente no Button piloto; este lote não amplia a alteração visual global.
+- Os testes de contrato por componente passam a verificar controles visuais na cascata para os nove componentes migrados e comportamento no campo legado. O teste do resolvedor cobre enum de família incompatível.
+
+**Limites:** a validação automatizada ainda precisa ser executada para este lote. O baseline do adaptador continua cobrindo os 22 componentes; homologação visual no Foundry V14.360 continua pendente. Renderizadores especializados menu, dialog, popover, tooltip, window, floating-panel e button-group permanecem para lotes posteriores.
