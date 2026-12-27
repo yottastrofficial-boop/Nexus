@@ -43,6 +43,22 @@
             {{/each}}
           </ul>
         </section>
+        {{#if (eq selectedSystemComponent.id "button")}}
+          <section class="nexus-design-button-code" aria-label="Código gerado para o Button">
+            <div class="nexus-design-button-code-heading">
+              <div><strong>Implementação</strong><span>HTML e CSS derivados da aparência efetiva</span></div>
+            </div>
+            <div class="nexus-design-button-code-block">
+              <div class="nexus-design-button-code-label"><strong>HTML</strong><button type="button" data-design-copy="html">Copiar HTML</button></div>
+              <pre><code data-design-button-code="html">{{selectedSystemComponentCode.html}}</code></pre>
+            </div>
+            <div class="nexus-design-button-code-block">
+              <div class="nexus-design-button-code-label"><strong>CSS</strong><button type="button" data-design-copy="css">Copiar CSS</button></div>
+              <pre><code data-design-button-code="css">{{selectedSystemComponentCode.css}}</code></pre>
+            </div>
+            <p class="nexus-design-button-code-note">O HTML usa os atributos públicos do componente NEXUS. O CSS gerado inclui os valores visuais efetivos deste perfil.</p>
+          </section>
+        {{/if}}
         <section class="nexus-design-system-component-controls">
           <h3>Propriedades do componente</h3>
           <div class="nexus-design-settings-grid">
