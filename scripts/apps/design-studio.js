@@ -259,7 +259,7 @@ export function createDesignStudioApplicationClass({
       const systemUI = this._draft.systemUI ?? { families: {}, components: {}, orphans: {}, unknown: {} };
       const globalTokens = getSystemUIGlobalTokens(this._draft);
       const selectedFamilyId = selectedDefinition.category;
-      const resolvedButtonColor = selectedDefinition.id === "button"
+      const resolvedButtonColor = ["button", "tabs"].includes(selectedDefinition.id)
         ? resolveSystemUIProp(systemUI, selectedDefinition.id, "color", { variant, globals: globalTokens })?.value
         : null;
       const selectedSystemUIProperties = selectedDefinition.id === "button"
