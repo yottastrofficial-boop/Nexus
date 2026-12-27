@@ -2480,7 +2480,8 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
   width: 100%;
   min-width: 0;
   margin: 0;
-  padding: 8px 0;
+  padding-block: var(--nexus-space, 8px);
+  padding-inline: 0;
   accent-color: var(--nexus-system-ui-slider-accent, var(--nexus-ui-accent));
   cursor: pointer;
 }
