@@ -43,7 +43,7 @@
             {{/each}}
           </ul>
         </section>
-        {{#if (or (eq selectedSystemComponent.id "button") (eq selectedSystemComponent.id "tabs"))}}
+        {{#if selectedSystemUIEnabled}}
           <section class="nexus-design-system-ui-cascade" aria-label="Herança visual do Button">
             <header class="nexus-design-system-ui-cascade-heading">
               <div><h3>Aparência de {{selectedSystemComponent.label}}</h3><p>Edite somente as propriedades visuais no nível escolhido. Os níveis mais específicos preservam suas próprias substituições.</p></div>
