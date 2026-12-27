@@ -21,6 +21,7 @@ import {
 import { DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "../core/design-constants.js";
 import { validateDesignCss } from "../core/design-custom-css.js";
 import { validateSystemUIComponentCss } from "../core/system-ui-custom-css.js";
+import { generateSystemUIButtonCode } from "../core/system-ui-button-code.js";
 import { SYSTEM_UI_COMPONENT_CATEGORIES, listSystemUIComponents, getSystemUIComponent } from "../core/system-ui-components.js";
 
 // Foundry's deepClone may preserve non-extensible descriptors on frozen
@@ -305,6 +306,9 @@ export function createDesignStudioApplicationClass({
           choices: (schema.values ?? []).map(value => ({ value, label: ({ primary: "Primária", secondary: "Secundária", success: "Sucesso", warning: "Aviso", error: "Erro", inherit: "Herdar", custom: "Personalizada", text: "Texto", contained: "Preenchido", outlined: "Contornado", filled: "Preenchido", standard: "Padrão", small: "Pequeno", medium: "Médio", large: "Grande", horizontal: "Horizontal", vertical: "Vertical", flat: "Plano", elevated: "Elevado", none: "Nenhuma", low: "Baixa", high: "Alta", top: "Acima", right: "Direita", bottom: "Abaixo", left: "Esquerda", alert: "Alerta", menu: "Menu", dark: "Escuro", light: "Claro", full: "Total", info: "Informação", dot: "Ponto", "full-width": "Largura total", inset: "Recuado", middle: "Centralizado", free: "Livre" })[value] ?? value, selected: value === ((this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.[key] ?? schema.default) }))
         })),
       }
+      prepared.selectedSystemComponentCode = prepared.selectedSystemComponent?.id === "button"
+        ? generateSystemUIButtonCode(this._draft) : null;
+      this._buttonCode = prepared.selectedSystemComponentCode;
       const previewTemplate = DESIGN_STUDIO_PREVIEW_TEMPLATES[prepared.selectedSystemComponent?.category];
       try {
         if (typeof renderTemplate !== "function") {
@@ -424,6 +428,12 @@ export function createDesignStudioApplicationClass({
         if (!search) return;
         this._componentSearchQuery = search.value;
         this._applyComponentSearch(root);
+      }, listenerOptions);
+      root?.addEventListener("click", event => {
+        const copy = event.target?.closest?.("[data-design-copy]");
+        if (!copy || !root.contains(copy)) return;
+        event.preventDefault();
+        void this._copyButtonCode(copy.dataset.designCopy);
       }, listenerOptions);
       root?.addEventListener("click", event => void this._onStudioAction(event), listenerOptions);
       root?.addEventListener("click", event => {
@@ -588,10 +598,48 @@ export function createDesignStudioApplicationClass({
       }
     }
 
+    _refreshButtonCode() {
+      this._buttonCode = this._selectedComponentType === "button"
+        ? generateSystemUIButtonCode(this._draft) : null;
+      const html = this.element?.querySelector?.('[data-design-button-code="html"]');
+      const css = this.element?.querySelector?.('[data-design-button-code="css"]');
+      if (html && this._buttonCode) html.textContent = this._buttonCode.html;
+      if (css && this._buttonCode) css.textContent = this._buttonCode.css;
+    }
+
+    async _copyButtonCode(kind) {
+      const value = kind === "html" || kind === "css" ? this._buttonCode?.[kind] : null;
+      if (!value) return;
+      try {
+        if (typeof globalThis.navigator?.clipboard?.writeText === "function") {
+          await globalThis.navigator.clipboard.writeText(value);
+        } else {
+          const document = globalThis.document;
+          if (!document?.body || typeof document.execCommand !== "function") {
+            throw new Error("A área de transferência não está disponível neste ambiente.");
+          }
+          const field = document.createElement("textarea");
+          field.value = value;
+          field.setAttribute("readonly", "");
+          field.style.position = "fixed";
+          field.style.opacity = "0";
+          document.body.append(field);
+          field.select();
+          const copied = document.execCommand("copy");
+          field.remove();
+          if (!copied) throw new Error("O navegador recusou a cópia.");
+        }
+        globalThis.ui?.notifications?.info?.(kind === "html" ? "HTML copiado." : "CSS copiado.");
+      } catch (error) {
+        globalThis.ui?.notifications?.warn?.("Não foi possível copiar o código: " + String(error?.message ?? error));
+      }
+    }
+
     _applyPreview() {
       if (!this._draft) return;
       design.preview(this._draft);
       this._previewing = true;
+      this._refreshButtonCode();
     }
 
     async _onStudioAction(event) {
