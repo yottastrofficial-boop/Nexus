@@ -170,11 +170,16 @@ test("Tabs pilot edits only visual props through the cascade and keeps navigatio
   const design = installAdapter();
   try {
     design.preview(app._draft);
-    const node = createFakeNode({ nexusSystemUi: "tabs" });
-    design.applySystemUIOptionsTo({ matches: () => false, querySelectorAll: () => [node] });
-    assert.equal(node.dataset.fullWidth, "false");
-    assert.equal(node.dataset.orientation, "horizontal");
-    assert.equal(node.attributes["aria-orientation"], "horizontal");
+    const liveNode = createFakeNode({ nexusSystemUi: "tabs" });
+    design.applySystemUIOptionsTo({ matches: () => false, querySelectorAll: () => [liveNode] });
+    assert.equal(liveNode.dataset.fullWidth, "false");
+    assert.equal(liveNode.dataset.orientation, "horizontal");
+
+    const previewNode = createFakeNode({ nexusSystemUi: "tabs", nexusSystemUiPreview: "true" });
+    design.applySystemUIOptionsTo({ matches: () => false, querySelectorAll: () => [previewNode] });
+    assert.equal(previewNode.dataset.fullWidth, "false");
+    assert.equal(previewNode.dataset.orientation, "horizontal");
+    assert.equal(previewNode.attributes["aria-orientation"], "horizontal");
   } finally {
     design.uninstall();
   }
