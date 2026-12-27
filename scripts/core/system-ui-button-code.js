@@ -4,6 +4,7 @@
  */
 import { getSystemUIComponent } from "./system-ui-components.js";
 import { resolveSystemUIComponent } from "./system-ui-resolver.js";
+import { validateSystemUIComponentCss } from "./system-ui-custom-css.js";
 
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -79,12 +80,12 @@ export function generateSystemUIButtonCode(profile) {
     `  padding: ${SIZE[size].padding};`,
     `  border: ${variant === "text" ? "1px solid transparent" : "1px solid " + accent};`,
     `  border-radius: ${radius}px;`,
-    `  color: ${variant === "contained" ? "#101820" : accent};`,
+    `  color: ${variant !== "contained" ? accent : ({ success: "#ffffff", warning: "#1d1a14", error: "#ffffff", inherit: "currentColor" }[color] ?? "#101820")};`,
     `  background: ${variant === "contained" ? accent : "transparent"};`,
     `  font: 600 ${SIZE[size].fontSize}/1.2 system-ui, sans-serif;`,
     `  box-shadow: ${options.disableElevation === true ? "none" : "0 1px 3px rgb(0 0 0 / 18%)"};`,
     `  width: ${options.fullWidth === true ? "100%" : "auto"};`,
-    `  transition: ${options.disableRipple === true ? "none" : "filter 140ms ease, transform 140ms ease"};`,
+    "  transition: filter 140ms ease, transform 140ms ease;",
     "  cursor: pointer;",
     "}",
     ".nexus-demo-button:hover:not(:disabled) { filter: brightness(1.08); }",
@@ -93,5 +94,18 @@ export function generateSystemUIButtonCode(profile) {
     ".nexus-demo-button:disabled { opacity: .55; cursor: not-allowed; }"
   ].join("\n");
 
+  const custom = validateSystemUIComponentCss("button", profile?.systemComponentStyles?.button ?? "");
+  if (custom.valid && custom.css) {
+    const compiled = custom.css.replace(/([^{}]+)\\{([^{}]*)\\}/g, (_match, rawSelector, declarations) => {
+      const selector = rawSelector.trim()
+        .replace(/:scope/g, ".nexus-demo-button")
+        .replace(/:slot\\(([a-z0-9-]+)\\)/g, '.nexus-demo-button [data-nexus-ui-slot="$1"]')
+        .replace(/:state\\(([a-z-]+)\\)/g, '[data-state="$1"]')
+        .replace(/:variant\\(([a-z-]+)\\)/g, '[data-variant="$1"]')
+        .replace(/:size\\((small|medium|large)\\)/g, '[data-size="$1"]');
+      return selector + " { " + declarations.trim() + " }";
+    });
+    return Object.freeze({ html, css: css + "\\n\\n" + compiled, options: Object.freeze({ ...options }) });
+  }
   return Object.freeze({ html, css, options: Object.freeze({ ...options }) });
 }
