@@ -78,7 +78,7 @@ export const SYSTEM_UI_PROP_CLASSIFICATION = Object.freeze({
   error: { role: "behavior", group: "state", reason: "Runtime state." },
   indeterminate: { role: "behavior", group: "state", reason: "Runtime state." },
   selectedIndex: { role: "behavior", group: "state", reason: "UI state persisted in the profile." },
-  value: { role: "behavior", group: "state", reason: "Runtime value of progress." },
+  value: { role: "behavior", group: "state", reason: "Runtime numeric value of progress or slider." },
   severity: { role: "behavior", group: "state", reason: "Semantic status of the alert." },
   label: { role: "behavior", group: "content", reason: "Text content." },
   src: { role: "behavior", group: "content", reason: "Image source content; validated before being assigned to the preview." },
