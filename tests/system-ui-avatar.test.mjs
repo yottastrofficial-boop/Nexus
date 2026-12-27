@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { applySystemUIAppearance } from "../scripts/core/system-ui-adapter.js";
 import { createDefaultDesignProfile } from "../scripts/core/design-profile.js";
+import { setSystemUIOverride } from "../scripts/core/system-ui-resolver.js";
 
 function createAvatarNode() {
   const imageAttributes = new Map();
@@ -45,6 +46,10 @@ function renderAvatar(options) {
     ...profile.systemComponentOptions.avatar,
     ...options
   };
+  const target = { level: "component", componentId: "avatar", familyId: "surfaces", variant: null };
+  for (const key of ["shape", "size", "color"]) {
+    if (options[key] !== undefined) profile.systemUI = setSystemUIOverride(profile.systemUI, target, key, options[key]);
+  }
   const parts = createAvatarNode();
   applySystemUIAppearance(parts.node, profile);
   return parts;
