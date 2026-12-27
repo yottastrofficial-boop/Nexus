@@ -433,6 +433,22 @@ test("an uncatalogued control and a mistyped control are detected", async () => 
   if (retyped !== html) assert.ok(checkControls("badge", SYSTEM_UI_COMPONENTS.badge, context.selectedSystemComponentOptions, retyped).length > 0);
 });
 
+test("[accordion] native details behavior follows the behavior-only options", () => {
+  const design = installAdapter();
+  try {
+    const multiple = applyOptions(design, "accordion", { allowMultiple: true, defaultExpanded: true }, { nexusSystemUiPreview: "true" });
+    const single = applyOptions(design, "accordion", { allowMultiple: false, defaultExpanded: false }, { nexusSystemUiPreview: "true" });
+    const multipleItem = multiple.querySelector("details");
+    const singleItem = single.querySelector("details");
+    assert.equal(multiple.dataset.allowMultiple, "true");
+    assert.equal(multipleItem.attributes.name, undefined, "multiple mode does not group native details");
+    assert.equal(multipleItem.open, true, "defaultExpanded opens the first section");
+    assert.equal(single.dataset.allowMultiple, "false");
+    assert.equal(singleItem.attributes.name, "nexus-system-ui-accordion-preview", "single mode uses native exclusive details grouping");
+    assert.equal(singleItem.open, false);
+  } finally { design.uninstall(); }
+});
+
 test("a property with no adapter effect would be reported (probe sanity check)", () => {
   const design = installAdapter();
   try {
