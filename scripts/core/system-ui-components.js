@@ -65,6 +65,9 @@ export const SYSTEM_UI_PROP_CLASSIFICATION = Object.freeze({
   resizable: { role: "behavior", group: "behavior", reason: "Capability granted to the user." },
   clearable: { role: "behavior", group: "behavior", reason: "Capability of the field." },
   clickable: { role: "behavior", group: "behavior", reason: "Interaction capability." },
+  selectable: { role: "behavior", group: "behavior", reason: "Allows the chip to toggle its selected state." },
+  removable: { role: "behavior", group: "behavior", reason: "Allows the chip to be dismissed from its preview collection." },
+  selected: { role: "behavior", group: "state", reason: "Initial selected state of the chip." },
   allowMultiple: { role: "behavior", group: "behavior", reason: "Defines whether multiple accordion sections may remain expanded." },
   defaultExpanded: { role: "behavior", group: "state", reason: "Initial expanded state of the first preview section." },
   delay: { role: "behavior", group: "behavior", reason: "Timing of the tooltip, not a visual value." },
@@ -104,7 +107,7 @@ export const SYSTEM_UI_PROP_CLASSIFICATION = Object.freeze({
 /** Components whose Studio preview needs a dedicated renderer instead of the generic one (inference, E1b validates). */
 const CUSTOM_RENDERER_IDS = new Set(["menu", "tabs", "dialog", "popover", "tooltip", "window", "floating-panel", "button-group"]);
 const HTML_TAGS = {
-  button: "button", "icon-button": "button", "button-group": "div", "text-field": "input", textarea: "textarea",
+  button: "button", "icon-button": "button", "button-group": "div", chip: "div", "text-field": "input", textarea: "textarea",
   checkbox: "input", radio: "input", switch: "input", select: "select", panel: "section", card: "article",
   menu: "ul", tabs: "div", dialog: "dialog", popover: "div", tooltip: "div", alert: "div", badge: "span",
   progress: "progress", divider: "hr", window: "div", "floating-panel": "div"
@@ -256,6 +259,33 @@ export const SYSTEM_UI_COMPONENTS = freeze({
       { id: "variants", label: "Variantes", description: "Campos multilinha outlined, filled e standard." },
       { id: "density", label: "Linhas e dimensões", description: "Altura inicial, largura e redimensionamento." },
       { id: "states", label: "Estados", description: "Campo editável, desabilitado e com erro." }
+    ]
+  }),
+  chip: define("chip", "Chip", "selection", "Etiqueta compacta que pode representar uma categoria, uma seleção ou um filtro removível.", {
+    slots: ["root", "control", "label", "remove"],
+    variants: ["filled", "outlined"],
+    sizes: ["small", "medium"],
+    states: ["default", "selected", "focus-visible", "disabled"],
+    props: {
+      variant: option(["filled", "outlined"], "filled"),
+      color: option(["primary", "secondary", "success", "warning", "error", "custom"], "primary"),
+      customColor: color("#78b7e8"),
+      size: option(["small", "medium"], "medium"),
+      padding: number(0, 24, 8),
+      borderRadius: number(0, 32, 16),
+      selectable: bool(true),
+      removable: bool(false),
+      selected: bool(false),
+      disabled: bool(false),
+      label: text("Categoria")
+    },
+    defaults: { variant: "filled", color: "primary", size: "medium", padding: 8, borderRadius: 16, selectable: true, removable: false, selected: false, disabled: false, label: "Categoria" },
+    customization: ["colors", "dimensions", "spacing", "borders", "states", "css"],
+    examples: [
+      { id: "selectable", label: "Selecionável", description: "Pode alternar entre selecionado e não selecionado." },
+      { id: "removable", label: "Removível", description: "Pode ser removido da coleção de demonstração." },
+      { id: "variants", label: "Variantes", description: "Superfície preenchida ou somente contornada." },
+      { id: "states", label: "Estados", description: "Estados padrão, selecionado e desabilitado." }
     ]
   }),
   checkbox: define("checkbox", "Checkbox", "selection", "Controle para seleção independente ou em grupo.", { slots: ["root", "control", "indicator", "label", "helper"], variants: ["standard", "outlined"], states: ["default", "hover", "focus-visible", "checked", "indeterminate", "disabled"], props: { color: option(["primary", "secondary", "success", "error"], "primary"), variant: option(["standard", "outlined"], "standard"), size: option(["small", "medium", "large"], "medium"), checked: bool(false), disabled: bool(false), label: text("Aceito os termos"), helperText: text("") },
