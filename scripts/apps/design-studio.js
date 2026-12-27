@@ -599,7 +599,7 @@ export function createDesignStudioApplicationClass({
         return;
       }
       const systemUIOption = event.target?.closest?.("[data-design-system-ui-property]");
-      if (systemUIOption && this._draft && this._selectedComponentType === "button") {
+      if (systemUIOption && this._draft && ["button", "tabs"].includes(this._selectedComponentType)) {
         const type = this._selectedComponentType;
         const key = systemUIOption.dataset.designSystemUiProperty;
         const definition = getSystemUIComponent(type);
