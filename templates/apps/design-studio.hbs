@@ -14,7 +14,7 @@
   </header>
 
   <div class="nexus-design-studio-body nexus-design-studio-layout">
-    <aside class="nexus-design-studio-components" aria-label="Componentes">
+    <aside class="nexus-design-studio-components" aria-label="Catálogo de componentes">
       <div class="nexus-design-panel-heading"><strong>Componentes</strong></div>
       <label class="nexus-design-component-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" aria-label="Buscar componentes" placeholder="Buscar componente…" value="{{componentSearchQuery}}" data-design-component-search></label>
       <div class="nexus-design-component-tree">
@@ -25,7 +25,7 @@
         {{/each}}
       </div>
     </aside>
-    <main class="nexus-design-studio-editor">
+    <main class="nexus-design-studio-editor" aria-label="Prévia e propriedades do componente">
       <section class="nexus-design-live-preview" aria-label="Prévia do componente selecionado">
         <div class="nexus-design-live-preview-heading"><strong>Prévia</strong><span>{{selectedSystemComponent.label}}</span></div>
         <div class="nexus-design-component-preview" aria-live="polite">
@@ -66,7 +66,7 @@
       </section>
 
     </main>
-    <aside class="nexus-design-studio-customizations" aria-label="Tipos de personalização">
+    <aside class="nexus-design-studio-customizations" aria-label="Categorias e opções de personalização">
       <div class="nexus-design-panel-heading"><strong>Personalização</strong></div>
       <nav class="nexus-design-customization-nav" aria-label="Tipos de personalização">
         <div role="group" aria-label="Selecionar categoria de personalização">
