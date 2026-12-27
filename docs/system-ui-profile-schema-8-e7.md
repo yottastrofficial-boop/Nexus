@@ -1,6 +1,6 @@
 # E7 — Auditoria de compatibilidade e plano de migração
 
-Estado: auditoria concluída; implementação ainda não iniciada neste documento. Base: cadeia E2–E6 até Slider, PRs #330–#334. Esta etapa não altera a ficha, o manifest, a versão estável ou a publicação.
+Estado: auditoria concluída e plano executado na PR #335. Base: cadeia E2–E6 até Slider, PRs #330–#334. A validação automatizada da E7 passou; homologação manual no Foundry V14.360 permanece pendente. Esta etapa não altera a ficha, o manifest, a versão estável ou a publicação.
 
 ## Objetivo
 
