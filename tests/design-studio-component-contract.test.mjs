@@ -454,7 +454,7 @@ test("[chip] adapter applies selectable, removable, selected and disabled indepe
     assert.equal(control.disabled, false);
     assert.equal(remove.hidden, false);
     assert.equal(remove.disabled, false);
-    const passive = applyOptions(design, "chip", { selectable: false, removable: false, selected: false, disabled: true }, { nexusSystemUiPreview: "true" }, ["control", "label", "remove"]);
+    const passive = applyOptions(design, "chip", { selectable: false, removable: false, selected: false, disabled: true }, { nexusSystemUiPreview: "true" }, new Set(["control", "label", "remove"]));
     assert.equal(passive.querySelector('[data-nexus-ui-slot="control"]').hidden, true);
     assert.equal(passive.querySelector('[data-nexus-ui-slot="remove"]').hidden, true);
     assert.equal(passive.querySelector('[data-nexus-ui-slot="control"]').disabled, true);
