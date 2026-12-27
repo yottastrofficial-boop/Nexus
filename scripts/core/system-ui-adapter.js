@@ -20,6 +20,12 @@ import { getSystemUIGlobalTokens, resolveSystemUIComponent } from "./system-ui-r
 const has = (options, key) => Object.hasOwn(options, key);
 const px = value => Number(value) + "px";
 const isHex = value => /^#[0-9a-f]{6}$/i.test(String(value ?? ""));
+const isSafeAvatarSource = value => {
+  const source = String(value ?? "").trim();
+  if (!source || /[\\\\\\u0000-\\u001f\\u007f]/.test(source) || source.startsWith("//") || /\\s/.test(source)) return false;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(source)) return /^https?:\\/\\//i.test(source);
+  return /^(?:\\/(?!\\/)|\\.{1,2}\\/|[a-z0-9][a-z0-9._/-]*)(?:[?#][^\\s]*)?$/i.test(source);
+};
 const slotOf = (node, name) => node.querySelector?.(`[data-nexus-ui-slot="${name}"]`);
 
 /** Effective options of a component for a profile, or null when the profile has none for the type. */
@@ -194,6 +200,38 @@ const PREVIEW_RULES = Object.freeze({
       cssVar("padding", "--nexus-system-ui-accordion-padding")({ node, options });
       cssVar("spacing", "--nexus-system-ui-accordion-spacing")({ node, options });
       cssVar("cornerRadius", "--nexus-system-ui-accordion-radius")({ node, options });
+    }
+  },
+  avatar: ({ node, options }) => {
+    const image = slotOf(node, "image");
+    const fallback = slotOf(node, "fallback");
+    const source = isSafeAvatarSource(options.src) ? String(options.src).trim() : "";
+    const alt = String(options.alt ?? "").trim() || "Avatar";
+    if (node.dataset) {
+      node.dataset.shape = ["circle", "rounded", "square"].includes(options.shape) ? options.shape : "circle";
+      node.dataset.state = source ? "image" : "fallback";
+    }
+    node.setAttribute?.("role", "img");
+    node.setAttribute?.("aria-label", alt);
+    if (image) {
+      image.alt = "";
+      image.setAttribute?.("aria-hidden", "true");
+      if (source) {
+        image.setAttribute?.("src", source);
+        image.hidden = false;
+      } else {
+        image.removeAttribute?.("src");
+        image.hidden = true;
+      }
+    }
+    if (fallback) {
+      fallback.textContent = String(options.initials ?? "").trim() || "?";
+      fallback.hidden = Boolean(source);
+      fallback.setAttribute?.("aria-hidden", "true");
+    }
+    if (node.style) {
+      if (options.color === "custom" && isHex(options.customColor)) node.style.setProperty?.("--nexus-system-ui-avatar-accent", options.customColor);
+      else node.style.removeProperty?.("--nexus-system-ui-avatar-accent");
     }
   },
   chip: ({ node, options }) => {
