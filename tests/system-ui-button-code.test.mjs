@@ -82,14 +82,14 @@ test("Button code compiles only validated, component-scoped custom CSS", () => {
   assert.doesNotMatch(rejected.css, /url\(/);
 });
 
-test("Button code uses resolved schema defaults when legacy dimensions are out of range", () => {
+test("Button code clamps visual overrides to the schema bounds", () => {
   const profile = structuredClone(baseProfile);
   profile.systemUI = { families: {}, components: { button: { props: { borderRadius: 80, minWidth: 900, minHeight: 4 }, variants: {} } } };
   profile.systemUI.components.button.props.fullWidth = true;
   const result = generateSystemUIButtonCode(profile);
-  assert.match(result.css, /border-radius: 8px/);
-  assert.match(result.css, /min-width: 0px/);
-  assert.match(result.css, /min-height: 36px/);
+  assert.match(result.css, /border-radius: 32px/);
+  assert.match(result.css, /min-width: 600px/);
+  assert.match(result.css, /min-height: 24px/);
   assert.match(result.css, /width: auto/);
   assert.equal((result.css.match(/\{/g) ?? []).length, (result.css.match(/\}/g) ?? []).length);
   assert.doesNotMatch(result.html + result.css, /undefined|null/);
