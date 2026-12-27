@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { createDesignStudioApplicationClass } from "../scripts/apps/design-studio.js";
 import { createDefaultDesignProfile, normalizeDesignProfile, exportDesignProfile, importDesignProfile, exportDesignTheme, importDesignTheme } from "../scripts/core/design-profile.js";
 import { createEmptySystemUI, setSystemUIOverride, resolveSystemUIProp } from "../scripts/core/system-ui-resolver.js";
-import { projectSystemUIToLegacyOptions } from "../scripts/core/system-ui-profile.js";
 import { generateSystemUIButtonCode } from "../scripts/core/system-ui-button-code.js";
 import { getEffectiveSystemUIOptions } from "../scripts/core/system-ui-adapter.js";
 import { compileHandlebarsSubset } from "./helpers/handlebars-subset.mjs";
@@ -42,7 +41,6 @@ function makeProfile() {
   profile.systemUI = setSystemUIOverride(profile.systemUI, { level: "family", familyId: "actions" }, "color", "success");
   profile.systemUI = setSystemUIOverride(profile.systemUI, { level: "component", componentId: "button" }, "borderRadius", 14);
   profile.systemUI = setSystemUIOverride(profile.systemUI, { level: "variant", componentId: "button", variant: "contained" }, "disableElevation", true);
-  profile.systemComponentOptions = projectSystemUIToLegacyOptions({ ...profile, systemUI: profile.systemUI });
   return normalizeDesignProfile(profile);
 }
 
