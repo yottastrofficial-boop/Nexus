@@ -58,6 +58,7 @@ test("Button code escapes icon content and includes accessible disabled/loading 
   assert.doesNotMatch(result.html, /<img/);
   assert.match(result.html, /disabled/);
   assert.match(result.html, /aria-busy="true"/);
+  assert.match(result.html, /data-state="loading"/);
   assert.match(result.css, /box-shadow: none/);
   assert.match(result.css, /transition: none/);
 });
