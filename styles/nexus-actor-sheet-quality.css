@@ -975,6 +975,7 @@ html.nexus-design-system .nexus-design-style-category input[type="color"] {
 }
 
 
+/* Stage F — category controls live in the right column, beside category navigation. */
 /* E2 — balanced three-column workspace with independent, predictable scrolling. */
 html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout {
   grid-template-columns: minmax(168px, 190px) minmax(320px, 1fr) minmax(250px, 310px);
