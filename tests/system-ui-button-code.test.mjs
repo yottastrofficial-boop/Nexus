@@ -69,8 +69,8 @@ test("Button code compiles only validated, component-scoped custom CSS", () => {
     button: ':scope { letter-spacing: .02em; } :scope:hover { transform: translateY(-1px); }'
   };
   const result = generateSystemUIButtonCode(profile);
-  assert.match(result.css, /\\.nexus-demo-button \\{ letter-spacing: \\.02em; \\}/);
-  assert.match(result.css, /\\.nexus-demo-button:hover \\{ transform: translateY\\(-1px\\); \\}/);
+  assert.match(result.css, /\.nexus-demo-button \{ letter-spacing: \.02em; \}/);
+  assert.match(result.css, /\.nexus-demo-button:hover \{ transform: translateY\(-1px\); \}/);
 
   profile.systemComponentStyles.button = ':scope { background: url(https://example.com); }';
   const rejected = generateSystemUIButtonCode(profile);
