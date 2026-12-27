@@ -8,7 +8,8 @@ const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const studio = read("../scripts/apps/design-studio.js");
 const previewFamilies = ["actions", "inputs", "selection", "surfaces", "navigation", "overlays", "feedback", "structure"];
 const template = [read("../templates/apps/design-studio.hbs"), ...previewFamilies.map(name => read("../templates/apps/design-studio/previews/" + name + ".hbs"))].join("\n");
-const designSystem = read("../scripts/core/design-system.js");
+// The appearance adapter lives in system-ui-adapter.js since E1b; both files form the adapter contract.
+const designSystem = read("../scripts/core/design-system.js") + "\n" + read("../scripts/core/system-ui-adapter.js");
 const styles = [read("../styles/nexus-design-system.css"), read("../styles/nexus-actor-sheet-quality.css")].join("\n");
 const menuFoundation = read("../styles/nexus-floating-panels.css");
 const studioStyles = read("../styles/nexus-actor-sheet-quality.css");
