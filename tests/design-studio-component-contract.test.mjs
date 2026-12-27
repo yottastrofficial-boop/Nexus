@@ -60,6 +60,22 @@ function createStudioClass(profile, renderer = null) {
 async function buildContext(id, mutateProfile = () => {}, selectedCustomization = "palette", renderer = null) {
   const profile = createDefaultDesignProfile();
   mutateProfile(profile);
+  // Older test fixtures still write complete options; translate their visual keys to the
+  // schema-8 source before rendering, leaving behavior keys in the behavior namespace.
+  const definition = SYSTEM_UI_COMPONENTS[id];
+  const options = profile.systemComponentOptions[id] ?? {};
+  const visualProps = {};
+  for (const [key, schema] of Object.entries(definition?.props ?? {})) {
+    if (schema.role === "style" && Object.hasOwn(options, key)) {
+      visualProps[key] = options[key];
+      delete options[key];
+    }
+  }
+  if (Object.keys(visualProps).length) {
+    const current = profile.systemUI.components[id] ?? { props: {}, variants: {} };
+    profile.systemUI.components[id] = { ...current, props: { ...current.props, ...visualProps } };
+  }
+  profile.systemComponentOptions[id] = options;
   const Studio = createStudioClass(profile, renderer);
   const app = Object.create(Studio.prototype);
   app._draft = normalizeDesignProfile(profile);
