@@ -1,6 +1,6 @@
 # Redesign do Estúdio de Aparência — caminho até a integração (E2–E7)
 
-Estado: E0, E1a, E1b, E2, E3, E4 e E5a–E5d implementadas em branches empilhadas; CI aprovada na PR Draft #330. E1a–E5d ainda não foram integradas à `main`. Homologação manual no Foundry 14.360 continua pendente.
+Estado atual: E1a–E7 implementadas na cadeia de PRs #330–#335, todas com CI aprovada e ainda não integradas à `main`. A homologação manual no Foundry V14.360 permanece pendente. As seções de cada etapa abaixo registram o histórico de implementação e podem conter critérios/pendências que eram válidos no momento original.
 
 | Etapa | Escopo | Depende de | Critérios de aceite | Principais riscos |
 |---|---|---|---|---|
@@ -176,4 +176,4 @@ A implementação E7 adota o schema 8:
 
 Contrato detalhado: `docs/system-ui-profile-schema-8.md`. Auditoria e matriz de risco: `docs/system-ui-profile-schema-8-e7.md`.
 
-**Validação ainda pendente:** executar a suíte Node completa, `validate-package`, verificar ZIP e revisar o diff final. A homologação manual no Foundry V14.360 continua obrigatória; nenhuma release ou integração à `main` é autorizada por esta etapa.
+**Validação automatizada concluída:** a suíte Node passou com 207/207 arquivos de teste; `validate-package`, validação do pacote Foundry e construção do ZIP também passaram no head E7. A publicação de release foi ignorada. **Validação manual ainda pendente:** homologação visual, de teclado, foco, acessibilidade, persistência e migração no Foundry V14.360. Os testes automatizados não substituem essa execução real.
