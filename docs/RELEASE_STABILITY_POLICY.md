@@ -1,3 +1,7 @@
+## Atualização — build 1.0.0.269
+
+A build 1.0.0.269 integra as PRs #330–#335 (E1–E7), amplia o catálogo System UI para 26 componentes com Accordion, Chip, Avatar e Slider e consolida a separação entre aparência (`systemUI`) e comportamento (`systemComponentOptions`), com migração para schema 8. A primeira execução pós-merge encontrou divergências de metadados/documentação; a publicação estável depende da nova CI, construção do ZIP, confirmação do asset e sincronização do manifesto pelo workflow oficial. A homologação visual e funcional manual no Foundry VTT 14.360 continua pendente.
+
 ## Atualização — build 1.0.0.268
 
 A build 1.0.0.268 integra as PRs #322–#329: consolidação e limpeza do CSS do Estúdio, prévias modulares para o catálogo, edição contextual no painel direito, preservação da busca/rolagem, acessibilidade das categorias e restauração da seleção durante a sessão. A CI das PRs passou; a validação final da publicação está em andamento. A homologação visual e funcional manual no Foundry VTT 14.360 continua pendente.
