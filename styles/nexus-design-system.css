@@ -2428,4 +2428,4 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
 .nexus-system-chip-preview button[data-nexus-chip-remove] { border: 0; padding: 0 2px; background: transparent; color: inherit; cursor: pointer; font: inherit; line-height: 1; }
 .nexus-system-chip-preview button[data-nexus-chip-remove]:focus-visible { outline: 2px solid var(--nexus-ui-accent); outline-offset: 2px; }
 .nexus-system-chip-preview [hidden] { display: none !important; }
-.nexus-system-chip-preview:has(input:disabled) { opacity: 0.55; }
+.nexus-system-chip-preview[data-disabled="true"] { opacity: 0.55; }
