@@ -13,6 +13,7 @@ const template = readFileSync(new URL("../templates/apps/design-studio.hbs", imp
 
 class FakeApplicationBase {
   async _prepareContext() { return {}; }
+  async _onRender() {}
 }
 
 function createStudio(profile) {
