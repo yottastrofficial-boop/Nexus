@@ -234,7 +234,7 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
 }
 
 /**
- * Pure migration report: normalizes any supported profile to schema 7 without touching the input.
+ * Pure migration report: normalizes any supported profile to schema 8 without touching the input.
  * Returns the migrated profile, the schema it came from and diagnostics about preserved/invalid data.
  */
 export function migrateDesignProfile(raw, options = {}) {
