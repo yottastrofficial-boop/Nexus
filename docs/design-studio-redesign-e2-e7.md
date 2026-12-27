@@ -1,6 +1,6 @@
 # Redesign do Estúdio de Aparência — caminho até a integração (E2–E7)
 
-Estado: E0, E1a e E1b concluídas em branches (não integradas à `main`); E2 implementada na branch `feat/design-studio-shell-e2-1.0.0.268` (validação automatizada e renderização pendentes); E3 implementada em branch empilhada. Nada foi homologado no Foundry 14.360.
+Estado: E0, E1a, E1b, E2, E3 e E4 implementadas em branches empilhadas; E5a (piloto Tabs) implementada e CI aprovada na PR Draft #330. E1a–E5a ainda não foram integradas à `main`. Homologação manual no Foundry 14.360 continua pendente.
 
 | Etapa | Escopo | Depende de | Critérios de aceite | Principais riscos |
 |---|---|---|---|---|
