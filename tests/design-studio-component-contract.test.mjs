@@ -367,7 +367,16 @@ function installAdapter() {
 
 function applyOptions(design, id, options, dataset, slotNames = null) {
   const profile = createDefaultDesignProfile();
-  profile.systemComponentOptions[id] = { ...profile.systemComponentOptions[id], ...options };
+  const definition = SYSTEM_UI_COMPONENTS[id];
+  for (const [key, value] of Object.entries(options)) {
+    const schema = definition.props[key];
+    if (schema?.role === "style") {
+      const current = profile.systemUI.components[id] ?? { props: {}, variants: {} };
+      profile.systemUI.components[id] = { ...current, props: { ...current.props, [key]: value } };
+    } else {
+      profile.systemComponentOptions[id][key] = value;
+    }
+  }
   design.preview(profile);
   const node = createFakeNode({ nexusSystemUi: id, ...dataset }, slotNames);
   design.applySystemUIOptionsTo({ matches: () => false, querySelectorAll: () => [node] });
