@@ -120,7 +120,7 @@ function checkControls(id, definition, options, html) {
   const problems = [];
   for (const key of visibleProperties(definition, options)) {
     const schema = definition.props[key];
-    const cascaded = id === "button" && schema.role === "style";
+    const cascaded = ["button", "tabs"].includes(id) && schema.role === "style";
     const attribute = cascaded ? 'data-design-system-ui-property="' + key + '"' : 'data-design-system-component-option="' + id + ":" + key + '"';
     const tags = tagsWithAttribute(html, attribute);
     if (tags.length !== 1) { problems.push(key + ": expected 1 control, found " + tags.length); continue; }
@@ -136,7 +136,7 @@ function checkControls(id, definition, options, html) {
     }
   }
   const emittedLegacy = [...html.matchAll(new RegExp('data-design-system-component-option="' + escapeRegExp(id) + ':([^"]+)"', "g"))].map(match => match[1]);
-  const emittedCascade = id === "button" ? [...html.matchAll(/data-design-system-ui-property="([^"]+)"/g)].map(match => match[1]) : [];
+  const emittedCascade = ["button", "tabs"].includes(id) ? [...html.matchAll(/data-design-system-ui-property="([^"]+)"/g)].map(match => match[1]) : [];
   for (const key of [...emittedLegacy, ...emittedCascade]) if (!(key in definition.props)) problems.push(key + ": control has no catalog property");
   if (!html.includes('data-design-system-component-css="' + id + '"')) problems.push("component CSS editor is missing");
   if (!html.includes('data-design-system-component-css-error="' + id + '"')) problems.push("component CSS error region is missing");
@@ -233,7 +233,7 @@ for (const id of EXPECTED_COMPONENT_IDS) {
         : schema.type === "number" ? (schema.default === schema.max ? schema.min : schema.max)
         : schema.type === "color" ? "#123456" : "Alterado";
       const { html } = await renderStudio(id, profile => { profile.systemComponentOptions[id] = { ...profile.systemComponentOptions[id], [key]: next }; });
-      const attribute = id === "button" && schema.role === "style"
+      const attribute = ["button", "tabs"].includes(id) && schema.role === "style"
         ? 'data-design-system-ui-property="' + key + '"'
         : 'data-design-system-component-option="' + id + ":" + key + '"';
       const tag = tagsWithAttribute(html, attribute)[0];
