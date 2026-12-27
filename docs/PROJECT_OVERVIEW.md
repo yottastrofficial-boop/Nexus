@@ -1,3 +1,7 @@
+## Build 1.0.0.269 — integração E1–E7 e System UI
+
+A build 1.0.0.269 integra as PRs #330–#335 à main. A sequência E1–E7 amplia o catálogo System UI para 26 componentes, incluindo Accordion, Chip, Avatar e Slider, e consolida `systemUI` como fonte visual e `systemComponentOptions` como configuração comportamental. O schema 8 migra os perfis anteriores e preserva os dados existentes. A validação pós-merge encontrou divergências documentais/metadados que estão sendo corrigidas; a homologação visual e funcional manual em Foundry VTT 14.360 continua pendente.
+
 ## Build 1.0.0.268 — refinamento e estabilização do Estúdio global
 
 A build 1.0.0.268 integra as PRs #322–#329. O Estúdio consolida seu CSS e remove regras obsoletas, modulariza as prévias dos 22 componentes por família e mantém a edição contextual no painel direito. A navegação preserva busca e rolagem ao trocar de componente e restaura a seleção de componente/categoria ao reabrir durante a mesma sessão. Acessibilidade das categorias e painéis foi reforçada, com testes de HTML renderizado para sete categorias. As PRs foram integradas com CI aprovada; a homologação visual e funcional manual em Foundry VTT 14.360 continua pendente.
