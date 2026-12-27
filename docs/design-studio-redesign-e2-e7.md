@@ -157,3 +157,23 @@ A aprovação do proprietário foi concedida para implementar um Slider de valor
 - Não altera componentes da ficha, dados de personagens nem o baseline dourado dos 22 componentes originais.
 
 **Limites:** testes de contrato e adaptador verificam o markup nativo, acessibilidade, limites, incremento, valor e estados. Eles não substituem homologação visual, teclado e acessibilidade no Foundry V14.360.
+
+
+## E7 — separação final entre aparência e comportamento (27/12/2026)
+
+A auditoria identificou que a cadeia E1a–E6 já editava as propriedades visuais em `systemUI`, mas ainda mantinha cópias em `systemComponentOptions` e uma reconciliação temporária que permitia ao campo antigo sobrescrever a cascata.
+
+A implementação E7 adota o schema 8:
+
+- `systemUI` passa a ser a única fonte de propriedades visuais.
+- `systemComponentOptions` permanece somente para propriedades `role: behavior`, incluindo estado, conteúdo, estrutura, capacidades e seleção de variante.
+- A conversão histórica de schema ≤6 continua convertendo estilos antigos em overrides `systemUI`.
+- A migração schema 7 → 8 considera `systemUI` a fonte visual primária e descarta as cópias visuais do campo antigo, sem apagar comportamentos.
+- A função `projectSystemUIToLegacyOptions` e a reconciliação “legado vence” são removidas.
+- O Estúdio grava estilo exclusivamente em `systemUI`; o adaptador combina valores resolvidos com opções de comportamento.
+- Snapshots brutos passam a cobrir todo perfil com schema explícito menor que 8; os limites da Library acompanham a versão por meio da constante compartilhada.
+- Dados da ficha (`componentOptions`, `componentStyles`, `components`) permanecem fora da migração.
+
+Contrato detalhado: `docs/system-ui-profile-schema-8.md`. Auditoria e matriz de risco: `docs/system-ui-profile-schema-8-e7.md`.
+
+**Validação ainda pendente:** executar a suíte Node completa, `validate-package`, verificar ZIP e revisar o diff final. A homologação manual no Foundry V14.360 continua obrigatória; nenhuma release ou integração à `main` é autorizada por esta etapa.
