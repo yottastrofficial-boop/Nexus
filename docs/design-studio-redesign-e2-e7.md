@@ -127,3 +127,18 @@ A aprovação do proprietário foi concedida para implementar o Chip com escopo 
 - A ficha e o baseline dourado dos 22 componentes originais permanecem fora do escopo.
 
 **Limites:** testes de contrato e DOM simulados não substituem renderização, teclado e foco no Foundry V14.360. A homologação manual permanece pendente.
+
+## E6 — terceiro componente adicional: Avatar (27/12/2026)
+
+A aprovação do proprietário foi concedida para implementar o Avatar com escopo restrito à identificação visual de pessoas ou entidades.
+
+- Identificador: `avatar`; nome no Estúdio: **Avatar**; família: `surfaces`.
+- A representação prioriza imagem quando há uma fonte válida e usa iniciais como fallback quando a fonte está vazia, inválida ou falha ao carregar.
+- Propriedades visuais em cascata: `shape` (`circle`, `rounded`, `square`), `size` (`small`, `medium`, `large`), `color` semântica/personalizada.
+- Conteúdo fora da cascata: `src`, `alt` e `initials`.
+- Fontes aceitas: URLs HTTP(S) e caminhos relativos locais. Esquemas `data:`, `blob:`, `javascript:`, URLs protocol-relative, barras invertidas, espaços e caracteres de controle são rejeitados antes de atribuir a fonte ao elemento de imagem.
+- O nome acessível é aplicado ao contêiner; a imagem e o texto de fallback são tratados como conteúdo interno decorativo para evitar anúncio duplicado.
+- A prévia demonstra as três formas e os três tamanhos. Não há upload, seletor de Biblioteca de Mídia, grupos, presença/status, menus ou ações de clique.
+- Não altera Badge, Chip, ficha, dados de personagens nem o baseline dourado dos 22 componentes originais.
+
+**Limites:** os testes de contrato e DOM simulados verificam catálogo, controles, segurança da fonte e fallback; não substituem a homologação visual, de foco e acessibilidade no Foundry V14.360. A Biblioteca de Mídia permanece fora deste escopo.
