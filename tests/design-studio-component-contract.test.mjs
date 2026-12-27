@@ -436,9 +436,29 @@ test("an uncatalogued control and a mistyped control are detected", async () => 
 test("[chip] selection and removal capabilities render as separate accessible controls", async () => {
   const { html } = await renderStudio("chip");
   assert.match(html, /data-nexus-system-ui="chip"/);
-  assert.match(html, /type="checkbox"[^>]*data-nexus-ui-slot="control"/);
+  assert.match(html, /data-nexus-ui-slot="control"[^>]*type="checkbox"/);
   assert.match(html, /data-nexus-ui-slot="remove"[^>]*aria-label="Remover/);
   assert.doesNotMatch(html, /<button[^>]*>[\s\S]*<button/);
+});
+
+test("[chip] adapter applies selectable, removable, selected and disabled independently", () => {
+  const design = installAdapter();
+  try {
+    const active = applyOptions(design, "chip", { selectable: true, removable: true, selected: true, disabled: false }, { nexusSystemUiPreview: "true" }, ["control", "label", "remove"]);
+    const control = active.querySelector('[data-nexus-ui-slot="control"]');
+    const remove = active.querySelector('[data-nexus-ui-slot="remove"]');
+    assert.equal(control.hidden, false);
+    assert.equal(control.checked, true);
+    assert.equal(control.disabled, false);
+    assert.equal(remove.hidden, false);
+    assert.equal(remove.disabled, false);
+    const passive = applyOptions(design, "chip", { selectable: false, removable: false, selected: false, disabled: true }, { nexusSystemUiPreview: "true" }, ["control", "label", "remove"]);
+    assert.equal(passive.querySelector('[data-nexus-ui-slot="control"]').hidden, true);
+    assert.equal(passive.querySelector('[data-nexus-ui-slot="remove"]').hidden, true);
+    assert.equal(passive.querySelector('[data-nexus-ui-slot="control"]').disabled, true);
+    assert.equal(passive.querySelector('[data-nexus-ui-slot="remove"]').disabled, true);
+    assert.equal(passive.dataset.disabled, "true");
+  } finally { design.uninstall(); }
 });
 
 test("[accordion] native details behavior follows the behavior-only options", () => {
