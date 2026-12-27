@@ -165,6 +165,8 @@ test("Tabs pilot edits only visual props through the cascade and keeps navigatio
   assert.equal(app._draft.systemUI.families.navigation.fullWidth, false);
   assert.equal(app._draft.systemComponentOptions.tabs.fullWidth, false);
 
+  const effectiveTabs = getEffectiveSystemUIOptions(app._draft, "tabs");
+  assert.equal(effectiveTabs.orientation, "horizontal");
   const design = installAdapter();
   try {
     design.preview(app._draft);
