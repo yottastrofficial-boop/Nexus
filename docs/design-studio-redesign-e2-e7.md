@@ -105,7 +105,8 @@ A aprovação do proprietário foi concedida para avaliar e implementar o Accord
 - Identificador: `accordion`; nome no Estúdio: **Acordeão**; família: `surfaces`.
 - A prévia usa elementos nativos `details` e `summary`, em vez de simular interação com JavaScript. Isso preserva expansão/recolhimento e interação básica por teclado do navegador.
 - Variantes: `standard` (itens em uma superfície contínua) e `separated` (itens visualmente separados).
-- Propriedades visuais em cascata: `padding`, `spacing` e `borderRadius`.
+- Propriedades visuais em cascata: `padding`, `spacing` e `cornerRadius`; o raio é local e não anuncia herança global ainda restrita ao Button piloto.
+- O espaçamento interno da prévia usa o token compartilhado `--nexus-space` com fallback único de 8 px, preservando o contrato geométrico do sistema.
 - Comportamento fora da cascata: `allowMultiple` e `defaultExpanded`. A primeira controla o agrupamento exclusivo das seções; a segunda define o estado inicial da primeira seção de demonstração.
 - O componente não cria armazenamento ou estado persistente novo, não altera componentes da ficha e não adiciona lógica arbitrária.
 - O baseline dourado E1b continua cobrindo os 22 componentes originais; o Accordion recebe cobertura própria no contrato do catálogo, contrato do Estúdio e teste do adaptador.
