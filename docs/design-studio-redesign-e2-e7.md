@@ -43,3 +43,17 @@ Implementação inicial restrita ao componente `button`, na branch `feat/design-
 - Testes adicionados em `tests/system-ui-button-code.test.mjs`: precedência da cascata, escape de conteúdo, estados, limites dimensionais, CSS específico validado e integração da UI.
 
 **Limites de validação:** a suíte Node e `validate-package` ainda precisam ser executados em ambiente com o repositório disponível. A tentativa de clone nesta sessão falhou por indisponibilidade de DNS/rede. A E2 continua sem renderização local verificada, e a E3 ainda precisa de comparação visual entre o cartão, a aplicação real e o código exportado. O Foundry V14.360 não foi homologado.
+
+
+## E5a — piloto Tabs antes dos renderizadores especializados (27/12/2026)
+
+A primeira fatia da migração dos 22 componentes usa `tabs` como piloto de renderizador especializado. Ela não migra os demais componentes nem altera o baseline visual deles.
+
+- O editor de cascata passou a ser compartilhado por Button e Tabs, sem expor propriedades de comportamento como valores herdáveis.
+- Em Tabs, somente `fullWidth` participa da cascata visual. `variant`, `orientation`, `selectedIndex` e `showIndicator` continuam em opções de comportamento do componente.
+- O escopo Família usa a família `navigation`; Componente e Variante permanecem isolados em seus respectivos níveis.
+- A prévia e a aplicação real continuam usando o mesmo resolvedor E1a e o adaptador E1b; o renderizador especializado de Tabs mantém a responsabilidade pela orientação, seleção, indicador e atributos de acessibilidade.
+- A projeção de compatibilidade atualiza o campo legado enquanto a nova UI passa a ser a origem da edição. Dados de ficha não participam deste fluxo.
+- Testes adicionados ao piloto verificam catálogo, separação estilo/comportamento, template, escrita no namespace `systemUI`, projeção legada e aplicação pelo adaptador.
+
+**Limites:** esta fatia verifica o contrato e as escritas do adaptador em nós simulados; não prova o layout pintado, interação real de teclado, foco ou acessibilidade no Foundry. A homologação visual de E4 ainda não foi executada no Foundry V14.360. Antes de migrar o próximo lote, a CI deve passar e o piloto Tabs precisa de revisão; os renderizadores menu, dialog, popover, tooltip, window, floating-panel e button-group continuam pendentes.
