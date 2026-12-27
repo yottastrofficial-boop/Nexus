@@ -1,6 +1,6 @@
 # Redesign do Estúdio de Aparência — caminho até a integração (E2–E7)
 
-Estado: E0, E1a e E1b concluídas em branches (não integradas à `main`); E2 em implementação na branch `feat/design-studio-shell-e2-1.0.0.268`. Nada foi homologado no Foundry 14.360.
+Estado: E0, E1a e E1b concluídas em branches (não integradas à `main`); E2 implementada na branch `feat/design-studio-shell-e2-1.0.0.268` (validação automatizada e renderização pendentes); E3 implementada em branch empilhada. Nada foi homologado no Foundry 14.360.
 
 | Etapa | Escopo | Depende de | Critérios de aceite | Principais riscos |
 |---|---|---|---|---|
@@ -27,3 +27,19 @@ A estrutura de três regiões já existia na base herdada: catálogo à esquerda
 - Teste de contrato adicionado em `tests/design-studio-shell-e2.test.mjs`.
 
 **Limite de validação:** o teste de contrato verifica estrutura, regras CSS declaradas e preservação do estado de navegação. Ele não mede layout pintado nem substitui renderização local em navegador/Foundry. A homologação no Foundry V14.360 continua pendente.
+
+
+## E3 — cartão de demonstração + HTML/CSS (27/12/2026)
+
+Implementação inicial restrita ao componente `button`, na branch `feat/design-studio-button-demo-e3-1.0.0.268`, empilhada sobre E2.
+
+- O preview do Button recebeu um cartão de demonstração com hierarquia visual compacta; as amostras de variantes, tamanhos, cores e estados existentes foram preservadas.
+- O Estúdio apresenta blocos separados de HTML e CSS gerados para o Button, com ações de cópia independentes.
+- O gerador `scripts/core/system-ui-button-code.js` usa `resolveSystemUIComponent`, a mesma função de cascata chamada pelo adaptador E1b, e respeita a precedência de variante, componente, família e padrão.
+- O HTML escapa conteúdo de ícones e mantém nome acessível, estado desativado e estado de carregamento.
+- O CSS exportado é escopado à classe `.nexus-demo-button`, inclui os valores visuais resolvidos e compila CSS específico do Button somente após validação pelo validador de CSS seguro do NEXUS.
+- A cópia usa `navigator.clipboard.writeText` e fallback com campo temporário quando a API não está disponível.
+- A geração é atualizada quando a prévia recebe alterações no rascunho; nenhum dado novo é persistido.
+- Testes adicionados em `tests/system-ui-button-code.test.mjs`: precedência da cascata, escape de conteúdo, estados, limites dimensionais, CSS específico validado e integração da UI.
+
+**Limites de validação:** a suíte Node e `validate-package` ainda precisam ser executados em ambiente com o repositório disponível. A tentativa de clone nesta sessão falhou por indisponibilidade de DNS/rede. A E2 continua sem renderização local verificada, e a E3 ainda precisa de comparação visual entre o cartão, a aplicação real e o código exportado. O Foundry V14.360 não foi homologado.
