@@ -465,6 +465,14 @@ export function createDesignStudioApplicationClass({
         });
       }, listenerOptions);
       root?.addEventListener("click", event => {
+        const remove = event.target?.closest?.("[data-nexus-chip-remove]");
+        if (!remove || !root.contains(remove)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const chip = remove.closest(".nexus-system-chip-preview[data-nexus-system-ui=\"chip\"]");
+        if (chip && chip.dataset.removable === "true" && remove.disabled !== true) chip.remove();
+      }, listenerOptions);
+      root?.addEventListener("click", event => {
         const category = event.target?.closest?.("[data-design-customization]");
         if (category && root.contains(category)) {
           event.preventDefault();
