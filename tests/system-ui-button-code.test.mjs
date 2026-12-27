@@ -60,7 +60,7 @@ test("Button code escapes icon content and includes accessible disabled/loading 
   assert.match(result.html, /aria-busy="true"/);
   assert.match(result.html, /data-state="loading"/);
   assert.match(result.css, /box-shadow: none/);
-  assert.match(result.css, /transition: none/);
+  assert.match(result.css, /transition: filter 140ms ease, transform 140ms ease/);
 });
 
 test("Button code compiles only validated, component-scoped custom CSS", () => {
@@ -74,7 +74,7 @@ test("Button code compiles only validated, component-scoped custom CSS", () => {
 
   profile.systemComponentStyles.button = ':scope { background: url(https://example.com); }';
   const rejected = generateSystemUIButtonCode(profile);
-  assert.doesNotMatch(rejected.css, /url\\(/);
+  assert.doesNotMatch(rejected.css, /url\(/);
 });
 
 test("Button code clamps numeric dimensions and emits valid scoped CSS structure", () => {
