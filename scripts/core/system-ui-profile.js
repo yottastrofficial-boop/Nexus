@@ -2,7 +2,7 @@
  * Normalization and migration of the `systemUI` namespace (profile schema 8).
  *
  * Pure: no DOM, no Foundry globals, never mutates its input, idempotent.
- * See docs/system-ui-profile-schema-7.md for the contract.
+ * See docs/system-ui-profile-schema-8.md for the contract.
  *
  * Schema 8 makes `systemUI` the sole source of visual properties. The historical conversion
  * from schema <=6 remains available; schema 7 is read with systemUI precedence and its duplicated
