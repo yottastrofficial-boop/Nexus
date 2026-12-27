@@ -514,6 +514,14 @@ export function createDesignStudioApplicationClass({
         }
       }, listenerOptions);
       root?.addEventListener("input", event => {
+        const slider = event.target?.closest?.("[data-nexus-slider-control]");
+        if (slider && root.contains(slider)) {
+          const preview = slider.closest('[data-nexus-system-ui="slider"]');
+          const output = preview?.querySelector?.('[data-nexus-ui-slot="value"]');
+          if (output) output.textContent = String(slider.value);
+          if (preview) preview.dataset.value = String(slider.value);
+          return;
+        }
         const search = event.target?.closest?.("[data-design-component-search]");
         if (!search) return;
         this._componentSearchQuery = search.value;
