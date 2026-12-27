@@ -42,6 +42,7 @@ export const SYSTEM_UI_PROP_CLASSIFICATION = Object.freeze({
   customColor: { role: "style", group: "colors", reason: "Concrete color used when color is custom." },
   size: { role: "style", group: "dimensions", reason: "Visual scale default; a variant may override it." },
   borderRadius: { role: "style", group: "borders", global: "layout.radius", reason: "Corner shape; follows the global radius token." },
+  cornerRadius: { role: "style", group: "borders", reason: "Corner shape specific to this component; does not inherit the global radius token." },
   thickness: { role: "style", group: "borders", reason: "Stroke thickness of progress and divider." },
   padding: { role: "style", group: "spacing", reason: "Inner spacing of surfaces." },
   spacing: { role: "style", group: "spacing", reason: "Gap between grouped items." },
@@ -314,11 +315,11 @@ export const SYSTEM_UI_COMPONENTS = freeze({
       variant: option(["standard", "separated"], "standard"),
       padding: number(0, 32, 12),
       spacing: number(0, 24, 0),
-      borderRadius: number(0, 32, 8),
+      cornerRadius: number(0, 32, 8),
       allowMultiple: bool(true),
       defaultExpanded: bool(true)
     },
-    defaults: { variant: "standard", padding: 12, spacing: 0, borderRadius: 8, allowMultiple: true, defaultExpanded: true },
+    defaults: { variant: "standard", padding: 12, spacing: 0, cornerRadius: 8, allowMultiple: true, defaultExpanded: true },
     customization: ["colors", "spacing", "dimensions", "borders", "states", "css"],
     examples: [
       { id: "standard", label: "Acordeão padrão", description: "Seções empilhadas em uma superfície contínua." },
