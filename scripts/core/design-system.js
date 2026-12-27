@@ -2,6 +2,7 @@ import { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from 
 import { normalizeDesignProfile, createDefaultDesignProfile, profileToThemeLayout } from "./design-profile.js";
 import { buildDesignCustomCss, buildSheetUIComponentCss } from "./design-custom-css.js";
 import { buildSystemUIComponentCss } from "./system-ui-custom-css.js";
+import { isValidLegacySnapshot, resolveLegacySnapshot } from "./design-profile-snapshot.js";
 export { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "./design-constants.js";
 
 const SYSTEM_ID = "nexus";
@@ -11,6 +12,8 @@ const USER_MODE_SETTING = "designUserMode";
 const USER_THEME_SETTING = "designUserTheme";
 const WORLD_PROFILE_SETTING = "designWorldProfile";
 const USER_PROFILE_SETTING = "designUserProfile";
+const WORLD_PROFILE_SNAPSHOT_SETTING = "designWorldProfileSnapshot";
+const USER_PROFILE_SNAPSHOT_SETTING = "designUserProfileSnapshot";
 const CORE_DIRECTORY_NAMES = new Set([
   "ActorDirectory", "CardsDirectory", "CompendiumDirectory", "ItemDirectory",
   "JournalDirectory", "MacroDirectory", "PlaylistDirectory", "RollTableDirectory",
@@ -529,12 +532,34 @@ export function installNexusDesignSystem({
     const isUser = scope === "user";
     const profileKey = isUser ? USER_PROFILE_SETTING : WORLD_PROFILE_SETTING;
     const themeKey = isUser ? USER_THEME_SETTING : WORLD_THEME_SETTING;
+    // Recovery snapshot: raw stored profile of an older schema, taken once and never overwritten.
+    const snapshotKey = isUser ? USER_PROFILE_SNAPSHOT_SETTING : WORLD_PROFILE_SNAPSHOT_SETTING;
+    const storedSnapshot = readSetting(gameRef, snapshotKey, null);
+    const snapshot = resolveLegacySnapshot(storedSnapshot, readSetting(gameRef, profileKey, null));
+    if (snapshot && snapshot !== storedSnapshot) await gameRef.settings.set(SYSTEM_ID, snapshotKey, snapshot);
     await gameRef.settings.set(SYSTEM_ID, profileKey, profile);
     await gameRef.settings.set(SYSTEM_ID, themeKey, profile.preset);
     if (isUser) await gameRef.settings.set(SYSTEM_ID, USER_MODE_SETTING, "personal");
     previewProfile = null;
     refresh();
     return profile;
+  };
+
+  /** Returns the recovery snapshot of a scope, or null when none was taken. */
+  const getProfileSnapshot = (scope = "world") => {
+    const snapshot = readSetting(gameRef, scope === "user" ? USER_PROFILE_SNAPSHOT_SETTING : WORLD_PROFILE_SNAPSHOT_SETTING, null);
+    return isValidLegacySnapshot(snapshot) ? JSON.parse(JSON.stringify(snapshot)) : null;
+  };
+
+  /** Explicit recovery: writes the raw pre-conversion profile back. The snapshot itself is kept. */
+  const restoreProfileSnapshot = async (scope = "world") => {
+    if (!canEditScope(scope)) throw new Error("Sem permissão para restaurar a aparência deste escopo.");
+    const snapshot = getProfileSnapshot(scope);
+    if (!snapshot) throw new Error("Não há cópia de segurança para restaurar.");
+    await gameRef.settings.set(SYSTEM_ID, scope === "user" ? USER_PROFILE_SETTING : WORLD_PROFILE_SETTING, snapshot.profile);
+    previewProfile = null;
+    refresh();
+    return snapshot;
   };
 
   const preview = raw => {
@@ -680,6 +705,16 @@ export function installNexusDesignSystem({
       default: {},
       onChange: refresh
     });
+    for (const [key, scope] of [[WORLD_PROFILE_SNAPSHOT_SETTING, "world"], [USER_PROFILE_SNAPSHOT_SETTING, "user"]]) {
+      registerSetting(gameRef, key, {
+        name: "Cópia de segurança do perfil visual",
+        hint: "Cópia única do perfil anterior à conversão de schema; usada apenas para recuperação.",
+        scope,
+        config: false,
+        type: Object,
+        default: {}
+      });
+    }
     registerSetting(gameRef, USER_PROFILE_SETTING, {
       name: "Perfil visual pessoal",
       hint: "Perfil visual avançado deste usuário.",
@@ -751,6 +786,8 @@ export function installNexusDesignSystem({
     getProfile,
     canEditScope,
     saveProfile,
+    getProfileSnapshot,
+    restoreProfileSnapshot,
     preview,
     clearPreview,
     applySystemUIOptionsTo(scope) {

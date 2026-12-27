@@ -43,7 +43,6 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
     for (const [collection, entries] of Object.entries(collections)) {
       if (!Array.isArray(entries) || !COLLECTION_KINDS[collection]) continue;
       for (const entry of entries) {
-        if (collection === "themes" && entry?.kind === "design-profile" && Number(entry.profile?.schemaVersion ?? 1) < DESIGN_PROFILE_SCHEMA_VERSION) continue;
         if (collection === "styles" && String(entry?.type ?? "").toLowerCase() === "font") continue;
         resources.push(normalizeResource({
           id: collection + ":" + String(entry.id),
