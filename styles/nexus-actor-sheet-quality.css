@@ -1191,12 +1191,3 @@ html.nexus-design-system .nexus-design-button-code-note {
   font-size: 10px;
   line-height: 1.45;
 }
-@container nexus-design-studio (max-width: 520px) {
-  html.nexus-design-system .nexus-design-button-demo-stage {
-    min-height: 84px;
-    padding: 12px;
-  }
-  html.nexus-design-system .nexus-design-button-code-block pre {
-    max-height: 150px;
-  }
-}
