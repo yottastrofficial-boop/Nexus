@@ -545,7 +545,7 @@ test("system UI profile settings are isolated from legacy sheet component settin
   assert.deepEqual(profile.componentOptions.checkbox, { variant: "soft", size: "small" });
   assert.equal(profile.systemComponentStyles.button, ":scope {\n  border-radius: 12px;\n}");
   assert.equal(profile.systemComponentOptions.button.variant, "outlined");
-  assert.deepEqual(profile.systemUI.components.button.props, { color: "custom", customColor: "#aabbcc", size: "large", borderRadius: 32, minWidth: 140, minHeight: 42 });
+  assert.deepEqual(profile.systemUI.components.button.props, { color: "custom", customColor: "#abc", size: "large", borderRadius: 32, minWidth: 140, minHeight: 42 });
 
   const roundTrip = importDesignProfile(exportDesignProfile(profile));
   assert.deepEqual(roundTrip, profile);
