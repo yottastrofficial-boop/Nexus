@@ -1,6 +1,6 @@
 // Safety net for the Appearance Studio (system UI personalization, NOT sheet components).
 //
-// What this file proves, per component, for each of the 25 system UI components:
+// What this file proves, per component, for each of the 26 system UI components:
 //   catalog identity/metadata -> Studio navigation -> preview markup -> property controls
 //   -> profile option contract -> adapter (design-system.js) effect.
 //
@@ -23,7 +23,7 @@ const templateSource = readFileSync(new URL("../templates/apps/design-studio.hbs
 // Pinned on purpose: removing a component from the catalog must fail a test, and adding one
 // must be a conscious update here (so it also gets a preview, controls and adapter coverage).
 const EXPECTED_COMPONENT_IDS = Object.freeze([
-  "button", "icon-button", "button-group",
+  "button", "icon-button", "slider", "button-group",
   "text-field", "textarea", "avatar", "chip",
   "checkbox", "radio", "switch", "select",
   "panel", "accordion", "card",
@@ -146,9 +146,9 @@ function checkControls(id, definition, options, html) {
 // ---------------------------------------------------------------------------------------
 // 0. Inventory
 // ---------------------------------------------------------------------------------------
-test("the system UI catalog contains exactly the 25 expected components", () => {
+test("the system UI catalog contains exactly the 26 expected components", () => {
   assert.deepEqual(Object.keys(SYSTEM_UI_COMPONENTS), [...EXPECTED_COMPONENT_IDS]);
-  assert.equal(new Set(EXPECTED_COMPONENT_IDS).size, 25);
+  assert.equal(new Set(EXPECTED_COMPONENT_IDS).size, 26);
 });
 
 test("catalog categories are the ones the Studio navigation is built from", () => {
