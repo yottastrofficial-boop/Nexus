@@ -1,3 +1,29 @@
+{{#if (eq selectedSystemComponent.id "avatar")}}
+            <div class="nexus-system-avatar-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-avatar-preview" data-nexus-system-ui="avatar" data-nexus-system-ui-preview="true" data-size="{{selectedSystemComponentOptions.size}}" data-shape="{{selectedSystemComponentOptions.shape}}" data-color="{{selectedSystemComponentOptions.color}}">
+                <img data-nexus-ui-slot="image" data-nexus-avatar-image="true" alt="" hidden>
+                <span data-nexus-ui-slot="fallback" aria-hidden="true">{{selectedSystemComponentOptions.initials}}</span>
+              </div>
+            </div>
+            <div class="nexus-system-avatar-example">
+              <strong>Formas</strong>
+              <div class="nexus-system-avatar-row">
+                <div class="nexus-system-avatar-preview" data-nexus-system-ui="avatar" data-nexus-system-ui-static="true" data-size="medium" data-shape="circle" data-color="primary" role="img" aria-label="Avatar circular"><span aria-hidden="true">AN</span></div>
+                <div class="nexus-system-avatar-preview" data-nexus-system-ui="avatar" data-nexus-system-ui-static="true" data-size="medium" data-shape="rounded" data-color="primary" role="img" aria-label="Avatar arredondado"><span aria-hidden="true">AN</span></div>
+                <div class="nexus-system-avatar-preview" data-nexus-system-ui="avatar" data-nexus-system-ui-static="true" data-size="medium" data-shape="square" data-color="primary" role="img" aria-label="Avatar quadrado"><span aria-hidden="true">AN</span></div>
+              </div>
+            </div>
+            <div class="nexus-system-avatar-example">
+              <strong>Tamanhos</strong>
+              <div class="nexus-system-avatar-row">
+                <div class="nexus-system-avatar-preview" data-nexus-system-ui="avatar" data-nexus-system-ui-static="true" data-size="small" data-shape="circle" data-color="secondary" role="img" aria-label="Avatar pequeno"><span aria-hidden="true">A</span></div>
+                <div class="nexus-system-avatar-preview" data-nexus-system-ui="avatar" data-nexus-system-ui-static="true" data-size="medium" data-shape="circle" data-color="secondary" role="img" aria-label="Avatar médio"><span aria-hidden="true">AN</span></div>
+                <div class="nexus-system-avatar-preview" data-nexus-system-ui="avatar" data-nexus-system-ui-static="true" data-size="large" data-shape="circle" data-color="secondary" role="img" aria-label="Avatar grande"><span aria-hidden="true">AN</span></div>
+              </div>
+            </div>
+          {{/if}}
+
 {{#if (eq selectedSystemComponent.id "accordion")}}
             <div class="nexus-system-accordion-example">
               <strong>Prévia configurada</strong>
