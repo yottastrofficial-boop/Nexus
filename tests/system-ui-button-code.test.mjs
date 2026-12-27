@@ -54,6 +54,8 @@ test("Button code escapes icon content and includes accessible disabled/loading 
   profile.systemComponentOptions.button.loading = true;
   profile.systemComponentOptions.button.disableElevation = true;
   profile.systemComponentOptions.button.disableRipple = true;
+  profile.systemUI.components.button.props.disableElevation = true;
+  profile.systemUI.components.button.props.disableRipple = true;
   const result = generateSystemUIButtonCode(profile);
   assert.match(result.html, /&lt;img src=x onerror=&quot;alert\(1\)&quot;&gt;/);
   assert.doesNotMatch(result.html, /<img/);
@@ -67,24 +69,28 @@ test("Button code escapes icon content and includes accessible disabled/loading 
 test("Button code compiles only validated, component-scoped custom CSS", () => {
   const profile = structuredClone(baseProfile);
   profile.systemComponentStyles = {
-    button: ':scope { letter-spacing: .02em; } :scope:hover { transform: translateY(-1px); }'
+    button: ':scope { letter-spacing: .02em; } :scope:hover { opacity: .9; }'
   };
   const validation = validateSystemUIComponentCss("button", profile.systemComponentStyles.button);
   assert.equal(validation.valid, true, validation.error);
   const result = generateSystemUIButtonCode(profile);
   assert.match(result.css, /\.nexus-demo-button \{ letter-spacing: \.02em; \}/);
-  assert.match(result.css, /\.nexus-demo-button:hover \{ transform: translateY\(-1px\); \}/);
+  assert.match(result.css, /\.nexus-demo-button:hover \{ opacity: \.9; \}/);
 
   profile.systemComponentStyles.button = ':scope { background: url(https://example.com); }';
   const rejected = generateSystemUIButtonCode(profile);
   assert.doesNotMatch(rejected.css, /url\(/);
 });
 
-test("Button code clamps numeric dimensions and emits valid scoped CSS structure", () => {
+test("Button code respects schema-bounded resolved dimensions and emits valid scoped CSS", () => {
   const profile = structuredClone(baseProfile);
   profile.systemComponentOptions.button.borderRadius = 80;
   profile.systemComponentOptions.button.minWidth = 900;
   profile.systemComponentOptions.button.minHeight = 4;
+  profile.systemUI.components.button.props.borderRadius = 32;
+  profile.systemUI.components.button.props.minWidth = 600;
+  profile.systemUI.components.button.props.minHeight = 24;
+  profile.systemUI.components.button.props.fullWidth = true;
   profile.systemUI = { families: {}, components: {} };
   profile.systemComponentOptions.button.fullWidth = true;
   const result = generateSystemUIButtonCode(profile);
