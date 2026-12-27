@@ -112,3 +112,18 @@ A aprovação do proprietário foi concedida para avaliar e implementar o Accord
 - O baseline dourado E1b continua cobrindo os 22 componentes originais; o Accordion recebe cobertura própria no contrato do catálogo, contrato do Estúdio e teste do adaptador.
 
 **Limites:** a implementação é uma prévia documentada do Estúdio e não uma migração de componentes da ficha. Testes DOM simulados não substituem homologação visual, foco e teclado no Foundry V14.360.
+
+
+## E6 — segundo componente adicional: Chip (27/12/2026)
+
+A aprovação do proprietário foi concedida para implementar o Chip com escopo restrito, mantendo o Badge informativo sem alterações.
+
+- Identificador: `chip`; nome no Estúdio: **Chip**; família: `selection`.
+- Variantes visuais: `filled` e `outlined`; tamanhos `small` e `medium`.
+- Propriedades visuais em cascata: cor semântica/personalizada, tamanho, padding e raio local.
+- Comportamento fora da cascata: `selectable`, `removable`, `selected` e `disabled`.
+- A seleção usa checkbox nativo com nome acessível; a remoção usa botão separado, sem controles interativos aninhados. Remover afeta somente o item demonstrativo da prévia e não persiste em perfil nem coleção.
+- O Chip não substitui o Badge, não implementa autocomplete, busca, grupos dinâmicos, reordenação ou filtros persistentes.
+- A ficha e o baseline dourado dos 22 componentes originais permanecem fora do escopo.
+
+**Limites:** testes de contrato e DOM simulados não substituem renderização, teclado e foco no Foundry V14.360. A homologação manual permanece pendente.
