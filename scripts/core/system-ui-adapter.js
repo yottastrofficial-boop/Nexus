@@ -4,10 +4,7 @@
  * Writes the effective appearance of a profile onto `[data-nexus-system-ui]` nodes.
  * It does NOT resolve inheritance itself: style values come from the E1a resolver
  * (system-ui-resolver.js); behavior values (content, state, structure) come from the
- * legacy per-component options, which stay the editing surface until the legacy Studio is retired.
- *
- * Temporary compatibility layer (documented in docs/system-ui-profile-schema-7.md):
- *   effective options = { ...systemComponentOptions[type], ...resolved style props }
+ * behavior-only per-component options. Visual properties are never read from that namespace.
  * The Button pilot resolves the global radius token so the editor, live preview and exported
  * code share one effective value. Other component families keep the E1b visual baseline until E5.
  *
@@ -28,7 +25,7 @@ const isSafeAvatarSource = value => {
 };
 const slotOf = (node, name) => node.querySelector?.(`[data-nexus-ui-slot="${name}"]`);
 
-/** Effective options of a component for a profile, or null when the profile has none for the type. */
+/** Effective options combine behavior-only profile values with resolved visual properties. */
 export function getEffectiveSystemUIOptions(profile, type) {
   const legacy = profile?.systemComponentOptions?.[type];
   if (!legacy) return null;

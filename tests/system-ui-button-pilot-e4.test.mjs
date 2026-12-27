@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { createDesignStudioApplicationClass } from "../scripts/apps/design-studio.js";
 import { createDefaultDesignProfile, normalizeDesignProfile, exportDesignProfile, importDesignProfile, exportDesignTheme, importDesignTheme } from "../scripts/core/design-profile.js";
 import { createEmptySystemUI, setSystemUIOverride, resolveSystemUIProp } from "../scripts/core/system-ui-resolver.js";
-import { projectSystemUIToLegacyOptions } from "../scripts/core/system-ui-profile.js";
 import { generateSystemUIButtonCode } from "../scripts/core/system-ui-button-code.js";
 import { getEffectiveSystemUIOptions } from "../scripts/core/system-ui-adapter.js";
 import { compileHandlebarsSubset } from "./helpers/handlebars-subset.mjs";
@@ -42,7 +41,6 @@ function makeProfile() {
   profile.systemUI = setSystemUIOverride(profile.systemUI, { level: "family", familyId: "actions" }, "color", "success");
   profile.systemUI = setSystemUIOverride(profile.systemUI, { level: "component", componentId: "button" }, "borderRadius", 14);
   profile.systemUI = setSystemUIOverride(profile.systemUI, { level: "variant", componentId: "button", variant: "contained" }, "disableElevation", true);
-  profile.systemComponentOptions = projectSystemUIToLegacyOptions({ ...profile, systemUI: profile.systemUI });
   return normalizeDesignProfile(profile);
 }
 
@@ -146,7 +144,6 @@ test("the rendered scope controls restore one property and reset only the select
 test("Tabs pilot edits only visual props through the cascade and keeps navigation behavior separate", async () => {
   let profile = createDefaultDesignProfile();
   profile.systemUI = setSystemUIOverride(profile.systemUI, { level: "family", familyId: "navigation" }, "fullWidth", true);
-  profile.systemComponentOptions = projectSystemUIToLegacyOptions({ ...profile, systemUI: profile.systemUI });
   profile = normalizeDesignProfile(profile);
 
   const { Studio, app, context } = await prepare(profile, "family", "tabs");
@@ -163,7 +160,7 @@ test("Tabs pilot edits only visual props through the cascade and keeps navigatio
   const event = { target: { closest: selector => selector === "[data-design-system-ui-property]" ? control : null } };
   Studio.prototype._onProfileInput.call(app, event);
   assert.equal(app._draft.systemUI.families.navigation.fullWidth, false);
-  assert.equal(app._draft.systemComponentOptions.tabs.fullWidth, false);
+  assert.equal(Object.hasOwn(app._draft.systemComponentOptions.tabs, "fullWidth"), false);
 
   const effectiveTabs = getEffectiveSystemUIOptions(app._draft, "tabs");
   assert.equal(effectiveTabs.orientation, "horizontal");

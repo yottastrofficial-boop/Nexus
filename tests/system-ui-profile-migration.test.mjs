@@ -8,7 +8,7 @@ import {
 import { validateDesignCss, validateSheetUIComponentCss } from "../scripts/core/design-custom-css.js";
 import { validateSystemUIComponentCss } from "../scripts/core/system-ui-custom-css.js";
 import { resolveSystemUIProp } from "../scripts/core/system-ui-resolver.js";
-import { projectSystemUIToLegacyOptions } from "../scripts/core/system-ui-profile.js";
+import { SYSTEM_UI_COMPONENTS } from "../scripts/core/system-ui-components.js";
 
 const legacyV6 = () => {
   const p = createDefaultDesignProfile("nexus-dark");
@@ -29,16 +29,16 @@ const legacyV6 = () => {
   return p;
 };
 
-test("formato 7 e engineVersion 2; formatos antigos continuam importáveis", () => {
-  assert.equal(DESIGN_PROFILE_SCHEMA_VERSION, 7);
-  assert.equal(DESIGN_PROFILE_FORMAT, "NEXUS-DESIGN/7");
-  assert.ok(exportDesignProfile(createDefaultDesignProfile()).includes('"format": "NEXUS-DESIGN/7"'));
+test("formato 8 e engineVersion 2; formatos antigos continuam importáveis", () => {
+  assert.equal(DESIGN_PROFILE_SCHEMA_VERSION, 8);
+  assert.equal(DESIGN_PROFILE_FORMAT, "NEXUS-DESIGN/8");
+  assert.ok(exportDesignProfile(createDefaultDesignProfile()).includes('"format": "NEXUS-DESIGN/8"'));
   assert.equal(JSON.parse(exportDesignTheme(createDefaultDesignProfile())).engineVersion, 2);
-  for (const n of [1, 2, 3, 4, 5, 6]) {
+  for (const n of [1, 2, 3, 4, 5, 6, 7]) {
     const imported = importDesignProfile({ format: "NEXUS-DESIGN/" + n, profile: { schemaVersion: n, preset: "nexus-dark", name: "v" + n } });
-    assert.equal(imported.schemaVersion, 7);
+    assert.equal(imported.schemaVersion, 8);
   }
-  assert.throws(() => importDesignProfile({ format: "NEXUS-DESIGN/7", profile: { schemaVersion: 8 } }), /mais recente/);
+  assert.throws(() => importDesignProfile({ format: "NEXUS-DESIGN/8", profile: { schemaVersion: 9 } }), /mais recente/);
 });
 
 test("temas engineVersion 1 e 2 importam; 3 é recusado", () => {
@@ -49,7 +49,7 @@ test("temas engineVersion 1 e 2 importam; 3 é recusado", () => {
   assert.throws(() => importDesignTheme({ format: DESIGN_THEME_PACKAGE_FORMAT, engine: "NEXUS-UI", engineVersion: 3, profile }), /mais recente/);
 });
 
-test("v6 → v7: não muta entrada, preserva campos antigos e converte só diferenças de estilo", () => {
+test("v6 → v8: não muta entrada, preserva campos antigos e converte estilos antes de limpar o legado", () => {
   const raw = legacyV6();
   const snapshot = JSON.stringify(raw);
   const result = migrateDesignProfile(raw);
@@ -57,7 +57,7 @@ test("v6 → v7: não muta entrada, preserva campos antigos e converte só difer
   assert.equal(result.fromVersion, 6);
   assert.equal(result.migrated, true);
   const p = result.profile;
-  assert.equal(p.schemaVersion, 7);
+  assert.equal(p.schemaVersion, 8);
   assert.deepEqual(Object.keys(p.components), Object.keys(DESIGN_COMPONENT_CATEGORIES));
   assert.equal(p.components.buttons.background, "#112233");
   assert.equal(p.customCss.panels, validateDesignCss(":scope { animation-name: nexus-pulse; }").css);
@@ -93,14 +93,19 @@ test("idempotência e round-trip preservam tudo, inclusive desconhecidos", () =>
 test("perfis incompletos e lixo não quebram; padrão não cria overrides", () => {
   for (const raw of [null, undefined, "x", 5, [], {}, { schemaVersion: 6 }, { schemaVersion: 7, systemUI: 5 }, { systemUI: { components: { button: 3 }, families: [] } }]) {
     const p = normalizeDesignProfile(raw);
-    assert.equal(p.schemaVersion, 7);
+    assert.equal(p.schemaVersion, 8);
   }
   const defaults = normalizeDesignProfile(createDefaultDesignProfile());
   assert.deepEqual(defaults.systemUI.components, {});
   assert.deepEqual(defaults.systemUI.families, {});
+  for (const [id, definition] of Object.entries(SYSTEM_UI_COMPONENTS)) {
+    for (const [key, schema] of Object.entries(definition.props)) {
+      if (schema.role === "style") assert.equal(Object.hasOwn(defaults.systemComponentOptions[id], key), false, id + "." + key + " visual option must not be duplicated");
+    }
+  }
 });
 
-test("systemUI v7: valida, move inválidos para orphans e mantém família/variante válidas", () => {
+test("systemUI v8: valida, move inválidos para orphans e mantém família/variante válidas", () => {
   const raw = createDefaultDesignProfile();
   raw.systemUI = {
     families: { actions: { borderRadius: 14, thickness: 2 }, galaxy: { x: 1 } },
@@ -110,8 +115,6 @@ test("systemUI v7: valida, move inválidos para orphans e mantém família/varia
     },
     orphans: {}, unknown: { note: "keep" }
   };
-  // Writers of systemUI must keep the legacy fields consistent (legacy wins while the legacy Studio exists).
-  raw.systemComponentOptions = projectSystemUIToLegacyOptions(raw);
   const p = normalizeDesignProfile(raw);
   assert.deepEqual(p.systemUI.families, { actions: { borderRadius: 14 } });
   assert.deepEqual(p.systemUI.components.button, { props: { minHeight: 40 }, variants: { text: { props: { borderRadius: 2 } } } });
@@ -125,28 +128,20 @@ test("systemUI v7: valida, move inválidos para orphans e mantém família/varia
   assert.deepEqual(normalizeDesignProfile(p), p);
 });
 
-test("coexistência: legado vence — editar e voltar ao padrão pelo Estúdio legado cria e remove o override", () => {
-  let d = createDefaultDesignProfile();
-  d.systemComponentOptions.button.borderRadius = 12;
-  d = normalizeDesignProfile(d);
-  assert.equal(d.systemUI.components.button.props.borderRadius, 12);
-  d.systemComponentOptions.button.borderRadius = 8;
-  d = normalizeDesignProfile(d);
-  assert.deepEqual(d.systemUI.components, {});
-  // a family override is untouched by legacy edits of the same component
-  d.systemUI.families.actions = { borderRadius: 20 };
-  d.systemComponentOptions.button.minHeight = 50;
-  d = normalizeDesignProfile(d);
-  assert.deepEqual(d.systemUI.families, { actions: { borderRadius: 20 } });
-  assert.deepEqual(d.systemUI.components.button.props, { minHeight: 50 });
-  // override explícito igual ao padrão continua override
-  d.systemUI.components.button.props.color = "primary";
-  d.systemComponentOptions = projectSystemUIToLegacyOptions(d);
-  assert.equal(normalizeDesignProfile(d).systemUI.components.button.props.color, "primary");
-  // um systemUI sem projeção legada é sobrescrito pelo legado (documentado)
-  const stale = createDefaultDesignProfile();
-  stale.systemUI.components.card = { props: { padding: 30 }, variants: {} };
-  assert.equal(normalizeDesignProfile(stale).systemUI.components.card, undefined);
+test("migração schema 7 → 8: systemUI prevalece, estilos duplicados saem e comportamentos ficam", () => {
+  const raw = createDefaultDesignProfile();
+  raw.schemaVersion = 7;
+  raw.systemUI.components.button = { props: { borderRadius: 14 }, variants: {} };
+  raw.systemComponentOptions.button.borderRadius = 3;
+  raw.systemComponentOptions.button.disabled = true;
+  const result = migrateDesignProfile(raw);
+  assert.equal(result.fromVersion, 7);
+  assert.equal(result.migrated, true);
+  assert.equal(result.profile.schemaVersion, 8);
+  assert.equal(result.profile.systemUI.components.button.props.borderRadius, 14);
+  assert.equal(Object.hasOwn(result.profile.systemComponentOptions.button, "borderRadius"), false);
+  assert.equal(result.profile.systemComponentOptions.button.disabled, true);
+  assert.equal(normalizeDesignProfile(result.profile).systemUI.components.button.props.borderRadius, 14);
 });
 
 test("integridade da ficha: componentOptions, componentStyles e components não mudam", () => {

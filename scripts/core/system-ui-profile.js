@@ -1,14 +1,12 @@
 /**
- * Normalization and migration of the `systemUI` namespace (profile schema 7).
+ * Normalization and migration of the `systemUI` namespace (profile schema 8).
  *
  * Pure: no DOM, no Foundry globals, never mutates its input, idempotent.
- * See docs/system-ui-profile-schema-7.md for the contract.
+ * See docs/system-ui-profile-schema-8.md for the contract.
  *
- * Reconciliation with the legacy fields (kept intact for compatibility until the Studio
- * is migrated in a later stage): `systemComponentOptions` still stores a full value per prop.
- * For each style prop, a legacy value that differs from the value projected by systemUI
- * (component override, else catalog default) is recorded as an explicit component-level override.
- * Behavior props and CSS stay only in the legacy fields.
+ * Schema 8 makes `systemUI` the sole source of visual properties. The historical conversion
+ * from schema <=6 remains available; schema 7 is read with systemUI precedence and its duplicated
+ * legacy style values are ignored. Behavior props and component CSS remain outside the cascade.
  */
 import { SYSTEM_UI_COMPONENTS, SYSTEM_UI_COMPONENT_CATEGORIES } from "./system-ui-components.js";
 import { coerceSystemUIValue, createEmptySystemUI, getSystemUIPropSchema } from "./system-ui-resolver.js";
@@ -154,7 +152,7 @@ export function normalizeSystemUI(source, { version, options = {} } = {}) {
     }
   }
 
-  // 4. Legacy full-value options: unknown components/props are preserved; style differences become overrides.
+  // 4. Legacy options: historical schemas convert style values; schema 7+ never reconciles them.
   const legacyRaw = Number(version) >= 6 && isRecord(source?.systemComponentOptions) ? source.systemComponentOptions : {};
   const legacyCss = Number(version) >= 6 && isRecord(source?.systemComponentStyles) ? source.systemComponentStyles : {};
   for (const id of new Set([...Object.keys(legacyRaw), ...Object.keys(legacyCss)])) {
@@ -168,6 +166,7 @@ export function normalizeSystemUI(source, { version, options = {} } = {}) {
     const legacyProps = isRecord(legacyRaw[id]) ? legacyRaw[id] : {};
     for (const [prop, value] of Object.entries(legacyProps)) {
       if (Object.hasOwn(definition.props, prop)) {
+        if (definition.props[prop].role === "style" && Number(version) >= 7) continue;
         if (!coerceSystemUIValue(definition.props[prop], value).valid) {
           diagnostics.push({ code: "invalid-value", severity: "warn", path: `systemComponentOptions.${id}.${prop}`, message: "Valor inválido preservado sem aplicação." });
           addOrphan(result.orphans, "props", [id, prop], sanitizeJson(value));
@@ -178,14 +177,13 @@ export function normalizeSystemUI(source, { version, options = {} } = {}) {
       addOrphan(result.orphans, "props", [id, prop], sanitizeJson(value));
     }
     for (const [prop, schema] of Object.entries(definition.props)) {
-      if (schema.role !== "style" || !Object.hasOwn(legacyProps, prop)) continue;
+      if (Number(version) >= 7 || schema.role !== "style" || !Object.hasOwn(legacyProps, prop)) continue;
       const legacy = coerceSystemUIValue(schema, options?.[id]?.[prop]);
       if (!legacy.valid) continue;
       const current = result.components[id]?.props?.[prop];
       const projected = current === undefined ? schema.default : current;
       if (legacy.value === projected) continue;
-      // Legacy wins while the legacy Studio is the editing surface: a value that differs from the
-      // projection is an edit. Returning to the catalog default means "restore" (override removed).
+      // Historical schema <=6 conversion: a value different from the catalog default is an override.
       const entry = (result.components[id] ??= { props: {}, variants: {} });
       if (legacy.value === schema.default) delete entry.props[prop];
       else entry.props[prop] = legacy.value;
@@ -218,20 +216,3 @@ function behaviorSchema(prop) {
   return null;
 }
 
-/**
- * Projects component-level systemUI overrides onto the legacy full-value `systemComponentOptions`
- * (style props only). Any code that writes systemUI directly must apply this so the legacy fields
- * stay consistent while the legacy Studio still exists. Pure; returns a new options object.
- */
-export function projectSystemUIToLegacyOptions(profile) {
-  const options = structuredClone(isRecord(profile?.systemComponentOptions) ? profile.systemComponentOptions : {});
-  for (const [id, definition] of Object.entries(SYSTEM_UI_COMPONENTS)) {
-    options[id] = isRecord(options[id]) ? options[id] : {};
-    for (const [prop, schema] of Object.entries(definition.props)) {
-      if (schema.role !== "style") continue;
-      const override = profile?.systemUI?.components?.[id]?.props?.[prop];
-      options[id][prop] = override === undefined ? schema.default : override;
-    }
-  }
-  return options;
-}

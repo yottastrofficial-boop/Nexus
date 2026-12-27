@@ -21,12 +21,12 @@ const seed = (...profiles) => {
   return store;
 };
 
-test("Library lista perfis v6 e v7 e protege perfis futuros", async () => {
+test("Library lista perfis antigos e schema 8, e protege perfis futuros", async () => {
   const future = { schemaVersion: 99, name: "Futuro", futureField: { keep: true } };
   const user = makeUser(seed(v6("Seis"), { ...createDefaultDesignProfile(), name: "Sete" }, future));
   const library = createDesignLibraryService({ getUser: () => user, design: makeDesign(), createId: () => "n" });
   assert.deepEqual(library.list().map(e => e.name).sort(), ["Seis", "Sete"]);
-  assert.equal(library.get("p0").profile.schemaVersion, 7);
+  assert.equal(library.get("p0").profile.schemaVersion, 8);
   assert.equal(library.get("p0").profile.systemUI.components.button.props.color, "error");
   await assert.rejects(library.rename("p2", "X"), /mais recente/);
   await assert.rejects(library.remove("p2"), /mais recente/);
@@ -50,7 +50,7 @@ test("ler perfil v6 não persiste nada; salvar cria snapshot uma vez e não o so
   assert.equal(stored().profile.schemaVersion, 6);
   assert.equal(stored().legacySnapshot, undefined);
   await library.save(library.get("p0").profile, { id: "p0" });
-  assert.equal(stored().profile.schemaVersion, 7);
+  assert.equal(stored().profile.schemaVersion, 8);
   assert.equal(stored().legacySnapshot.fromSchemaVersion, 6);
   assert.deepEqual(stored().legacySnapshot.profile, original);
   const first = structuredClone(stored().legacySnapshot);
@@ -62,6 +62,9 @@ test("ler perfil v6 não persiste nada; salvar cria snapshot uma vez e não o so
 test("helpers de snapshot: só perfis antigos, entrada não mutada, existente preservado", () => {
   const raw = v6(); const copy = JSON.stringify(raw);
   assert.equal(needsLegacySnapshot(raw), true);
+  const v7 = { ...createDefaultDesignProfile(), schemaVersion: 7 };
+  assert.equal(needsLegacySnapshot(v7), true);
+  assert.equal(createLegacySnapshot(v7, { now: () => "T" }).fromSchemaVersion, 7);
   assert.equal(needsLegacySnapshot(createDefaultDesignProfile()), false);
   assert.equal(needsLegacySnapshot({}), false);
   assert.equal(needsLegacySnapshot(null), false);
@@ -92,7 +95,7 @@ test("design-system: snapshot do mundo/usuário criado uma vez antes do primeiro
   const snap = design.getProfileSnapshot("world");
   assert.equal(snap.fromSchemaVersion, 6);
   assert.deepEqual(snap.profile, old);
-  assert.equal(values.get("nexus.designWorldProfile").schemaVersion, 7);
+  assert.equal(values.get("nexus.designWorldProfile").schemaVersion, 8);
   await design.saveProfile({ ...values.get("nexus.designWorldProfile"), name: "Editado" }, "world");
   assert.deepEqual(design.getProfileSnapshot("world").profile, old, "snapshot não é sobrescrito");
   await design.restoreProfileSnapshot("world");

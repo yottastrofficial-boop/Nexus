@@ -1,6 +1,6 @@
 # Redesign do Estúdio de Aparência — caminho até a integração (E2–E7)
 
-Estado: E0, E1a, E1b, E2, E3, E4 e E5a–E5d implementadas em branches empilhadas; CI aprovada na PR Draft #330. E1a–E5d ainda não foram integradas à `main`. Homologação manual no Foundry 14.360 continua pendente.
+Estado atual: E1a–E7 implementadas na cadeia de PRs #330–#335, todas com CI aprovada e ainda não integradas à `main`. A homologação manual no Foundry V14.360 permanece pendente. As seções de cada etapa abaixo registram o histórico de implementação e podem conter critérios/pendências que eram válidos no momento original.
 
 | Etapa | Escopo | Depende de | Critérios de aceite | Principais riscos |
 |---|---|---|---|---|
@@ -157,3 +157,23 @@ A aprovação do proprietário foi concedida para implementar um Slider de valor
 - Não altera componentes da ficha, dados de personagens nem o baseline dourado dos 22 componentes originais.
 
 **Limites:** testes de contrato e adaptador verificam o markup nativo, acessibilidade, limites, incremento, valor e estados. Eles não substituem homologação visual, teclado e acessibilidade no Foundry V14.360.
+
+
+## E7 — separação final entre aparência e comportamento (27/12/2026)
+
+A auditoria identificou que a cadeia E1a–E6 já editava as propriedades visuais em `systemUI`, mas ainda mantinha cópias em `systemComponentOptions` e uma reconciliação temporária que permitia ao campo antigo sobrescrever a cascata.
+
+A implementação E7 adota o schema 8:
+
+- `systemUI` passa a ser a única fonte de propriedades visuais.
+- `systemComponentOptions` permanece somente para propriedades `role: behavior`, incluindo estado, conteúdo, estrutura, capacidades e seleção de variante.
+- A conversão histórica de schema ≤6 continua convertendo estilos antigos em overrides `systemUI`.
+- A migração schema 7 → 8 considera `systemUI` a fonte visual primária e descarta as cópias visuais do campo antigo, sem apagar comportamentos.
+- A função `projectSystemUIToLegacyOptions` e a reconciliação “legado vence” são removidas.
+- O Estúdio grava estilo exclusivamente em `systemUI`; o adaptador combina valores resolvidos com opções de comportamento.
+- Snapshots brutos passam a cobrir todo perfil com schema explícito menor que 8; os limites da Library acompanham a versão por meio da constante compartilhada.
+- Dados da ficha (`componentOptions`, `componentStyles`, `components`) permanecem fora da migração.
+
+Contrato detalhado: `docs/system-ui-profile-schema-8.md`. Auditoria e matriz de risco: `docs/system-ui-profile-schema-8-e7.md`.
+
+**Validação automatizada concluída:** a suíte Node passou com 207/207 arquivos de teste; `validate-package`, validação do pacote Foundry e construção do ZIP também passaram no head E7. A publicação de release foi ignorada. **Validação manual ainda pendente:** homologação visual, de teclado, foco, acessibilidade, persistência e migração no Foundry V14.360. Os testes automatizados não substituem essa execução real.

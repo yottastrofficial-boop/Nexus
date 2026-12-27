@@ -60,6 +60,22 @@ function createStudioClass(profile, renderer = null) {
 async function buildContext(id, mutateProfile = () => {}, selectedCustomization = "palette", renderer = null) {
   const profile = createDefaultDesignProfile();
   mutateProfile(profile);
+  // Older test fixtures still write complete options; translate their visual keys to the
+  // schema-8 source before rendering, leaving behavior keys in the behavior namespace.
+  const definition = SYSTEM_UI_COMPONENTS[id];
+  const options = profile.systemComponentOptions[id] ?? {};
+  const visualProps = {};
+  for (const [key, schema] of Object.entries(definition?.props ?? {})) {
+    if (schema.role === "style" && Object.hasOwn(options, key)) {
+      visualProps[key] = options[key];
+      delete options[key];
+    }
+  }
+  if (Object.keys(visualProps).length) {
+    const current = profile.systemUI.components[id] ?? { props: {}, variants: {} };
+    profile.systemUI.components[id] = { ...current, props: { ...current.props, ...visualProps } };
+  }
+  profile.systemComponentOptions[id] = options;
   const Studio = createStudioClass(profile, renderer);
   const app = Object.create(Studio.prototype);
   app._draft = normalizeDesignProfile(profile);
@@ -252,11 +268,12 @@ for (const id of EXPECTED_COMPONENT_IDS) {
 
   test("[" + id + "] default profile and normalization keep the option contract", () => {
     const profile = createDefaultDesignProfile();
-    const defaults = Object.fromEntries(Object.entries(definition.props).map(([key, schema]) => [key, schema.default]));
+    const defaults = Object.fromEntries(Object.entries(definition.props).filter(([, schema]) => schema.role === "behavior").map(([key, schema]) => [key, schema.default]));
     assert.deepEqual(profile.systemComponentOptions[id], defaults, "default options mirror catalog defaults and nothing else");
 
     const hostile = { ...defaults, notInCatalog: "x" };
     for (const [key, schema] of Object.entries(definition.props)) {
+      if (schema.role !== "behavior") continue;
       if (schema.type === "enum") hostile[key] = "invalid-value";
       if (schema.type === "number") hostile[key] = schema.max + 1000;
       if (schema.type === "boolean") hostile[key] = "yes";
@@ -264,9 +281,10 @@ for (const id of EXPECTED_COMPONENT_IDS) {
     const normalized = normalizeDesignProfile({ ...profile, systemComponentOptions: { ...profile.systemComponentOptions, [id]: hostile } }).systemComponentOptions[id];
     assert.ok(!("notInCatalog" in normalized), "unknown option keys are dropped");
     for (const [key, schema] of Object.entries(definition.props)) {
-      if (schema.type === "enum") assert.ok(schema.values.includes(normalized[key]), key + ": invalid enum must fall back to a catalog value");
-      if (schema.type === "number") assert.ok(normalized[key] >= schema.min && normalized[key] <= schema.max, key + ": number must be clamped");
-      if (schema.type === "boolean") assert.equal(typeof normalized[key], "boolean", key + ": boolean must be coerced");
+      if (schema.role !== "behavior") assert.equal(Object.hasOwn(normalized, key), false, key + ": style must not remain in behavior options");
+      else if (schema.type === "enum") assert.ok(schema.values.includes(normalized[key]), key + ": invalid enum must fall back to a catalog value");
+      else if (schema.type === "number") assert.ok(normalized[key] >= schema.min && normalized[key] <= schema.max, key + ": number must be clamped");
+      else if (schema.type === "boolean") assert.equal(typeof normalized[key], "boolean", key + ": boolean must be coerced");
     }
   });
 }
@@ -349,7 +367,16 @@ function installAdapter() {
 
 function applyOptions(design, id, options, dataset, slotNames = null) {
   const profile = createDefaultDesignProfile();
-  profile.systemComponentOptions[id] = { ...profile.systemComponentOptions[id], ...options };
+  const definition = SYSTEM_UI_COMPONENTS[id];
+  for (const [key, value] of Object.entries(options)) {
+    const schema = definition.props[key];
+    if (schema?.role === "style") {
+      const current = profile.systemUI.components[id] ?? { props: {}, variants: {} };
+      profile.systemUI.components[id] = { ...current, props: { ...current.props, [key]: value } };
+    } else {
+      profile.systemComponentOptions[id][key] = value;
+    }
+  }
   design.preview(profile);
   const node = createFakeNode({ nexusSystemUi: id, ...dataset }, slotNames);
   design.applySystemUIOptionsTo({ matches: () => false, querySelectorAll: () => [node] });

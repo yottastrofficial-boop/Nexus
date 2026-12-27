@@ -16,7 +16,7 @@ import {
 } from "../scripts/core/design-custom-css.js";
 
 const profile = createDefaultDesignProfile("nexus-dark");
-assert.equal(DESIGN_PROFILE_SCHEMA_VERSION, 7);
+assert.equal(DESIGN_PROFILE_SCHEMA_VERSION, 8);
 assert.ok(profile.componentStyles.checkbox === "");
 assert.deepEqual(profile.componentOptions.checkbox, { variant: "standard", size: "medium" });
 assert.equal(Object.hasOwn(profile.componentStyles, "text-field"), false);
@@ -108,7 +108,7 @@ assert.equal(legacy.componentStyles.checkbox, "");
 assert.equal(legacy.componentOptions.checkbox.variant, "standard");
 
 
-// NEXUS-DESIGN/5 remains importable after the schema-6 system-component split.
+// NEXUS-DESIGN/5 remains importable after the schema-8 behavior/style split.
 // Sheet component data is preserved; system component data is initialized from
 // schema-6 defaults instead of being read from the sheet customization domain.
 const {
@@ -123,7 +123,7 @@ const importedV5 = importDesignProfile({
   format: "NEXUS-DESIGN/5",
   profile: legacyV5Profile
 });
-assert.equal(importedV5.schemaVersion, 7);
+assert.equal(importedV5.schemaVersion, 8);
 assert.equal(importedV5.componentStyles.checkbox, validateSheetUIComponentCss("checkbox", profile.componentStyles.checkbox).css);
 assert.deepEqual(importedV5.componentOptions.checkbox, profile.componentOptions.checkbox);
 assert.equal(importedV5.systemComponentStyles.button, "");
