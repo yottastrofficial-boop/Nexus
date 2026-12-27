@@ -1,6 +1,6 @@
 # Redesign do Estúdio de Aparência — caminho até a integração (E2–E7)
 
-Estado: E0, E1a, E1b, E2, E3, E4, E5a (Tabs) e E5b (sete componentes simples) implementadas em branches empilhadas; CI aprovada na PR Draft #330. E1a–E5b ainda não foram integradas à `main`. Homologação manual no Foundry 14.360 continua pendente.
+Estado: E0, E1a, E1b, E2, E3, E4 e E5a–E5c implementadas em branches empilhadas; CI aprovada na PR Draft #330. E1a–E5c ainda não foram integradas à `main`. Homologação manual no Foundry 14.360 continua pendente.
 
 | Etapa | Escopo | Depende de | Critérios de aceite | Principais riscos |
 |---|---|---|---|---|
@@ -83,4 +83,4 @@ Terceiro lote da migração: `text-field`, `textarea`, `checkbox`, `radio`, `swi
 - A herança de família continua validada por schema; valores enum incompatíveis são ignorados pelo componente que não os aceita.
 - A lista de migração continua explícita; renderizadores especializados e componentes ainda não migrados não são alterados por esta etapa.
 
-**Validação:** pendente de CI para o commit deste lote. Homologação manual no Foundry V14.360 permanece pendente.
+**Validação:** CI aprovada após o lote: 206/206 arquivos de teste, `validate-package` e construção/verificação do ZIP. Homologação manual no Foundry V14.360 permanece pendente.
