@@ -57,3 +57,14 @@ test("somente props style com global declaram token global", () => {
   assert.equal(SYSTEM_UI_COMPONENTS.slider.props.thickness.role, "style");
   for (const key of ["src", "alt", "initials"]) assert.equal(SYSTEM_UI_COMPONENTS.avatar.props[key].role, "behavior");
 });
+
+test("o catálogo é dono dos rótulos: toda prop e todo valor de enum tem rótulo em português", async () => {
+  const { SYSTEM_UI_PROP_LABELS, SYSTEM_UI_CHOICE_LABELS } = await import("../scripts/core/system-ui-components.js");
+  const missingProps = new Set(), missingValues = new Set();
+  for (const [id, def] of Object.entries(SYSTEM_UI_COMPONENTS)) for (const [name, schema] of Object.entries(def.props)) {
+    if (!SYSTEM_UI_PROP_LABELS[name]) missingProps.add(`${id}.${name}`);
+    for (const value of schema.values ?? []) if (!SYSTEM_UI_CHOICE_LABELS[value]) missingValues.add(`${id}.${name}=${value}`);
+  }
+  assert.deepEqual([...missingProps], []);
+  assert.deepEqual([...missingValues], []);
+});

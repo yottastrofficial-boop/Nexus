@@ -33,8 +33,8 @@ function tokenize(source) {
     if (match.index > last) tokens.push({ type: "text", value: source.slice(last, match.index) });
     if (match[1] !== undefined) {
       const body = match[1].trim();
-      if (body !== "selectedSystemComponentPreview") {
-        throw new Error("handlebars-subset: triple-stash is only allowed for the trusted component preview");
+      if (body !== "selectedSystemComponentPreview" && body !== "selectedSystemComponentPanels") {
+        throw new Error("handlebars-subset: triple-stash is only allowed for the trusted component preview and bench panels");
       }
       tokens.push({ type: "rawvar", value: body });
     } else {

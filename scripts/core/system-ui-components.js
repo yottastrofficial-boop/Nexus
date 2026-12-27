@@ -183,6 +183,44 @@ const button = define("button", "Button", "actions",
     ]
   });
 
+/**
+ * User-facing (pt-BR) labels owned by the catalog, so the Studio never keeps its own dictionaries.
+ * Every prop name and every enum value of every component must have an entry (enforced by tests).
+ */
+export const SYSTEM_UI_PROP_LABELS = Object.freeze({
+  color: "Cor", customColor: "Cor personalizada", size: "Tamanho", variant: "Variante", fullWidth: "Largura total",
+  disabled: "Desativado", loading: "Carregando", disableElevation: "Sem elevação", disableRipple: "Sem efeito de clique",
+  startIcon: "Ícone inicial", endIcon: "Ícone final", borderRadius: "Raio da borda", cornerRadius: "Raio dos cantos",
+  minWidth: "Largura mínima", minHeight: "Altura mínima", maxWidth: "Largura máxima", width: "Largura", height: "Altura",
+  icon: "Ícone", ariaLabel: "Nome acessível", tooltip: "Dica de contexto", orientation: "Orientação",
+  attached: "Botões conectados", spacing: "Espaçamento", thickness: "Espessura", padding: "Espaçamento interno",
+  itemHeight: "Altura dos itens", elevation: "Elevação", resize: "Redimensionamento", resizable: "Redimensionável",
+  placement: "Posicionamento", delay: "Atraso", clickable: "Cartão acionável", clearable: "Permitir limpar",
+  checked: "Selecionado", indeterminate: "Indeterminado", error: "Estado de erro", severity: "Gravidade",
+  placeholder: "Texto de exemplo", rows: "Linhas", label: "Rótulo", helperText: "Texto auxiliar", value: "Progresso",
+  selectedIndex: "Índice selecionado", min: "Mínimo", max: "Máximo", step: "Passo", showValue: "Exibir valor",
+  src: "Imagem (URL)", alt: "Texto alternativo", initials: "Iniciais", shape: "Forma", selectable: "Selecionável",
+  removable: "Removível", selected: "Selecionado", allowMultiple: "Permitir vários abertos", defaultExpanded: "Aberto por padrão",
+  showHeader: "Exibir cabeçalho", showFooter: "Exibir rodapé", showMedia: "Exibir mídia", showActions: "Exibir ações",
+  showIcons: "Exibir ícones", showDividers: "Exibir divisórias", showIndicator: "Exibir indicador", showBackdrop: "Exibir fundo",
+  showCloseButton: "Exibir botão fechar", showArrow: "Exibir seta", showIcon: "Exibir ícone", showAction: "Exibir ação",
+  showClose: "Exibir fechamento", showLabel: "Exibir valor", showControls: "Exibir controles"
+});
+
+export const SYSTEM_UI_CHOICE_LABELS = Object.freeze({
+  primary: "Primária", secondary: "Secundária", success: "Sucesso", warning: "Aviso", error: "Erro", inherit: "Herdar",
+  custom: "Personalizada", text: "Texto", contained: "Preenchido", outlined: "Contornado", filled: "Preenchido",
+  standard: "Padrão", small: "Pequeno", medium: "Médio", large: "Grande", horizontal: "Horizontal", vertical: "Vertical",
+  flat: "Plano", elevated: "Elevado", none: "Nenhuma", low: "Baixa", high: "Alta", top: "Acima", right: "Direita",
+  bottom: "Abaixo", left: "Esquerda", alert: "Alerta", menu: "Menu", dark: "Escuro", light: "Claro", full: "Total",
+  info: "Informação", dot: "Ponto", "full-width": "Largura total", inset: "Recuado", middle: "Centralizado", free: "Livre",
+  both: "Ambos", circle: "Círculo", rounded: "Arredondado", square: "Quadrado", separated: "Separado", compact: "Compacto",
+  scrollable: "Rolável", linear: "Linear", circular: "Circular", default: "Padrão", horizontalAndVertical: "Ambos"
+});
+
+export const getSystemUIPropLabel = name => SYSTEM_UI_PROP_LABELS[name] ?? name;
+export const getSystemUIChoiceLabel = value => SYSTEM_UI_CHOICE_LABELS[value] ?? value;
+
 export const SYSTEM_UI_CASCADE_COMPONENT_IDS = Object.freeze([
   "button", "tabs",
   // E6 — approved additions beyond the original 22 components.

@@ -1,0 +1,124 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createDesignStudioApplicationClass } from "../scripts/apps/design-studio.js";
+import { createDefaultDesignProfile, normalizeDesignProfile } from "../scripts/core/design-profile.js";
+import { createEmptySystemUI, setSystemUIOverride, resolveSystemUIProp } from "../scripts/core/system-ui-resolver.js";
+import { SYSTEM_UI_CASCADE_COMPONENT_IDS } from "../scripts/core/system-ui-components.js";
+import { compileHandlebarsSubset } from "./helpers/handlebars-subset.mjs";
+
+const template = readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8");
+const actionsPartial = readFileSync(new URL("../templates/apps/design-studio/previews/actions.hbs", import.meta.url), "utf8");
+
+class FakeBase { async _prepareContext() { return {}; } async _onRender() {} }
+
+// renderTemplate fake: devolve um marcador distinto para a prévia e para os painéis extras,
+// para provar que a segunda passada (previewPanels) só acontece quando há painéis.
+function createStudio(profile, calls) {
+  const design = {
+    getProfile: () => profile, saveProfile: async () => {}, canEditScope: () => true,
+    preview: () => {}, clearPreview: () => {}, getEffectiveTheme: () => ({ profile }), getPolicy: () => ({}), getTargets: () => []
+  };
+  return createDesignStudioApplicationClass({
+    ApplicationV2: FakeBase, HandlebarsApplicationMixin: Base => Base, design,
+    renderTemplate: async (path, ctx) => { calls.push(Boolean(ctx.previewPanels)); return ctx.previewPanels ? "<i>panels</i>" : "<i>preview</i>"; }
+  });
+}
+
+async function prepare(componentType, { workTab } = {}) {
+  const profile = normalizeDesignProfile({ ...createDefaultDesignProfile(), systemUI: createEmptySystemUI() });
+  const calls = [];
+  const Studio = createStudio(profile, calls);
+  if (workTab) Studio.lastSelectedWorkTab = workTab;
+  const app = Object.create(Studio.prototype);
+  Object.assign(app, { _draft: profile, _target: "world", _selectedComponentType: componentType, _selectedCustomization: "palette",
+    _systemUILevel: "component", _systemUIVariant: "contained", _dirtyFlag: false, _componentSearchQuery: "", _preserveComponentOverrides: true });
+  return { Studio, app, calls, context: await Studio.prototype._prepareContext.call(app, {}) };
+}
+
+test("as abas da bancada dependem do que o catálogo oferece ao componente", async () => {
+  const button = await prepare("button");
+  assert.deepEqual(button.context.workTabs.map(tab => tab.id), ["appearance", "behavior", "compare", "code", "examples"]);
+  assert.equal(button.context.selectedSystemComponentPanels, "<i>panels</i>");
+  assert.deepEqual(button.calls, [false, true]);
+
+  const checkbox = await prepare("checkbox");
+  assert.deepEqual(checkbox.context.workTabs.map(tab => tab.id), ["appearance", "behavior", "examples"]);
+  assert.equal(checkbox.context.selectedSystemComponentPanels, "");
+  assert.deepEqual(checkbox.calls, [false], "sem painéis extras não há segunda renderização");
+});
+
+test("a aba escolhida é lembrada e cai para a primeira quando o componente não a tem", async () => {
+  assert.equal((await prepare("button", { workTab: "code" })).context.selectedWorkTab, "code");
+  assert.equal((await prepare("checkbox", { workTab: "code" })).context.selectedWorkTab, "appearance");
+  assert.equal((await prepare("checkbox", { workTab: "behavior" })).context.selectedWorkTab, "behavior");
+});
+
+test("o template renderiza só o painel da aba atual como visível", async () => {
+  const { context } = await prepare("checkbox", { workTab: "behavior" });
+  const html = compileHandlebarsSubset(template)(context);
+  const panel = id => new RegExp(`<section[^>]*data-design-work-panel="${id}"[^>]*>`).exec(html)?.[0] ?? "";
+  assert.ok(panel("behavior") && !/\bhidden\b/.test(panel("behavior")));
+  assert.match(panel("appearance"), /\bhidden\b/);
+  assert.match(panel("examples"), /\bhidden\b/);
+  assert.match(html, /data-design-work-tab="behavior"[^>]*aria-selected="true"/);
+  assert.match(html, /data-design-work-tab="appearance"[^>]*aria-selected="false"/);
+});
+
+test("o parcial de ações respeita a aba atual nos painéis Comparar e Código", async () => {
+  const render = (tab) => compileHandlebarsSubset(actionsPartial)({ previewPanels: true, selectedWorkTab: tab, selectedSystemComponent: { id: "button" }, selectedSystemComponentOptions: {}, selectedSystemComponentCode: { html: "", css: "" } });
+  const compare = render("compare");
+  assert.doesNotMatch(/<section[^>]*data-design-work-panel="compare"[^>]*>/.exec(compare)?.[0] ?? "", /\bhidden\b/);
+  assert.match(/<section[^>]*data-design-work-panel="code"[^>]*>/.exec(compare)?.[0] ?? "", /\bhidden\b/);
+});
+
+function wire(app, Studio) {
+  const listeners = [];
+  const nodes = {};
+  const root = {
+    addEventListener: (type, callback) => listeners.push({ type, callback }),
+    querySelectorAll: selector => nodes[selector] ?? [],
+    querySelector: () => null,
+    contains: () => true
+  };
+  app.element = root;
+  app.render = async () => {};
+  return { root, listeners, nodes, ready: Studio.prototype._onRender.call(app, {}, {}) };
+}
+const click = (listeners, target) => { for (const l of listeners.filter(item => item.type === "click")) l.callback({ target, preventDefault() {} }); };
+const fakeEl = (dataset, extra = {}) => ({ dataset, hidden: false, attrs: {}, classes: new Set(), classList: { toggle(name, on) { on ? this.owner.classes.add(name) : this.owner.classes.delete(name); } }, setAttribute(name, value) { this.attrs[name] = value; }, ...extra });
+
+test("clicar numa aba alterna os painéis sem re-renderizar e memoriza a escolha", async () => {
+  const { Studio, app } = await prepare("button");
+  const tabs = ["appearance", "behavior", "code"].map(id => { const el = fakeEl({ designWorkTab: id }); el.classList.owner = el; return el; });
+  const panels = ["appearance", "behavior", "code"].map(id => fakeEl({ designWorkPanel: id }));
+  const { listeners, nodes, ready } = wire(app, Studio);
+  nodes["[data-design-work-tab]"] = tabs; nodes["[data-design-work-panel]"] = panels;
+  await ready;
+  let rendered = 0; app.render = async () => { rendered += 1; };
+  click(listeners, { closest: selector => selector === "[data-design-work-tab]" ? tabs[2] : null });
+  assert.deepEqual(panels.map(panel => panel.hidden), [true, true, false]);
+  assert.deepEqual(tabs.map(tab => tab.attrs["aria-selected"]), ["false", "false", "true"]);
+  assert.equal(Studio.lastSelectedWorkTab, "code");
+  assert.equal(rendered, 0);
+});
+
+test("restaurar herança e resetar o nível funcionam em todos os componentes com cascata, não só no Button", async () => {
+  let checked = 0;
+  for (const id of SYSTEM_UI_CASCADE_COMPONENT_IDS) {
+    const profile = normalizeDesignProfile({ ...createDefaultDesignProfile(), systemUI: createEmptySystemUI() });
+    const { Studio, app, context } = await prepare(id);
+    const visual = context.selectedSystemUIProperties.find(prop => prop.type === "enum" || prop.type === "number");
+    if (!visual) continue;
+    const value = visual.type === "number" ? Number(visual.value) + 1 : (visual.choices.find(choice => !choice.selected)?.value ?? visual.value);
+    app._draft = normalizeDesignProfile({ ...profile, systemUI: setSystemUIOverride(profile.systemUI, { level: "component", componentId: id }, visual.key, value) });
+    assert.equal(resolveSystemUIProp(app._draft.systemUI, id, visual.key).origin, "component", `${id}: override aplicado`);
+    app._applyPreview = () => {};
+    const { listeners, ready } = wire(app, Studio);
+    await ready;
+    click(listeners, { closest: selector => selector === "[data-design-system-ui-restore-property]" ? { dataset: { designSystemUiRestoreProperty: visual.key } } : null });
+    assert.notEqual(resolveSystemUIProp(app._draft.systemUI, id, visual.key).origin, "component", `${id}: restaurar herança deve remover o override`);
+    checked += 1;
+  }
+  assert.ok(checked >= SYSTEM_UI_CASCADE_COMPONENT_IDS.length - 2, `testou ${checked} componentes`);
+});

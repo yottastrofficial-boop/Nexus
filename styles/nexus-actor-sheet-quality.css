@@ -1239,3 +1239,47 @@ html.nexus-design-system .nexus-design-subtle-action {
 }
 html.nexus-design-system .nexus-design-system-ui-property-meta button:hover,
 html.nexus-design-system .nexus-design-subtle-action:hover { color: var(--nexus-panel-text); }
+
+/* Design Studio — bancada central: visualizador fixo no topo, abas e painel com rolagem própria. */
+html.nexus-design-system .nexus-design-studio .nexus-design-studio-editor {
+  overflow: hidden;
+  padding-bottom: 0;
+}
+html.nexus-design-system .nexus-design-live-preview { flex: 0 0 auto; max-height: 42%; overflow: auto; }
+html.nexus-design-system .nexus-design-workbench {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+html.nexus-design-system .nexus-design-work-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  border-bottom: 1px solid var(--nexus-menu-divider);
+}
+html.nexus-design-system .nexus-design-work-tabs button {
+  padding: calc(var(--nexus-space, 8px) * 0.875) calc(var(--nexus-space, 8px) * 1.5);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--nexus-panel-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+html.nexus-design-system .nexus-design-work-tabs button:hover { color: var(--nexus-panel-text); }
+html.nexus-design-system .nexus-design-work-tabs button.is-active {
+  border-bottom-color: var(--nexus-accent, currentColor);
+  color: var(--nexus-panel-text);
+  font-weight: 650;
+}
+html.nexus-design-system .nexus-design-work-panels {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: calc(var(--nexus-space, 8px) * 1.5) 0 calc(var(--nexus-space, 8px) * 2);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+html.nexus-design-system .nexus-design-work-panel[hidden] { display: none; }

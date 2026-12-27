@@ -35,14 +35,13 @@
             {{{selectedSystemComponentPreview}}}
           {{/if}}
         </div>
-        <section class="nexus-design-component-examples" aria-label="Exemplos do componente">
-          <h3>Exemplos</h3>
-          <ul>
-            {{#each selectedSystemComponent.examples}}
-              <li><strong>{{label}}</strong><p>{{description}}</p></li>
-            {{/each}}
-          </ul>
-        </section>
+      </section>
+      <section class="nexus-design-workbench" aria-label="Ferramentas de {{selectedSystemComponent.label}}">
+        <div class="nexus-design-work-tabs" role="tablist" aria-label="Ferramentas do componente">
+          {{#each workTabs}}<button type="button" role="tab" id="nexus-design-work-tab-{{id}}" data-design-work-tab="{{id}}" aria-controls="nexus-design-work-{{id}}" aria-selected="{{#if current}}true{{else}}false{{/if}}" class="{{#if current}}is-active{{/if}}">{{label}}</button>{{/each}}
+        </div>
+        <div class="nexus-design-work-panels">
+          <section class="nexus-design-work-panel" id="nexus-design-work-appearance" data-design-work-panel="appearance" role="tabpanel" aria-labelledby="nexus-design-work-tab-appearance" {{#unless (eq selectedWorkTab "appearance")}}hidden{{/unless}}>
         {{#if selectedSystemUIEnabled}}
           <section class="nexus-design-system-ui-cascade" aria-label="Herança visual de {{selectedSystemComponent.label}}">
             <header class="nexus-design-system-ui-cascade-heading">
@@ -73,7 +72,9 @@
             </div>
           </section>
         {{/if}}
-        <section class="nexus-design-system-component-controls">
+          </section>
+          <section class="nexus-design-work-panel" id="nexus-design-work-behavior" data-design-work-panel="behavior" role="tabpanel" aria-labelledby="nexus-design-work-tab-behavior" {{#unless (eq selectedWorkTab "behavior")}}hidden{{/unless}}>
+        <div class="nexus-design-system-component-controls">
           <h3>Propriedades do componente</h3>
           <div class="nexus-design-settings-grid">
             {{#each selectedSystemComponentProperties}}
@@ -92,7 +93,17 @@
           </div>
           <label class="nexus-design-field"><span>CSS do componente</span><textarea rows="7" spellcheck="false" data-design-system-component-css="{{selectedSystemComponent.id}}">{{selectedSystemComponentCss}}</textarea></label>
           <p class="nexus-design-css-error" data-design-system-component-css-error="{{selectedSystemComponent.id}}" aria-live="polite">Use :scope e :slot(nome) para personalizar somente este componente.</p>
-        </section>
+        </div>
+          </section>
+          <section class="nexus-design-work-panel nexus-design-component-examples" id="nexus-design-work-examples" data-design-work-panel="examples" role="tabpanel" aria-labelledby="nexus-design-work-tab-examples" {{#unless (eq selectedWorkTab "examples")}}hidden{{/unless}}>
+            <ul>
+              {{#each selectedSystemComponent.examples}}
+                <li><strong>{{label}}</strong><p>{{description}}</p></li>
+              {{/each}}
+            </ul>
+          </section>
+          {{{selectedSystemComponentPanels}}}
+        </div>
       </section>
 
     </main>
