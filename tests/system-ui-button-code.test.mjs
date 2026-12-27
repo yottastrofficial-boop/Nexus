@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { generateSystemUIButtonCode } from "../scripts/core/system-ui-button-code.js";
+import { validateSystemUIComponentCss } from "../scripts/core/system-ui-custom-css.js";
 
 const baseProfile = {
   systemComponentOptions: {
@@ -54,7 +55,7 @@ test("Button code escapes icon content and includes accessible disabled/loading 
   profile.systemComponentOptions.button.disableElevation = true;
   profile.systemComponentOptions.button.disableRipple = true;
   const result = generateSystemUIButtonCode(profile);
-  assert.match(result.html, /&lt;img src=x onerror=&quot;alert(1)&quot;&gt;/);
+  assert.match(result.html, /&lt;img src=x onerror=&quot;alert\(1\)&quot;&gt;/);
   assert.doesNotMatch(result.html, /<img/);
   assert.match(result.html, /disabled/);
   assert.match(result.html, /aria-busy="true"/);
@@ -68,6 +69,8 @@ test("Button code compiles only validated, component-scoped custom CSS", () => {
   profile.systemComponentStyles = {
     button: ':scope { letter-spacing: .02em; } :scope:hover { transform: translateY(-1px); }'
   };
+  const validation = validateSystemUIComponentCss("button", profile.systemComponentStyles.button);
+  assert.equal(validation.valid, true, validation.error);
   const result = generateSystemUIButtonCode(profile);
   assert.match(result.css, /\.nexus-demo-button \{ letter-spacing: \.02em; \}/);
   assert.match(result.css, /\.nexus-demo-button:hover \{ transform: translateY\(-1px\); \}/);
@@ -82,6 +85,7 @@ test("Button code clamps numeric dimensions and emits valid scoped CSS structure
   profile.systemComponentOptions.button.borderRadius = 80;
   profile.systemComponentOptions.button.minWidth = 900;
   profile.systemComponentOptions.button.minHeight = 4;
+  profile.systemUI = { families: {}, components: {} };
   profile.systemComponentOptions.button.fullWidth = true;
   const result = generateSystemUIButtonCode(profile);
   assert.match(result.css, /border-radius: 32px/);
@@ -99,9 +103,9 @@ test("Studio exposes the HTML/CSS panel and copy actions only for Button", () =>
   const script = readFileSync(new URL("../scripts/apps/design-studio.js", import.meta.url), "utf8");
   const styles = readFileSync(new URL("../styles/nexus-actor-sheet-quality.css", import.meta.url), "utf8");
 
-  assert.match(template, /\{\{#if \(eq selectedSystemComponent\.id "button"\)\}\}[\s\S]*?data-design-button-code="html"[\s\S]*?data-design-button-code="css"[\s\S]*?\{\{\/if\}\}/);
-  assert.match(template, /data-design-copy="html"/);
-  assert.match(template, /data-design-copy="css"/);
+  assert.match(preview, /\{\{#if \(eq selectedSystemComponent\.id "button"\)\}\}[\s\S]*?data-design-button-code="html"[\s\S]*?data-design-button-code="css"[\s\S]*?\{\{\/if\}\}/);
+  assert.match(preview, /data-design-copy="html"/);
+  assert.match(preview, /data-design-copy="css"/);
   assert.match(preview, /nexus-design-button-demo-card/);
   assert.match(preview, /data-nexus-system-ui-preview="true"/);
   assert.match(preview, /data-nexus-system-ui-static="true"/);
