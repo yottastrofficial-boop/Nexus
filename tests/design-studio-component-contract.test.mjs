@@ -24,8 +24,8 @@ const templateSource = readFileSync(new URL("../templates/apps/design-studio.hbs
 // must be a conscious update here (so it also gets a preview, controls and adapter coverage).
 const EXPECTED_COMPONENT_IDS = Object.freeze([
   "button", "icon-button", "button-group",
-  "text-field", "textarea",
-  "checkbox", "radio", "switch", "select", "chip",
+  "text-field", "textarea", "chip",
+  "checkbox", "radio", "switch", "select",
   "panel", "accordion", "card",
   "menu", "tabs",
   "dialog", "popover", "tooltip",
@@ -431,6 +431,14 @@ test("an uncatalogued control and a mistyped control are detected", async () => 
   assert.ok(checkControls("badge", SYSTEM_UI_COMPONENTS.badge, context.selectedSystemComponentOptions, extra).some(problem => problem.includes("ghost")));
   const retyped = html.replace(/(data-design-system-component-option="badge:showDot"[^>]*)type="checkbox"/, "$1type=\"text\"");
   if (retyped !== html) assert.ok(checkControls("badge", SYSTEM_UI_COMPONENTS.badge, context.selectedSystemComponentOptions, retyped).length > 0);
+});
+
+test("[chip] selection and removal capabilities render as separate accessible controls", async () => {
+  const { html } = await renderStudio("chip");
+  assert.match(html, /data-nexus-system-ui="chip"/);
+  assert.match(html, /type="checkbox"[^>]*data-nexus-ui-slot="control"/);
+  assert.match(html, /data-nexus-ui-slot="remove"[^>]*aria-label="Remover/);
+  assert.doesNotMatch(html, /<button[^>]*>[\s\S]*<button/);
 });
 
 test("[accordion] native details behavior follows the behavior-only options", () => {
