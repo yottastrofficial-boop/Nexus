@@ -72,3 +72,15 @@ Segundo lote da migração, após o piloto Tabs. A edição por cascata passa a 
 - Os testes de contrato por componente passam a verificar controles visuais na cascata para os nove componentes migrados e comportamento no campo legado. O teste do resolvedor cobre enum de família incompatível.
 
 **Validação:** CI aprovada após o lote: 206/206 arquivos de teste, `validate-package` e construção/verificação do ZIP. O baseline do adaptador continua cobrindo os 22 componentes; homologação visual no Foundry V14.360 continua pendente. Renderizadores especializados menu, dialog, popover, tooltip, window, floating-panel e button-group permanecem para lotes posteriores.
+
+
+## E5c — lote de campos e seleção nativa (27/12/2026)
+
+Terceiro lote da migração: `text-field`, `textarea`, `checkbox`, `radio`, `switch` e `select`.
+
+- Propriedades visuais catalogadas passam ao editor de cascata; estado, conteúdo, valor, placeholder, orientação e capacidades continuam como comportamento local do componente.
+- O adaptador mantém o tratamento nativo dos campos reais e as regras específicas das prévias.
+- A herança de família continua validada por schema; valores enum incompatíveis são ignorados pelo componente que não os aceita.
+- A lista de migração continua explícita; renderizadores especializados e componentes ainda não migrados não são alterados por esta etapa.
+
+**Validação:** pendente de CI para o commit deste lote. Homologação manual no Foundry V14.360 permanece pendente.
