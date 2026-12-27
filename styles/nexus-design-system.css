@@ -2073,7 +2073,7 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
   min-width: var(--nexus-system-ui-min-width, 0);
   min-height: var(--nexus-system-ui-min-height, 34px);
   border-color: var(--nexus-system-button-accent);
-  border-radius: var(--nexus-accordion-radius, var(--nexus-ui-radius));
+  border-radius: var(--nexus-system-ui-accordion-radius, var(--nexus-ui-radius));
   color: var(--nexus-system-button-text, #101820);
   background: var(--nexus-system-button-accent);
   box-shadow: var(--nexus-system-button-shadow, none);
@@ -2257,7 +2257,7 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
    owned by each Foundry/NEXUS application; these rules affect presentation only. */
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="panel"],
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="card"] {
-  border-radius: var(--nexus-accordion-radius, var(--nexus-radius-panel, 9px)) !important;
+  border-radius: var(--nexus-system-ui-accordion-radius, var(--nexus-radius-panel, 9px)) !important;
 }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="panel"][data-elevation="low"],
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="card"][data-elevation="low"] {
@@ -2295,17 +2295,17 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
   border-bottom-color: transparent !important;
 }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="popover"] {
-  border-radius: var(--nexus-popup-radius, var(--nexus-accordion-radius, 8px));
+  border-radius: var(--nexus-popup-radius, var(--nexus-system-ui-accordion-radius, 8px));
   box-shadow: var(--nexus-shadow-overlay, 0 8px 24px #0008);
 }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface)[data-nexus-system-ui="window"] {
-  border-radius: var(--nexus-accordion-radius, var(--nexus-radius-panel, 9px));
+  border-radius: var(--nexus-system-ui-accordion-radius, var(--nexus-radius-panel, 9px));
 }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface)[data-nexus-system-ui="window"] > :is(.window-header,.window-content) {
-  border-radius: var(--nexus-accordion-radius, var(--nexus-radius-panel, 9px));
+  border-radius: var(--nexus-system-ui-accordion-radius, var(--nexus-radius-panel, 9px));
 }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="floating-panel"] {
-  border-radius: var(--nexus-accordion-radius, var(--nexus-radius-panel, 9px));
+  border-radius: var(--nexus-system-ui-accordion-radius, var(--nexus-radius-panel, 9px));
 }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface) [data-nexus-system-ui="floating-panel"][data-elevation="low"] {
   box-shadow: 0 1px 4px #0002;
@@ -2350,9 +2350,9 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
 .nexus-system-accordion-preview {
   display: flex;
   flex-direction: column;
-  gap: var(--nexus-accordion-spacing, 0px);
-  padding: var(--nexus-accordion-padding, 12px);
-  border-radius: var(--nexus-accordion-radius, 8px);
+  gap: var(--nexus-system-ui-accordion-spacing, 0px);
+  padding: var(--nexus-system-ui-accordion-padding, 12px);
+  border-radius: var(--nexus-system-ui-accordion-radius, 8px);
   border: 1px solid var(--nexus-ui-border);
   background: var(--nexus-ui-surface);
 }
@@ -2364,7 +2364,7 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
 .nexus-system-accordion-preview details {
   min-width: 0;
   border: 1px solid var(--nexus-ui-border);
-  border-radius: var(--nexus-accordion-radius, 8px);
+  border-radius: var(--nexus-system-ui-accordion-radius, 8px);
   background: var(--nexus-ui-surface);
 }
 .nexus-system-accordion-preview[data-variant="standard"] details + details {
@@ -2372,10 +2372,10 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
   border-radius: 0;
 }
 .nexus-system-accordion-preview[data-variant="standard"] details:first-child {
-  border-radius: var(--nexus-accordion-radius, 8px) var(--nexus-accordion-radius, 8px) 0 0;
+  border-radius: var(--nexus-system-ui-accordion-radius, 8px) var(--nexus-system-ui-accordion-radius, 8px) 0 0;
 }
 .nexus-system-accordion-preview[data-variant="standard"] details:last-child {
-  border-radius: 0 0 var(--nexus-accordion-radius, 8px) var(--nexus-accordion-radius, 8px);
+  border-radius: 0 0 var(--nexus-system-ui-accordion-radius, 8px) var(--nexus-system-ui-accordion-radius, 8px);
 }
 .nexus-system-accordion-preview summary {
   display: flex;
