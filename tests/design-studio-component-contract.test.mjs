@@ -1,6 +1,6 @@
 // Safety net for the Appearance Studio (system UI personalization, NOT sheet components).
 //
-// What this file proves, per component, for each of the 22 system UI components:
+// What this file proves, per component, for each of the 23 system UI components:
 //   catalog identity/metadata -> Studio navigation -> preview markup -> property controls
 //   -> profile option contract -> adapter (design-system.js) effect.
 //
@@ -26,7 +26,7 @@ const EXPECTED_COMPONENT_IDS = Object.freeze([
   "button", "icon-button", "button-group",
   "text-field", "textarea",
   "checkbox", "radio", "switch", "select",
-  "panel", "card",
+  "panel", "accordion", "card",
   "menu", "tabs",
   "dialog", "popover", "tooltip",
   "alert", "badge", "progress",
@@ -146,9 +146,9 @@ function checkControls(id, definition, options, html) {
 // ---------------------------------------------------------------------------------------
 // 0. Inventory
 // ---------------------------------------------------------------------------------------
-test("the system UI catalog contains exactly the 22 expected components", () => {
+test("the system UI catalog contains exactly the 23 expected components", () => {
   assert.deepEqual(Object.keys(SYSTEM_UI_COMPONENTS), [...EXPECTED_COMPONENT_IDS]);
-  assert.equal(new Set(EXPECTED_COMPONENT_IDS).size, 22);
+  assert.equal(new Set(EXPECTED_COMPONENT_IDS).size, 23);
 });
 
 test("catalog categories are the ones the Studio navigation is built from", () => {
