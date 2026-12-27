@@ -18,7 +18,7 @@ Pré-requisitos para propor a atualização final da `main`/manifest (somente co
 
 A estrutura de três regiões já existia na base herdada: catálogo à esquerda, prévia/propriedades no centro e categorias/opções à direita. A E2 não a reconstrói sem necessidade; refina a distribuição e o comportamento de rolagem.
 
-- Colunas em desktop: catálogo 176–196 px, centro com mínimo de 360 px, painel de personalização 208–236 px.
+- Colunas em desktop: catálogo 168–190 px, centro com mínimo de 320 px, painel de personalização 250–310 px.
 - Rolagem independente no catálogo, editor central e conteúdo de personalização; navegação de categorias permanece visível no painel direito.
 - Em janelas menores, o painel direito passa para uma faixa inferior com navegação horizontal; em largura muito estreita, as três regiões são empilhadas.
 - Marcos semânticos recebem rótulos ARIA mais claros.
