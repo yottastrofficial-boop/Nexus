@@ -2382,7 +2382,7 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 12px;
+  padding: var(--nexus-space, 8px);
   cursor: pointer;
   list-style: none;
   font-weight: 600;
@@ -2394,5 +2394,5 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
 }
 .nexus-system-accordion-preview details[open] [data-nexus-ui-slot="indicator"] { transform: rotate(180deg); }
 .nexus-system-accordion-preview [data-nexus-ui-slot="indicator"] { transition: transform 120ms ease; }
-.nexus-system-accordion-preview [data-nexus-ui-slot="content"] { padding: 0 12px 12px; }
+.nexus-system-accordion-preview [data-nexus-ui-slot="content"] { padding: 0 var(--nexus-space, 8px) var(--nexus-space, 8px); }
 .nexus-system-accordion-preview [data-nexus-ui-slot="content"] p { margin: 0; }
