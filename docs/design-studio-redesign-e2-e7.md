@@ -86,6 +86,18 @@ Terceiro lote da migração: `text-field`, `textarea`, `checkbox`, `radio`, `swi
 **Validação:** CI aprovada após o lote: 206/206 arquivos de teste, `validate-package` e construção/verificação do ZIP. Homologação manual no Foundry V14.360 permanece pendente.
 
 
+## E5d — lote final de renderizadores especializados (27/12/2026)
+
+Quarto lote e fechamento da migração dos 22 componentes: `menu`, `dialog`, `popover`, `tooltip`, `window`, `floating-panel` e `button-group`.
+
+- A UI de cascata é habilitada para os sete componentes restantes por meio da lista explícita do catálogo.
+- Propriedades visuais são editadas em `systemUI`; comportamento, conteúdo e estado continuam fora da cascata.
+- Os renderizadores especializados continuam responsáveis por seus comportamentos estruturais; a migração altera a origem de configuração visual, não o contrato de navegação/interação.
+- O piloto Tabs antecedeu este lote e continua como referência de teste para componentes com renderização especializada.
+- Com E5d, todos os 22 componentes do catálogo estão habilitados para o editor de cascata; não há componente de catálogo restante no editor legado.
+
+**Validação:** CI aprovada após o lote: 206/206 arquivos de teste, `validate-package` e construção/verificação do ZIP. A homologação manual no Foundry V14.360 continua pendente.
+
 ## E6 — primeiro componente adicional: Accordion (27/12/2026)
 
 A aprovação do proprietário foi concedida para avaliar e implementar o Accordion como primeiro componente além do catálogo original de 22.
@@ -99,15 +111,3 @@ A aprovação do proprietário foi concedida para avaliar e implementar o Accord
 - O baseline dourado E1b continua cobrindo os 22 componentes originais; o Accordion recebe cobertura própria no contrato do catálogo, contrato do Estúdio e teste do adaptador.
 
 **Limites:** a implementação é uma prévia documentada do Estúdio e não uma migração de componentes da ficha. Testes DOM simulados não substituem homologação visual, foco e teclado no Foundry V14.360.
-
-## E5d — lote final de renderizadores especializados (27/12/2026)
-
-Quarto lote e fechamento da migração dos 22 componentes: `menu`, `dialog`, `popover`, `tooltip`, `window`, `floating-panel` e `button-group`.
-
-- A UI de cascata é habilitada para os sete componentes restantes por meio da lista explícita do catálogo.
-- Propriedades visuais são editadas em `systemUI`; comportamento, conteúdo e estado continuam fora da cascata.
-- Os renderizadores especializados continuam responsáveis por seus comportamentos estruturais; a migração altera a origem de configuração visual, não o contrato de navegação/interação.
-- O piloto Tabs antecedeu este lote e continua como referência de teste para componentes com renderização especializada.
-- Com E5d, todos os 22 componentes do catálogo estão habilitados para o editor de cascata; não há componente de catálogo restante no editor legado.
-
-**Validação:** CI aprovada após o lote: 206/206 arquivos de teste, `validate-package` e construção/verificação do ZIP. A homologação manual no Foundry V14.360 continua pendente.
