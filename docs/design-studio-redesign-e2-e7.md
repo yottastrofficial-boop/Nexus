@@ -142,3 +142,18 @@ A aprovação do proprietário foi concedida para implementar o Avatar com escop
 - Não altera Badge, Chip, ficha, dados de personagens nem o baseline dourado dos 22 componentes originais.
 
 **Limites:** os testes de contrato e DOM simulados verificam catálogo, controles, segurança da fonte e fallback; não substituem a homologação visual, de foco e acessibilidade no Foundry V14.360. A Biblioteca de Mídia permanece fora deste escopo.
+
+## E6 — quarto componente adicional: Slider (27/12/2026)
+
+A aprovação do proprietário foi concedida para implementar um Slider de valor único, horizontal e com escopo restrito à prévia do Estúdio de Aparência.
+
+- Identificador: `slider`; nome no Estúdio: **Slider**; família: `inputs`.
+- Usa `input type="range"` nativo, preservando interação por teclado e semântica acessível do navegador.
+- Propriedades visuais em cascata: cor semântica/personalizada, tamanho (`small`, `medium`, `large`) e espessura da trilha (`1–12 px`).
+- Comportamento fora da cascata: `min`, `max`, `step`, `value`, `showValue`, `disabled` e `label`.
+- Limites são normalizados para `0–1000`, máximo sempre acima do mínimo e incremento entre `1–100`; o valor é limitado ao intervalo efetivo.
+- A saída numérica acompanha a interação em tempo real. O evento de prévia atualiza somente a demonstração e não altera o perfil nem marca o Estúdio como modificado.
+- A demonstração compara três tamanhos. Não inclui orientação vertical, múltiplos indicadores, seleção de intervalo, marcas, escalas textuais ou integração com controles reais da ficha.
+- Não altera componentes da ficha, dados de personagens nem o baseline dourado dos 22 componentes originais.
+
+**Limites:** testes de contrato e adaptador verificam o markup nativo, acessibilidade, limites, incremento, valor e estados. Eles não substituem homologação visual, teclado e acessibilidade no Foundry V14.360.

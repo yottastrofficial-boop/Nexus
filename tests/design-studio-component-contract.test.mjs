@@ -1,6 +1,6 @@
 // Safety net for the Appearance Studio (system UI personalization, NOT sheet components).
 //
-// What this file proves, per component, for each of the 25 system UI components:
+// What this file proves, per component, for each of the 26 system UI components:
 //   catalog identity/metadata -> Studio navigation -> preview markup -> property controls
 //   -> profile option contract -> adapter (design-system.js) effect.
 //
@@ -23,7 +23,7 @@ const templateSource = readFileSync(new URL("../templates/apps/design-studio.hbs
 // Pinned on purpose: removing a component from the catalog must fail a test, and adding one
 // must be a conscious update here (so it also gets a preview, controls and adapter coverage).
 const EXPECTED_COMPONENT_IDS = Object.freeze([
-  "button", "icon-button", "button-group",
+  "button", "icon-button", "slider", "button-group",
   "text-field", "textarea", "avatar", "chip",
   "checkbox", "radio", "switch", "select",
   "panel", "accordion", "card",
@@ -146,9 +146,9 @@ function checkControls(id, definition, options, html) {
 // ---------------------------------------------------------------------------------------
 // 0. Inventory
 // ---------------------------------------------------------------------------------------
-test("the system UI catalog contains exactly the 25 expected components", () => {
+test("the system UI catalog contains exactly the 26 expected components", () => {
   assert.deepEqual(Object.keys(SYSTEM_UI_COMPONENTS), [...EXPECTED_COMPONENT_IDS]);
-  assert.equal(new Set(EXPECTED_COMPONENT_IDS).size, 25);
+  assert.equal(new Set(EXPECTED_COMPONENT_IDS).size, 26);
 });
 
 test("catalog categories are the ones the Studio navigation is built from", () => {
@@ -460,6 +460,50 @@ test("[chip] adapter applies selectable, removable, selected and disabled indepe
     assert.equal(passive.querySelector('[data-nexus-ui-slot="control"]').disabled, true);
     assert.equal(passive.querySelector('[data-nexus-ui-slot="remove"]').disabled, true);
     assert.equal(passive.dataset.disabled, "true");
+  } finally { design.uninstall(); }
+});
+
+
+test("[slider] preview uses a native accessible range input", async () => {
+  const { html } = await renderStudio("slider");
+  assert.match(html, /data-nexus-system-ui="slider"[^>]*data-nexus-system-ui-preview="true"/);
+  assert.match(html, /data-nexus-slider-control="true" type="range"/);
+  assert.match(html, /aria-label="Valor"/);
+  assert.match(html, /data-nexus-ui-slot="value"/);
+});
+
+test("[slider] adapter applies range limits, step, value, disabled and live output", () => {
+  const design = installAdapter();
+  try {
+    const node = applyOptions(design, "slider", {
+      min: 20, max: 80, step: 5, value: 55, label: "Volume",
+      showValue: true, disabled: false, thickness: 6, size: "large"
+    }, { nexusSystemUiPreview: "true" }, new Set(["label", "control", "value"]));
+    const control = node.querySelector('[data-nexus-ui-slot="control"]');
+    const label = node.querySelector('[data-nexus-ui-slot="label"]');
+    const output = node.querySelector('[data-nexus-ui-slot="value"]');
+    assert.equal(control.min, "20");
+    assert.equal(control.max, "80");
+    assert.equal(control.step, "5");
+    assert.equal(control.value, "55");
+    assert.equal(control.disabled, false);
+    assert.equal(control.attributes["aria-label"], "Volume");
+    assert.equal(label.textContent, "Volume");
+    assert.equal(output.textContent, "55");
+    assert.equal(output.hidden, false);
+    assert.equal(node.dataset.size, "large");
+    assert.equal(node.style.custom.get("--nexus-system-ui-slider-thickness"), "6px");
+
+    const bounded = applyOptions(design, "slider", {
+      min: 900, max: 100, step: 0, value: 1200, showValue: false, disabled: true
+    }, { nexusSystemUiPreview: "true" }, new Set(["label", "control", "value"]));
+    const boundedControl = bounded.querySelector('[data-nexus-ui-slot="control"]');
+    assert.equal(boundedControl.min, "900");
+    assert.equal(boundedControl.max, "901");
+    assert.equal(boundedControl.step, "1");
+    assert.equal(boundedControl.value, "901");
+    assert.equal(boundedControl.disabled, true);
+    assert.equal(bounded.querySelector('[data-nexus-ui-slot="value"]').hidden, true);
   } finally { design.uninstall(); }
 });
 

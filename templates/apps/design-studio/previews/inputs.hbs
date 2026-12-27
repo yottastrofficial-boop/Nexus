@@ -1,3 +1,22 @@
+{{#if (eq selectedSystemComponent.id "slider")}}
+            <div class="nexus-system-slider-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-slider-preview" data-nexus-system-ui="slider" data-nexus-system-ui-preview="true" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}">
+                <label data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</label>
+                <input data-nexus-ui-slot="control" data-nexus-slider-control="true" type="range" min="{{selectedSystemComponentOptions.min}}" max="{{selectedSystemComponentOptions.max}}" step="{{selectedSystemComponentOptions.step}}" value="{{selectedSystemComponentOptions.value}}" aria-label="{{selectedSystemComponentOptions.label}}" {{#if selectedSystemComponentOptions.disabled}}disabled{{/if}}>
+                <output data-nexus-ui-slot="value">{{selectedSystemComponentOptions.value}}</output>
+              </div>
+            </div>
+            <div class="nexus-system-slider-example">
+              <strong>Tamanhos</strong>
+              <div class="nexus-system-slider-size-examples">
+                <label class="nexus-system-slider-static" data-nexus-system-ui="slider" data-nexus-system-ui-static="true" data-size="small" data-color="primary"><span>Pequeno</span><input type="range" min="0" max="100" value="35" aria-label="Slider pequeno"></label>
+                <label class="nexus-system-slider-static" data-nexus-system-ui="slider" data-nexus-system-ui-static="true" data-size="medium" data-color="primary"><span>Médio</span><input type="range" min="0" max="100" value="55" aria-label="Slider médio"></label>
+                <label class="nexus-system-slider-static" data-nexus-system-ui="slider" data-nexus-system-ui-static="true" data-size="large" data-color="primary"><span>Grande</span><input type="range" min="0" max="100" value="75" aria-label="Slider grande"></label>
+              </div>
+            </div>
+          {{/if}}
+
 {{#if (eq selectedSystemComponent.id "text-field")}}
             <div class="nexus-system-control-preview" data-nexus-system-ui="text-field" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" data-state="{{#if selectedSystemComponentOptions.error}}error{{else}}default{{/if}}">
               <label data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</label>

@@ -188,6 +188,43 @@ const previewSurface = ({ node, options, type }) => {
 };
 /** Preview-only structure/content rules per type (declarative; custom functions only where logic is real). */
 const PREVIEW_RULES = Object.freeze({
+  slider: ({ node, options }) => {
+    const control = slotOf(node, "control");
+    const label = slotOf(node, "label");
+    const output = slotOf(node, "value");
+    const min = Math.min(999, Math.max(0, Number.isFinite(Number(options.min)) ? Number(options.min) : 0));
+    const max = Math.min(1000, Math.max(min + 1, Number.isFinite(Number(options.max)) ? Number(options.max) : 100));
+    const step = Math.min(100, Math.max(1, Number.isFinite(Number(options.step)) ? Number(options.step) : 1));
+    const raw = Number.isFinite(Number(options.value)) ? Number(options.value) : min;
+    const value = Math.min(max, Math.max(min, raw));
+    if (control) {
+      control.min = String(min);
+      control.max = String(max);
+      control.step = String(step);
+      control.value = String(value);
+      control.disabled = options.disabled === true;
+      control.setAttribute?.("aria-label", String(options.label ?? "Valor"));
+    }
+    if (label) {
+      label.textContent = String(options.label ?? "");
+      label.hidden = !String(options.label ?? "").trim();
+    }
+    if (output) {
+      output.textContent = String(value);
+      output.hidden = options.showValue !== true;
+    }
+    if (node.dataset) {
+      node.dataset.size = ["small", "medium", "large"].includes(options.size) ? options.size : "medium";
+      node.dataset.color = options.color ?? "primary";
+      node.dataset.disabled = String(options.disabled === true);
+      node.dataset.value = String(value);
+    }
+    if (node.style) {
+      cssVar("thickness", "--nexus-system-ui-slider-thickness")({ node, options });
+      if (options.color === "custom" && isHex(options.customColor)) node.style.setProperty?.("--nexus-system-ui-slider-accent", options.customColor);
+      else node.style.removeProperty?.("--nexus-system-ui-slider-accent");
+    }
+  },
   accordion: ({ node, options }) => {
     if (node.dataset) node.dataset.allowMultiple = String(options.allowMultiple === true);
     const items = [...(node.querySelectorAll?.("details") ?? [])];
