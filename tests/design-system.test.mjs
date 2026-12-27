@@ -618,7 +618,7 @@ test("system button properties affect the live preview without disabling Foundry
   const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
   hooks.ready();
   const profile = createDefaultDesignProfile();
-  Object.assign(profile.systemComponentOptions.button, {
+  setComponentOptions(profile, "button", {
     variant: "outlined", size: "large", color: "custom", customColor: "#123456", borderRadius: 12,
     minWidth: 140, minHeight: 42, fullWidth: true, disabled: true
   });
@@ -697,11 +697,11 @@ test("icon button and button group options update only their live previews", () 
   const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
   hooks.ready();
   const profile = createDefaultDesignProfile();
-  Object.assign(profile.systemComponentOptions["icon-button"], {
+  setComponentOptions(profile, "icon-button", {
     icon: "✎", ariaLabel: "Editar registro", tooltip: "Editar", color: "custom",
     customColor: "#123456", minWidth: 44, minHeight: 44, disabled: true
   });
-  Object.assign(profile.systemComponentOptions["button-group"], {
+  setComponentOptions(profile, "button-group", {
     orientation: "vertical", attached: false, spacing: 12, borderRadius: 6, disabled: true
   });
   design.preview(profile);
@@ -766,11 +766,11 @@ test("panel and card surface options update their live preview structure", () =>
   const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
   hooks.ready();
   const profile = createDefaultDesignProfile();
-  Object.assign(profile.systemComponentOptions.panel, {
+  setComponentOptions(profile, "panel", {
     variant: "flat", padding: 24, borderRadius: 14, elevation: "high",
     showHeader: false, showFooter: true, fullWidth: true
   });
-  Object.assign(profile.systemComponentOptions.card, {
+  setComponentOptions(profile, "card", {
     variant: "filled", clickable: true, elevation: "medium", padding: 20,
     borderRadius: 10, showMedia: true, showActions: false
   });
