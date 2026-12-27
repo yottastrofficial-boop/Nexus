@@ -23,6 +23,8 @@ import { validateDesignCss } from "../core/design-custom-css.js";
 import { validateSystemUIComponentCss } from "../core/system-ui-custom-css.js";
 import { generateSystemUIButtonCode } from "../core/system-ui-button-code.js";
 import { SYSTEM_UI_COMPONENT_CATEGORIES, listSystemUIComponents, getSystemUIComponent } from "../core/system-ui-components.js";
+import { getSystemUIGlobalTokens, resolveSystemUIProp, setSystemUIOverride, clearSystemUIOverride, resetSystemUILevel } from "../core/system-ui-resolver.js";
+import { projectSystemUIToLegacyOptions } from "../core/system-ui-profile.js";
 
 // Foundry's deepClone may preserve non-extensible descriptors on frozen
 // submenu options. ApplicationV2 mutates its merged position object, so clone
@@ -121,6 +123,8 @@ export function createDesignStudioApplicationClass({
     // Reopening the Studio in the same page session restores the last workspace.
     static lastSelectedComponentType = "button";
     static lastSelectedCustomization = "palette";
+    static lastSystemUILevel = "component";
+    static lastSystemUIVariant = "contained";
 
     static get DEFAULT_OPTIONS() {
       // Foundry may normalize nested ApplicationV2 options in-place. Return a
@@ -152,6 +156,8 @@ export function createDesignStudioApplicationClass({
       this._customizationScrollTop = 0;
       this._editorScrollTop = 0;
       this._preserveComponentOverrides = true;
+      this._systemUILevel = ["family", "component", "variant"].includes(this.constructor.lastSystemUILevel) ? this.constructor.lastSystemUILevel : "component";
+      this._systemUIVariant = this.constructor.lastSystemUIVariant || "contained";
     }
 
     _setSelectedComponentType(value) {
