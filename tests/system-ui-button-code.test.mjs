@@ -85,7 +85,7 @@ test("Button code compiles only validated, component-scoped custom CSS", () => {
 test("Button code uses resolved schema defaults when legacy dimensions are out of range", () => {
   const profile = structuredClone(baseProfile);
   profile.systemUI = { families: {}, components: { button: { props: { borderRadius: 80, minWidth: 900, minHeight: 4 }, variants: {} } } };
-  profile.systemComponentOptions.button.fullWidth = true;
+  profile.systemUI.components.button.props.fullWidth = true;
   const result = generateSystemUIButtonCode(profile);
   assert.match(result.css, /border-radius: 8px/);
   assert.match(result.css, /min-width: 0px/);
