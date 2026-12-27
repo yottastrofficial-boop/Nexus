@@ -1,6 +1,6 @@
 # Redesign do Estúdio de Aparência — caminho até a integração (E2–E7)
 
-Estado: E0, E1a, E1b, E2, E3, E4 e E5a–E5c implementadas em branches empilhadas; CI aprovada na PR Draft #330. E1a–E5c ainda não foram integradas à `main`. Homologação manual no Foundry 14.360 continua pendente.
+Estado: E0, E1a, E1b, E2, E3, E4 e E5a–E5d implementadas em branches empilhadas; CI aprovada na PR Draft #330. E1a–E5d ainda não foram integradas à `main`. Homologação manual no Foundry 14.360 continua pendente.
 
 | Etapa | Escopo | Depende de | Critérios de aceite | Principais riscos |
 |---|---|---|---|---|
@@ -96,4 +96,4 @@ Quarto lote e fechamento da migração dos 22 componentes: `menu`, `dialog`, `po
 - O piloto Tabs antecedeu este lote e continua como referência de teste para componentes com renderização especializada.
 - Com E5d, todos os 22 componentes do catálogo estão habilitados para o editor de cascata; não há componente de catálogo restante no editor legado.
 
-**Validação:** pendente de CI para o commit deste lote. A homologação manual no Foundry V14.360 continua pendente.
+**Validação:** CI aprovada após o lote: 206/206 arquivos de teste, `validate-package` e construção/verificação do ZIP. A homologação manual no Foundry V14.360 continua pendente.
