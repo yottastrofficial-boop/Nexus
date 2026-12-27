@@ -1,3 +1,24 @@
+{{#if (eq selectedSystemComponent.id "chip")}}
+            <div class="nexus-system-chip-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-chip-preview" data-nexus-system-ui="chip" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" data-state="{{#if selectedSystemComponentOptions.selected}}selected{{else}}default{{/if}}">
+                <label class="nexus-system-chip-choice">
+                  <input data-nexus-ui-slot="control" type="checkbox" aria-label="Selecionar {{selectedSystemComponentOptions.label}}" {{#if selectedSystemComponentOptions.selected}}checked{{/if}} {{#if selectedSystemComponentOptions.disabled}}disabled{{/if}} {{#unless selectedSystemComponentOptions.selectable}}hidden{{/unless}}>
+                  <span data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</span>
+                </label>
+                <button type="button" data-nexus-ui-slot="remove" data-nexus-chip-remove="true" aria-label="Remover {{selectedSystemComponentOptions.label}}" {{#unless selectedSystemComponentOptions.removable}}hidden{{/unless}} {{#if selectedSystemComponentOptions.disabled}}disabled{{/if}}>×</button>
+              </div>
+            </div>
+            <div class="nexus-system-chip-example">
+              <strong>Combinações</strong>
+              <div class="nexus-system-chip-row">
+                <div class="nexus-system-chip-preview" data-nexus-system-ui="chip" data-nexus-system-ui-static="true" data-variant="filled" data-color="primary"><span>Selecionável</span></div>
+                <div class="nexus-system-chip-preview" data-nexus-system-ui="chip" data-nexus-system-ui-static="true" data-variant="outlined" data-color="success"><span>Categoria</span></div>
+                <div class="nexus-system-chip-preview" data-nexus-system-ui="chip" data-nexus-system-ui-static="true" data-variant="filled" data-color="secondary" data-state="selected"><span>Ativo</span></div>
+              </div>
+            </div>
+          {{/if}}
+
 {{#if (eq selectedSystemComponent.id "checkbox")}}
             <label class="nexus-system-choice-preview" data-nexus-system-ui="checkbox" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" data-state="{{#if selectedSystemComponentOptions.checked}}checked{{else}}default{{/if}}">
               <input data-nexus-ui-slot="control" type="checkbox" {{#if selectedSystemComponentOptions.checked}}checked{{/if}} {{#if selectedSystemComponentOptions.disabled}}disabled{{/if}}>
