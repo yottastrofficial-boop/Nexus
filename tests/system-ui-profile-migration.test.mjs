@@ -8,6 +8,7 @@ import {
 import { validateDesignCss, validateSheetUIComponentCss } from "../scripts/core/design-custom-css.js";
 import { validateSystemUIComponentCss } from "../scripts/core/system-ui-custom-css.js";
 import { resolveSystemUIProp } from "../scripts/core/system-ui-resolver.js";
+import { projectSystemUIToLegacyOptions } from "../scripts/core/system-ui-profile.js";
 
 const legacyV6 = () => {
   const p = createDefaultDesignProfile("nexus-dark");
@@ -109,6 +110,8 @@ test("systemUI v7: valida, move inválidos para orphans e mantém família/varia
     },
     orphans: {}, unknown: { note: "keep" }
   };
+  // Writers of systemUI must keep the legacy fields consistent (legacy wins while the legacy Studio exists).
+  raw.systemComponentOptions = projectSystemUIToLegacyOptions(raw);
   const p = normalizeDesignProfile(raw);
   assert.deepEqual(p.systemUI.families, { actions: { borderRadius: 14 } });
   assert.deepEqual(p.systemUI.components.button, { props: { minHeight: 40 }, variants: { text: { props: { borderRadius: 2 } } } });
@@ -120,6 +123,30 @@ test("systemUI v7: valida, move inválidos para orphans e mantém família/varia
   assert.deepEqual(p.systemUI.orphans.variants.button.fancy, { props: { color: "error" } });
   assert.equal(p.systemUI.unknown.note, "keep");
   assert.deepEqual(normalizeDesignProfile(p), p);
+});
+
+test("coexistência: legado vence — editar e voltar ao padrão pelo Estúdio legado cria e remove o override", () => {
+  let d = createDefaultDesignProfile();
+  d.systemComponentOptions.button.borderRadius = 12;
+  d = normalizeDesignProfile(d);
+  assert.equal(d.systemUI.components.button.props.borderRadius, 12);
+  d.systemComponentOptions.button.borderRadius = 8;
+  d = normalizeDesignProfile(d);
+  assert.deepEqual(d.systemUI.components, {});
+  // a family override is untouched by legacy edits of the same component
+  d.systemUI.families.actions = { borderRadius: 20 };
+  d.systemComponentOptions.button.minHeight = 50;
+  d = normalizeDesignProfile(d);
+  assert.deepEqual(d.systemUI.families, { actions: { borderRadius: 20 } });
+  assert.deepEqual(d.systemUI.components.button.props, { minHeight: 50 });
+  // override explícito igual ao padrão continua override
+  d.systemUI.components.button.props.color = "primary";
+  d.systemComponentOptions = projectSystemUIToLegacyOptions(d);
+  assert.equal(normalizeDesignProfile(d).systemUI.components.button.props.color, "primary");
+  // um systemUI sem projeção legada é sobrescrito pelo legado (documentado)
+  const stale = createDefaultDesignProfile();
+  stale.systemUI.components.card = { props: { padding: 30 }, variants: {} };
+  assert.equal(normalizeDesignProfile(stale).systemUI.components.card, undefined);
 });
 
 test("integridade da ficha: componentOptions, componentStyles e components não mudam", () => {

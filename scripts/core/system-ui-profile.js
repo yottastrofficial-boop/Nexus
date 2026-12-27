@@ -183,10 +183,13 @@ export function normalizeSystemUI(source, { version, options = {} } = {}) {
       if (!legacy.valid) continue;
       const current = result.components[id]?.props?.[prop];
       const projected = current === undefined ? schema.default : current;
-      // An untouched legacy value (catalog default) is not an edit: it never erases a systemUI override.
-      if (legacy.value === projected || legacy.value === schema.default) continue;
+      if (legacy.value === projected) continue;
+      // Legacy wins while the legacy Studio is the editing surface: a value that differs from the
+      // projection is an edit. Returning to the catalog default means "restore" (override removed).
       const entry = (result.components[id] ??= { props: {}, variants: {} });
-      entry.props[prop] = legacy.value;
+      if (legacy.value === schema.default) delete entry.props[prop];
+      else entry.props[prop] = legacy.value;
+      if (!Object.keys(entry.props).length && !Object.keys(entry.variants).length) delete result.components[id];
     }
   }
 
@@ -213,4 +216,22 @@ export function normalizeSystemUI(source, { version, options = {} } = {}) {
 function behaviorSchema(prop) {
   for (const definition of Object.values(SYSTEM_UI_COMPONENTS)) if (definition.props[prop]?.role === "behavior") return definition.props[prop];
   return null;
+}
+
+/**
+ * Projects component-level systemUI overrides onto the legacy full-value `systemComponentOptions`
+ * (style props only). Any code that writes systemUI directly must apply this so the legacy fields
+ * stay consistent while the legacy Studio still exists. Pure; returns a new options object.
+ */
+export function projectSystemUIToLegacyOptions(profile) {
+  const options = structuredClone(isRecord(profile?.systemComponentOptions) ? profile.systemComponentOptions : {});
+  for (const [id, definition] of Object.entries(SYSTEM_UI_COMPONENTS)) {
+    options[id] = isRecord(options[id]) ? options[id] : {};
+    for (const [prop, schema] of Object.entries(definition.props)) {
+      if (schema.role !== "style") continue;
+      const override = profile?.systemUI?.components?.[id]?.props?.[prop];
+      options[id][prop] = override === undefined ? schema.default : override;
+    }
+  }
+  return options;
 }
