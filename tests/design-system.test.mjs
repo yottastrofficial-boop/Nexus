@@ -13,6 +13,7 @@ import { THEME_TOKENS, applyThemeTokens } from "../scripts/core/theme.js";
 import { DESIGN_THEME_CHOICES } from "../scripts/core/design-constants.js";
 import { DESIGN_FONT_CHOICES } from "../scripts/core/design-profile.js";
 import { SYSTEM_UI_COMPONENTS } from "../scripts/core/system-ui-components.js";
+import { setSystemUIOverride } from "../scripts/core/system-ui-resolver.js";
 import { validateSystemUIComponentCss, buildSystemUIComponentCss } from "../scripts/core/system-ui-custom-css.js";
 import { createDesignStudioApplicationClass } from "../scripts/apps/design-studio.js";
 import {
@@ -24,6 +25,21 @@ import {
   importDesignProfile,
   profileToThemeLayout
 } from "../scripts/core/design-profile.js";
+
+
+function setComponentOptions(profile, type, values) {
+  const definition = SYSTEM_UI_COMPONENTS[type];
+  profile.systemComponentOptions[type] ??= {};
+  for (const [key, value] of Object.entries(values)) {
+    const schema = definition?.props?.[key];
+    if (schema?.role === "style") {
+      profile.systemUI = setSystemUIOverride(profile.systemUI, { level: "component", componentId: type }, key, value);
+    } else {
+      profile.systemComponentOptions[type][key] = value;
+    }
+  }
+  return profile;
+}
 
 
 
@@ -514,7 +530,8 @@ test("system UI profile settings are isolated from legacy sheet component settin
   assert.deepEqual(legacy.componentOptions.checkbox, { variant: "soft", size: "small" });
   assert.equal(legacy.systemComponentStyles.button, "");
   for (const [key, schema] of Object.entries(SYSTEM_UI_COMPONENTS.button.props)) {
-    assert.equal(legacy.systemComponentOptions.button[key], schema.default);
+    if (schema.role === "behavior") assert.equal(legacy.systemComponentOptions.button[key], schema.default);
+    else assert.equal(Object.hasOwn(legacy.systemComponentOptions.button, key), false);
   }
 
   const profile = normalizeDesignProfile({
@@ -527,13 +544,8 @@ test("system UI profile settings are isolated from legacy sheet component settin
   assert.equal(profile.componentStyles.checkbox, legacyCss);
   assert.deepEqual(profile.componentOptions.checkbox, { variant: "soft", size: "small" });
   assert.equal(profile.systemComponentStyles.button, ":scope {\n  border-radius: 12px;\n}");
-  assert.equal(profile.systemComponentOptions.button.color, "custom");
-  assert.equal(profile.systemComponentOptions.button.customColor, "#aabbcc");
   assert.equal(profile.systemComponentOptions.button.variant, "outlined");
-  assert.equal(profile.systemComponentOptions.button.size, "large");
-  assert.equal(profile.systemComponentOptions.button.borderRadius, 32);
-  assert.equal(profile.systemComponentOptions.button.minWidth, 140);
-  assert.equal(profile.systemComponentOptions.button.minHeight, 42);
+  assert.deepEqual(profile.systemUI.components.button.props, { color: "custom", customColor: "#aabbcc", size: "large", borderRadius: 32, minWidth: 140, minHeight: 42 });
 
   const roundTrip = importDesignProfile(exportDesignProfile(profile));
   assert.deepEqual(roundTrip, profile);
@@ -831,8 +843,8 @@ test("menu and tabs navigation properties update the live preview", () => {
   const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
   hooks.ready();
   const profile = createDefaultDesignProfile();
-  Object.assign(profile.systemComponentOptions.menu, { minWidth: 260, itemHeight: 44, showIcons: false, showDividers: true });
-  Object.assign(profile.systemComponentOptions.tabs, { orientation: "vertical", selectedIndex: 2, showIndicator: false, fullWidth: true });
+  setComponentOptions(profile, "menu", { minWidth: 260, itemHeight: 44, showIcons: false, showDividers: true });
+  setComponentOptions(profile, "tabs", { orientation: "vertical", selectedIndex: 2, showIndicator: false, fullWidth: true });
   design.preview(profile);
   assert.equal(menu.style.customProperties.get("--nexus-menu-min-width"), "260px");
   assert.equal(menu.style.customProperties.get("--nexus-menu-item-height"), "44px");
@@ -889,9 +901,9 @@ test("dialog popover and tooltip options update their live preview slots", () =>
   const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
   hooks.ready();
   const profile = createDefaultDesignProfile();
-  Object.assign(profile.systemComponentOptions.dialog, { width: "large", elevation: "low", showBackdrop: false, showCloseButton: false, showActions: true });
-  Object.assign(profile.systemComponentOptions.popover, { placement: "left", borderRadius: 12, showArrow: false });
-  Object.assign(profile.systemComponentOptions.tooltip, { placement: "right", delay: 800, maxWidth: 320, showArrow: false });
+  setComponentOptions(profile, "dialog", { width: "large", elevation: "low", showBackdrop: false, showCloseButton: false, showActions: true });
+  setComponentOptions(profile, "popover", { placement: "left", borderRadius: 12, showArrow: false });
+  setComponentOptions(profile, "tooltip", { placement: "right", delay: 800, maxWidth: 320, showArrow: false });
   design.preview(profile);
   assert.equal(dialog.dataset.width, "large");
   assert.equal(dialog.dataset.elevation, "low");
@@ -952,10 +964,10 @@ test("alert badge progress and divider properties update live preview state", ()
   const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
   hooks.ready();
   const profile = createDefaultDesignProfile();
-  Object.assign(profile.systemComponentOptions.alert, { severity: "error", showIcon: false, showAction: true, showClose: true });
-  Object.assign(profile.systemComponentOptions.badge, { label: "9+", color: "custom", customColor: "#aabbcc" });
-  Object.assign(profile.systemComponentOptions.progress, { value: 82, thickness: 8, color: "custom", customColor: "#abcdef", indeterminate: false, showLabel: true });
-  Object.assign(profile.systemComponentOptions.divider, { orientation: "vertical", thickness: 3, variant: "inset" });
+  setComponentOptions(profile, "alert", { severity: "error", showIcon: false, showAction: true, showClose: true });
+  setComponentOptions(profile, "badge", { label: "9+", color: "custom", customColor: "#aabbcc" });
+  setComponentOptions(profile, "progress", { value: 82, thickness: 8, color: "custom", customColor: "#abcdef", indeterminate: false, showLabel: true });
+  setComponentOptions(profile, "divider", { orientation: "vertical", thickness: 3, variant: "inset" });
   design.preview(profile);
   assert.equal(alert.dataset.severity, "error");
   assert.equal(alert.attributes.role, "alert");
@@ -1015,8 +1027,8 @@ test("window and floating panel dimensions and optional slots update correctly",
   const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
   hooks.ready();
   const profile = createDefaultDesignProfile();
-  Object.assign(profile.systemComponentOptions.window, { width: 820, height: 640, borderRadius: 12, showHeader: false, showControls: false, showFooter: true, resizable: false });
-  Object.assign(profile.systemComponentOptions["floating-panel"], { placement: "left", width: 360, height: 500, elevation: "high", borderRadius: 14, showHeader: true, showCloseButton: false, resizable: true });
+  setComponentOptions(profile, "window", { width: 820, height: 640, borderRadius: 12, showHeader: false, showControls: false, showFooter: true, resizable: false });
+  setComponentOptions(profile, "floating-panel", { placement: "left", width: 360, height: 500, elevation: "high", borderRadius: 14, showHeader: true, showCloseButton: false, resizable: true });
   design.preview(profile);
   assert.equal(window.style.width, "820px");
   assert.equal(window.style.minHeight, "640px");
@@ -1083,12 +1095,12 @@ test("native NEXUS application controls receive system component styling without
   };
   const design = installNexusDesignSystem({ gameRef, documentRef: { documentElement: root }, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
   const profile = createDefaultDesignProfile();
-  Object.assign(profile.systemComponentOptions["text-field"], { variant: "filled", size: "small", color: "secondary", fullWidth: true, borderRadius: 12 });
-  Object.assign(profile.systemComponentOptions.textarea, { fullWidth: true, borderRadius: 10 });
-  Object.assign(profile.systemComponentOptions.select, { variant: "standard", fullWidth: true, borderRadius: 8 });
-  Object.assign(profile.systemComponentOptions.checkbox, { color: "success", size: "large", checked: true, disabled: true });
-  Object.assign(profile.systemComponentOptions.radio, { color: "secondary", size: "small" });
-  Object.assign(profile.systemComponentOptions.switch, { color: "success", size: "large" });
+  setComponentOptions(profile, "text-field", { variant: "filled", size: "small", color: "secondary", fullWidth: true, borderRadius: 12 });
+  setComponentOptions(profile, "textarea", { fullWidth: true, borderRadius: 10 });
+  setComponentOptions(profile, "select", { variant: "standard", fullWidth: true, borderRadius: 8 });
+  setComponentOptions(profile, "checkbox", { color: "success", size: "large", checked: true, disabled: true });
+  setComponentOptions(profile, "radio", { color: "secondary", size: "small" });
+  setComponentOptions(profile, "switch", { color: "success", size: "large" });
   design.preview(profile);
   const render = handlers.get("renderApplicationV2");
   render({ constructor: { name: "NexusSettingsApplication" } }, app);
@@ -1189,16 +1201,16 @@ test("native NEXUS surfaces receive explicit system component options without ch
   };
   const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
   const profile = createDefaultDesignProfile();
-  Object.assign(profile.systemComponentOptions.panel, { borderRadius: 14, padding: 22, elevation: "high" });
-  Object.assign(profile.systemComponentOptions.card, { borderRadius: 12, padding: 18, elevation: "medium" });
-  Object.assign(profile.systemComponentOptions.menu, { minWidth: 280, itemHeight: 42, showIcons: false, showDividers: true });
-  Object.assign(profile.systemComponentOptions.tabs, { orientation: "vertical", fullWidth: true, showIndicator: false });
-  Object.assign(profile.systemComponentOptions.popover, { borderRadius: 10, elevation: "high" });
-  Object.assign(profile.systemComponentOptions.dialog, { variant: "alert", width: "full", elevation: "low" });
-  Object.assign(profile.systemComponentOptions.window, { width: 1200, height: 800, borderRadius: 16 });
-  Object.assign(profile.systemComponentOptions["floating-panel"], { width: 580, height: 700, borderRadius: 12, elevation: "high" });
-  Object.assign(profile.systemComponentOptions.badge, { color: "custom", customColor: "#aabbcc" });
-  Object.assign(profile.systemComponentOptions.divider, { orientation: "vertical", thickness: 4 });
+  setComponentOptions(profile, "panel", { borderRadius: 14, padding: 22, elevation: "high" });
+  setComponentOptions(profile, "card", { borderRadius: 12, padding: 18, elevation: "medium" });
+  setComponentOptions(profile, "menu", { minWidth: 280, itemHeight: 42, showIcons: false, showDividers: true });
+  setComponentOptions(profile, "tabs", { orientation: "vertical", fullWidth: true, showIndicator: false });
+  setComponentOptions(profile, "popover", { borderRadius: 10, elevation: "high" });
+  setComponentOptions(profile, "dialog", { variant: "alert", width: "full", elevation: "low" });
+  setComponentOptions(profile, "window", { width: 1200, height: 800, borderRadius: 16 });
+  setComponentOptions(profile, "floating-panel", { width: 580, height: 700, borderRadius: 12, elevation: "high" });
+  setComponentOptions(profile, "badge", { color: "custom", customColor: "#aabbcc" });
+  setComponentOptions(profile, "divider", { orientation: "vertical", thickness: 4 });
   design.preview(profile);
 
   const render = handlers.get("renderApplicationV2");
