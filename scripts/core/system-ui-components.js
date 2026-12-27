@@ -169,6 +169,12 @@ const button = define("button", "Button", "actions",
     ]
   });
 
+export const SYSTEM_UI_CASCADE_COMPONENT_IDS = Object.freeze([
+  "button", "tabs",
+  // E5b — simple renderers validated after the Tabs pilot.
+  "icon-button", "panel", "card", "alert", "badge", "progress", "divider"
+]);
+
 export const SYSTEM_UI_COMPONENT_CATEGORIES = freeze({
   actions: { label: "Ações", description: "Controles que executam comandos e ações." },
   inputs: { label: "Campos", description: "Controles para entrada e edição de valores." },
