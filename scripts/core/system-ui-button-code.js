@@ -3,7 +3,7 @@
  * The HTML uses the system's public data attributes; the CSS is self-contained.
  */
 import { getSystemUIComponent } from "./system-ui-components.js";
-import { resolveSystemUIComponent } from "./system-ui-resolver.js";
+import { getSystemUIGlobalTokens, resolveSystemUIComponent } from "./system-ui-resolver.js";
 import { validateSystemUIComponentCss } from "./system-ui-custom-css.js";
 
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -35,7 +35,7 @@ function resolveButtonOptions(profile) {
   ]));
   const resolved = resolveSystemUIComponent(profile?.systemUI, "button", {
     variant: legacy.variant,
-    globals: {}
+    globals: getSystemUIGlobalTokens(profile)
   });
   return { ...legacy, ...(resolved?.values ?? {}) };
 }
