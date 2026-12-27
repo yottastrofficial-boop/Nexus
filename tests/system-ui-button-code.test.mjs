@@ -90,7 +90,7 @@ test("Button code clamps visual overrides to the schema bounds", () => {
   assert.match(result.css, /border-radius: 32px/);
   assert.match(result.css, /min-width: 600px/);
   assert.match(result.css, /min-height: 24px/);
-  assert.match(result.css, /width: auto/);
+  assert.match(result.css, /width: 100%/);
   assert.equal((result.css.match(/\{/g) ?? []).length, (result.css.match(/\}/g) ?? []).length);
   assert.doesNotMatch(result.html + result.css, /undefined|null/);
 });
