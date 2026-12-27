@@ -61,6 +61,20 @@ test("Button code escapes icon content and includes accessible disabled/loading 
   assert.match(result.css, /transition: none/);
 });
 
+test("Button code compiles only validated, component-scoped custom CSS", () => {
+  const profile = structuredClone(baseProfile);
+  profile.systemComponentStyles = {
+    button: ':scope { letter-spacing: .02em; } :scope:hover { transform: translateY(-1px); }'
+  };
+  const result = generateSystemUIButtonCode(profile);
+  assert.match(result.css, /\\.nexus-demo-button \\{ letter-spacing: \\.02em; \\}/);
+  assert.match(result.css, /\\.nexus-demo-button:hover \\{ transform: translateY\\(-1px\\); \\}/);
+
+  profile.systemComponentStyles.button = ':scope { background: url(https://example.com); }';
+  const rejected = generateSystemUIButtonCode(profile);
+  assert.doesNotMatch(rejected.css, /url\\(/);
+});
+
 test("Button code clamps numeric dimensions and emits valid scoped CSS structure", () => {
   const profile = structuredClone(baseProfile);
   profile.systemComponentOptions.button.borderRadius = 80;
