@@ -177,12 +177,12 @@ const button = define("button", "Button", "actions",
 
 export const SYSTEM_UI_CASCADE_COMPONENT_IDS = Object.freeze([
   "button", "tabs",
-  // E6 — first approved addition beyond the original 22 components.
+  // E6 — approved additions beyond the original 22 components.
   "accordion",
   // E5b — simple renderers validated after the Tabs pilot.
   "icon-button", "panel", "card", "alert", "badge", "progress", "divider",
   // E5c — native input and selection controls.
-  "text-field", "textarea", "checkbox", "radio", "switch", "select",
+  "text-field", "textarea", "checkbox", "radio", "switch", "select", "chip",
   // E5d — specialized renderers, following the Tabs pilot.
   "menu", "dialog", "popover", "tooltip", "window", "floating-panel", "button-group"
 ]);
