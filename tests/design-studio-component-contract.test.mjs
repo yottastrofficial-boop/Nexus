@@ -1,6 +1,6 @@
 // Safety net for the Appearance Studio (system UI personalization, NOT sheet components).
 //
-// What this file proves, per component, for each of the 23 system UI components:
+// What this file proves, per component, for each of the 24 system UI components:
 //   catalog identity/metadata -> Studio navigation -> preview markup -> property controls
 //   -> profile option contract -> adapter (design-system.js) effect.
 //
@@ -146,9 +146,9 @@ function checkControls(id, definition, options, html) {
 // ---------------------------------------------------------------------------------------
 // 0. Inventory
 // ---------------------------------------------------------------------------------------
-test("the system UI catalog contains exactly the 23 expected components", () => {
+test("the system UI catalog contains exactly the 24 expected components", () => {
   assert.deepEqual(Object.keys(SYSTEM_UI_COMPONENTS), [...EXPECTED_COMPONENT_IDS]);
-  assert.equal(new Set(EXPECTED_COMPONENT_IDS).size, 23);
+  assert.equal(new Set(EXPECTED_COMPONENT_IDS).size, 24);
 });
 
 test("catalog categories are the ones the Studio navigation is built from", () => {
@@ -446,7 +446,7 @@ test("[chip] selection and removal capabilities render as separate accessible co
 test("[chip] adapter applies selectable, removable, selected and disabled independently", () => {
   const design = installAdapter();
   try {
-    const active = applyOptions(design, "chip", { selectable: true, removable: true, selected: true, disabled: false }, { nexusSystemUiPreview: "true" }, ["control", "label", "remove"]);
+    const active = applyOptions(design, "chip", { selectable: true, removable: true, selected: true, disabled: false }, { nexusSystemUiPreview: "true" }, new Set(["control", "label", "remove"]));
     const control = active.querySelector('[data-nexus-ui-slot="control"]');
     const remove = active.querySelector('[data-nexus-ui-slot="remove"]');
     assert.equal(control.hidden, false);
