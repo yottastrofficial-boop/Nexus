@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { compileHandlebarsSubset } from "./helpers/handlebars-subset.mjs";
 import { createDesignStudioApplicationClass } from "../scripts/apps/design-studio.js";
-import { SYSTEM_UI_COMPONENTS, SYSTEM_UI_COMPONENT_CATEGORIES } from "../scripts/core/system-ui-components.js";
+import { SYSTEM_UI_COMPONENTS, SYSTEM_UI_COMPONENT_CATEGORIES, SYSTEM_UI_CASCADE_COMPONENT_IDS } from "../scripts/core/system-ui-components.js";
 import { createDefaultDesignProfile, normalizeDesignProfile } from "../scripts/core/design-profile.js";
 import { installNexusDesignSystem } from "../scripts/core/design-system.js";
 import { THEME_TOKENS, applyThemeTokens } from "../scripts/core/theme.js";
@@ -120,7 +120,7 @@ function checkControls(id, definition, options, html) {
   const problems = [];
   for (const key of visibleProperties(definition, options)) {
     const schema = definition.props[key];
-    const cascaded = ["button", "tabs"].includes(id) && schema.role === "style";
+    const cascaded = SYSTEM_UI_CASCADE_COMPONENT_IDS.includes(id) && schema.role === "style";
     const attribute = cascaded ? 'data-design-system-ui-property="' + key + '"' : 'data-design-system-component-option="' + id + ":" + key + '"';
     const tags = tagsWithAttribute(html, attribute);
     if (tags.length !== 1) { problems.push(key + ": expected 1 control, found " + tags.length); continue; }
@@ -136,7 +136,7 @@ function checkControls(id, definition, options, html) {
     }
   }
   const emittedLegacy = [...html.matchAll(new RegExp('data-design-system-component-option="' + escapeRegExp(id) + ':([^"]+)"', "g"))].map(match => match[1]);
-  const emittedCascade = ["button", "tabs"].includes(id) ? [...html.matchAll(/data-design-system-ui-property="([^"]+)"/g)].map(match => match[1]) : [];
+  const emittedCascade = SYSTEM_UI_CASCADE_COMPONENT_IDS.includes(id) ? [...html.matchAll(/data-design-system-ui-property="([^"]+)"/g)].map(match => match[1]) : [];
   for (const key of [...emittedLegacy, ...emittedCascade]) if (!(key in definition.props)) problems.push(key + ": control has no catalog property");
   if (!html.includes('data-design-system-component-css="' + id + '"')) problems.push("component CSS editor is missing");
   if (!html.includes('data-design-system-component-css-error="' + id + '"')) problems.push("component CSS error region is missing");
@@ -233,7 +233,7 @@ for (const id of EXPECTED_COMPONENT_IDS) {
         : schema.type === "number" ? (schema.default === schema.max ? schema.min : schema.max)
         : schema.type === "color" ? "#123456" : "Alterado";
       const { html } = await renderStudio(id, profile => { profile.systemComponentOptions[id] = { ...profile.systemComponentOptions[id], [key]: next }; });
-      const attribute = ["button", "tabs"].includes(id) && schema.role === "style"
+      const attribute = SYSTEM_UI_CASCADE_COMPONENT_IDS.includes(id) && schema.role === "style"
         ? 'data-design-system-ui-property="' + key + '"'
         : 'data-design-system-component-option="' + id + ":" + key + '"';
       const tag = tagsWithAttribute(html, attribute)[0];
