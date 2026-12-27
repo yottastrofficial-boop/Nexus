@@ -84,3 +84,16 @@ Terceiro lote da migração: `text-field`, `textarea`, `checkbox`, `radio`, `swi
 - A lista de migração continua explícita; renderizadores especializados e componentes ainda não migrados não são alterados por esta etapa.
 
 **Validação:** CI aprovada após o lote: 206/206 arquivos de teste, `validate-package` e construção/verificação do ZIP. Homologação manual no Foundry V14.360 permanece pendente.
+
+
+## E5d — lote final de renderizadores especializados (27/12/2026)
+
+Quarto lote e fechamento da migração dos 22 componentes: `menu`, `dialog`, `popover`, `tooltip`, `window`, `floating-panel` e `button-group`.
+
+- A UI de cascata é habilitada para os sete componentes restantes por meio da lista explícita do catálogo.
+- Propriedades visuais são editadas em `systemUI`; comportamento, conteúdo e estado continuam fora da cascata.
+- Os renderizadores especializados continuam responsáveis por seus comportamentos estruturais; a migração altera a origem de configuração visual, não o contrato de navegação/interação.
+- O piloto Tabs antecedeu este lote e continua como referência de teste para componentes com renderização especializada.
+- Com E5d, todos os 22 componentes do catálogo estão habilitados para o editor de cascata; não há componente de catálogo restante no editor legado.
+
+**Validação:** pendente de CI para o commit deste lote. A homologação manual no Foundry V14.360 continua pendente.
