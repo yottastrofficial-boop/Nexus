@@ -43,6 +43,36 @@
             {{/each}}
           </ul>
         </section>
+        {{#if (eq selectedSystemComponent.id "button")}}
+          <section class="nexus-design-system-ui-cascade" aria-label="Herança visual do Button">
+            <header class="nexus-design-system-ui-cascade-heading">
+              <div><h3>Aparência do Button</h3><p>Edite somente as propriedades visuais no nível escolhido. Os níveis mais específicos preservam suas próprias substituições.</p></div>
+              <button type="button" class="nexus-design-subtle-action" data-design-system-ui-reset-level>{{selectedSystemUIResetLabel}}</button>
+            </header>
+            <div class="nexus-design-system-ui-scope">
+              <label class="nexus-design-field"><span>Escopo de edição</span><select data-design-system-ui-level>{{#each selectedSystemUILevelChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+              <label class="nexus-design-field"><span>Variante da prévia</span><select data-design-system-ui-variant>{{#each selectedSystemUIVariantChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            </div>
+            <div class="nexus-design-system-ui-properties">
+              {{#each selectedSystemUIProperties}}
+                <div class="nexus-design-system-ui-property">
+                  {{#if (eq type "enum")}}
+                    <label class="nexus-design-field"><span>{{label}}</span><select data-design-system-ui-property="{{key}}">{{#each choices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+                  {{else if (eq type "color")}}
+                    <label class="nexus-design-field"><span>{{label}}</span><input type="color" value="{{value}}" data-design-system-ui-property="{{key}}"></label>
+                  {{else if (eq type "boolean")}}
+                    <label class="nexus-design-check"><input type="checkbox" data-design-system-ui-property="{{key}}" {{#if value}}checked{{/if}}><span>{{label}}</span></label>
+                  {{else if (eq type "number")}}
+                    <label class="nexus-design-field"><span>{{label}} <output data-design-system-ui-output="{{key}}">{{value}}</output></span><input type="number" min="{{min}}" max="{{max}}" value="{{value}}" data-design-system-ui-property="{{key}}"></label>
+                  {{else}}
+                    <label class="nexus-design-field"><span>{{label}}</span><input type="text" value="{{value}}" data-design-system-ui-property="{{key}}"></label>
+                  {{/if}}
+                  <div class="nexus-design-system-ui-property-meta"><small>{{originLabel}}</small>{{#if hasOverride}}<button type="button" data-design-system-ui-restore-property="{{key}}">Restaurar herança</button>{{/if}}</div>
+                </div>
+              {{/each}}
+            </div>
+          </section>
+        {{/if}}
         <section class="nexus-design-system-component-controls">
           <h3>Propriedades do componente</h3>
           <div class="nexus-design-settings-grid">
