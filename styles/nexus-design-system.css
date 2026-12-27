@@ -2396,3 +2396,36 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
 .nexus-system-accordion-preview [data-nexus-ui-slot="indicator"] { transition: transform 120ms ease; }
 .nexus-system-accordion-preview [data-nexus-ui-slot="content"] { padding: 0 var(--nexus-space, 8px) var(--nexus-space, 8px); }
 .nexus-system-accordion-preview [data-nexus-ui-slot="content"] p { margin: 0; }
+
+
+/* E6 — System UI Chip preview. Selection and removal are separate native controls. */
+.nexus-system-chip-example { display: grid; gap: var(--nexus-space, 8px); }
+.nexus-system-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nexus-space, 8px); }
+.nexus-system-chip-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--nexus-system-ui-chip-padding, 8px);
+  border: 1px solid var(--nexus-ui-border);
+  border-radius: var(--nexus-system-ui-chip-radius, 16px);
+  color: var(--nexus-ui-text);
+  background: var(--nexus-ui-surface);
+  font-size: 0.875rem;
+}
+.nexus-system-chip-preview[data-variant="filled"] { background: color-mix(in srgb, var(--nexus-system-ui-chip-accent, var(--nexus-ui-accent)) 16%, var(--nexus-ui-surface)); border-color: color-mix(in srgb, var(--nexus-system-ui-chip-accent, var(--nexus-ui-accent)) 45%, var(--nexus-ui-border)); }
+.nexus-system-chip-preview[data-color="primary"] { --nexus-system-ui-chip-accent: var(--nexus-ui-accent); }
+.nexus-system-chip-preview[data-color="secondary"] { --nexus-system-ui-chip-accent: var(--nexus-ui-text-muted); }
+.nexus-system-chip-preview[data-color="success"] { --nexus-system-ui-chip-accent: var(--nexus-ui-success, #438a68); }
+.nexus-system-chip-preview[data-color="warning"] { --nexus-system-ui-chip-accent: var(--nexus-ui-warning, #b58a3c); }
+.nexus-system-chip-preview[data-color="error"] { --nexus-system-ui-chip-accent: var(--nexus-ui-danger, #b85a5a); }
+.nexus-system-chip-preview[data-size="small"] { font-size: 0.75rem; }
+.nexus-system-chip-choice { display: inline-flex; align-items: center; gap: 6px; min-width: 0; cursor: pointer; }
+.nexus-system-chip-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.nexus-system-chip-choice input:focus-visible + span { outline: 2px solid var(--nexus-ui-accent); outline-offset: 2px; }
+.nexus-system-chip-choice input:checked + span { font-weight: 600; }
+.nexus-system-chip-preview button[data-nexus-chip-remove] { border: 0; padding: 0 2px; background: transparent; color: inherit; cursor: pointer; font: inherit; line-height: 1; }
+.nexus-system-chip-preview button[data-nexus-chip-remove]:focus-visible { outline: 2px solid var(--nexus-ui-accent); outline-offset: 2px; }
+.nexus-system-chip-preview [hidden] { display: none !important; }
+.nexus-system-chip-preview[data-disabled="true"] { opacity: 0.55; }
