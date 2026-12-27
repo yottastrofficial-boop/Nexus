@@ -204,6 +204,7 @@ const PREVIEW_RULES = Object.freeze({
       node.dataset.selectable = String(options.selectable === true);
       node.dataset.removable = String(options.removable === true);
       node.dataset.selected = String(options.selectable === true && options.selected === true);
+      node.dataset.disabled = String(options.disabled === true);
     }
     if (control) {
       control.hidden = options.selectable !== true;
