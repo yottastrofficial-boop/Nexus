@@ -1268,7 +1268,7 @@ test("system component CSS targets both ApplicationV2 roots and nested native su
 });
 
 
-test("Estúdio mantém catálogo isolado e possui prévia e exemplos para os 22 componentes do sistema", () => {
+test("Estúdio mantém catálogo isolado e possui prévia e exemplos para os 23 componentes do sistema", () => {
   const previewFamilies = ["actions", "inputs", "selection", "surfaces", "navigation", "overlays", "feedback", "structure"];
   const template = [
     readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8"),
@@ -1276,7 +1276,7 @@ test("Estúdio mantém catálogo isolado e possui prévia e exemplos para os 22 
   ].join("\\n");
   const studio = readFileSync(new URL("../scripts/apps/design-studio.js", import.meta.url), "utf8");
   const components = Object.values(SYSTEM_UI_COMPONENTS);
-  assert.equal(components.length, 22);
+  assert.equal(components.length, 23);
   assert.match(template, /selectedSystemComponent\.examples/);
   for (const component of components) {
     assert.ok(Array.isArray(component.examples) && component.examples.length > 0, component.id + " must provide at least one documented example.");
