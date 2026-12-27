@@ -192,9 +192,9 @@ const PREVIEW_RULES = Object.freeze({
     const control = slotOf(node, "control");
     const label = slotOf(node, "label");
     const output = slotOf(node, "value");
-    const min = Number.isFinite(Number(options.min)) ? Number(options.min) : 0;
-    const max = Math.max(min + 1, Number.isFinite(Number(options.max)) ? Number(options.max) : 100);
-    const step = Math.max(Number.EPSILON, Number.isFinite(Number(options.step)) ? Number(options.step) : 1);
+    const min = Math.min(999, Math.max(0, Number.isFinite(Number(options.min)) ? Number(options.min) : 0));
+    const max = Math.min(1000, Math.max(min + 1, Number.isFinite(Number(options.max)) ? Number(options.max) : 100));
+    const step = Math.min(100, Math.max(1, Number.isFinite(Number(options.step)) ? Number(options.step) : 1));
     const raw = Number.isFinite(Number(options.value)) ? Number(options.value) : min;
     const value = Math.min(max, Math.max(min, raw));
     if (control) {
