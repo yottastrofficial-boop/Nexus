@@ -162,7 +162,8 @@ test("Design Studio uses ApplicationV2, exposes allowed scopes and blocks unauth
   assert.equal(context.targetOptions[0].value, "user");
   assert.equal(context.systemComponentGroups.length, 8);
   assert.equal(context.selectedSystemComponent.id, "button");
-  assert.equal(context.selectedSystemComponentProperties.length, 13);
+  assert.equal(context.selectedSystemComponentProperties.length, 5);
+  assert.ok(context.selectedSystemComponentProperties.every(property => property.role === undefined || property.key === undefined || ["variant", "disabled", "loading", "startIcon", "endIcon"].includes(property.key)));
   assert.equal(context.selectedSystemComponentOptions.variant, "contained");
   assert.ok(context.presetChoices.some(choice => choice.value === "style-cyberpunk"));
   assert.equal(app._canRender({}), true);
