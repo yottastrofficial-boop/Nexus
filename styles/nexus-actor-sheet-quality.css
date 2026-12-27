@@ -975,14 +975,50 @@ html.nexus-design-system .nexus-design-style-category input[type="color"] {
 }
 
 
-/* Stage F — category controls live in the right column, beside category navigation. */
+/* E2 — balanced three-column workspace with independent, predictable scrolling. */
 html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout {
-  grid-template-columns: minmax(168px, 190px) minmax(320px, 1fr) minmax(250px, 310px);
+  grid-template-columns: minmax(176px, 196px) minmax(360px, 1fr) minmax(208px, 236px);
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
 }
+html.nexus-design-system .nexus-design-studio-components,
 html.nexus-design-system .nexus-design-studio-customizations {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+html.nexus-design-system .nexus-design-studio-components {
+  border-inline-end: 1px solid var(--nexus-menu-divider);
+}
+html.nexus-design-system .nexus-design-component-tree {
+  flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+html.nexus-design-system .nexus-design-studio-editor {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+html.nexus-design-system .nexus-design-studio-customizations {
+  gap: 8px;
+  border-inline-start: 1px solid var(--nexus-menu-divider);
+}
+html.nexus-design-system .nexus-design-customization-nav {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 2px;
+  align-content: start;
 }
 html.nexus-design-system .nexus-design-customization-body {
   flex: 1 1 auto;
@@ -991,6 +1027,7 @@ html.nexus-design-system .nexus-design-customization-body {
   padding: var(--nexus-space, 8px);
   overflow: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
   border-top: 1px solid var(--nexus-menu-divider);
 }
 html.nexus-design-system .nexus-design-customization-body > [data-design-section-panel] {
@@ -1000,75 +1037,60 @@ html.nexus-design-system .nexus-design-customization-body > [data-design-section
   display: grid;
   gap: 12px;
 }
-html.nexus-design-system .nexus-design-customization-body .nexus-design-settings-grid {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+html.nexus-design-system .nexus-design-studio-footer {
+  flex: 0 0 auto;
 }
-html.nexus-design-system .nexus-design-customization-body .nexus-design-color-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
-html.nexus-design-system .nexus-design-preview-error {
-  margin: 0;
-  padding: var(--nexus-space, 8px);
-  border-inline-start: 3px solid var(--nexus-state-danger, #d65a5a);
-  color: var(--nexus-panel-text);
-  background: var(--nexus-panel-surface);
-  font-size: 12px;
-  line-height: 1.45;
-}
-@container nexus-design-studio (max-width:720px){
+@container nexus-design-studio (max-width: 760px) {
   html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout {
-    grid-template-columns: minmax(145px, 175px) minmax(260px, 1fr);
+    grid-template-columns: minmax(145px, 172px) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
   }
   html.nexus-design-system .nexus-design-studio-customizations {
     grid-column: 1 / -1;
-    max-height: 300px;
-    overflow: auto;
+    max-height: 280px;
     border-inline-start: 0;
     border-top: 1px solid var(--nexus-menu-divider);
     padding-block: var(--nexus-space, 8px);
   }
   html.nexus-design-system .nexus-design-customization-nav {
     display: flex;
-    flex: 0 0 auto;
     overflow-x: auto;
+    scrollbar-width: thin;
   }
   html.nexus-design-system .nexus-design-customization-nav button {
     flex: 0 0 auto;
   }
   html.nexus-design-system .nexus-design-customization-body {
-    flex: 0 0 auto;
-    min-height: 150px;
-    max-height: 210px;
-    overflow: auto;
+    flex: 1 1 auto;
+    min-height: 120px;
+    max-height: 190px;
   }
   html.nexus-design-system .nexus-design-customization-body .nexus-design-settings-grid {
     grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   }
 }
-@container nexus-design-studio (max-width:520px){
+@container nexus-design-studio (max-width: 520px) {
   html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(420px, auto) auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(360px, auto) auto;
     align-content: start;
     overflow: auto;
   }
   html.nexus-design-system .nexus-design-studio-components {
-    max-height: 175px;
+    max-height: 160px;
     border-inline-end: 0;
     border-bottom: 1px solid var(--nexus-menu-divider);
   }
+  html.nexus-design-system .nexus-design-studio-editor {
+    min-height: 360px;
+    overflow: visible;
+    padding-inline: var(--nexus-space, 8px);
+  }
   html.nexus-design-system .nexus-design-studio-customizations {
     grid-column: auto;
-    max-height: 340px;
-  }
-  html.nexus-design-system .nexus-design-studio-editor {
-    min-height: 420px;
-    overflow: auto;
-    padding: 0 var(--nexus-space, 8px) var(--nexus-space, 8px);
+    max-height: 320px;
   }
   html.nexus-design-system .nexus-design-customization-body {
-    max-height: 240px;
+    max-height: 230px;
   }
 }
