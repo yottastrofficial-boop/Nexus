@@ -25,6 +25,13 @@ test("família afeta todos os componentes da família e não outras", () => {
   assert.equal(R(ui, "icon-button", "borderRadius").origin, "family");
   assert.equal(R(ui, "card", "borderRadius").origin, "default");
 });
+test("valor de família incompatível com o schema do componente é ignorado", () => {
+  const ui = build([{ level: "family", familyId: "actions" }, "color", "success"]);
+  assert.equal(R(ui, "button", "color").value, "success");
+  assert.equal(R(ui, "icon-button", "color").value, "success");
+  assert.equal(R(ui, "button-group", "color").value, "primary");
+  assert.equal(R(ui, "button-group", "color").origin, "default");
+});
 test("componente vence família; variante vence componente", () => {
   const ui = build(
     [{ level: "family", familyId: "actions" }, "borderRadius", 20],
