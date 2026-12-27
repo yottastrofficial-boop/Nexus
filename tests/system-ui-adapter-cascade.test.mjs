@@ -23,9 +23,10 @@ test("1. só padrão do catálogo", withDesign(design => {
   assert.equal(node.style.minHeight, "36px");
 }));
 
-test("2. global não é aplicado pelo adaptador (sem mudança visual)", withDesign(design => {
+test("2. raio global é aplicado ao Button piloto, não aos outros componentes ainda", withDesign(design => {
   const node = apply(design, profileWith(p => { p.layout.radius = "sharp"; }), "button");
-  assert.equal(node.style.borderRadius, "8px");
+  assert.equal(node.style.borderRadius, "2px");
+  assert.equal(apply(design, profileWith(p => { p.layout.radius = "sharp"; }), "icon-button").style.borderRadius, "8px");
 }));
 
 test("3. valor de família atinge a família e só ela", withDesign(design => {
