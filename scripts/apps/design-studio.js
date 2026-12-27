@@ -413,6 +413,31 @@ export function createDesignStudioApplicationClass({
         }
       }, { ...listenerOptions, capture: true });
       root?.addEventListener("input", event => this._onProfileInput(event), listenerOptions);
+      root?.addEventListener("change", event => {
+        const level = event.target?.closest?.("[data-design-system-ui-level]");
+        if (level && root.contains(level)) {
+          if (!["family", "component", "variant"].includes(level.value)) return;
+          this._systemUILevel = level.value;
+          this.constructor.lastSystemUILevel = level.value;
+          void this.render({ force: true });
+          return;
+        }
+        const variant = event.target?.closest?.("[data-design-system-ui-variant]");
+        if (variant && root.contains(variant)) {
+          const definition = getSystemUIComponent(this._selectedComponentType);
+          if (!definition?.variants.includes(variant.value)) return;
+          this._systemUIVariant = variant.value;
+          this.constructor.lastSystemUIVariant = variant.value;
+          this._draft.systemComponentOptions ??= {};
+          this._draft.systemComponentOptions[this._selectedComponentType] ??= {};
+          this._draft.systemComponentOptions[this._selectedComponentType].variant = variant.value;
+          this._draft = normalizeDesignProfile(this._draft);
+          this._dirty = true;
+          void this.render({ force: true });
+          this._applyPreview();
+          return;
+        }
+      }, listenerOptions);
       root?.addEventListener("change", event => this._onProfileChange(event), listenerOptions);
       root?.addEventListener("change", async event => {
         const control = event.target?.closest?.("[data-design-setting]");
@@ -472,6 +497,21 @@ export function createDesignStudioApplicationClass({
         if (!search) return;
         this._componentSearchQuery = search.value;
         this._applyComponentSearch(root);
+      }, listenerOptions);
+      root?.addEventListener("click", event => {
+        const restore = event.target?.closest?.("[data-design-system-ui-restore-property]");
+        const reset = event.target?.closest?.("[data-design-system-ui-reset-level]");
+        if ((!restore && !reset) || !root.contains(restore ?? reset) || !this._draft || this._selectedComponentType !== "button") return;
+        event.preventDefault();
+        const definition = getSystemUIComponent(this._selectedComponentType);
+        const target = { level: this._systemUILevel, componentId: this._selectedComponentType, familyId: definition.category, variant: this._systemUIVariant };
+        if (restore) this._draft.systemUI = clearSystemUIOverride(this._draft.systemUI, target, restore.dataset.designSystemUiRestoreProperty);
+        else this._draft.systemUI = resetSystemUILevel(this._draft.systemUI, target);
+        this._draft.systemComponentOptions = projectSystemUIToLegacyOptions({ ...this._draft, systemUI: this._draft.systemUI });
+        this._draft = normalizeDesignProfile(this._draft);
+        this._dirty = true;
+        void this.render({ force: true });
+        this._applyPreview();
       }, listenerOptions);
       root?.addEventListener("click", event => {
         const copy = event.target?.closest?.("[data-design-copy]");
@@ -551,6 +591,27 @@ export function createDesignStudioApplicationClass({
         this._draft.systemComponentStyles[type] = result.css;
         this._dirty = true;
         this._applyPreview();
+        return;
+      }
+      const systemUIOption = event.target?.closest?.("[data-design-system-ui-property]");
+      if (systemUIOption && this._draft && this._selectedComponentType === "button") {
+        const type = this._selectedComponentType;
+        const key = systemUIOption.dataset.designSystemUiProperty;
+        const definition = getSystemUIComponent(type);
+        const schema = definition?.props?.[key];
+        if (!schema || schema.role !== "style") return;
+        const value = schema.type === "boolean" ? systemUIOption.checked
+          : schema.type === "number" ? Number(systemUIOption.value)
+          : String(systemUIOption.value ?? "");
+        const target = { level: this._systemUILevel, componentId: type, familyId: definition.category, variant: this._systemUIVariant };
+        this._draft.systemUI = setSystemUIOverride(this._draft.systemUI, target, key, value);
+        this._draft.systemComponentOptions = projectSystemUIToLegacyOptions({ ...this._draft, systemUI: this._draft.systemUI });
+        this._draft = normalizeDesignProfile(this._draft);
+        this._dirty = true;
+        this._applyPreview();
+        const output = this.element?.querySelector('[data-design-system-ui-output="' + key + '"]');
+        if (output) output.textContent = String(value);
+        this._refreshDiagnostics();
         return;
       }
       const systemOption = event.target?.closest?.("[data-design-system-component-option]");
