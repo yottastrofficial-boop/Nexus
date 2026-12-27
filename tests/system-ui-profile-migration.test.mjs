@@ -8,6 +8,7 @@ import {
 import { validateDesignCss, validateSheetUIComponentCss } from "../scripts/core/design-custom-css.js";
 import { validateSystemUIComponentCss } from "../scripts/core/system-ui-custom-css.js";
 import { resolveSystemUIProp } from "../scripts/core/system-ui-resolver.js";
+import { SYSTEM_UI_COMPONENTS } from "../scripts/core/system-ui-components.js";
 
 const legacyV6 = () => {
   const p = createDefaultDesignProfile("nexus-dark");
@@ -97,7 +98,7 @@ test("perfis incompletos e lixo não quebram; padrão não cria overrides", () =
   const defaults = normalizeDesignProfile(createDefaultDesignProfile());
   assert.deepEqual(defaults.systemUI.components, {});
   assert.deepEqual(defaults.systemUI.families, {});
-  for (const [id, definition] of Object.entries((await import("../scripts/core/system-ui-components.js")).SYSTEM_UI_COMPONENTS)) {
+  for (const [id, definition] of Object.entries(SYSTEM_UI_COMPONENTS)) {
     for (const [key, schema] of Object.entries(definition.props)) {
       if (schema.role === "style") assert.equal(Object.hasOwn(defaults.systemComponentOptions[id], key), false, id + "." + key + " visual option must not be duplicated");
     }
