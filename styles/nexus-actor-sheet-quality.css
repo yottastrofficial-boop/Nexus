@@ -1198,7 +1198,7 @@ html.nexus-design-system .nexus-design-system-ui-cascade {
   display: grid;
   gap: 10px;
   min-width: 0;
-  padding-top: 12px;
+  padding-top: calc(var(--nexus-space, 8px) * 1.5);
   border-top: 1px solid var(--nexus-menu-divider);
 }
 html.nexus-design-system .nexus-design-system-ui-cascade-heading {
@@ -1229,7 +1229,7 @@ html.nexus-design-system .nexus-design-system-ui-property-meta small { color: va
 html.nexus-design-system .nexus-design-system-ui-property-meta button,
 html.nexus-design-system .nexus-design-subtle-action {
   min-height: 24px;
-  padding: 2px 6px;
+  padding: calc(var(--nexus-space, 8px) * .25) calc(var(--nexus-space, 8px) * .75);
   border: 0;
   background: transparent;
   color: var(--nexus-panel-muted);
