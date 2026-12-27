@@ -108,6 +108,39 @@ test("editing a family value writes the systemUI namespace and leaves sheet appe
   assert.equal(app._dirty, true);
 });
 
+test("the rendered scope controls restore one property and reset only the selected level", async () => {
+  const profile = makeProfile();
+  const { Studio, app } = await prepare(profile, "component");
+  const listeners = [];
+  const root = {
+    addEventListener: (type, callback) => listeners.push({ type, callback }),
+    querySelectorAll: () => [],
+    querySelector: () => null,
+    contains: () => true
+  };
+  app.element = root;
+  app.render = async () => {};
+  await Studio.prototype._onRender.call(app, {}, {});
+  const restoreButton = { dataset: { designSystemUiRestoreProperty: "borderRadius" } };
+  const restoreEvent = {
+    target: { closest: selector => selector === "[data-design-system-ui-restore-property]" ? restoreButton : null },
+    preventDefault() {}
+  };
+  for (const listener of listeners.filter(item => item.type === "click")) listener.callback(restoreEvent);
+  assert.equal(resolveSystemUIProp(app._draft.systemUI, "button", "borderRadius").origin, "default");
+  assert.equal(resolveSystemUIProp(app._draft.systemUI, "button", "color").origin, "family");
+
+  app._systemUILevel = "family";
+  const resetButton = { dataset: {} };
+  const resetEvent = {
+    target: { closest: selector => selector === "[data-design-system-ui-reset-level]" ? resetButton : null },
+    preventDefault() {}
+  };
+  for (const listener of listeners.filter(item => item.type === "click")) listener.callback(resetEvent);
+  assert.equal(resolveSystemUIProp(app._draft.systemUI, "button", "color").origin, "default");
+  assert.equal(resolveSystemUIProp(app._draft.systemUI, "button", "disableElevation", { variant: "contained" }).origin, "variant");
+});
+
 test("Button effective options, preview and generated code share the same cascade", () => {
   const profile = makeProfile();
   const effective = getEffectiveSystemUIOptions(profile, "button");
