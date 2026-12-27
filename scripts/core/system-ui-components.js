@@ -172,7 +172,9 @@ const button = define("button", "Button", "actions",
 export const SYSTEM_UI_CASCADE_COMPONENT_IDS = Object.freeze([
   "button", "tabs",
   // E5b — simple renderers validated after the Tabs pilot.
-  "icon-button", "panel", "card", "alert", "badge", "progress", "divider"
+  "icon-button", "panel", "card", "alert", "badge", "progress", "divider",
+  // E5c — native input and selection controls.
+  "text-field", "textarea", "checkbox", "radio", "switch", "select"
 ]);
 
 export const SYSTEM_UI_COMPONENT_CATEGORIES = freeze({
