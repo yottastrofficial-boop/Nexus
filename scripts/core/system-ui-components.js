@@ -174,7 +174,9 @@ export const SYSTEM_UI_CASCADE_COMPONENT_IDS = Object.freeze([
   // E5b — simple renderers validated after the Tabs pilot.
   "icon-button", "panel", "card", "alert", "badge", "progress", "divider",
   // E5c — native input and selection controls.
-  "text-field", "textarea", "checkbox", "radio", "switch", "select"
+  "text-field", "textarea", "checkbox", "radio", "switch", "select",
+  // E5d — specialized renderers, following the Tabs pilot.
+  "menu", "dialog", "popover", "tooltip", "window", "floating-panel", "button-group"
 ]);
 
 export const SYSTEM_UI_COMPONENT_CATEGORIES = freeze({
