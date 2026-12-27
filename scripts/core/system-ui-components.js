@@ -44,7 +44,7 @@ export const SYSTEM_UI_PROP_CLASSIFICATION = Object.freeze({
   borderRadius: { role: "style", group: "borders", global: "layout.radius", reason: "Corner shape; follows the global radius token." },
   cornerRadius: { role: "style", group: "borders", reason: "Corner shape specific to this component; does not inherit the global radius token." },
   shape: { role: "style", group: "borders", reason: "Avatar silhouette: circular, rounded or square." },
-  thickness: { role: "style", group: "borders", reason: "Stroke thickness of progress and divider." },
+  thickness: { role: "style", group: "borders", reason: "Stroke thickness of progress, divider and slider track." },
   padding: { role: "style", group: "spacing", reason: "Inner spacing of surfaces." },
   spacing: { role: "style", group: "spacing", reason: "Gap between grouped items." },
   minWidth: { role: "style", group: "dimensions", reason: "Minimum visual width." },
@@ -84,6 +84,10 @@ export const SYSTEM_UI_PROP_CLASSIFICATION = Object.freeze({
   src: { role: "behavior", group: "content", reason: "Image source content; validated before being assigned to the preview." },
   alt: { role: "behavior", group: "content", reason: "Accessible description of the represented person or entity." },
   initials: { role: "behavior", group: "content", reason: "Text fallback shown when no valid image is available." },
+  min: { role: "behavior", group: "behavior", reason: "Minimum numeric value of the slider range." },
+  max: { role: "behavior", group: "behavior", reason: "Maximum numeric value of the slider range." },
+  step: { role: "behavior", group: "behavior", reason: "Increment between selectable slider values." },
+  showValue: { role: "behavior", group: "structure", reason: "Controls whether the current numeric value is displayed." },
   helperText: { role: "behavior", group: "content", reason: "Text content." },
   placeholder: { role: "behavior", group: "content", reason: "Text content." },
   startIcon: { role: "behavior", group: "content", reason: "Icon content." },
@@ -109,7 +113,7 @@ export const SYSTEM_UI_PROP_CLASSIFICATION = Object.freeze({
 });
 
 /** Components whose Studio preview needs a dedicated renderer instead of the generic one (inference, E1b validates). */
-const CUSTOM_RENDERER_IDS = new Set(["menu", "tabs", "dialog", "popover", "tooltip", "window", "floating-panel", "button-group"]);
+const CUSTOM_RENDERER_IDS = new Set(["menu", "tabs", "dialog", "popover", "tooltip", "window", "floating-panel", "button-group", "slider"]);
 const HTML_TAGS = {
   button: "button", "icon-button": "button", "button-group": "div", chip: "div", avatar: "div", "text-field": "input", textarea: "textarea",
   checkbox: "input", radio: "input", switch: "input", select: "select", panel: "section", card: "article",
@@ -182,7 +186,7 @@ const button = define("button", "Button", "actions",
 export const SYSTEM_UI_CASCADE_COMPONENT_IDS = Object.freeze([
   "button", "tabs",
   // E6 — approved additions beyond the original 22 components.
-  "accordion", "avatar",
+  "accordion", "avatar", "slider",
   // E5b — simple renderers validated after the Tabs pilot.
   "icon-button", "panel", "card", "alert", "badge", "progress", "divider",
   // E5c — native input and selection controls.
@@ -226,6 +230,31 @@ export const SYSTEM_UI_COMPONENTS = freeze({
       { id: "sizes", label: "Tamanhos", description: "Alvos compactos e confortáveis." },
       { id: "states", label: "Estados", description: "Estados padrão, foco e desativado." },
       { id: "accessibility", label: "Acessibilidade", description: "Nome acessível e dica contextual." }
+    ]
+  }),
+  slider: define("slider", "Slider", "inputs", "Controle de valor numérico em um intervalo.", {
+    slots: ["root", "label", "control", "value"],
+    sizes: ["small", "medium", "large"],
+    states: ["default", "focus-visible", "disabled"],
+    props: {
+      color: option(["primary", "secondary", "success", "warning", "error", "custom"], "primary"),
+      customColor: color("#78b7e8"),
+      size: option(["small", "medium", "large"], "medium"),
+      thickness: number(1, 12, 4),
+      min: number(0, 1000, 0),
+      max: number(1, 1000, 100),
+      step: number(1, 100, 1),
+      value: number(0, 1000, 50),
+      showValue: bool(true),
+      disabled: bool(false),
+      label: text("Valor")
+    },
+    defaults: { color: "primary", size: "medium", thickness: 4, min: 0, max: 100, step: 1, value: 50, showValue: true, disabled: false, label: "Valor" },
+    customization: ["colors", "dimensions", "borders", "states", "css"],
+    examples: [
+      { id: "basic", label: "Controle numérico", description: "Controle horizontal com valor atual e limites definidos." },
+      { id: "sizes", label: "Tamanhos", description: "Trilha e área de interação em três escalas." },
+      { id: "states", label: "Estados", description: "Controle habilitado, focado e desabilitado." }
     ]
   }),
   "button-group": define("button-group", "Grupo de botões", "actions", "Agrupa ações relacionadas em uma única unidade visual.", {
