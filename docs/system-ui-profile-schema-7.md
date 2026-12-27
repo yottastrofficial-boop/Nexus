@@ -51,7 +51,23 @@ Pura, idempotente, não muta a entrada, em memória na leitura. Diagnósticos: `
 Conversão de v≤6: campos legados mantidos; para cada prop `style`, valor legado ≠ padrão do catálogo vira override de componente em `systemUI`.
 Props de comportamento e CSS ficam só nos campos legados. Componentes/props removidos do catálogo, valores inválidos e chaves desconhecidas vão para `orphans`/`unknown`.
 
-**Limitações até a E1b:** o Studio atual ainda grava `systemComponentOptions` (valores completos). Em v6 um valor explícito igual ao padrão é indistinguível de "não customizado". Edições pelo caminho legado podem criar override, mas não removê-lo.
+## Coexistência com o Estúdio legado (camada temporária, E1b)
+
+O Estúdio atual ainda edita `systemComponentOptions` (valores completos) e chama `normalizeDesignProfile` após cada edição.
+Regra de reconciliação (**legado vence** enquanto o Estúdio legado existir), por prop de estilo e por componente:
+- valor legado = projeção de `systemUI` (override de componente, senão padrão) → nada a fazer;
+- valor legado ≠ projeção e ≠ padrão → vira override de componente;
+- valor legado ≠ projeção e = padrão → o override de componente é **removido** (restaurar).
+Overrides de família e de variante nunca são tocados pelo caminho legado. Em v6 um valor explícito igual ao padrão é indistinguível de "não customizado".
+Quem escrever `systemUI` diretamente deve gravar também a projeção legada: `projectSystemUIToLegacyOptions(profile)` (senão o legado, ainda em valor padrão, apagará o override). Esta regra sai junto com o legado (E7).
+
+## Adaptador (`scripts/core/system-ui-adapter.js`)
+
+`design-system.js` delega a `applySystemUIAppearance`. Opções efetivas = `{ ...systemComponentOptions[tipo], ...valores de estilo do resolvedor }`
+(o resolvedor é a única implementação da cascata; prévia e aplicação real usam a mesma função). Props de comportamento vêm só do campo legado.
+O adaptador chama o resolvedor com `globals: {}` de propósito: aplicar o token global de raio mudaria a aparência atual; a herança global é ativada numa etapa posterior, por decisão explícita.
+As regras são tabelas declarativas por tipo (`PREVIEW_RULES`, `LIVE_RULES`, `LIVE_NATIVE_TYPES`) com fábricas (`slotsHidden`, `cssVar`, `dataValue`, `dataFlag`); funções próprias só onde há lógica real (tabs, progress, button, controles do preview).
+Equivalência com o adaptador anterior: 1818 casos (22 componentes × live/preview/static) em `tests/fixtures/system-ui-adapter-baseline.json`, gerado antes da refatoração.
 
 ## Snapshot e recuperação
 
