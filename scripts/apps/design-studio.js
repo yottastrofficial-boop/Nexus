@@ -24,7 +24,6 @@ import { validateSystemUIComponentCss } from "../core/system-ui-custom-css.js";
 import { generateSystemUIButtonCode } from "../core/system-ui-button-code.js";
 import { SYSTEM_UI_COMPONENT_CATEGORIES, SYSTEM_UI_CASCADE_COMPONENT_IDS, listSystemUIComponents, getSystemUIComponent } from "../core/system-ui-components.js";
 import { getSystemUIGlobalTokens, resolveSystemUIProp, setSystemUIOverride, clearSystemUIOverride, resetSystemUILevel } from "../core/system-ui-resolver.js";
-import { projectSystemUIToLegacyOptions } from "../core/system-ui-profile.js";
 
 // Foundry's deepClone may preserve non-extensible descriptors on frozen
 // submenu options. ApplicationV2 mutates its merged position object, so clone
@@ -536,7 +535,6 @@ export function createDesignStudioApplicationClass({
         const target = { level: this._systemUILevel, componentId: this._selectedComponentType, familyId: definition.category, variant: this._systemUIVariant };
         if (restore) this._draft.systemUI = clearSystemUIOverride(this._draft.systemUI, target, restore.dataset.designSystemUiRestoreProperty);
         else this._draft.systemUI = resetSystemUILevel(this._draft.systemUI, target);
-        this._draft.systemComponentOptions = projectSystemUIToLegacyOptions({ ...this._draft, systemUI: this._draft.systemUI });
         this._draft = normalizeDesignProfile(this._draft);
         this._dirty = true;
         void this.render({ force: true });
@@ -634,7 +632,6 @@ export function createDesignStudioApplicationClass({
           : String(systemUIOption.value ?? "");
         const target = { level: this._systemUILevel, componentId: type, familyId: definition.category, variant: this._systemUIVariant };
         this._draft.systemUI = setSystemUIOverride(this._draft.systemUI, target, key, value);
-        this._draft.systemComponentOptions = projectSystemUIToLegacyOptions({ ...this._draft, systemUI: this._draft.systemUI });
         this._draft = normalizeDesignProfile(this._draft);
         this._dirty = true;
         this._applyPreview();
