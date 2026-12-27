@@ -9,7 +9,6 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character =>
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 })[character]);
 
-const escapeCssString = value => String(value ?? "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/[\r\n]/g, " ");
 
 const COLORS = Object.freeze({
   primary: "var(--nexus-button-color, var(--nexus-highlight-color, #8da9c8))",
@@ -62,7 +61,7 @@ export function generateSystemUIButtonCode(profile) {
     `  data-variant="${variant}" data-size="${size}" data-color="${options.color === "custom" && customColor ? "custom" : color}"`,
     `  data-disable-elevation="${options.disableElevation === true}" data-disable-ripple="${options.disableRipple === true}"`,
     `  aria-label="${escapeHtml(label)}"${disabled ? " disabled" : ""}${loading ? ' aria-busy="true"' : ""}`,
-    `  ${loading ? 'aria-busy="true"' : ""}>`,
+    ">",
     leading ? `  <span aria-hidden="true">${leading}</span>` : "",
     `  <span>${escapeHtml(loading ? "Carregando…" : label)}</span>`,
     trailing ? `  <span aria-hidden="true">${trailing}</span>` : "",
