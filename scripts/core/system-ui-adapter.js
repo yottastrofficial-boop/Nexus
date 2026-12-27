@@ -193,7 +193,7 @@ const PREVIEW_RULES = Object.freeze({
     if (node.style) {
       cssVar("padding", "--nexus-accordion-padding")({ node, options });
       cssVar("spacing", "--nexus-accordion-spacing")({ node, options });
-      cssVar("borderRadius", "--nexus-system-ui-radius")({ node, options });
+      cssVar("cornerRadius", "--nexus-accordion-radius")({ node, options });
     }
   },
   panel: previewSurface,
@@ -296,7 +296,7 @@ const PREVIEW_RULES = Object.freeze({
 /** Live (real application) presentation rules per type: CSS variables and data attributes only. */
 const radiusVars = names => ({ node, options }) => { for (const name of names) cssVar("borderRadius", name)({ node, options }); };
 const LIVE_RULES = Object.freeze({
-  accordion: run(dataFlag("allowMultiple"), cssVar("padding", "--nexus-accordion-padding"), cssVar("spacing", "--nexus-accordion-spacing"), radiusVars(["--nexus-system-ui-radius"])),
+  accordion: run(dataFlag("allowMultiple"), cssVar("padding", "--nexus-accordion-padding"), cssVar("spacing", "--nexus-accordion-spacing"), cssVar("cornerRadius", "--nexus-accordion-radius")),
   panel: run(dataValue("elevation"), radiusVars(["--nexus-system-ui-radius"]), cssVar("padding", "--nexus-system-ui-padding")),
   card: run(dataValue("elevation"), radiusVars(["--nexus-system-ui-radius"]), cssVar("padding", "--nexus-system-ui-padding"), dataFlag("clickable")),
   menu: run(
