@@ -8,14 +8,14 @@
  *
  * Temporary compatibility layer (documented in docs/system-ui-profile-schema-7.md):
  *   effective options = { ...systemComponentOptions[type], ...resolved style props }
- * Resolution is called with `globals: {}` on purpose: applying the global radius token would change
- * the current look. Global inheritance is enabled in a later stage, behind an explicit decision.
+ * The Button pilot resolves the global radius token so the editor, live preview and exported
+ * code share one effective value. Other component families keep the E1b visual baseline until E5.
  *
  * Two modes, as before: "live" (real Foundry application controls: presentation only, never
  * structure/state) and "preview" (Studio documentation previews: also state, content and structure).
  * Static comparison examples (`data-nexus-system-ui-static`) are never touched.
  */
-import { resolveSystemUIComponent } from "./system-ui-resolver.js";
+import { getSystemUIGlobalTokens, resolveSystemUIComponent } from "./system-ui-resolver.js";
 
 const has = (options, key) => Object.hasOwn(options, key);
 const px = value => Number(value) + "px";
@@ -26,7 +26,10 @@ const slotOf = (node, name) => node.querySelector?.(`[data-nexus-ui-slot="${name
 export function getEffectiveSystemUIOptions(profile, type) {
   const legacy = profile?.systemComponentOptions?.[type];
   if (!legacy) return null;
-  const resolved = resolveSystemUIComponent(profile.systemUI, type, { variant: legacy.variant, globals: {} });
+  const resolved = resolveSystemUIComponent(profile.systemUI, type, {
+    variant: legacy.variant,
+    globals: type === "button" ? getSystemUIGlobalTokens(profile) : {}
+  });
   return resolved ? { ...legacy, ...resolved.values } : { ...legacy };
 }
 
