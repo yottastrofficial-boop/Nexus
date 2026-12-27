@@ -25,7 +25,7 @@ const templateSource = readFileSync(new URL("../templates/apps/design-studio.hbs
 const EXPECTED_COMPONENT_IDS = Object.freeze([
   "button", "icon-button", "button-group",
   "text-field", "textarea",
-  "checkbox", "radio", "switch", "select",
+  "checkbox", "radio", "switch", "select", "chip",
   "panel", "accordion", "card",
   "menu", "tabs",
   "dialog", "popover", "tooltip",
