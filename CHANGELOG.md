@@ -4,7 +4,7 @@
 - **Componentes System UI:** acrescenta Accordion, Chip, Avatar e Slider; o catálogo passa a reunir 26 componentes com prévias e exemplos.
 - **Aparência e comportamento:** consolida a separação entre `systemUI` como fonte visual e `systemComponentOptions` como configuração comportamental, evitando duplicidade de fontes de aparência.
 - **Compatibilidade:** aplica o schema 8, com migração dos perfis anteriores e preservação dos dados existentes da Biblioteca e das fichas.
-- **Validação:** as PRs foram integradas após CI aprovada; a primeira execução pós-merge identificou apenas contratos documentais/metadados de versão que estão sendo corrigidos nesta revisão. A homologação visual e funcional manual no Foundry VTT 14.360 continua pendente.
+- **Validação:** as PRs foram integradas após CI aprovada; os contratos de versão e a documentação foram alinhados após a primeira execução pós-merge; a nova CI valida a integração antes da montagem e publicação do pacote. A homologação visual e funcional manual no Foundry VTT 14.360 continua pendente.
 
 ## 1.0.0.268 — refinamento e estabilização do Estúdio global
 
