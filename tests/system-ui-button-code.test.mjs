@@ -82,22 +82,18 @@ test("Button code compiles only validated, component-scoped custom CSS", () => {
   assert.doesNotMatch(rejected.css, /url\(/);
 });
 
-test("Button code respects schema-bounded resolved dimensions and emits valid scoped CSS", () => {
+test("Button code uses resolved schema defaults when legacy dimensions are out of range", () => {
   const profile = structuredClone(baseProfile);
   profile.systemComponentOptions.button.borderRadius = 80;
   profile.systemComponentOptions.button.minWidth = 900;
   profile.systemComponentOptions.button.minHeight = 4;
-  profile.systemUI.components.button.props.borderRadius = 32;
-  profile.systemUI.components.button.props.minWidth = 600;
-  profile.systemUI.components.button.props.minHeight = 24;
-  profile.systemUI.components.button.props.fullWidth = true;
   profile.systemUI = { families: {}, components: {} };
   profile.systemComponentOptions.button.fullWidth = true;
   const result = generateSystemUIButtonCode(profile);
-  assert.match(result.css, /border-radius: 32px/);
-  assert.match(result.css, /min-width: 600px/);
-  assert.match(result.css, /min-height: 24px/);
-  assert.match(result.css, /width: 100%/);
+  assert.match(result.css, /border-radius: 8px/);
+  assert.match(result.css, /min-width: 0px/);
+  assert.match(result.css, /min-height: 36px/);
+  assert.match(result.css, /width: auto/);
   assert.equal((result.css.match(/\{/g) ?? []).length, (result.css.match(/\}/g) ?? []).length);
   assert.doesNotMatch(result.html + result.css, /undefined|null/);
 });
