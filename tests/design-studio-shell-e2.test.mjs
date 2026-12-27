@@ -21,7 +21,7 @@ test("E2 workspace keeps catalog, editor and customization regions in semantic o
 
   assert.ok(catalog < editor && editor < customization && customization < footer);
   assert.match(template, /aria-label="Catálogo de componentes"/);
-  assert.match(template, /aria-label="Prévia e propriedades do componente"/);
+  assert.match(template, /<main class="nexus-design-studio-editor">/);
   assert.match(template, /aria-label="Categorias e opções de personalização"/);
   assert.match(template, /class="nexus-design-live-preview"/);
   assert.match(template, /class="nexus-design-system-component-controls"/);
