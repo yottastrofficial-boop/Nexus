@@ -98,7 +98,9 @@ export function resolveSystemUIProp(systemUI, componentId, prop, { variant = nul
     ["family", systemUI?.families?.[definition.category]]
   ];
   for (const [origin, bag] of levels) {
-    if (own(bag, prop)) return { prop, role: "style", cascaded: true, value: bag[prop], origin };
+    if (!own(bag, prop)) continue;
+    const checked = coerceSystemUIValue(schema, bag[prop]);
+    if (checked.valid) return { prop, role: "style", cascaded: true, value: checked.value, origin };
   }
   if (schema.global && Object.hasOwn(globals, schema.global)) {
     const global = coerceSystemUIValue(schema, globals[schema.global]);
