@@ -7,8 +7,8 @@ import { validateSystemUIComponentCss } from "./system-ui-custom-css.js";
 import { createEmptySystemUI } from "./system-ui-resolver.js";
 import { normalizeSystemUI } from "./system-ui-profile.js";
 
-export const DESIGN_PROFILE_SCHEMA_VERSION = 7;
-export const DESIGN_PROFILE_FORMAT = "NEXUS-DESIGN/7";
+export const DESIGN_PROFILE_SCHEMA_VERSION = 8;
+export const DESIGN_PROFILE_FORMAT = "NEXUS-DESIGN/8";
 export const DESIGN_THEME_ENGINE_VERSION = 2;
 export const DESIGN_THEME_PACKAGE_FORMAT = "NEXUS-THEME/1";
 export const DESIGN_COMPONENT_CATEGORIES = Object.freeze({
@@ -88,7 +88,7 @@ export function createDefaultDesignProfile(themeId = DEFAULT_DESIGN_THEME) {
     componentStyles: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => [type, ""])),
     componentOptions: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => [type, { variant: "standard", size: "medium" }])),
     systemComponentStyles: Object.fromEntries(Object.keys(SYSTEM_UI_COMPONENTS).map(type => [type, ""])),
-    systemComponentOptions: Object.fromEntries(Object.entries(SYSTEM_UI_COMPONENTS).map(([type, definition]) => [type, Object.fromEntries(Object.entries(definition.props ?? {}).map(([key, schema]) => [key, schema.default]))])),
+    systemComponentOptions: Object.fromEntries(Object.entries(SYSTEM_UI_COMPONENTS).map(([type, definition]) => [type, Object.fromEntries(Object.entries(definition.props ?? {}).filter(([, schema]) => schema.role === "behavior").map(([key, schema]) => [key, schema.default]))])), 
     systemUI: createEmptySystemUI(),
     typography: {
       family: theme.fontFamily ?? "Inter",
@@ -201,6 +201,7 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
         ? source.systemComponentOptions[type] : {};
       const normalized = {};
       for (const [key, schema] of Object.entries(definition.props ?? {})) {
+        if (schema.role !== "behavior") continue;
         const value = rawOptions[key];
         if (schema.type === "enum") normalized[key] = schema.values.includes(value) ? value : schema.default;
         else if (schema.type === "boolean") normalized[key] = typeof value === "boolean" ? value : schema.default;
@@ -228,7 +229,7 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
       reducedMotion: accessibilitySource.reducedMotion === true
     }
   };
-  profile.systemUI = normalizeSystemUI(source, { version: sourceVersion, options: profile.systemComponentOptions }).systemUI;
+  profile.systemUI = normalizeSystemUI(source, { version: sourceVersion, options: source.systemComponentOptions }).systemUI;
   return profile;
 }
 
@@ -240,7 +241,7 @@ export function migrateDesignProfile(raw, options = {}) {
   const source = isRecord(raw) ? raw : {};
   const fromVersion = Number(source.schemaVersion ?? DESIGN_PROFILE_SCHEMA_VERSION);
   const profile = normalizeDesignProfile(source, options);
-  const { diagnostics } = normalizeSystemUI(source, { version: fromVersion, options: profile.systemComponentOptions });
+  const { diagnostics } = normalizeSystemUI(source, { version: fromVersion, options: source.systemComponentOptions });
   return { profile, fromVersion, migrated: fromVersion < DESIGN_PROFILE_SCHEMA_VERSION, diagnostics };
 }
 
@@ -398,7 +399,7 @@ export function importDesignProfile(payload) {
   let parsed;
   try { parsed = JSON.parse(source); }
   catch { throw new TypeError("O arquivo não contém JSON válido."); }
-  if (!isRecord(parsed) || !["NEXUS-DESIGN/1", "NEXUS-DESIGN/2", "NEXUS-DESIGN/3", "NEXUS-DESIGN/4", "NEXUS-DESIGN/5", "NEXUS-DESIGN/6", DESIGN_PROFILE_FORMAT].includes(parsed.format) || !isRecord(parsed.profile)) {
+  if (!isRecord(parsed) || !["NEXUS-DESIGN/1", "NEXUS-DESIGN/2", "NEXUS-DESIGN/3", "NEXUS-DESIGN/4", "NEXUS-DESIGN/5", "NEXUS-DESIGN/6", "NEXUS-DESIGN/7", DESIGN_PROFILE_FORMAT].includes(parsed.format) || !isRecord(parsed.profile)) {
     throw new TypeError("Formato de perfil NEXUS inválido ou incompatível.");
   }
   if (Number(parsed.profile.schemaVersion ?? 1) > DESIGN_PROFILE_SCHEMA_VERSION) {
