@@ -24,7 +24,7 @@ const isSafeAvatarSource = value => {
   const source = String(value ?? "").trim();
   if (!source || source.includes("\\") || /[\u0000-\u001f\u007f]/.test(source) || source.startsWith("//") || /\s/.test(source)) return false;
   if (/^[a-z][a-z0-9+.-]*:/i.test(source)) return /^https?:\/\//i.test(source);
-  return /^(?:\/(?!\/)|\.{1,2}\/|[a-z0-9][a-z0-9._/-]*)(?:[?#][^\s]*)?$/i.test(source);
+  return /^(?:\/(?!\/)|\.{1,2}\/)?[a-z0-9][a-z0-9._/-]*(?:[?#][^\s]*)?$/i.test(source);
 };
 const slotOf = (node, name) => node.querySelector?.(`[data-nexus-ui-slot="${name}"]`);
 
