@@ -8,6 +8,7 @@ import { projectSystemUIToLegacyOptions } from "../scripts/core/system-ui-profil
 import { generateSystemUIButtonCode } from "../scripts/core/system-ui-button-code.js";
 import { getEffectiveSystemUIOptions } from "../scripts/core/system-ui-adapter.js";
 import { compileHandlebarsSubset } from "./helpers/handlebars-subset.mjs";
+import { installAdapter } from "./helpers/system-ui-adapter-matrix.mjs";
 
 const template = readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8");
 
@@ -164,6 +165,23 @@ test("Button inherits the global radius only when no more specific override exis
   assert.equal(resolveSystemUIProp(normalized.systemUI, "button", "borderRadius", { variant: "contained", globals: { "layout.radius": 2 } }).value, 2);
   assert.equal(effective.borderRadius, 2);
   assert.match(generated.css, /border-radius: 2px/);
+});
+
+test("saving and reopening world/user profiles preserves Button cascade data", async () => {
+  const design = installAdapter();
+  try {
+    const profile = makeProfile();
+    await design.saveProfile(profile, "world");
+    await design.saveProfile(profile, "user");
+    const world = design.getProfile("world");
+    const user = design.getProfile("user");
+    assert.deepEqual(world.systemUI, profile.systemUI);
+    assert.deepEqual(user.systemUI, profile.systemUI);
+    assert.deepEqual(world.componentOptions, profile.componentOptions);
+    assert.deepEqual(user.componentStyles, profile.componentStyles);
+  } finally {
+    design.uninstall();
+  }
 });
 
 test("profile and theme export/import preserve Button cascade and legacy sheet data", () => {
