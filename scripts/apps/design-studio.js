@@ -337,12 +337,12 @@ export function createDesignStudioApplicationClass({
           { value: "component", label: "Componente", selected: this._systemUILevel === "component" },
           ...(selectedDefinition.variants.length > 1 ? [{ value: "variant", label: "Variante", selected: this._systemUILevel === "variant" }] : [])
         ],
-        selectedSystemUIEnabled: selectedSystemUIProperties.length > 0,
+        selectedSystemUIEnabled: ["button", "tabs"].includes(selectedDefinition.id),
         selectedSystemUIProperties,
         selectedSystemUIResetLabel: ({ family: "Restaurar família", component: "Restaurar componente", variant: "Restaurar variante" })[this._systemUILevel],
         selectedSystemComponentOptions: (this._draft.systemComponentOptions ?? {})[this._selectedComponentType] ?? {},
         selectedSystemComponentCss: (this._draft.systemComponentStyles ?? {})[this._selectedComponentType] ?? "",
-        selectedSystemComponentProperties: Object.entries(selectedDefinition.props).filter(([key, schema]) => schema.role === "behavior").map(([key, schema]) => ({
+        selectedSystemComponentProperties: Object.entries(selectedDefinition.props).filter(([key, schema]) => ["button", "tabs"].includes(this._selectedComponentType) ? schema.role === "behavior" : (key !== "customColor" || (this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.color === "custom")).map(([key, schema]) => ({
           key,
           label: ({ color: "Cor", customColor: "Cor personalizada", size: "Tamanho", variant: "Variante", fullWidth: "Largura total", disabled: "Desativado", loading: "Carregando", disableElevation: "Sem elevação", disableRipple: "Sem efeito de clique", startIcon: "Ícone inicial", endIcon: "Ícone final", borderRadius: "Raio da borda", minWidth: "Largura mínima", minHeight: "Altura mínima", icon: "Ícone", ariaLabel: "Nome acessível", tooltip: "Dica de contexto", orientation: "Orientação", attached: "Botões conectados", spacing: "Espaçamento", showHeader: "Exibir cabeçalho", showFooter: "Exibir rodapé", showMedia: "Exibir mídia", showActions: "Exibir ações", showIcons: "Exibir ícones", showDividers: "Exibir divisórias", showIndicator: "Exibir indicador", showBackdrop: "Exibir fundo", showCloseButton: "Exibir botão fechar", showArrow: "Exibir seta", showIcon: "Exibir ícone", showAction: "Exibir ação", showClose: "Exibir fechamento", value: "Progresso", indeterminate: "Indeterminado", showLabel: "Exibir valor", placement: "Posicionamento", delay: "Atraso", maxWidth: "Largura máxima", width: "Largura", height: "Altura", resizable: "Redimensionável", selectedIndex: "Índice selecionado", itemHeight: "Altura dos itens", clickable: "Cartão acionável", padding: "Espaçamento interno", elevation: "Elevação", checked: "Selecionado", indeterminate: "Indeterminado", error: "Estado de erro", placeholder: "Texto de exemplo", rows: "Linhas", resize: "Redimensionamento", clearable: "Permitir limpar", label: "Rótulo", helperText: "Texto auxiliar" })[key] ?? key,
           type: schema.type,
@@ -596,7 +596,7 @@ export function createDesignStudioApplicationClass({
         return;
       }
       const systemUIOption = event.target?.closest?.("[data-design-system-ui-property]");
-      if (systemUIOption && this._draft) {
+      if (systemUIOption && this._draft && ["button", "tabs"].includes(this._selectedComponentType)) {
         const type = this._selectedComponentType;
         const key = systemUIOption.dataset.designSystemUiProperty;
         const definition = getSystemUIComponent(type);
