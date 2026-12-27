@@ -1,6 +1,6 @@
 # Contrato de dados do Design System — schema 8 (E7)
 
-Estado: implementado em branch de desenvolvimento; validação automatizada pendente. Homologação no Foundry V14.360 não realizada.
+Estado: implementado na cadeia E1–E7. Validação automatizada aprovada no head de código E7 (207/207 arquivos de teste, validação de pacote e construção do ZIP). Homologação manual no Foundry V14.360 permanece pendente.
 Escopo: separar definitivamente aparência e comportamento dos componentes do Estúdio, mantendo os dados da ficha independentes.
 
 ## Estrutura
@@ -36,7 +36,7 @@ A leitura continua migrando somente em memória. A gravação cria o snapshot an
 - O adaptador combina opções comportamentais com valores visuais retornados pelo resolvedor. Ele não lê estilo do campo comportamental.
 - A função de projeção visual para o campo antigo e a reconciliação “legado vence” foram removidas.
 
-## Critérios de aceite
+## Critérios de aceite automatizados
 
 1. v6 → v8 preserva personalizações visuais, comportamento, CSS e dados desconhecidos.
 2. v7 → v8 mantém `systemUI` mesmo quando há divergência artificial no legado.
@@ -47,4 +47,8 @@ A leitura continua migrando somente em memória. A gravação cria o snapshot an
 7. o adaptador mantém equivalência entre preview e aplicação real.
 8. a integridade de `componentOptions`, `componentStyles` e `components` é preservada.
 
-Testes Node/DOM não substituem validação visual, de teclado e acessibilidade no Foundry V14.360.
+A validação automatizada foi aprovada em CI: 207/207 arquivos de teste, validação do pacote e construção do ZIP. Isso não comprova execução dentro do Foundry.
+
+## Homologação manual pendente
+
+A homologação visual, de teclado, foco, acessibilidade, persistência e migração real deve ser executada no Foundry V14.360, seguindo `docs/system-ui-profile-schema-8-foundry-homologation.md`. Até que os resultados sejam registrados, a implementação não deve ser descrita como homologada em ambiente real.
