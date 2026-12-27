@@ -8,7 +8,8 @@ const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const previewFamilies = ["actions", "inputs", "selection", "surfaces", "navigation", "overlays", "feedback", "structure"];
 const template = [read("../templates/apps/design-studio.hbs"), ...previewFamilies.map(name => read("../templates/apps/design-studio/previews/" + name + ".hbs"))].join("\n");
 const script = read("../scripts/apps/design-studio.js");
-const designSystem = read("../scripts/core/design-system.js");
+// The appearance adapter lives in system-ui-adapter.js since E1b; both files form the adapter contract.
+const designSystem = read("../scripts/core/design-system.js") + "\n" + read("../scripts/core/system-ui-adapter.js");
 const styles = [read("../styles/nexus-design-system.css"), read("../styles/nexus-actor-sheet-quality.css")].join("\n");
 const legacyStyles = read("../styles/nexus-v1.0.0.css");
 
@@ -101,9 +102,9 @@ test("action components have dedicated accessible previews and editable contract
   assert.match(template, /class="nexus-system-button-group-preview"/);
   assert.match(template, /data-orientation="{{selectedSystemComponentOptions\.orientation}}"/);
   assert.match(template, /data-attached="{{selectedSystemComponentOptions\.attached}}"/);
-  assert.ok(designSystem.includes('Object.hasOwn(options, "ariaLabel")'));
-  assert.ok(designSystem.includes('Object.hasOwn(options, "tooltip")'));
-  assert.ok(designSystem.includes('Object.hasOwn(options, "icon")'));
+  assert.ok(designSystem.includes('has(options, "ariaLabel")'));
+  assert.ok(designSystem.includes('has(options, "tooltip")'));
+  assert.ok(designSystem.includes('has(options, "icon")'));
   assert.ok(designSystem.includes('type === "button-group" ? controls'));
   assert.ok(designSystem.includes('options.attached === true ? "0px"'));
 });
@@ -120,7 +121,7 @@ test("surface components expose dedicated previews and structural properties", (
   }
   assert.match(template, /class="nexus-system-panel-preview"/);
   assert.match(template, /class="nexus-system-card-preview"/);
-  assert.ok(designSystem.includes('type === "panel" || type === "card"'));
+  assert.ok(designSystem.includes('panel: previewSurface') && designSystem.includes('card: previewSurface'));
   assert.ok(designSystem.includes('["header", "showHeader"]'));
   assert.ok(designSystem.includes('["media", "showMedia"]'));
 });
@@ -138,8 +139,8 @@ test("navigation components expose menu and tabs previews with stateful properti
   assert.match(template, /class="nexus-system-menu-preview"/);
   assert.match(template, /class="nexus-system-tabs-preview"/);
   assert.match(template, /data-tab-index="3"/);
-  assert.ok(designSystem.includes('type === "menu"'));
-  assert.ok(designSystem.includes('type === "tabs"'));
+  assert.ok(/^  menu:/m.test(designSystem));
+  assert.ok(/^  tabs:/m.test(designSystem));
   assert.ok(designSystem.includes('tab.setAttribute?.("aria-selected", String(selected))'));
   assert.ok(script.includes('data-design-system-component-option="tabs:selectedIndex"'));
 });
@@ -159,9 +160,9 @@ test("overlay components expose dedicated dialog, popover and tooltip previews",
   assert.match(template, /class="nexus-system-tooltip-preview"/);
   assert.match(template, /aria-describedby="nexus-system-tooltip-content"/);
   assert.match(template, /aria-controls="nexus-system-popover-surface"/);
-  assert.ok(designSystem.includes('type === "dialog"'));
-  assert.ok(designSystem.includes('type === "popover"'));
-  assert.ok(designSystem.includes('type === "tooltip"'));
+  assert.ok(/^  dialog:/m.test(designSystem));
+  assert.ok(/^  popover:/m.test(designSystem));
+  assert.ok(/^  tooltip:/m.test(designSystem));
 });
 
 test("feedback and structure components expose alert badge progress and divider previews", () => {
@@ -178,10 +179,10 @@ test("feedback and structure components expose alert badge progress and divider 
   assert.match(template, /class="nexus-system-badge-preview"/);
   assert.match(template, /class="nexus-system-progress-preview"/);
   assert.match(template, /class="nexus-system-divider-preview"/);
-  assert.ok(designSystem.includes('type === "alert"'));
-  assert.ok(designSystem.includes('type === "badge"'));
-  assert.ok(designSystem.includes('type === "progress"'));
-  assert.ok(designSystem.includes('type === "divider"'));
+  assert.ok(/^  alert:/m.test(designSystem));
+  assert.ok(/^  badge:/m.test(designSystem));
+  assert.ok(/^  progress:/m.test(designSystem));
+  assert.ok(/^  divider:/m.test(designSystem));
 });
 
 test("window and floating panel components expose dimensional previews", () => {
@@ -196,8 +197,8 @@ test("window and floating panel components expose dimensional previews", () => {
   }
   assert.match(template, /class="nexus-system-window-preview"/);
   assert.match(template, /class="nexus-system-floating-panel-preview"/);
-  assert.ok(designSystem.includes('type === "window"'));
-  assert.ok(designSystem.includes('type === "floating-panel"'));
+  assert.ok(/^  window:/m.test(designSystem));
+  assert.ok(designSystem.includes('"floating-panel":'));
 });
 
 test("native system component styles are scoped to NEXUS application controls", () => {
@@ -207,7 +208,7 @@ test("native system component styles are scoped to NEXUS application controls", 
   assert.ok(designSystem.includes("markSystemControls('input:not([type])"));
   assert.ok(designSystem.includes(".nexus-sheet, .nexus-canvas, .nexus-component, .nexus-ui-component"));
   assert.ok(designSystem.includes("node.dataset.nexusSystemUiOriginalWidth"));
-  assert.ok(designSystem.includes("node.style.accentColor = accent"));
+  assert.ok(designSystem.includes("node.style.accentColor = "));
 });
 
 

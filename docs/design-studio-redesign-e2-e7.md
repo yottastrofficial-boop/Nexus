@@ -1,0 +1,99 @@
+# Redesign do Estúdio de Aparência — caminho até a integração (E2–E7)
+
+Estado: E0, E1a, E1b, E2, E3, E4 e E5a–E5d implementadas em branches empilhadas; CI aprovada na PR Draft #330. E1a–E5d ainda não foram integradas à `main`. Homologação manual no Foundry 14.360 continua pendente.
+
+| Etapa | Escopo | Depende de | Critérios de aceite | Principais riscos |
+|---|---|---|---|---|
+| E2 — Nova casca | Layout em 3 colunas (árvore, visualizador + controles, ferramentas); sem novos dados | E1a, E1b | Estúdio abre; perfis v6/v7 carregam; salvar/preview inalterados; renderização local; sem `!important` novo | Regressão do legado; CSS (camadas do Foundry); responsividade |
+| E3 — Cartão de demonstração + HTML/CSS | Cartão MUI-like e bloco de código copiável, só para Button | E2 | Prévia = aplicação real (mesmo resolvedor); código gerado válido; testes comportamentais | Divergência prévia × real; clipboard no Foundry |
+| E4 — Piloto Button | Button completo na nova UI (Global/Família/Componente/Variante, restaurar, origem do valor) + roteiro de homologação | E3 | Homologação manual aprovada; ativar herança global de raio com decisão explícita | Mudança visual pelo token global; legado coexistindo |
+| E5 — Migração dos 22 | Lotes pequenos; piloto `tabs` antes dos renderizadores customizados (menu, dialog, popover, tooltip, window, floating-panel, button-group) | E4 | Baseline de equivalência por lote; ficha intacta | Fidelidade dos renderizadores especializados |
+| E6 — Novos componentes | Avaliar/aprovar componentes além dos 22 | E5 | Aprovação do proprietário por componente | Inflação do catálogo |
+| E7 — Limpeza do legado | Remover `systemComponentOptions` de estilo e a reconciliação "legado vence" | E5, E6 | Substituição comprovada; snapshot/migração cobrindo todos os perfis; suíte verde | Perda de dados; perfis antigos |
+
+Pré-requisitos para propor a atualização final da `main`/manifest (somente com autorização do proprietário): E1a–E7 concluídas ou dispensadas, suíte e `validate-package` aprovados, diff final revisado, perfis antigos e integridade da ficha demonstrados, renderização local verificada e roteiro de homologação no Foundry 14.360 executado.
+
+
+## E2 — refinamento da casca (27/12/2026)
+
+A estrutura de três regiões já existia na base herdada: catálogo à esquerda, prévia/propriedades no centro e categorias/opções à direita. A E2 não a reconstrói sem necessidade; refina a distribuição e o comportamento de rolagem.
+
+- Colunas em desktop: catálogo 168–190 px, centro com mínimo de 320 px, painel de personalização 250–310 px.
+- Rolagem independente no catálogo, editor central e conteúdo de personalização; navegação de categorias permanece visível no painel direito.
+- Em janelas menores, o painel direito passa para uma faixa inferior com navegação horizontal; em largura muito estreita, as três regiões são empilhadas.
+- Marcos semânticos recebem rótulos ARIA mais claros.
+- A seleção de componente, a busca, o foco e as posições de rolagem existentes são preservados.
+- Não há novos campos persistidos, migrações ou alterações no adaptador da E1b.
+- Teste de contrato adicionado em `tests/design-studio-shell-e2.test.mjs`.
+
+**Limite de validação:** o teste de contrato verifica estrutura, regras CSS declaradas e preservação do estado de navegação. Ele não mede layout pintado nem substitui renderização local em navegador/Foundry. A homologação no Foundry V14.360 continua pendente.
+
+
+## E3 — cartão de demonstração + HTML/CSS (27/12/2026)
+
+Implementação inicial restrita ao componente `button`, na branch `feat/design-studio-button-demo-e3-1.0.0.268`, empilhada sobre E2.
+
+- O preview do Button recebeu um cartão de demonstração com hierarquia visual compacta; as amostras de variantes, tamanhos, cores e estados existentes foram preservadas.
+- O Estúdio apresenta blocos separados de HTML e CSS gerados para o Button, com ações de cópia independentes.
+- O gerador `scripts/core/system-ui-button-code.js` usa `resolveSystemUIComponent`, a mesma função de cascata chamada pelo adaptador E1b, e respeita a precedência de variante, componente, família e padrão.
+- O HTML escapa conteúdo de ícones e mantém nome acessível, estado desativado e estado de carregamento.
+- O CSS exportado é escopado à classe `.nexus-demo-button`, inclui os valores visuais resolvidos e compila CSS específico do Button somente após validação pelo validador de CSS seguro do NEXUS.
+- A cópia usa `navigator.clipboard.writeText` e fallback com campo temporário quando a API não está disponível.
+- A geração é atualizada quando a prévia recebe alterações no rascunho; nenhum dado novo é persistido.
+- Testes adicionados em `tests/system-ui-button-code.test.mjs`: precedência da cascata, escape de conteúdo, estados, limites dimensionais, CSS específico validado e integração da UI.
+
+**Limites de validação:** a suíte Node e `validate-package` ainda precisam ser executados em ambiente com o repositório disponível. A tentativa de clone nesta sessão falhou por indisponibilidade de DNS/rede. A E2 continua sem renderização local verificada, e a E3 ainda precisa de comparação visual entre o cartão, a aplicação real e o código exportado. O Foundry V14.360 não foi homologado.
+
+
+## E5a — piloto Tabs antes dos renderizadores especializados (27/12/2026)
+
+A primeira fatia da migração dos 22 componentes usa `tabs` como piloto de renderizador especializado. Ela não migra os demais componentes nem altera o baseline visual deles.
+
+- O editor de cascata passou a ser compartilhado por Button e Tabs, sem expor propriedades de comportamento como valores herdáveis.
+- Em Tabs, somente `fullWidth` participa da cascata visual. `variant`, `orientation`, `selectedIndex` e `showIndicator` continuam em opções de comportamento do componente.
+- O escopo Família usa a família `navigation`; Componente e Variante permanecem isolados em seus respectivos níveis.
+- A prévia e a aplicação real continuam usando o mesmo resolvedor E1a e o adaptador E1b; o renderizador especializado de Tabs mantém a responsabilidade pela orientação, seleção, indicador e atributos de acessibilidade.
+- A projeção de compatibilidade atualiza o campo legado enquanto a nova UI passa a ser a origem da edição. Dados de ficha não participam deste fluxo.
+- Testes adicionados ao piloto verificam catálogo, separação estilo/comportamento, template, escrita no namespace `systemUI`, projeção legada e aplicação pelo adaptador.
+
+**Limites:** esta fatia verifica o contrato e as escritas do adaptador em nós simulados; não prova o layout pintado, interação real de teclado, foco ou acessibilidade no Foundry. A homologação visual de E4 ainda não foi executada no Foundry V14.360. Antes de migrar o próximo lote, a CI deve passar e o piloto Tabs precisa de revisão; os renderizadores menu, dialog, popover, tooltip, window, floating-panel e button-group continuam pendentes.
+
+
+## E5b — lote de componentes simples (27/12/2026)
+
+Segundo lote da migração, após o piloto Tabs. A edição por cascata passa a cobrir também `icon-button`, `panel`, `card`, `alert`, `badge`, `progress` e `divider`.
+
+- A lista de componentes migrados é explícita no catálogo (`SYSTEM_UI_CASCADE_COMPONENT_IDS`); os 13 componentes restantes ainda usam o editor legado até seus lotes.
+- Todas as propriedades classificadas como estilo desses sete componentes passam a ser editadas no namespace `systemUI`; propriedades de comportamento continuam em `systemComponentOptions`.
+- A UI continua dirigida pelo schema: tipos, limites, opções, origem e nível de herança vêm do catálogo/resolvedor.
+- O nível Variante é automaticamente corrigido para Componente quando o componente não oferece múltiplas variantes.
+- O resolvedor agora valida overrides em cada componente antes de aplicá-los. Um valor de família válido para um componente, mas inválido no schema de outro, é ignorado nesse outro componente e não produz estilo inválido.
+- A herança global de raio permanece ativada somente no Button piloto; este lote não amplia a alteração visual global.
+- Os testes de contrato por componente passam a verificar controles visuais na cascata para os nove componentes migrados e comportamento no campo legado. O teste do resolvedor cobre enum de família incompatível.
+
+**Validação:** CI aprovada após o lote: 206/206 arquivos de teste, `validate-package` e construção/verificação do ZIP. O baseline do adaptador continua cobrindo os 22 componentes; homologação visual no Foundry V14.360 continua pendente. Renderizadores especializados menu, dialog, popover, tooltip, window, floating-panel e button-group permanecem para lotes posteriores.
+
+
+## E5c — lote de campos e seleção nativa (27/12/2026)
+
+Terceiro lote da migração: `text-field`, `textarea`, `checkbox`, `radio`, `switch` e `select`.
+
+- Propriedades visuais catalogadas passam ao editor de cascata; estado, conteúdo, valor, placeholder, orientação e capacidades continuam como comportamento local do componente.
+- O adaptador mantém o tratamento nativo dos campos reais e as regras específicas das prévias.
+- A herança de família continua validada por schema; valores enum incompatíveis são ignorados pelo componente que não os aceita.
+- A lista de migração continua explícita; renderizadores especializados e componentes ainda não migrados não são alterados por esta etapa.
+
+**Validação:** CI aprovada após o lote: 206/206 arquivos de teste, `validate-package` e construção/verificação do ZIP. Homologação manual no Foundry V14.360 permanece pendente.
+
+
+## E5d — lote final de renderizadores especializados (27/12/2026)
+
+Quarto lote e fechamento da migração dos 22 componentes: `menu`, `dialog`, `popover`, `tooltip`, `window`, `floating-panel` e `button-group`.
+
+- A UI de cascata é habilitada para os sete componentes restantes por meio da lista explícita do catálogo.
+- Propriedades visuais são editadas em `systemUI`; comportamento, conteúdo e estado continuam fora da cascata.
+- Os renderizadores especializados continuam responsáveis por seus comportamentos estruturais; a migração altera a origem de configuração visual, não o contrato de navegação/interação.
+- O piloto Tabs antecedeu este lote e continua como referência de teste para componentes com renderização especializada.
+- Com E5d, todos os 22 componentes do catálogo estão habilitados para o editor de cascata; não há componente de catálogo restante no editor legado.
+
+**Validação:** CI aprovada após o lote: 206/206 arquivos de teste, `validate-package` e construção/verificação do ZIP. A homologação manual no Foundry V14.360 continua pendente.

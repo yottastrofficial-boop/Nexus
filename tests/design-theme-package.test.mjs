@@ -16,7 +16,7 @@ import {
 } from "../scripts/core/design-custom-css.js";
 
 const profile = createDefaultDesignProfile("nexus-dark");
-assert.equal(DESIGN_PROFILE_SCHEMA_VERSION, 6);
+assert.equal(DESIGN_PROFILE_SCHEMA_VERSION, 7);
 assert.ok(profile.componentStyles.checkbox === "");
 assert.deepEqual(profile.componentOptions.checkbox, { variant: "standard", size: "medium" });
 assert.equal(Object.hasOwn(profile.componentStyles, "text-field"), false);
@@ -84,7 +84,7 @@ assert.throws(() => importDesignTheme(JSON.stringify({
 assert.throws(() => importDesignTheme(JSON.stringify({
   format: DESIGN_THEME_PACKAGE_FORMAT,
   engine: "NEXUS-UI",
-  engineVersion: 2,
+  engineVersion: 3,
   profile
 })), /versão mais recente/);
 assert.throws(() => importDesignTheme(JSON.stringify({
@@ -123,7 +123,7 @@ const importedV5 = importDesignProfile({
   format: "NEXUS-DESIGN/5",
   profile: legacyV5Profile
 });
-assert.equal(importedV5.schemaVersion, 6);
+assert.equal(importedV5.schemaVersion, 7);
 assert.equal(importedV5.componentStyles.checkbox, validateSheetUIComponentCss("checkbox", profile.componentStyles.checkbox).css);
 assert.deepEqual(importedV5.componentOptions.checkbox, profile.componentOptions.checkbox);
 assert.equal(importedV5.systemComponentStyles.button, "");

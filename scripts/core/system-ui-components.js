@@ -20,6 +20,100 @@ const text = defaultValue => ({ type: "string", default: defaultValue });
 const color = defaultValue => ({ type: "color", default: defaultValue });
 const number = (min, max, defaultValue) => ({ type: "number", min, max, default: defaultValue });
 
+
+/**
+ * Classification of every catalog prop (schema 7).
+ *
+ * role "style"    -> visual value that takes part in the inheritance cascade
+ *                    (variant > component > family > global > catalog default).
+ * role "behavior" -> content, state, structure or capability. It never enters the
+ *                    visual cascade; it keeps living in component-level options only.
+ * group           -> tool group of the Studio (colors, dimensions, spacing, borders,
+ *                    effects, content, structure, state, behavior).
+ * global          -> optional global token a style prop may inherit from. Props without
+ *                    it skip the global level (no artificial inheritance).
+ *
+ * The classification is by real purpose, not by name; `reason` records why.
+ * `variant` is a behavior prop on purpose: it chooses which variant scope a
+ * presentation uses, so making it cascade would be circular.
+ */
+export const SYSTEM_UI_PROP_CLASSIFICATION = Object.freeze({
+  color: { role: "style", group: "colors", reason: "Semantic color slot applied to the component surface." },
+  customColor: { role: "style", group: "colors", reason: "Concrete color used when color is custom." },
+  size: { role: "style", group: "dimensions", reason: "Visual scale default; a variant may override it." },
+  borderRadius: { role: "style", group: "borders", global: "layout.radius", reason: "Corner shape; follows the global radius token." },
+  thickness: { role: "style", group: "borders", reason: "Stroke thickness of progress and divider." },
+  padding: { role: "style", group: "spacing", reason: "Inner spacing of surfaces." },
+  spacing: { role: "style", group: "spacing", reason: "Gap between grouped items." },
+  minWidth: { role: "style", group: "dimensions", reason: "Minimum visual width." },
+  minHeight: { role: "style", group: "dimensions", reason: "Minimum visual height." },
+  maxWidth: { role: "style", group: "dimensions", reason: "Maximum visual width." },
+  width: { role: "style", group: "dimensions", reason: "Visual width (preset or pixels)." },
+  height: { role: "style", group: "dimensions", reason: "Visual height." },
+  itemHeight: { role: "style", group: "dimensions", reason: "Row height of menu items." },
+  fullWidth: { role: "style", group: "dimensions", reason: "Stretches the component to the container width." },
+  resize: { role: "style", group: "dimensions", reason: "Resize handle of the text area (CSS resize)." },
+  elevation: { role: "style", group: "effects", reason: "Shadow depth." },
+  disableElevation: { role: "style", group: "effects", reason: "Removes the shadow." },
+  disableRipple: { role: "style", group: "effects", reason: "Turns the press feedback effect off." },
+  variant: { role: "behavior", group: "behavior", reason: "Selects the variant scope; it is the cascade selector, not a cascaded value." },
+  orientation: { role: "behavior", group: "structure", reason: "Changes the structure/layout mode of the component." },
+  placement: { role: "behavior", group: "structure", reason: "Positioning logic of floating elements." },
+  attached: { role: "behavior", group: "structure", reason: "Structural grouping mode of button-group." },
+  rows: { role: "behavior", group: "structure", reason: "Number of text lines (content structure)." },
+  resizable: { role: "behavior", group: "behavior", reason: "Capability granted to the user." },
+  clearable: { role: "behavior", group: "behavior", reason: "Capability of the field." },
+  clickable: { role: "behavior", group: "behavior", reason: "Interaction capability." },
+  delay: { role: "behavior", group: "behavior", reason: "Timing of the tooltip, not a visual value." },
+  disabled: { role: "behavior", group: "state", reason: "Runtime state." },
+  loading: { role: "behavior", group: "state", reason: "Runtime state." },
+  checked: { role: "behavior", group: "state", reason: "Runtime state." },
+  error: { role: "behavior", group: "state", reason: "Runtime state." },
+  indeterminate: { role: "behavior", group: "state", reason: "Runtime state." },
+  selectedIndex: { role: "behavior", group: "state", reason: "UI state persisted in the profile." },
+  value: { role: "behavior", group: "state", reason: "Runtime value of progress." },
+  severity: { role: "behavior", group: "state", reason: "Semantic status of the alert." },
+  label: { role: "behavior", group: "content", reason: "Text content." },
+  helperText: { role: "behavior", group: "content", reason: "Text content." },
+  placeholder: { role: "behavior", group: "content", reason: "Text content." },
+  startIcon: { role: "behavior", group: "content", reason: "Icon content." },
+  endIcon: { role: "behavior", group: "content", reason: "Icon content." },
+  icon: { role: "behavior", group: "content", reason: "Icon content." },
+  tooltip: { role: "behavior", group: "content", reason: "Text content." },
+  ariaLabel: { role: "behavior", group: "content", reason: "Accessible name (content)." },
+  showAction: { role: "behavior", group: "structure", reason: "Structure toggle." },
+  showActions: { role: "behavior", group: "structure", reason: "Structure toggle." },
+  showArrow: { role: "behavior", group: "structure", reason: "Structure toggle." },
+  showBackdrop: { role: "behavior", group: "structure", reason: "Structure toggle." },
+  showClose: { role: "behavior", group: "structure", reason: "Structure toggle." },
+  showCloseButton: { role: "behavior", group: "structure", reason: "Structure toggle." },
+  showControls: { role: "behavior", group: "structure", reason: "Structure toggle." },
+  showDividers: { role: "behavior", group: "structure", reason: "Structure toggle." },
+  showFooter: { role: "behavior", group: "structure", reason: "Structure toggle." },
+  showHeader: { role: "behavior", group: "structure", reason: "Structure toggle." },
+  showIcon: { role: "behavior", group: "structure", reason: "Structure toggle." },
+  showIcons: { role: "behavior", group: "structure", reason: "Structure toggle." },
+  showIndicator: { role: "behavior", group: "structure", reason: "Structure toggle." },
+  showLabel: { role: "behavior", group: "structure", reason: "Structure toggle." },
+  showMedia: { role: "behavior", group: "structure", reason: "Structure toggle." }
+});
+
+/** Components whose Studio preview needs a dedicated renderer instead of the generic one (inference, E1b validates). */
+const CUSTOM_RENDERER_IDS = new Set(["menu", "tabs", "dialog", "popover", "tooltip", "window", "floating-panel", "button-group"]);
+const HTML_TAGS = {
+  button: "button", "icon-button": "button", "button-group": "div", "text-field": "input", textarea: "textarea",
+  checkbox: "input", radio: "input", switch: "input", select: "select", panel: "section", card: "article",
+  menu: "ul", tabs: "div", dialog: "dialog", popover: "div", tooltip: "div", alert: "div", badge: "span",
+  progress: "progress", divider: "hr", window: "div", "floating-panel": "div"
+};
+
+const classifyProps = props => Object.fromEntries(Object.entries(props).map(([name, schema]) => {
+  const meta = SYSTEM_UI_PROP_CLASSIFICATION[name] ?? { role: "behavior", group: "behavior" };
+  const classified = { ...schema, role: meta.role, group: meta.group };
+  if (meta.global) classified.global = meta.global;
+  return [name, classified];
+}));
+
 const define = (id, label, category, description, config = {}) => freeze({
   id,
   label,
@@ -29,10 +123,13 @@ const define = (id, label, category, description, config = {}) => freeze({
   variants: config.variants ?? ["default"],
   sizes: config.sizes ?? ["small", "medium", "large"],
   states: config.states ?? ["default", "hover", "focus-visible", "active", "disabled"],
-  props: config.props ?? {},
+  props: classifyProps(config.props ?? {}),
   defaults: config.defaults ?? {},
   customization: config.customization ?? ["colors", "typography", "spacing", "borders", "effects", "css"],
-  examples: config.examples ?? []
+  examples: config.examples ?? [],
+  renderer: CUSTOM_RENDERER_IDS.has(id) ? "custom" : "generic",
+  html: { tag: HTML_TAGS[id] ?? "div", root: `[data-nexus-system-ui="${id}"]` },
+  demo: { variants: config.variants ?? ["default"], defaultVariant: config.props?.variant?.default ?? (config.variants ?? ["default"])[0] }
 });
 
 const button = define("button", "Button", "actions",
@@ -71,6 +168,16 @@ const button = define("button", "Button", "actions",
       { id: "icons", label: "Buttons with icons", description: "Ícones iniciais e finais, sem obrigar seu uso." }
     ]
   });
+
+export const SYSTEM_UI_CASCADE_COMPONENT_IDS = Object.freeze([
+  "button", "tabs",
+  // E5b — simple renderers validated after the Tabs pilot.
+  "icon-button", "panel", "card", "alert", "badge", "progress", "divider",
+  // E5c — native input and selection controls.
+  "text-field", "textarea", "checkbox", "radio", "switch", "select",
+  // E5d — specialized renderers, following the Tabs pilot.
+  "menu", "dialog", "popover", "tooltip", "window", "floating-panel", "button-group"
+]);
 
 export const SYSTEM_UI_COMPONENT_CATEGORIES = freeze({
   actions: { label: "Ações", description: "Controles que executam comandos e ações." },

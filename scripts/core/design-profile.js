@@ -4,9 +4,12 @@ import { validateDesignCss, validateSheetUIComponentCss } from "./design-custom-
 import { SHEET_UI_COMPONENTS, SHEET_UI_COMPONENT_RUNTIME_TYPES } from "./sheet-ui-components.js";
 import { SYSTEM_UI_COMPONENTS } from "./system-ui-components.js";
 import { validateSystemUIComponentCss } from "./system-ui-custom-css.js";
+import { createEmptySystemUI } from "./system-ui-resolver.js";
+import { normalizeSystemUI } from "./system-ui-profile.js";
 
-export const DESIGN_PROFILE_SCHEMA_VERSION = 6;
-export const DESIGN_PROFILE_FORMAT = "NEXUS-DESIGN/6";
+export const DESIGN_PROFILE_SCHEMA_VERSION = 7;
+export const DESIGN_PROFILE_FORMAT = "NEXUS-DESIGN/7";
+export const DESIGN_THEME_ENGINE_VERSION = 2;
 export const DESIGN_THEME_PACKAGE_FORMAT = "NEXUS-THEME/1";
 export const DESIGN_COMPONENT_CATEGORIES = Object.freeze({
   buttons: { label: "Botões e controles", description: "Ações, comandos e controles interativos." },
@@ -86,6 +89,7 @@ export function createDefaultDesignProfile(themeId = DEFAULT_DESIGN_THEME) {
     componentOptions: Object.fromEntries(SHEET_UI_COMPONENT_RUNTIME_TYPES.map(type => [type, { variant: "standard", size: "medium" }])),
     systemComponentStyles: Object.fromEntries(Object.keys(SYSTEM_UI_COMPONENTS).map(type => [type, ""])),
     systemComponentOptions: Object.fromEntries(Object.entries(SYSTEM_UI_COMPONENTS).map(([type, definition]) => [type, Object.fromEntries(Object.entries(definition.props ?? {}).map(([key, schema]) => [key, schema.default]))])),
+    systemUI: createEmptySystemUI(),
     typography: {
       family: theme.fontFamily ?? "Inter",
       baseSize: 13,
@@ -120,6 +124,7 @@ export function applyDesignPreset(raw, themeId, { preserveComponentOverrides = t
     next.componentStyles = current.componentStyles;
     next.systemComponentOptions = current.systemComponentOptions;
     next.systemComponentStyles = current.systemComponentStyles;
+    next.systemUI = current.systemUI;
   }
   return normalizeDesignProfile(next);
 }
@@ -163,7 +168,7 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
     ? typographySource.family
     : defaults.typography.family;
 
-  return {
+  const profile = {
     schemaVersion: DESIGN_PROFILE_SCHEMA_VERSION,
     id: typeof source.id === "string" && /^[a-z0-9][a-z0-9_-]{0,47}$/i.test(source.id) ? source.id : "active",
     name: typeof source.name === "string" && source.name.trim()
@@ -223,6 +228,20 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
       reducedMotion: accessibilitySource.reducedMotion === true
     }
   };
+  profile.systemUI = normalizeSystemUI(source, { version: sourceVersion, options: profile.systemComponentOptions }).systemUI;
+  return profile;
+}
+
+/**
+ * Pure migration report: normalizes any supported profile to schema 7 without touching the input.
+ * Returns the migrated profile, the schema it came from and diagnostics about preserved/invalid data.
+ */
+export function migrateDesignProfile(raw, options = {}) {
+  const source = isRecord(raw) ? raw : {};
+  const fromVersion = Number(source.schemaVersion ?? DESIGN_PROFILE_SCHEMA_VERSION);
+  const profile = normalizeDesignProfile(source, options);
+  const { diagnostics } = normalizeSystemUI(source, { version: fromVersion, options: profile.systemComponentOptions });
+  return { profile, fromVersion, migrated: fromVersion < DESIGN_PROFILE_SCHEMA_VERSION, diagnostics };
 }
 
 
@@ -271,7 +290,7 @@ export function exportDesignTheme(raw) {
   return JSON.stringify({
     format: DESIGN_THEME_PACKAGE_FORMAT,
     engine: "NEXUS-UI",
-    engineVersion: 1,
+    engineVersion: DESIGN_THEME_ENGINE_VERSION,
     name: profile.name,
     profile
   }, null, 2);
@@ -288,7 +307,7 @@ export function importDesignTheme(payload) {
   }
   const engineVersion = Number(parsed.engineVersion ?? 1);
   if (!Number.isInteger(engineVersion) || engineVersion < 1) throw new TypeError("Versão do motor visual NEXUS inválida.");
-  if (engineVersion > 1) throw new RangeError("O tema exige uma versão mais recente do motor visual NEXUS.");
+  if (engineVersion > DESIGN_THEME_ENGINE_VERSION) throw new RangeError("O tema exige uma versão mais recente do motor visual NEXUS.");
   const profile = normalizeDesignProfile({ ...parsed.profile, name: parsed.name ?? parsed.profile.name });
   const cssErrors = [];
   for (const [type, css] of Object.entries(parsed.profile.componentStyles ?? {})) {
@@ -379,7 +398,7 @@ export function importDesignProfile(payload) {
   let parsed;
   try { parsed = JSON.parse(source); }
   catch { throw new TypeError("O arquivo não contém JSON válido."); }
-  if (!isRecord(parsed) || !["NEXUS-DESIGN/1", "NEXUS-DESIGN/2", "NEXUS-DESIGN/3", "NEXUS-DESIGN/4", "NEXUS-DESIGN/5", DESIGN_PROFILE_FORMAT].includes(parsed.format) || !isRecord(parsed.profile)) {
+  if (!isRecord(parsed) || !["NEXUS-DESIGN/1", "NEXUS-DESIGN/2", "NEXUS-DESIGN/3", "NEXUS-DESIGN/4", "NEXUS-DESIGN/5", "NEXUS-DESIGN/6", DESIGN_PROFILE_FORMAT].includes(parsed.format) || !isRecord(parsed.profile)) {
     throw new TypeError("Formato de perfil NEXUS inválido ou incompatível.");
   }
   if (Number(parsed.profile.schemaVersion ?? 1) > DESIGN_PROFILE_SCHEMA_VERSION) {

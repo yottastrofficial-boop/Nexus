@@ -1,5 +1,6 @@
 import { getLegacyNexusLibraryFlags, readNexusLibraryStore, updateNexusLibraryCollection, resetNexusThemeAndFontResources } from "./library-store.js";
 import { DESIGN_PROFILE_SCHEMA_VERSION, normalizeDesignProfile, exportDesignProfile, importDesignProfile } from "./design-profile.js";
+import { resolveLegacySnapshot } from "./design-profile-snapshot.js";
 
 const MAX_PROFILES = 100;
 const cleanName = value => String(value ?? "").trim().slice(0, 64);
@@ -14,7 +15,7 @@ export function createDesignLibraryService({ getUser, design, createId } = {}) {
     const user = getUser();
     if (!user) throw new Error("Não foi possível identificar o usuário da Biblioteca.");
     return readNexusLibraryStore(user, getLegacyNexusLibraryFlags(user)).store.collections.themes
-      .filter(entry => entry?.kind === "design-profile" && entry.profile && Number(entry.profile.schemaVersion ?? 1) === DESIGN_PROFILE_SCHEMA_VERSION)
+      .filter(entry => entry?.kind === "design-profile" && entry.profile && Number(entry.profile.schemaVersion ?? 1) <= DESIGN_PROFILE_SCHEMA_VERSION)
       .map(entry => ({ ...clone(entry), profile: normalizeDesignProfile(entry.profile) }));
   };
   const get = id => { const entry = readEntries().find(item => item.id === String(id ?? "")); return entry ? clone(entry) : null; };
@@ -41,7 +42,8 @@ export function createDesignLibraryService({ getUser, design, createId } = {}) {
       if (!entryId) throw new Error("Não foi possível gerar um identificador único para o perfil.");
       profile.id = entryId;
       const previous = index >= 0 ? entries[index] : null;
-      savedEntry = { ...(previous ?? {}), id: entryId, sourceId: "design-profile-" + entryId, kind: "design-profile",
+      const legacySnapshot = resolveLegacySnapshot(previous?.legacySnapshot, previous?.profile);
+      savedEntry = { ...(previous ?? {}), ...(legacySnapshot ? { legacySnapshot } : {}), id: entryId, sourceId: "design-profile-" + entryId, kind: "design-profile",
         name: cleanName(profile.name) || "Aparência sem nome", description: "Perfil visual completo do NEXUS.",
         tags: ["design", "theme"], palette: clone(profile.palette), profile: clone(profile),
         createdAt: previous?.createdAt ?? new Date().toISOString(), updatedAt: new Date().toISOString() };
@@ -65,6 +67,8 @@ export function createDesignLibraryService({ getUser, design, createId } = {}) {
       const entry = entries.find(item => String(item.id) === String(id) && item.kind === "design-profile");
       if (!entry) throw new Error("O perfil selecionado não existe mais na Biblioteca.");
       if (Number(entry.profile?.schemaVersion ?? 1) > DESIGN_PROFILE_SCHEMA_VERSION) throw new Error("O perfil foi criado por uma versão mais recente do NEXUS.");
+      const legacySnapshot = resolveLegacySnapshot(entry.legacySnapshot, entry.profile);
+      if (legacySnapshot) entry.legacySnapshot = legacySnapshot;
       entry.name = nextName; entry.profile = normalizeDesignProfile({ ...entry.profile, id: entry.id, name: nextName });
       entry.palette = clone(entry.profile.palette); entry.updatedAt = new Date().toISOString(); renamed = clone(entry); return entries;
     });
