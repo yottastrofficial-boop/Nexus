@@ -91,7 +91,16 @@ export function optionSets(id) {
 /** Runs one case through the real adapter and returns the snapshot. `profileMutator` lets new tests set systemUI. */
 export function runCase(design, id, mode, options, { profileMutator } = {}) {
   const profile = createDefaultDesignProfile();
-  profile.systemComponentOptions[id] = { ...profile.systemComponentOptions[id], ...options };
+  const definition = SYSTEM_UI_COMPONENTS[id];
+  for (const [key, value] of Object.entries(options)) {
+    const schema = definition.props[key];
+    if (schema?.role === "style") {
+      const current = profile.systemUI.components[id] ?? { props: {}, variants: {} };
+      profile.systemUI.components[id] = { ...current, props: { ...current.props, [key]: value } };
+    } else {
+      profile.systemComponentOptions[id][key] = value;
+    }
+  }
   profileMutator?.(profile);
   design.preview(profile);
   const node = createFakeNode({ nexusSystemUi: id, ...MODES[mode] });
