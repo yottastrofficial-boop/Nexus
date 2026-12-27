@@ -249,6 +249,33 @@ export function createDesignStudioApplicationClass({
         libraryUnavailable = true;
         globalThis.console?.warn?.("NEXUS | Biblioteca de Aparências indisponível.", error);
       }
+      const selectedDefinition = getSystemUIComponent(this._selectedComponentType) ?? getSystemUIComponent("button");
+      const selectedLegacyOptions = (this._draft.systemComponentOptions ?? {})[selectedDefinition.id] ?? {};
+      const variant = selectedDefinition.variants.includes(selectedLegacyOptions.variant) ? selectedLegacyOptions.variant
+        : (selectedDefinition.variants.includes(this._systemUIVariant) ? this._systemUIVariant : selectedDefinition.variants[0]);
+      this._systemUIVariant = variant;
+      const systemUI = this._draft.systemUI ?? { families: {}, components: {}, orphans: {}, unknown: {} };
+      const globalTokens = getSystemUIGlobalTokens(this._draft);
+      const selectedFamilyId = selectedDefinition.category;
+      const selectedSystemUIProperties = selectedDefinition.id === "button"
+        ? Object.entries(selectedDefinition.props)
+          .filter(([key, schema]) => schema.role === "style" && (key !== "customColor" || (selectedLegacyOptions.color ?? selectedDefinition.props.color.default) === "custom"))
+          .map(([key, schema]) => {
+            const resolved = resolveSystemUIProp(systemUI, selectedDefinition.id, key, { variant, globals: globalTokens });
+            const bag = this._systemUILevel === "family" ? systemUI.families?.[selectedFamilyId]
+              : this._systemUILevel === "variant" ? systemUI.components?.[selectedDefinition.id]?.variants?.[variant]?.props
+              : systemUI.components?.[selectedDefinition.id]?.props;
+            const labels = { color: "Cor", customColor: "Cor personalizada", size: "Tamanho", borderRadius: "Raio da borda", fullWidth: "Largura total", disableElevation: "Sem elevação", disableRipple: "Sem efeito de clique" };
+            const choices = (schema.values ?? []).map(value => ({ value, label: ({ primary: "Primária", secondary: "Secundária", success: "Sucesso", warning: "Aviso", error: "Erro", inherit: "Herdar", custom: "Personalizada", text: "Texto", contained: "Preenchido", outlined: "Contornado", small: "Pequeno", medium: "Médio", large: "Grande" })[value] ?? value, selected: value === resolved?.value }));
+            return {
+              key, label: labels[key] ?? key, type: schema.type, value: resolved?.value ?? schema.default,
+              min: schema.min, max: schema.max, choices,
+              origin: resolved?.origin ?? "default",
+              originLabel: ({ variant: "Personalizado nesta variante", component: "Personalizado no componente", family: "Herdado da família", global: "Herdado das configurações globais", default: "Padrão do catálogo" })[resolved?.origin] ?? "Padrão do catálogo",
+              hasOverride: Boolean(bag && Object.hasOwn(bag, key))
+            };
+          })
+        : [];
       const prepared = {
         ...context,
         profile: this._draft,
@@ -299,10 +326,21 @@ export function createDesignStudioApplicationClass({
           value, label: category.label,
           components: listSystemUIComponents({ category: value }).map(item => ({ ...item, selected: item.id === this._selectedComponentType }))
         })),
-        selectedSystemComponent: getSystemUIComponent(this._selectedComponentType) ?? getSystemUIComponent("button"),
+        selectedSystemComponent: selectedDefinition,
+        selectedSystemUILevel: this._systemUILevel,
+        selectedSystemUILevelLabel: ({ family: "Família", component: "Componente", variant: "Variante" })[this._systemUILevel],
+        selectedSystemUIVariant: variant,
+        selectedSystemUIVariantChoices: selectedDefinition.variants.map(value => ({ value, label: ({ text: "Texto", contained: "Preenchido", outlined: "Contornado" })[value] ?? value, selected: value === variant })),
+        selectedSystemUILevelChoices: [
+          { value: "family", label: "Família", selected: this._systemUILevel === "family" },
+          { value: "component", label: "Componente", selected: this._systemUILevel === "component" },
+          ...(selectedDefinition.variants.length > 1 ? [{ value: "variant", label: "Variante", selected: this._systemUILevel === "variant" }] : [])
+        ],
+        selectedSystemUIProperties,
+        selectedSystemUIResetLabel: ({ family: "Restaurar família", component: "Restaurar componente", variant: "Restaurar variante" })[this._systemUILevel],
         selectedSystemComponentOptions: (this._draft.systemComponentOptions ?? {})[this._selectedComponentType] ?? {},
         selectedSystemComponentCss: (this._draft.systemComponentStyles ?? {})[this._selectedComponentType] ?? "",
-        selectedSystemComponentProperties: Object.entries((getSystemUIComponent(this._selectedComponentType) ?? getSystemUIComponent("button")).props).filter(([key]) => key !== "customColor" || (this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.color === "custom").map(([key, schema]) => ({
+        selectedSystemComponentProperties: Object.entries(selectedDefinition.props).filter(([key, schema]) => this._selectedComponentType === "button" ? schema.role === "behavior" : (key !== "customColor" || (this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.color === "custom")).map(([key, schema]) => ({
           key,
           label: ({ color: "Cor", customColor: "Cor personalizada", size: "Tamanho", variant: "Variante", fullWidth: "Largura total", disabled: "Desativado", loading: "Carregando", disableElevation: "Sem elevação", disableRipple: "Sem efeito de clique", startIcon: "Ícone inicial", endIcon: "Ícone final", borderRadius: "Raio da borda", minWidth: "Largura mínima", minHeight: "Altura mínima", icon: "Ícone", ariaLabel: "Nome acessível", tooltip: "Dica de contexto", orientation: "Orientação", attached: "Botões conectados", spacing: "Espaçamento", showHeader: "Exibir cabeçalho", showFooter: "Exibir rodapé", showMedia: "Exibir mídia", showActions: "Exibir ações", showIcons: "Exibir ícones", showDividers: "Exibir divisórias", showIndicator: "Exibir indicador", showBackdrop: "Exibir fundo", showCloseButton: "Exibir botão fechar", showArrow: "Exibir seta", showIcon: "Exibir ícone", showAction: "Exibir ação", showClose: "Exibir fechamento", value: "Progresso", indeterminate: "Indeterminado", showLabel: "Exibir valor", placement: "Posicionamento", delay: "Atraso", maxWidth: "Largura máxima", width: "Largura", height: "Altura", resizable: "Redimensionável", selectedIndex: "Índice selecionado", itemHeight: "Altura dos itens", clickable: "Cartão acionável", padding: "Espaçamento interno", elevation: "Elevação", checked: "Selecionado", indeterminate: "Indeterminado", error: "Estado de erro", placeholder: "Texto de exemplo", rows: "Linhas", resize: "Redimensionamento", clearable: "Permitir limpar", label: "Rótulo", helperText: "Texto auxiliar" })[key] ?? key,
           type: schema.type,
