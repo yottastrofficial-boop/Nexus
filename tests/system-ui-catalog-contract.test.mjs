@@ -8,7 +8,7 @@ const EXPECTED_IDS = ["button", "icon-button", "button-group", "text-field", "te
 test("catálogo mantém os 23 ids estáveis e nenhuma prop desaparece", () => {
   assert.deepEqual(Object.keys(SYSTEM_UI_COMPONENTS), EXPECTED_IDS);
   const names = new Set(Object.values(SYSTEM_UI_COMPONENTS).flatMap(def => Object.keys(def.props)));
-  assert.equal(names.size, 60);
+  assert.equal(names.size, 61);
   assert.deepEqual([...names].sort(), Object.keys(SYSTEM_UI_PROP_CLASSIFICATION).sort());
 });
 
@@ -51,4 +51,5 @@ test("somente props style com global declaram token global", () => {
   }
   assert.equal(SYSTEM_UI_COMPONENTS.button.props.borderRadius.global, "layout.radius");
   assert.equal(SYSTEM_UI_COMPONENTS.button.props.color.global, undefined);
+  assert.equal(SYSTEM_UI_COMPONENTS.accordion.props.cornerRadius.global, undefined);
 });
