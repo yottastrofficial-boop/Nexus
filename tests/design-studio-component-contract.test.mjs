@@ -417,7 +417,7 @@ test("removing a component preview from its family partial is detected", async (
 });
 
 test("removing a property control from the template is detected", async () => {
-  const marker = 'data-design-system-component-option="{{../selectedSystemComponent.id}}:{{key}}"';
+  const marker = 'data-design-system-ui-property="{{key}}"';
   assert.ok(templateSource.includes(marker));
   const broken = templateSource.split(marker).join('data-design-removed="{{key}}"');
   const { context, html } = await renderStudio("progress", undefined, broken);
