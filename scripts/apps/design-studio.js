@@ -262,7 +262,7 @@ export function createDesignStudioApplicationClass({
       const resolvedButtonColor = ["button", "tabs"].includes(selectedDefinition.id)
         ? resolveSystemUIProp(systemUI, selectedDefinition.id, "color", { variant, globals: globalTokens })?.value
         : null;
-      const selectedSystemUIProperties = selectedDefinition.id === "button"
+      const selectedSystemUIProperties = ["button", "tabs"].includes(selectedDefinition.id)
         ? Object.entries(selectedDefinition.props)
           .filter(([key, schema]) => schema.role === "style" && (key !== "customColor" || resolvedButtonColor === "custom"))
           .map(([key, schema]) => {
