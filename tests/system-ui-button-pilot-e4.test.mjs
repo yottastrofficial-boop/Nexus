@@ -144,7 +144,6 @@ test("the rendered scope controls restore one property and reset only the select
 test("Tabs pilot edits only visual props through the cascade and keeps navigation behavior separate", async () => {
   let profile = createDefaultDesignProfile();
   profile.systemUI = setSystemUIOverride(profile.systemUI, { level: "family", familyId: "navigation" }, "fullWidth", true);
-  profile.systemComponentOptions = projectSystemUIToLegacyOptions({ ...profile, systemUI: profile.systemUI });
   profile = normalizeDesignProfile(profile);
 
   const { Studio, app, context } = await prepare(profile, "family", "tabs");
@@ -161,7 +160,7 @@ test("Tabs pilot edits only visual props through the cascade and keeps navigatio
   const event = { target: { closest: selector => selector === "[data-design-system-ui-property]" ? control : null } };
   Studio.prototype._onProfileInput.call(app, event);
   assert.equal(app._draft.systemUI.families.navigation.fullWidth, false);
-  assert.equal(app._draft.systemComponentOptions.tabs.fullWidth, false);
+  assert.equal(Object.hasOwn(app._draft.systemComponentOptions.tabs, "fullWidth"), false);
 
   const effectiveTabs = getEffectiveSystemUIOptions(app._draft, "tabs");
   assert.equal(effectiveTabs.orientation, "horizontal");
