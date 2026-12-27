@@ -196,6 +196,32 @@ const PREVIEW_RULES = Object.freeze({
       cssVar("cornerRadius", "--nexus-system-ui-accordion-radius")({ node, options });
     }
   },
+  chip: ({ node, options }) => {
+    const control = slotOf(node, "control");
+    const remove = slotOf(node, "remove");
+    const label = slotOf(node, "label");
+    if (node.dataset) {
+      node.dataset.selectable = String(options.selectable === true);
+      node.dataset.removable = String(options.removable === true);
+      node.dataset.selected = String(options.selectable === true && options.selected === true);
+    }
+    if (control) {
+      control.hidden = options.selectable !== true;
+      control.checked = options.selected === true;
+      control.disabled = options.disabled === true;
+    }
+    if (remove) {
+      remove.hidden = options.removable !== true;
+      remove.disabled = options.disabled === true;
+    }
+    if (label) label.textContent = String(options.label ?? "");
+    if (node.style) {
+      cssVar("padding", "--nexus-system-ui-chip-padding")({ node, options });
+      cssVar("borderRadius", "--nexus-system-ui-chip-radius")({ node, options });
+      if (options.color === "custom" && isHex(options.customColor)) node.style.setProperty?.("--nexus-system-ui-chip-accent", options.customColor);
+      else node.style.removeProperty?.("--nexus-system-ui-chip-accent");
+    }
+  },
   panel: previewSurface,
   card: previewSurface,
   "button-group": ({ node, options }) => {
