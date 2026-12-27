@@ -438,7 +438,9 @@ test("[chip] selection and removal capabilities render as separate accessible co
   assert.match(html, /data-nexus-system-ui="chip"/);
   assert.match(html, /data-nexus-ui-slot="control"[^>]*type="checkbox"/);
   assert.match(html, /data-nexus-ui-slot="remove"[^>]*aria-label="Remover/);
-  const choice = html.match(/<label class="nexus-system-chip-choice"[^>]*>[\\s\\S]*?<\\/label>/)?.[0] ?? "";\n  assert.ok(choice);\n  assert.doesNotMatch(choice, /<button/);
+  const choice = html.match(/<label class="nexus-system-chip-choice"[^>]*>[\s\S]*?<\/label>/)?.[0] ?? "";
+  assert.ok(choice);
+  assert.doesNotMatch(choice, /<button/);
 });
 
 test("[chip] adapter applies selectable, removable, selected and disabled independently", () => {
