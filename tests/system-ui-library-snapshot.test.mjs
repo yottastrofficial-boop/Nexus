@@ -21,7 +21,7 @@ const seed = (...profiles) => {
   return store;
 };
 
-test("Library lista perfis v6 e v7 e protege perfis futuros", async () => {
+test("Library lista perfis antigos e schema 8, e protege perfis futuros", async () => {
   const future = { schemaVersion: 99, name: "Futuro", futureField: { keep: true } };
   const user = makeUser(seed(v6("Seis"), { ...createDefaultDesignProfile(), name: "Sete" }, future));
   const library = createDesignLibraryService({ getUser: () => user, design: makeDesign(), createId: () => "n" });
@@ -62,6 +62,9 @@ test("ler perfil v6 não persiste nada; salvar cria snapshot uma vez e não o so
 test("helpers de snapshot: só perfis antigos, entrada não mutada, existente preservado", () => {
   const raw = v6(); const copy = JSON.stringify(raw);
   assert.equal(needsLegacySnapshot(raw), true);
+  const v7 = { ...createDefaultDesignProfile(), schemaVersion: 7 };
+  assert.equal(needsLegacySnapshot(v7), true);
+  assert.equal(createLegacySnapshot(v7, { now: () => "T" }).fromSchemaVersion, 7);
   assert.equal(needsLegacySnapshot(createDefaultDesignProfile()), false);
   assert.equal(needsLegacySnapshot({}), false);
   assert.equal(needsLegacySnapshot(null), false);
