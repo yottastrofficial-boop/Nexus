@@ -115,7 +115,7 @@ export const SYSTEM_UI_PROP_CLASSIFICATION = Object.freeze({
 /** Components whose Studio preview needs a dedicated renderer instead of the generic one (inference, E1b validates). */
 const CUSTOM_RENDERER_IDS = new Set(["menu", "tabs", "dialog", "popover", "tooltip", "window", "floating-panel", "button-group", "slider"]);
 const HTML_TAGS = {
-  button: "button", "icon-button": "button", "button-group": "div", chip: "div", avatar: "div", "text-field": "input", textarea: "textarea",
+  button: "button", "icon-button": "button", "button-group": "div", chip: "div", avatar: "div", slider: "input", "text-field": "input", textarea: "textarea",
   checkbox: "input", radio: "input", switch: "input", select: "select", panel: "section", card: "article",
   menu: "ul", tabs: "div", dialog: "dialog", popover: "div", tooltip: "div", alert: "div", badge: "span",
   progress: "progress", divider: "hr", window: "div", "floating-panel": "div"
