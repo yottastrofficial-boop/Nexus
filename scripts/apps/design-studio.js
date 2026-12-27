@@ -341,6 +341,7 @@ export function createDesignStudioApplicationClass({
           { value: "component", label: "Componente", selected: this._systemUILevel === "component" },
           ...(selectedDefinition.variants.length > 1 ? [{ value: "variant", label: "Variante", selected: this._systemUILevel === "variant" }] : [])
         ],
+        selectedSystemUIEnabled: ["button", "tabs"].includes(selectedDefinition.id),
         selectedSystemUIProperties,
         selectedSystemUIResetLabel: ({ family: "Restaurar família", component: "Restaurar componente", variant: "Restaurar variante" })[this._systemUILevel],
         selectedSystemComponentOptions: (this._draft.systemComponentOptions ?? {})[this._selectedComponentType] ?? {},
