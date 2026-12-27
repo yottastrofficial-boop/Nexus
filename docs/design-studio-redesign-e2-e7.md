@@ -1,6 +1,6 @@
 # Redesign do Estúdio de Aparência — caminho até a integração (E2–E7)
 
-Estado: E0, E1a, E1b, E2, E3 e E4 implementadas em branches empilhadas; E5a (piloto Tabs) implementada e CI aprovada na PR Draft #330. E1a–E5a ainda não foram integradas à `main`. Homologação manual no Foundry 14.360 continua pendente.
+Estado: E0, E1a, E1b, E2, E3, E4, E5a (Tabs) e E5b (sete componentes simples) implementadas em branches empilhadas; CI aprovada na PR Draft #330. E1a–E5b ainda não foram integradas à `main`. Homologação manual no Foundry 14.360 continua pendente.
 
 | Etapa | Escopo | Depende de | Critérios de aceite | Principais riscos |
 |---|---|---|---|---|
@@ -71,4 +71,4 @@ Segundo lote da migração, após o piloto Tabs. A edição por cascata passa a 
 - A herança global de raio permanece ativada somente no Button piloto; este lote não amplia a alteração visual global.
 - Os testes de contrato por componente passam a verificar controles visuais na cascata para os nove componentes migrados e comportamento no campo legado. O teste do resolvedor cobre enum de família incompatível.
 
-**Limites:** a validação automatizada ainda precisa ser executada para este lote. O baseline do adaptador continua cobrindo os 22 componentes; homologação visual no Foundry V14.360 continua pendente. Renderizadores especializados menu, dialog, popover, tooltip, window, floating-panel e button-group permanecem para lotes posteriores.
+**Validação:** CI aprovada após o lote: 206/206 arquivos de teste, `validate-package` e construção/verificação do ZIP. O baseline do adaptador continua cobrindo os 22 componentes; homologação visual no Foundry V14.360 continua pendente. Renderizadores especializados menu, dialog, popover, tooltip, window, floating-panel e button-group permanecem para lotes posteriores.
