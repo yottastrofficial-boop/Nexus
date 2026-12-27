@@ -35,12 +35,12 @@ test("E2 uses balanced three-column sizing and independent scroll regions", () =
   assert.notEqual(start, -1, "E2 layout rules are present");
   const block = css.slice(start);
 
-  assert.match(block, /grid-template-columns:\s*minmax\(176px,\s*196px\)\s+minmax\(360px,\s*1fr\)\s+minmax\(208px,\s*236px\)/);
+  assert.match(block, /grid-template-columns:\s*minmax\(168px,\s*190px\)\s+minmax\(320px,\s*1fr\)\s+minmax\(250px,\s*310px\)/);
   assert.match(block, /\.nexus-design-component-tree\s*\{[^}]*overflow:\s*auto/s);
   assert.match(block, /\.nexus-design-studio-editor\s*\{[^}]*overflow:\s*auto/s);
   assert.match(block, /\.nexus-design-studio-customizations\s*\{[^}]*overflow:\s*hidden/s);
   assert.match(block, /\.nexus-design-customization-body\s*\{[^}]*overflow:\s*auto/s);
-  assert.match(block, /@container nexus-design-studio \(max-width:\s*760px\)/);
+  assert.match(block, /@container nexus-design-studio \(max-width:\s*720px\)/);
   assert.match(block, /@container nexus-design-studio \(max-width:\s*520px\)/);
   assert.doesNotMatch(block, /!important/);
 });
