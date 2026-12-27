@@ -120,7 +120,9 @@ function checkControls(id, definition, options, html) {
   const problems = [];
   for (const key of visibleProperties(definition, options)) {
     const schema = definition.props[key];
-    const tags = tagsWithAttribute(html, 'data-design-system-component-option="' + id + ":" + key + '"');
+    const cascaded = id === "button" && schema.role === "style";
+    const attribute = cascaded ? 'data-design-system-ui-property="' + key + '"' : 'data-design-system-component-option="' + id + ":" + key + '"';
+    const tags = tagsWithAttribute(html, attribute);
     if (tags.length !== 1) { problems.push(key + ": expected 1 control, found " + tags.length); continue; }
     const tag = tags[0];
     if (schema.type === "boolean" && !/type="checkbox"/.test(tag)) problems.push(key + ": boolean needs a checkbox");
@@ -133,8 +135,9 @@ function checkControls(id, definition, options, html) {
       for (const value of schema.values) if (!block.includes('value="' + value + '"')) problems.push(key + ": select is missing option " + value);
     }
   }
-  const emitted = [...html.matchAll(new RegExp('data-design-system-component-option="' + escapeRegExp(id) + ':([^"]+)"', "g"))].map(match => match[1]);
-  for (const key of emitted) if (!(key in definition.props)) problems.push(key + ": control has no catalog property");
+  const emittedLegacy = [...html.matchAll(new RegExp('data-design-system-component-option="' + escapeRegExp(id) + ':([^"]+)"', "g"))].map(match => match[1]);
+  const emittedCascade = id === "button" ? [...html.matchAll(/data-design-system-ui-property="([^"]+)"/g)].map(match => match[1]) : [];
+  for (const key of [...emittedLegacy, ...emittedCascade]) if (!(key in definition.props)) problems.push(key + ": control has no catalog property");
   if (!html.includes('data-design-system-component-css="' + id + '"')) problems.push("component CSS editor is missing");
   if (!html.includes('data-design-system-component-css-error="' + id + '"')) problems.push("component CSS error region is missing");
   return problems;
@@ -230,7 +233,10 @@ for (const id of EXPECTED_COMPONENT_IDS) {
         : schema.type === "number" ? (schema.default === schema.max ? schema.min : schema.max)
         : schema.type === "color" ? "#123456" : "Alterado";
       const { html } = await renderStudio(id, profile => { profile.systemComponentOptions[id] = { ...profile.systemComponentOptions[id], [key]: next }; });
-      const tag = tagsWithAttribute(html, 'data-design-system-component-option="' + id + ":" + key + '"')[0];
+      const attribute = id === "button" && schema.role === "style"
+        ? 'data-design-system-ui-property="' + key + '"'
+        : 'data-design-system-component-option="' + id + ":" + key + '"';
+      const tag = tagsWithAttribute(html, attribute)[0];
       assert.ok(tag, key + ": control missing");
       if (schema.type === "enum") {
         const start = html.indexOf(tag);
