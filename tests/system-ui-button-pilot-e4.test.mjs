@@ -8,7 +8,7 @@ import { projectSystemUIToLegacyOptions } from "../scripts/core/system-ui-profil
 import { generateSystemUIButtonCode } from "../scripts/core/system-ui-button-code.js";
 import { getEffectiveSystemUIOptions } from "../scripts/core/system-ui-adapter.js";
 import { compileHandlebarsSubset } from "./helpers/handlebars-subset.mjs";
-import { installAdapter } from "./helpers/system-ui-adapter-matrix.mjs";
+import { installAdapter, createFakeNode } from "./helpers/system-ui-adapter-matrix.mjs";
 
 const template = readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8");
 
@@ -46,12 +46,12 @@ function makeProfile() {
   return normalizeDesignProfile(profile);
 }
 
-async function prepare(profile, level) {
+async function prepare(profile, level, componentType = "button") {
   const Studio = createStudio(profile);
   const app = Object.create(Studio.prototype);
   app._draft = profile;
   app._target = "world";
-  app._selectedComponentType = "button";
+  app._selectedComponentType = componentType;
   app._selectedCustomization = "palette";
   app._systemUILevel = level;
   app._systemUIVariant = "contained";
@@ -141,6 +141,41 @@ test("the rendered scope controls restore one property and reset only the select
   for (const listener of listeners.filter(item => item.type === "click")) listener.callback(resetEvent);
   assert.equal(resolveSystemUIProp(app._draft.systemUI, "button", "color").origin, "default");
   assert.equal(resolveSystemUIProp(app._draft.systemUI, "button", "disableElevation", { variant: "contained" }).origin, "variant");
+});
+
+test("Tabs pilot edits only visual props through the cascade and keeps navigation behavior separate", async () => {
+  let profile = createDefaultDesignProfile();
+  profile.systemUI = setSystemUIOverride(profile.systemUI, { level: "family", familyId: "navigation" }, "fullWidth", true);
+  profile.systemComponentOptions = projectSystemUIToLegacyOptions({ ...profile, systemUI: profile.systemUI });
+  profile = normalizeDesignProfile(profile);
+
+  const { Studio, app, context } = await prepare(profile, "family", "tabs");
+  assert.equal(context.selectedSystemUIEnabled, true);
+  assert.deepEqual(context.selectedSystemUIProperties.map(item => item.key), ["fullWidth"]);
+  assert.deepEqual(context.selectedSystemComponentProperties.map(item => item.key).sort(), ["orientation", "selectedIndex", "showIndicator", "variant"].sort());
+  assert.equal(context.selectedSystemUIProperties[0].origin, "family");
+  const html = compileHandlebarsSubset(template)(context);
+  assert.match(html, /Aparência de Abas/);
+  assert.match(html, /data-design-system-ui-property="fullWidth"/);
+  assert.match(html, /data-design-system-component-option="tabs:orientation"/);
+
+  const control = { dataset: { designSystemUiProperty: "fullWidth" }, type: "checkbox", checked: false, value: "" };
+  const event = { target: { closest: selector => selector === "[data-design-system-ui-property]" ? control : null } };
+  Studio.prototype._onProfileInput.call(app, event);
+  assert.equal(app._draft.systemUI.families.navigation.fullWidth, false);
+  assert.equal(app._draft.systemComponentOptions.tabs.fullWidth, false);
+
+  const design = installAdapter();
+  try {
+    design.preview(app._draft);
+    const node = createFakeNode({ nexusSystemUi: "tabs" });
+    design.applySystemUIOptionsTo({ matches: () => false, querySelectorAll: () => [node] });
+    assert.equal(node.dataset.fullWidth, "false");
+    assert.equal(node.dataset.orientation, "horizontal");
+    assert.equal(node.attributes["aria-orientation"], "horizontal");
+  } finally {
+    design.uninstall();
+  }
 });
 
 test("Button effective options, preview and generated code share the same cascade", () => {
