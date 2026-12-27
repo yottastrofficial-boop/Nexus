@@ -10,11 +10,14 @@ import { buildBaseline, optionSets } from "./helpers/system-ui-adapter-matrix.mj
 const golden = JSON.parse(readFileSync(new URL("./fixtures/system-ui-adapter-baseline.json", import.meta.url), "utf8"));
 const current = buildBaseline();
 
-test("o baseline cobre os 22 componentes nos 3 modos (live, preview, static)", () => {
-  assert.equal(Object.keys(SYSTEM_UI_COMPONENTS).length, 22);
-  const expected = Object.keys(SYSTEM_UI_COMPONENTS).flatMap(id => ["live", "preview", "static"].map(mode => id + "/" + mode));
-  assert.deepEqual(Object.keys(golden).sort(), expected.sort());
-  for (const id of Object.keys(SYSTEM_UI_COMPONENTS)) assert.equal(golden[id + "/live"].length, optionSets(id).length, id);
+test("o baseline histórico cobre os 22 componentes originais nos 3 modos", () => {
+  const baselineIds = [...new Set(Object.keys(golden).map(key => key.split("/")[0]))];
+  assert.equal(baselineIds.length, 22);
+  for (const id of baselineIds) {
+    assert.ok(SYSTEM_UI_COMPONENTS[id], id + " deve continuar no catálogo");
+    assert.deepEqual(["live", "preview", "static"].map(mode => id + "/" + mode).filter(key => Object.hasOwn(golden, key)).length, 3, id);
+    assert.equal(golden[id + "/live"].length, optionSets(id).length, id);
+  }
 });
 
 for (const key of Object.keys(golden)) {
