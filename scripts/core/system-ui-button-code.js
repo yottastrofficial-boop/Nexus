@@ -60,6 +60,7 @@ export function generateSystemUIButtonCode(profile) {
     '<button type="button" class="nexus-demo-button"',
     '  data-nexus-system-ui="button"',
     `  data-variant="${variant}" data-size="${size}" data-color="${options.color === "custom" && customColor ? "custom" : color}"`,
+    `  data-state="${loading ? "loading" : disabled ? "disabled" : "default"}"`,
     `  data-disable-elevation="${options.disableElevation === true}" data-disable-ripple="${options.disableRipple === true}"`,
     `  aria-label="${escapeHtml(label)}"${disabled ? " disabled" : ""}${loading ? ' aria-busy="true"' : ""}`,
     ">",
