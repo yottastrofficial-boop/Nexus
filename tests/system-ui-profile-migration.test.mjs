@@ -92,11 +92,16 @@ test("idempotência e round-trip preservam tudo, inclusive desconhecidos", () =>
 test("perfis incompletos e lixo não quebram; padrão não cria overrides", () => {
   for (const raw of [null, undefined, "x", 5, [], {}, { schemaVersion: 6 }, { schemaVersion: 7, systemUI: 5 }, { systemUI: { components: { button: 3 }, families: [] } }]) {
     const p = normalizeDesignProfile(raw);
-    assert.equal(p.schemaVersion, 7);
+    assert.equal(p.schemaVersion, 8);
   }
   const defaults = normalizeDesignProfile(createDefaultDesignProfile());
   assert.deepEqual(defaults.systemUI.components, {});
   assert.deepEqual(defaults.systemUI.families, {});
+  for (const [id, definition] of Object.entries((await import("../scripts/core/system-ui-components.js")).SYSTEM_UI_COMPONENTS)) {
+    for (const [key, schema] of Object.entries(definition.props)) {
+      if (schema.role === "style") assert.equal(Object.hasOwn(defaults.systemComponentOptions[id], key), false, id + "." + key + " visual option must not be duplicated");
+    }
+  }
 });
 
 test("systemUI v8: valida, move inválidos para orphans e mantém família/variante válidas", () => {
