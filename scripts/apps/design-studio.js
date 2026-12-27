@@ -237,6 +237,8 @@ export function createDesignStudioApplicationClass({
     async _prepareContext(options = {}) {
       const context = await super._prepareContext(options);
       this._draft ??= clone(design.getProfile(this._target));
+      if (!["family", "component", "variant"].includes(this._systemUILevel)) this._systemUILevel = "component";
+      if (!this._systemUIVariant) this._systemUIVariant = "contained";
       const diagnostics = getDesignProfileDiagnostics(this._draft);
       let worldAllowPlayerOverrides = true;
       let userAppearanceMode = "world";
