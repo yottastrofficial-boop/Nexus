@@ -252,11 +252,12 @@ for (const id of EXPECTED_COMPONENT_IDS) {
 
   test("[" + id + "] default profile and normalization keep the option contract", () => {
     const profile = createDefaultDesignProfile();
-    const defaults = Object.fromEntries(Object.entries(definition.props).map(([key, schema]) => [key, schema.default]));
+    const defaults = Object.fromEntries(Object.entries(definition.props).filter(([, schema]) => schema.role === "behavior").map(([key, schema]) => [key, schema.default]));
     assert.deepEqual(profile.systemComponentOptions[id], defaults, "default options mirror catalog defaults and nothing else");
 
     const hostile = { ...defaults, notInCatalog: "x" };
     for (const [key, schema] of Object.entries(definition.props)) {
+      if (schema.role !== "behavior") continue;
       if (schema.type === "enum") hostile[key] = "invalid-value";
       if (schema.type === "number") hostile[key] = schema.max + 1000;
       if (schema.type === "boolean") hostile[key] = "yes";
@@ -264,9 +265,10 @@ for (const id of EXPECTED_COMPONENT_IDS) {
     const normalized = normalizeDesignProfile({ ...profile, systemComponentOptions: { ...profile.systemComponentOptions, [id]: hostile } }).systemComponentOptions[id];
     assert.ok(!("notInCatalog" in normalized), "unknown option keys are dropped");
     for (const [key, schema] of Object.entries(definition.props)) {
-      if (schema.type === "enum") assert.ok(schema.values.includes(normalized[key]), key + ": invalid enum must fall back to a catalog value");
-      if (schema.type === "number") assert.ok(normalized[key] >= schema.min && normalized[key] <= schema.max, key + ": number must be clamped");
-      if (schema.type === "boolean") assert.equal(typeof normalized[key], "boolean", key + ": boolean must be coerced");
+      if (schema.role !== "behavior") assert.equal(Object.hasOwn(normalized, key), false, key + ": style must not remain in behavior options");
+      else if (schema.type === "enum") assert.ok(schema.values.includes(normalized[key]), key + ": invalid enum must fall back to a catalog value");
+      else if (schema.type === "number") assert.ok(normalized[key] >= schema.min && normalized[key] <= schema.max, key + ": number must be clamped");
+      else if (schema.type === "boolean") assert.equal(typeof normalized[key], "boolean", key + ": boolean must be coerced");
     }
   });
 }
