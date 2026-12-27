@@ -2429,3 +2429,35 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
 .nexus-system-chip-preview button[data-nexus-chip-remove]:focus-visible { outline: 2px solid var(--nexus-ui-accent); outline-offset: 2px; }
 .nexus-system-chip-preview [hidden] { display: none !important; }
 .nexus-system-chip-preview[data-disabled="true"] { opacity: 0.55; }
+
+
+/* E6 — System UI Avatar preview. Image and initials are mutually exclusive fallbacks. */
+.nexus-system-avatar-example { display: grid; gap: var(--nexus-space, 8px); }
+.nexus-system-avatar-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nexus-space, 8px); }
+.nexus-system-avatar-preview {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--nexus-ui-text);
+  background: color-mix(in srgb, var(--nexus-system-ui-avatar-accent, var(--nexus-ui-accent)) 22%, var(--nexus-ui-surface));
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.nexus-system-avatar-preview[data-shape="circle"] { border-radius: 50%; }
+.nexus-system-avatar-preview[data-shape="rounded"] { border-radius: 25%; }
+.nexus-system-avatar-preview[data-shape="square"] { border-radius: 3px; }
+.nexus-system-avatar-preview[data-size="small"] { width: 28px; height: 28px; font-size: 0.7rem; }
+.nexus-system-avatar-preview[data-size="medium"] { width: 40px; height: 40px; font-size: 0.875rem; }
+.nexus-system-avatar-preview[data-size="large"] { width: 56px; height: 56px; font-size: 1rem; }
+.nexus-system-avatar-preview[data-color="primary"] { --nexus-system-ui-avatar-accent: var(--nexus-ui-accent); }
+.nexus-system-avatar-preview[data-color="secondary"] { --nexus-system-ui-avatar-accent: var(--nexus-ui-muted); }
+.nexus-system-avatar-preview[data-color="success"] { --nexus-system-ui-avatar-accent: var(--nexus-state-success, #438a68); }
+.nexus-system-avatar-preview[data-color="warning"] { --nexus-system-ui-avatar-accent: var(--nexus-state-warning, #b58a3c); }
+.nexus-system-avatar-preview[data-color="error"] { --nexus-system-ui-avatar-accent: var(--nexus-state-danger, #b85a5a); }
+.nexus-system-avatar-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.nexus-system-avatar-preview [hidden] { display: none !important; }
