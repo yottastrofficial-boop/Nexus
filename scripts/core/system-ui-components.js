@@ -43,6 +43,7 @@ export const SYSTEM_UI_PROP_CLASSIFICATION = Object.freeze({
   size: { role: "style", group: "dimensions", reason: "Visual scale default; a variant may override it." },
   borderRadius: { role: "style", group: "borders", global: "layout.radius", reason: "Corner shape; follows the global radius token." },
   cornerRadius: { role: "style", group: "borders", reason: "Corner shape specific to this component; does not inherit the global radius token." },
+  shape: { role: "style", group: "borders", reason: "Avatar silhouette: circular, rounded or square." },
   thickness: { role: "style", group: "borders", reason: "Stroke thickness of progress and divider." },
   padding: { role: "style", group: "spacing", reason: "Inner spacing of surfaces." },
   spacing: { role: "style", group: "spacing", reason: "Gap between grouped items." },
@@ -80,6 +81,9 @@ export const SYSTEM_UI_PROP_CLASSIFICATION = Object.freeze({
   value: { role: "behavior", group: "state", reason: "Runtime value of progress." },
   severity: { role: "behavior", group: "state", reason: "Semantic status of the alert." },
   label: { role: "behavior", group: "content", reason: "Text content." },
+  src: { role: "behavior", group: "content", reason: "Image source content; validated before being assigned to the preview." },
+  alt: { role: "behavior", group: "content", reason: "Accessible description of the represented person or entity." },
+  initials: { role: "behavior", group: "content", reason: "Text fallback shown when no valid image is available." },
   helperText: { role: "behavior", group: "content", reason: "Text content." },
   placeholder: { role: "behavior", group: "content", reason: "Text content." },
   startIcon: { role: "behavior", group: "content", reason: "Icon content." },
@@ -107,7 +111,7 @@ export const SYSTEM_UI_PROP_CLASSIFICATION = Object.freeze({
 /** Components whose Studio preview needs a dedicated renderer instead of the generic one (inference, E1b validates). */
 const CUSTOM_RENDERER_IDS = new Set(["menu", "tabs", "dialog", "popover", "tooltip", "window", "floating-panel", "button-group"]);
 const HTML_TAGS = {
-  button: "button", "icon-button": "button", "button-group": "div", chip: "div", "text-field": "input", textarea: "textarea",
+  button: "button", "icon-button": "button", "button-group": "div", chip: "div", avatar: "div", "text-field": "input", textarea: "textarea",
   checkbox: "input", radio: "input", switch: "input", select: "select", panel: "section", card: "article",
   menu: "ul", tabs: "div", dialog: "dialog", popover: "div", tooltip: "div", alert: "div", badge: "span",
   progress: "progress", divider: "hr", window: "div", "floating-panel": "div"
@@ -178,7 +182,7 @@ const button = define("button", "Button", "actions",
 export const SYSTEM_UI_CASCADE_COMPONENT_IDS = Object.freeze([
   "button", "tabs",
   // E6 — approved additions beyond the original 22 components.
-  "accordion",
+  "accordion", "avatar",
   // E5b — simple renderers validated after the Tabs pilot.
   "icon-button", "panel", "card", "alert", "badge", "progress", "divider",
   // E5c — native input and selection controls.
@@ -259,6 +263,28 @@ export const SYSTEM_UI_COMPONENTS = freeze({
       { id: "variants", label: "Variantes", description: "Campos multilinha outlined, filled e standard." },
       { id: "density", label: "Linhas e dimensões", description: "Altura inicial, largura e redimensionamento." },
       { id: "states", label: "Estados", description: "Campo editável, desabilitado e com erro." }
+    ]
+  }),
+  avatar: define("avatar", "Avatar", "surfaces", "Representação visual de uma pessoa ou entidade por imagem ou iniciais.", {
+    slots: ["root", "image", "fallback"],
+    sizes: ["small", "medium", "large"],
+    states: ["default", "image", "fallback"],
+    props: {
+      src: text(""),
+      alt: text("Avatar"),
+      initials: text("AN"),
+      shape: option(["circle", "rounded", "square"], "circle"),
+      size: option(["small", "medium", "large"], "medium"),
+      color: option(["primary", "secondary", "success", "warning", "error", "custom"], "primary"),
+      customColor: color("#78b7e8")
+    },
+    defaults: { src: "", alt: "Avatar", initials: "AN", shape: "circle", size: "medium", color: "primary", customColor: "#78b7e8" },
+    customization: ["colors", "dimensions", "borders", "states", "css"],
+    examples: [
+      { id: "image", label: "Imagem", description: "Imagem de pessoa ou entidade com descrição acessível." },
+      { id: "fallback", label: "Iniciais", description: "Fallback textual quando não há imagem disponível." },
+      { id: "shapes", label: "Formas", description: "Silhuetas circular, arredondada e quadrada." },
+      { id: "sizes", label: "Tamanhos", description: "Escalas pequena, média e grande." }
     ]
   }),
   chip: define("chip", "Chip", "selection", "Etiqueta compacta que pode representar uma categoria, uma seleção ou um filtro removível.", {
