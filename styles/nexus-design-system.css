@@ -2344,3 +2344,55 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-surface)[data-nexus-system-ui="dialog"][data-elevation="high"] {
   box-shadow: 0 10px 28px #0005;
 }
+
+
+/* E6 — System UI Accordion preview. Native details/summary keeps keyboard behavior. */
+.nexus-system-accordion-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nexus-accordion-spacing, 0px);
+  padding: var(--nexus-accordion-padding, 12px);
+  border-radius: var(--nexus-system-ui-radius, 8px);
+  border: 1px solid var(--nexus-ui-border, var(--color-border-light-primary));
+  background: var(--nexus-ui-surface, var(--color-bg));
+}
+.nexus-system-accordion-preview[data-variant="separated"] {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.nexus-system-accordion-preview details {
+  min-width: 0;
+  border: 1px solid var(--nexus-ui-border, var(--color-border-light-primary));
+  border-radius: var(--nexus-system-ui-radius, 8px);
+  background: var(--nexus-ui-surface, var(--color-bg));
+}
+.nexus-system-accordion-preview[data-variant="standard"] details + details {
+  border-top: 0;
+  border-radius: 0;
+}
+.nexus-system-accordion-preview[data-variant="standard"] details:first-child {
+  border-radius: var(--nexus-system-ui-radius, 8px) var(--nexus-system-ui-radius, 8px) 0 0;
+}
+.nexus-system-accordion-preview[data-variant="standard"] details:last-child {
+  border-radius: 0 0 var(--nexus-system-ui-radius, 8px) var(--nexus-system-ui-radius, 8px);
+}
+.nexus-system-accordion-preview summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+}
+.nexus-system-accordion-preview summary::-webkit-details-marker { display: none; }
+.nexus-system-accordion-preview summary:focus-visible {
+  outline: 2px solid var(--nexus-ui-accent, var(--color-border-highlight));
+  outline-offset: -2px;
+}
+.nexus-system-accordion-preview details[open] [data-nexus-ui-slot="indicator"] { transform: rotate(180deg); }
+.nexus-system-accordion-preview [data-nexus-ui-slot="indicator"] { transition: transform 120ms ease; }
+.nexus-system-accordion-preview [data-nexus-ui-slot="content"] { padding: 0 12px 12px; }
+.nexus-system-accordion-preview [data-nexus-ui-slot="content"] p { margin: 0; }
