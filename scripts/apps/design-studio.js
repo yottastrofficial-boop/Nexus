@@ -472,6 +472,16 @@ export function createDesignStudioApplicationClass({
         const chip = remove.closest(".nexus-system-chip-preview[data-nexus-system-ui=\"chip\"]");
         if (chip && chip.dataset.removable === "true" && remove.disabled !== true) chip.remove();
       }, listenerOptions);
+      root?.addEventListener("error", event => {
+        const image = event.target?.closest?.("[data-nexus-avatar-image]");
+        if (!image || !root.contains(image)) return;
+        const avatar = image.closest?.('.nexus-system-avatar-preview[data-nexus-system-ui="avatar"]');
+        if (!avatar) return;
+        const fallback = avatar.querySelector?.('[data-nexus-ui-slot="fallback"]');
+        image.hidden = true;
+        if (fallback) fallback.hidden = false;
+        avatar.dataset.state = "fallback";
+      }, { ...listenerOptions, capture: true });
       root?.addEventListener("click", event => {
         const category = event.target?.closest?.("[data-design-customization]");
         if (category && root.contains(category)) {
