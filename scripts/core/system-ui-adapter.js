@@ -182,6 +182,20 @@ const previewSurface = ({ node, options, type }) => {
 };
 /** Preview-only structure/content rules per type (declarative; custom functions only where logic is real). */
 const PREVIEW_RULES = Object.freeze({
+  accordion: ({ node, options }) => {
+    if (node.dataset) node.dataset.allowMultiple = String(options.allowMultiple === true);
+    const items = [...(node.querySelectorAll?.("details") ?? [])];
+    for (const [index, item] of items.entries()) {
+      if (options.allowMultiple === true) item.removeAttribute?.("name");
+      else item.setAttribute?.("name", "nexus-system-ui-accordion-preview");
+      if (index === 0 && has(options, "defaultExpanded")) item.open = options.defaultExpanded === true;
+    }
+    if (node.style) {
+      cssVar("padding", "--nexus-system-ui-accordion-padding")({ node, options });
+      cssVar("spacing", "--nexus-system-ui-accordion-spacing")({ node, options });
+      cssVar("cornerRadius", "--nexus-system-ui-accordion-radius")({ node, options });
+    }
+  },
   panel: previewSurface,
   card: previewSurface,
   "button-group": ({ node, options }) => {
@@ -282,6 +296,7 @@ const PREVIEW_RULES = Object.freeze({
 /** Live (real application) presentation rules per type: CSS variables and data attributes only. */
 const radiusVars = names => ({ node, options }) => { for (const name of names) cssVar("borderRadius", name)({ node, options }); };
 const LIVE_RULES = Object.freeze({
+  accordion: run(dataFlag("allowMultiple"), cssVar("padding", "--nexus-system-ui-accordion-padding"), cssVar("spacing", "--nexus-system-ui-accordion-spacing"), cssVar("cornerRadius", "--nexus-system-ui-accordion-radius")),
   panel: run(dataValue("elevation"), radiusVars(["--nexus-system-ui-radius"]), cssVar("padding", "--nexus-system-ui-padding")),
   card: run(dataValue("elevation"), radiusVars(["--nexus-system-ui-radius"]), cssVar("padding", "--nexus-system-ui-padding"), dataFlag("clickable")),
   menu: run(

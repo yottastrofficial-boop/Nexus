@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { SYSTEM_UI_COMPONENTS, SYSTEM_UI_COMPONENT_CATEGORIES, SYSTEM_UI_PROP_CLASSIFICATION } from "../scripts/core/system-ui-components.js";
 
 const GROUPS = ["colors", "dimensions", "spacing", "borders", "effects", "content", "structure", "state", "behavior"];
-const EXPECTED_IDS = ["button", "icon-button", "button-group", "text-field", "textarea", "checkbox", "radio", "switch", "select", "panel", "card", "menu", "tabs", "dialog", "popover", "tooltip", "alert", "badge", "progress", "divider", "window", "floating-panel"];
+const EXPECTED_IDS = ["button", "icon-button", "button-group", "text-field", "textarea", "checkbox", "radio", "switch", "select", "panel", "accordion", "card", "menu", "tabs", "dialog", "popover", "tooltip", "alert", "badge", "progress", "divider", "window", "floating-panel"];
 
-test("catálogo mantém os 22 ids estáveis e nenhuma prop desaparece", () => {
+test("catálogo mantém os 23 ids estáveis e nenhuma prop desaparece", () => {
   assert.deepEqual(Object.keys(SYSTEM_UI_COMPONENTS), EXPECTED_IDS);
   const names = new Set(Object.values(SYSTEM_UI_COMPONENTS).flatMap(def => Object.keys(def.props)));
-  assert.equal(names.size, 58);
+  assert.equal(names.size, 61);
   assert.deepEqual([...names].sort(), Object.keys(SYSTEM_UI_PROP_CLASSIFICATION).sort());
 });
 
@@ -51,4 +51,5 @@ test("somente props style com global declaram token global", () => {
   }
   assert.equal(SYSTEM_UI_COMPONENTS.button.props.borderRadius.global, "layout.radius");
   assert.equal(SYSTEM_UI_COMPONENTS.button.props.color.global, undefined);
+  assert.equal(SYSTEM_UI_COMPONENTS.accordion.props.cornerRadius.global, undefined);
 });

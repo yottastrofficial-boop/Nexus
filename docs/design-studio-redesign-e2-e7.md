@@ -97,3 +97,18 @@ Quarto lote e fechamento da migração dos 22 componentes: `menu`, `dialog`, `po
 - Com E5d, todos os 22 componentes do catálogo estão habilitados para o editor de cascata; não há componente de catálogo restante no editor legado.
 
 **Validação:** CI aprovada após o lote: 206/206 arquivos de teste, `validate-package` e construção/verificação do ZIP. A homologação manual no Foundry V14.360 continua pendente.
+
+## E6 — primeiro componente adicional: Accordion (27/12/2026)
+
+A aprovação do proprietário foi concedida para avaliar e implementar o Accordion como primeiro componente além do catálogo original de 22.
+
+- Identificador: `accordion`; nome no Estúdio: **Acordeão**; família: `surfaces`.
+- A prévia usa elementos nativos `details` e `summary`, em vez de simular interação com JavaScript. Isso preserva expansão/recolhimento e interação básica por teclado do navegador.
+- Variantes: `standard` (itens em uma superfície contínua) e `separated` (itens visualmente separados).
+- Propriedades visuais em cascata: `padding`, `spacing` e `cornerRadius`; o raio é local e não anuncia herança global ainda restrita ao Button piloto.
+- O espaçamento interno da prévia usa o token compartilhado `--nexus-space` com fallback único de 8 px, preservando o contrato geométrico do sistema.
+- Comportamento fora da cascata: `allowMultiple` e `defaultExpanded`. A primeira controla o agrupamento exclusivo das seções; a segunda define o estado inicial da primeira seção de demonstração.
+- O componente não cria armazenamento ou estado persistente novo, não altera componentes da ficha e não adiciona lógica arbitrária.
+- O baseline dourado E1b continua cobrindo os 22 componentes originais; o Accordion recebe cobertura própria no contrato do catálogo, contrato do Estúdio e teste do adaptador.
+
+**Limites:** a implementação é uma prévia documentada do Estúdio e não uma migração de componentes da ficha. Testes DOM simulados não substituem homologação visual, foco e teclado no Foundry V14.360.

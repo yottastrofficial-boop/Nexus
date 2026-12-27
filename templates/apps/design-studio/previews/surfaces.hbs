@@ -1,3 +1,27 @@
+{{#if (eq selectedSystemComponent.id "accordion")}}
+            <div class="nexus-system-accordion-example">
+              <strong>Prévia configurada</strong>
+              <div class="nexus-system-accordion-preview" data-nexus-system-ui="accordion" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}">
+                <details data-nexus-ui-slot="item" {{#if selectedSystemComponentOptions.defaultExpanded}}open{{/if}}>
+                  <summary data-nexus-ui-slot="trigger"><span>Configurações gerais</span><span data-nexus-ui-slot="indicator" aria-hidden="true">⌄</span></summary>
+                  <div data-nexus-ui-slot="content"><p>Opções e preferências relacionadas podem ficar agrupadas nesta seção.</p></div>
+                </details>
+                <details data-nexus-ui-slot="item">
+                  <summary data-nexus-ui-slot="trigger"><span>Permissões</span><span data-nexus-ui-slot="indicator" aria-hidden="true">⌄</span></summary>
+                  <div data-nexus-ui-slot="content"><p>Controles adicionais aparecem somente quando esta seção é expandida.</p></div>
+                </details>
+                <details data-nexus-ui-slot="item">
+                  <summary data-nexus-ui-slot="trigger"><span>Histórico</span><span data-nexus-ui-slot="indicator" aria-hidden="true">⌄</span></summary>
+                  <div data-nexus-ui-slot="content"><p>Conteúdo secundário permanece recolhido até ser solicitado.</p></div>
+                </details>
+              </div>
+            </div>
+            <div class="nexus-system-accordion-example">
+              <strong>Organização</strong>
+              <p>Use várias seções abertas para consulta paralela ou uma por vez para manter o foco.</p>
+            </div>
+          {{/if}}
+
 {{#if (eq selectedSystemComponent.id "panel")}}
             
             <div class="nexus-system-panel-preview-example">

@@ -42,6 +42,7 @@ export const SYSTEM_UI_PROP_CLASSIFICATION = Object.freeze({
   customColor: { role: "style", group: "colors", reason: "Concrete color used when color is custom." },
   size: { role: "style", group: "dimensions", reason: "Visual scale default; a variant may override it." },
   borderRadius: { role: "style", group: "borders", global: "layout.radius", reason: "Corner shape; follows the global radius token." },
+  cornerRadius: { role: "style", group: "borders", reason: "Corner shape specific to this component; does not inherit the global radius token." },
   thickness: { role: "style", group: "borders", reason: "Stroke thickness of progress and divider." },
   padding: { role: "style", group: "spacing", reason: "Inner spacing of surfaces." },
   spacing: { role: "style", group: "spacing", reason: "Gap between grouped items." },
@@ -64,6 +65,8 @@ export const SYSTEM_UI_PROP_CLASSIFICATION = Object.freeze({
   resizable: { role: "behavior", group: "behavior", reason: "Capability granted to the user." },
   clearable: { role: "behavior", group: "behavior", reason: "Capability of the field." },
   clickable: { role: "behavior", group: "behavior", reason: "Interaction capability." },
+  allowMultiple: { role: "behavior", group: "behavior", reason: "Defines whether multiple accordion sections may remain expanded." },
+  defaultExpanded: { role: "behavior", group: "state", reason: "Initial expanded state of the first preview section." },
   delay: { role: "behavior", group: "behavior", reason: "Timing of the tooltip, not a visual value." },
   disabled: { role: "behavior", group: "state", reason: "Runtime state." },
   loading: { role: "behavior", group: "state", reason: "Runtime state." },
@@ -171,6 +174,8 @@ const button = define("button", "Button", "actions",
 
 export const SYSTEM_UI_CASCADE_COMPONENT_IDS = Object.freeze([
   "button", "tabs",
+  // E6 — first approved addition beyond the original 22 components.
+  "accordion",
   // E5b — simple renderers validated after the Tabs pilot.
   "icon-button", "panel", "card", "alert", "badge", "progress", "divider",
   // E5c — native input and selection controls.
@@ -300,6 +305,26 @@ export const SYSTEM_UI_COMPONENTS = freeze({
       { id: "variants", label: "Variantes", description: "Superfície plana, contornada e elevada." },
       { id: "spacing", label: "Espaçamento", description: "Controle de padding e raio dos cantos." },
       { id: "structure", label: "Estrutura", description: "Cabeçalho, conteúdo e rodapé opcionais." }
+    ]
+  }),
+  accordion: define("accordion", "Acordeão", "surfaces", "Seções expansíveis para organizar conteúdo relacionado em uma única superfície.", {
+    slots: ["root", "item", "trigger", "indicator", "content"],
+    variants: ["standard", "separated"],
+    states: ["default", "expanded", "focus-visible", "disabled"],
+    props: {
+      variant: option(["standard", "separated"], "standard"),
+      padding: number(0, 32, 12),
+      spacing: number(0, 24, 0),
+      cornerRadius: number(0, 32, 8),
+      allowMultiple: bool(true),
+      defaultExpanded: bool(true)
+    },
+    defaults: { variant: "standard", padding: 12, spacing: 0, cornerRadius: 8, allowMultiple: true, defaultExpanded: true },
+    customization: ["colors", "spacing", "dimensions", "borders", "states", "css"],
+    examples: [
+      { id: "standard", label: "Acordeão padrão", description: "Seções empilhadas em uma superfície contínua." },
+      { id: "separated", label: "Seções separadas", description: "Itens com espaço visual entre si." },
+      { id: "behavior", label: "Expansão", description: "Permite uma ou várias seções abertas ao mesmo tempo." }
     ]
   }),
   card: define("card", "Cartão", "surfaces", "Contêiner visual para apresentar conteúdo relacionado.", {
