@@ -98,10 +98,13 @@ export function createDesignStudioApplicationClass({
   // Settings submenu option bags. V14 merges nested position settings during
   // ApplicationV2 construction; minWidth/minHeight can trigger mutation of a
   // non-extensible position object in the native Settings flow.
+  // The Studio owns its geometry (three columns need more room than the Library).
+  // The initial size is capped to the viewport; the window stays freely resizable.
+  const DESIGN_STUDIO_WINDOW = Object.freeze({ width: 1200, height: 760, margin: 32 });
   const defaultOptions = {
     id: "nexus-design-studio",
     classes: ["nexus", "nexus-design-studio"],
-    position: { width: 900, height: 600 },
+    position: { width: 1200, height: 760 },
     window: {
       title: "Estúdio de Aparência NEXUS",
       icon: "fa-solid fa-palette",
@@ -116,6 +119,13 @@ export function createDesignStudioApplicationClass({
     applied: "Prévia aplicada · não salvo",
     draft: "Rascunho · CSS inválido não aplicado"
   });
+
+  const getDesignStudioInitialSize = () => {
+    const viewport = globalThis.window ?? globalThis;
+    const fit = (wanted, available) => Number.isFinite(available) && available > 0
+      ? Math.max(1, Math.min(wanted, Math.floor(available - DESIGN_STUDIO_WINDOW.margin))) : wanted;
+    return { width: fit(DESIGN_STUDIO_WINDOW.width, viewport.innerWidth), height: fit(DESIGN_STUDIO_WINDOW.height, viewport.innerHeight) };
+  };
 
   return class NexusDesignStudio extends BaseApplication {
     // UI selection is session state, not profile data or a Foundry setting.
@@ -138,7 +148,7 @@ export function createDesignStudioApplicationClass({
       // the registered ApplicationV2 class. This studio owns its window
       // geometry, so intentionally discard those injected options rather than
       // forwarding a non-extensible position object into ApplicationV2.
-      super({});
+      super({ position: getDesignStudioInitialSize() });
       design.application = this;
       this._target = globalThis.game?.user?.isGM ? "world" : "user";
       this._library = library;
@@ -183,6 +193,29 @@ export function createDesignStudioApplicationClass({
       this._selectedWorkTab = value;
       this.constructor.lastSelectedWorkTab = value;
       return true;
+    }
+
+    // Escopo de edição dirigido pela árvore: família, componente ou variante.
+    _selectScope({ level, familyId, componentId, variant }) {
+      const previous = [this._selectedComponentType, this._systemUILevel, this._systemUIVariant].join("|");
+      const type = componentId ?? (familyId && getSystemUIComponent(this._selectedComponentType)?.category !== familyId
+        ? listSystemUIComponents({ category: familyId })[0]?.id : this._selectedComponentType);
+      if (!type || !this._setSelectedComponentType(type)) return false;
+      this._systemUILevel = level;
+      this.constructor.lastSystemUILevel = level;
+      if (level === "variant" && variant) {
+        const definition = getSystemUIComponent(type);
+        if (!definition.variants.includes(variant)) return false;
+        this._systemUIVariant = variant;
+        this.constructor.lastSystemUIVariant = variant;
+        // A variante escolhida também é a variante exibida na prévia (comportamento existente).
+        this._draft.systemComponentOptions ??= {};
+        this._draft.systemComponentOptions[type] ??= {};
+        this._draft.systemComponentOptions[type].variant = variant;
+        this._draft = normalizeDesignProfile(this._draft);
+        this._dirty = true;
+      }
+      return previous !== [this._selectedComponentType, this._systemUILevel, this._systemUIVariant].join("|") || level === "variant";
     }
 
     _setSelectedCustomization(value) {
@@ -343,18 +376,26 @@ export function createDesignStudioApplicationClass({
         systemComponentCategories: Object.entries(SYSTEM_UI_COMPONENT_CATEGORIES).map(([value, category]) => ({ value, label: category.label, description: category.description })),
         systemComponentGroups: Object.entries(SYSTEM_UI_COMPONENT_CATEGORIES).map(([value, category]) => ({
           value, label: category.label,
-          components: listSystemUIComponents({ category: value }).map(item => ({ ...item, selected: item.id === this._selectedComponentType }))
+          scopeActive: this._systemUILevel === "family" && value === selectedFamilyId,
+          components: listSystemUIComponents({ category: value }).map(item => {
+            const isSelected = item.id === this._selectedComponentType;
+            return {
+              ...item,
+              selected: isSelected,
+              scopeActive: isSelected && this._systemUILevel === "component",
+              // Variantes só aparecem sob o componente selecionado, para a árvore não crescer sem necessidade.
+              hasVariants: isSelected && selectedDefinition.variants.length > 1,
+              variants: isSelected && selectedDefinition.variants.length > 1
+                ? selectedDefinition.variants.map(name => ({ value: name, label: getSystemUIChoiceLabel(name), active: this._systemUILevel === "variant" && name === variant, previewing: name === variant }))
+                : []
+            };
+          })
         })),
         selectedSystemComponent: selectedDefinition,
         selectedSystemUILevel: this._systemUILevel,
         selectedSystemUILevelLabel: ({ family: "Família", component: "Componente", variant: "Variante" })[this._systemUILevel],
         selectedSystemUIVariant: variant,
-        selectedSystemUIVariantChoices: selectedDefinition.variants.map(value => ({ value, label: getSystemUIChoiceLabel(value), selected: value === variant })),
-        selectedSystemUILevelChoices: [
-          { value: "family", label: "Família", selected: this._systemUILevel === "family" },
-          { value: "component", label: "Componente", selected: this._systemUILevel === "component" },
-          ...(selectedDefinition.variants.length > 1 ? [{ value: "variant", label: "Variante", selected: this._systemUILevel === "variant" }] : [])
-        ],
+        selectedSystemUIScopePath: [SYSTEM_UI_COMPONENT_CATEGORIES[selectedFamilyId]?.label, ...(this._systemUILevel === "family" ? [] : [selectedDefinition.label]), ...(this._systemUILevel === "variant" ? [getSystemUIChoiceLabel(variant)] : [])].filter(Boolean).join(" › "),
         selectedSystemUIEnabled: SYSTEM_UI_CASCADE_COMPONENT_IDS.includes(selectedDefinition.id),
         selectedSystemUIProperties,
         selectedSystemUIResetLabel: ({ family: "Restaurar família", component: "Restaurar componente", variant: "Restaurar variante" })[this._systemUILevel],
@@ -442,31 +483,6 @@ export function createDesignStudioApplicationClass({
         }
       }, { ...listenerOptions, capture: true });
       root?.addEventListener("input", event => this._onProfileInput(event), listenerOptions);
-      root?.addEventListener("change", event => {
-        const level = event.target?.closest?.("[data-design-system-ui-level]");
-        if (level && root.contains(level)) {
-          if (!["family", "component", "variant"].includes(level.value)) return;
-          this._systemUILevel = level.value;
-          this.constructor.lastSystemUILevel = level.value;
-          void this.render({ force: true });
-          return;
-        }
-        const variant = event.target?.closest?.("[data-design-system-ui-variant]");
-        if (variant && root.contains(variant)) {
-          const definition = getSystemUIComponent(this._selectedComponentType);
-          if (!definition?.variants.includes(variant.value)) return;
-          this._systemUIVariant = variant.value;
-          this.constructor.lastSystemUIVariant = variant.value;
-          this._draft.systemComponentOptions ??= {};
-          this._draft.systemComponentOptions[this._selectedComponentType] ??= {};
-          this._draft.systemComponentOptions[this._selectedComponentType].variant = variant.value;
-          this._draft = normalizeDesignProfile(this._draft);
-          this._dirty = true;
-          void this.render({ force: true });
-          this._applyPreview();
-          return;
-        }
-      }, listenerOptions);
       root?.addEventListener("change", event => this._onProfileChange(event), listenerOptions);
       root?.addEventListener("change", async event => {
         const control = event.target?.closest?.("[data-design-setting]");
@@ -540,17 +556,23 @@ export function createDesignStudioApplicationClass({
           });
           return;
         }
-        const item = event.target?.closest?.("[data-design-component-item]");
-        if (item && root.contains(item)) {
-          const nextType = item.dataset.designComponentItem;
-          if (nextType !== this._selectedComponentType && this._setSelectedComponentType(nextType)) {
+        const scope = event.target?.closest?.("[data-design-scope-family],[data-design-scope-variant],[data-design-component-item]");
+        if (scope && root.contains(scope)) {
+          const scrolls = () => {
             this._componentSearchQuery = root.querySelector("[data-design-component-search]")?.value ?? "";
             this._componentTreeScrollTop = root.querySelector(".nexus-design-component-tree")?.scrollTop ?? 0;
             this._customizationScrollTop = root.querySelector(".nexus-design-customization-body")?.scrollTop ?? 0;
             this._editorScrollTop = root.querySelector(".nexus-design-studio-editor")?.scrollTop ?? 0;
-            this._selectedComponentType = nextType;
             this._restoreComponentFocus = true;
+          };
+          const d = scope.dataset;
+          const changed = d.designScopeFamily !== undefined ? this._selectScope({ level: "family", familyId: d.designScopeFamily })
+            : d.designScopeVariant !== undefined ? this._selectScope({ level: "variant", componentId: this._selectedComponentType, variant: d.designScopeVariant })
+              : this._selectScope({ level: "component", componentId: d.designComponentItem });
+          if (changed) {
+            scrolls();
             void this.render({ force: true });
+            if (d.designScopeVariant !== undefined) this._applyPreview();
           }
         }
       }, listenerOptions);

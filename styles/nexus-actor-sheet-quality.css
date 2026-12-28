@@ -1255,6 +1255,7 @@ html.nexus-design-system .nexus-design-workbench {
 html.nexus-design-system .nexus-design-work-tabs {
   display: flex;
   flex: 0 0 auto;
+  flex-wrap: wrap;
   gap: 2px;
   border-bottom: 1px solid var(--nexus-menu-divider);
 }
@@ -1283,3 +1284,39 @@ html.nexus-design-system .nexus-design-work-panels {
   scrollbar-width: thin;
 }
 html.nexus-design-system .nexus-design-work-panel[hidden] { display: none; }
+
+/* Design Studio — árvore de escopos: família › componente › variante. */
+html.nexus-design-system .nexus-design-scope-row,
+html.nexus-design-system .nexus-design-variant-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 24px;
+  border: 0;
+  border-radius: var(--nexus-menu-radius);
+  background: transparent;
+  color: var(--nexus-panel-muted);
+  font-size: 11px;
+  text-align: start;
+  cursor: pointer;
+}
+html.nexus-design-system .nexus-design-scope-row { padding: 0 var(--nexus-space, 8px); }
+html.nexus-design-system .nexus-design-variant-list {
+  display: grid;
+  gap: 1px;
+  margin-inline-start: calc(var(--nexus-space, 8px) * 1.5);
+  padding-inline-start: var(--nexus-space, 8px);
+  border-inline-start: 1px solid var(--nexus-menu-divider);
+}
+html.nexus-design-system .nexus-design-variant-item { padding: 0 var(--nexus-space, 8px); }
+html.nexus-design-system .nexus-design-scope-row:hover,
+html.nexus-design-system .nexus-design-variant-item:hover { background: var(--nexus-menu-hover); color: var(--nexus-panel-text); }
+html.nexus-design-system .nexus-design-scope-row.is-active,
+html.nexus-design-system .nexus-design-variant-item.is-active {
+  background: var(--nexus-menu-selected);
+  color: var(--nexus-panel-text);
+  box-shadow: inset 2px 0 var(--nexus-highlight-color);
+}
+html.nexus-design-system .nexus-design-component-item.is-selected:not(.is-active) { color: var(--nexus-panel-text); font-weight: 650; }
+html.nexus-design-system .nexus-design-system-ui-scope { display: block; grid-column: 1 / -1; margin: 0 0 var(--nexus-space, 8px); font-size: 12px; color: var(--nexus-panel-muted); }
+html.nexus-design-system .nexus-design-system-ui-scope strong { color: var(--nexus-panel-text); }

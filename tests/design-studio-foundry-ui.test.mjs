@@ -52,13 +52,14 @@ assert.match(template, /data-design-system-component-option=/);
 assert.match(template, /data-design-system-component-css=/);
 assert.match(template, /nexus-design-component-preview/);
 assert.doesNotMatch(app, /minWidth: 360|minHeight: 420/);
-assert.ok(app.includes("position: { width: 900, height: 600 }"));
+assert.ok(app.includes("position: { width: 1200, height: 760 }"), "o Estúdio tem geometria própria");
+assert.ok(app.includes("getDesignStudioInitialSize()"), "o tamanho inicial é limitado à tela");
 assert.ok(app.includes("const defaultOptions = {"));
 assert.ok(app.includes("static get DEFAULT_OPTIONS()"));
 assert.ok(app.includes("return clone(defaultOptions);"));
 assert.ok(app.includes("constructor(_submenuOptions = {})"));
-assert.ok(app.includes("super({});"),
-  "The Settings submenu's frozen options must not be forwarded into ApplicationV2.");
+assert.ok(app.includes("super({ position: getDesignStudioInitialSize() });") && !/super\([^)]*_submenuOptions/.test(app),
+  "The Settings submenu's frozen options must not be forwarded into ApplicationV2; the Studio passes only its own fresh geometry.");
 assert.match(studioCss, /\.nexus-design-studio \{ min-width: min\(96vw, 720px\) !important; max-width: 96vw !important; \}/);
 assert.match(bootstrap, /DesignStudioMenuApplication = DesignStudioApplication/);
 assert.match(bootstrap, /registerStudio\(DesignStudioMenuApplication\)/);

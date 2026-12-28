@@ -76,8 +76,10 @@ test("Button Studio exposes scope, variant, origin and per-property restoration 
   const profile = makeProfile();
   const { context } = await prepare(profile, "variant");
   const html = compileHandlebarsSubset(template)(context);
-  assert.match(html, /data-design-system-ui-level/);
-  assert.match(html, /data-design-system-ui-variant/);
+  assert.match(html, /data-design-scope-family="actions"/);
+  assert.match(html, /data-design-scope-variant="contained"[^>]*aria-pressed="true"/);
+  assert.match(html, /Editando: <strong>Ações › Button › Preenchido<\/strong>/);
+  assert.doesNotMatch(html, /data-design-system-ui-level|data-design-system-ui-variant/, "os selects antigos de escopo foram substituídos pela árvore");
   assert.match(html, /data-design-system-ui-property="disableElevation"/);
   assert.match(html, /Personalizado nesta variante/);
   assert.match(html, /data-design-system-ui-restore-property="disableElevation"/);

@@ -14,9 +14,13 @@ Base: `main` @ 31c5d948 (NEXUS 1.0.0.269). Sem alteração de versão, manifest,
 3. Restaurar herança / resetar nível funcionam em todo componente com cascata.
 4. Testes comportamentais novos: `tests/design-studio-workbench.test.mjs` (abas por componente, painel visível, troca sem re-render, restaurar em todos os componentes — com verificação por mutação do guard antigo).
 
+## Etapa 2 (mesma branch)
+5. Janela própria do Estúdio: 1200×760 iniciais, limitados à viewport (margem de 32 px), redimensionável, sem mínimos fixos. A Biblioteca continua 900×600 (`scripts/library/library-application.js`, intocada).
+6. Árvore à esquerda dirige o escopo: "Toda a família" › Componente › Variantes (as variantes aparecem sob o componente selecionado; a variante em edição é a exibida na prévia). Os selects "Escopo de edição" e "Variante da prévia" foram substituídos por "Editando: Família › Componente › Variante".
+7. Largura curta: as consultas de container existentes (≤720 px: 2 colunas; ≤520 px: empilhado) foram mantidas; as abas da bancada quebram linha.
+
 ## Pendente / decisões
-- Árvore à esquerda com escopo Família/Componente/Variante (substituir o select "Escopo de edição").
-- Coluna direita contextual e largura padrão da janela (900×600 está fixada em teste e é compartilhada com a Library — decisão do dono).
+- Coluna direita: já troca de conteúdo por categoria (Temas e cores, Estilos, Tipografia, Layout, Acessibilidade, CSS, Preferências); falta decidir se deve mostrar o efeito da categoria no componente selecionado.
 - Painel de código para componentes além do Button.
 - Consolidar as 5 redefinições de `grid-template-columns` no CSS.
 - Homologação manual no Foundry 14.360 não realizada.

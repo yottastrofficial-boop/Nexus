@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createDesignStudioApplicationClass } from "../scripts/apps/design-studio.js";
 import { createDefaultDesignProfile, normalizeDesignProfile } from "../scripts/core/design-profile.js";
 import { createEmptySystemUI, setSystemUIOverride, resolveSystemUIProp } from "../scripts/core/system-ui-resolver.js";
-import { SYSTEM_UI_CASCADE_COMPONENT_IDS } from "../scripts/core/system-ui-components.js";
+import { SYSTEM_UI_CASCADE_COMPONENT_IDS, getSystemUIComponent } from "../scripts/core/system-ui-components.js";
 import { compileHandlebarsSubset } from "./helpers/handlebars-subset.mjs";
 
 const template = readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8");
@@ -121,4 +121,61 @@ test("restaurar herança e resetar o nível funcionam em todos os componentes co
     checked += 1;
   }
   assert.ok(checked >= SYSTEM_UI_CASCADE_COMPONENT_IDS.length - 2, `testou ${checked} componentes`);
+});
+
+test("o Estúdio tem janela própria, limitada à tela e redimensionável; a Biblioteca não muda", async () => {
+  const make = (inner) => {
+    const received = [];
+    globalThis.window = inner;
+    class Base { constructor(options) { received.push(options); } async _prepareContext() { return {}; } }
+    const Studio = createDesignStudioApplicationClass({ ApplicationV2: Base, HandlebarsApplicationMixin: B => B, design: { getProfile() {}, saveProfile() {} }, renderTemplate: async () => "" });
+    new Studio();
+    return { Studio, size: received[0].position };
+  };
+  const saved = globalThis.window;
+  try {
+    assert.deepEqual(make({ innerWidth: 2560, innerHeight: 1440 }).size, { width: 1200, height: 760 });
+    assert.deepEqual(make({ innerWidth: 800, innerHeight: 600 }).size, { width: 768, height: 568 });
+    const { Studio } = make({ innerWidth: 1920, innerHeight: 1080 });
+    assert.equal(Studio.DEFAULT_OPTIONS.window.resizable, true);
+    assert.equal(Studio.DEFAULT_OPTIONS.position.minWidth, undefined, "sem dimensões mínimas fixas");
+  } finally { globalThis.window = saved; }
+  const library = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
+  assert.match(library, /position: \{ width: 900, height: 600 \}/);
+});
+
+test("a árvore da esquerda dirige o escopo de edição: família, componente e variante", async () => {
+  const { Studio, app } = await prepare("button");
+  app._applyPreview = () => {};
+  const { listeners, ready } = wire(app, Studio);
+  await ready;
+  const clickWith = dataset => click(listeners, { closest: selector => (selector.includes("data-design-scope-family") ? { dataset } : null) });
+
+  clickWith({ designScopeFamily: "selection" });
+  assert.equal(app._systemUILevel, "family");
+  assert.equal(getSystemUIComponent(app._selectedComponentType).category, "selection", "o escopo de outra família seleciona um componente dela para a prévia");
+
+  clickWith({ designScopeFamily: "actions" });
+  assert.equal(app._selectedComponentType !== "button" ? getSystemUIComponent(app._selectedComponentType).category : "actions", "actions");
+
+  clickWith({ designComponentItem: "button" });
+  assert.deepEqual([app._selectedComponentType, app._systemUILevel], ["button", "component"]);
+
+  clickWith({ designScopeVariant: "outlined" });
+  assert.deepEqual([app._systemUILevel, app._systemUIVariant], ["variant", "outlined"]);
+  assert.equal(app._draft.systemComponentOptions.button.variant, "outlined", "a variante editada é a exibida na prévia");
+  assert.equal(Studio.lastSystemUILevel, "variant");
+
+  clickWith({ designScopeVariant: "inexistente" });
+  assert.equal(app._systemUIVariant, "outlined", "variante inválida é ignorada");
+});
+
+test("a árvore só mostra variantes sob o componente selecionado e marca o escopo ativo", async () => {
+  const { context } = await prepare("button");
+  const actions = context.systemComponentGroups.find(group => group.value === "actions");
+  const button = actions.components.find(item => item.id === "button");
+  assert.ok(button.hasVariants && button.variants.length > 1);
+  assert.ok(actions.components.filter(item => item.id !== "button").every(item => !item.hasVariants));
+  assert.ok(button.scopeActive && button.selected);
+  assert.equal(context.selectedSystemUIScopePath, "Ações › Button");
 });
