@@ -1,5 +1,7 @@
 # Contrato de dados do Design System — schema 7 (E1a)
 
+> **Documento histórico:** o schema vigente é o 8 (ver `system-ui-profile-schema-8.md`). Este texto descreve a E1a e não é a especificação atual.
+
 Estado: implementado e coberto por testes automatizados (Node). **Não validado no Foundry 14.360.**
 Escopo: dados, resolver, migração, snapshot e filtros da Library. Nenhuma mudança visual ou de layout.
 
