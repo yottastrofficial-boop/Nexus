@@ -91,3 +91,16 @@ export function buildSystemUIComponentCss(componentStyles = {}) {
   }
   return output.join("\n");
 }
+
+/** `:scope`, `:slot()`, `:state()`, `:variant()`, `:size()` → plain selectors on the generated root. */
+export function compileSystemUIScopedCss(css, rootSelector) {
+  return String(css).replace(/([^{}]+)\{([^{}]*)\}/g, (_match, rawSelector, declarations) => {
+    const selector = rawSelector.trim()
+      .replace(/:scope/g, rootSelector)
+      .replace(/:slot\(([a-z0-9-]+)\)/g, `${rootSelector} [data-nexus-ui-slot="$1"]`)
+      .replace(/:state\(([a-z-]+)\)/g, '[data-state="$1"]')
+      .replace(/:variant\(([a-z-]+)\)/g, '[data-variant="$1"]')
+      .replace(/:size\((small|medium|large)\)/g, '[data-size="$1"]');
+    return selector + " { " + declarations.trim() + " }";
+  });
+}

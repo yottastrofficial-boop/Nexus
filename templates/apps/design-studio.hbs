@@ -96,6 +96,19 @@
           <p class="nexus-design-css-error" data-design-system-component-css-error="{{selectedSystemComponent.id}}" aria-live="polite">Use :scope e :slot(nome) para personalizar somente este componente.</p>
         </div>
           </section>
+          {{#if selectedSystemComponentCode}}
+            <section class="nexus-design-code" id="nexus-design-work-code" data-design-work-panel="code" role="tabpanel" aria-labelledby="nexus-design-work-tab-code" {{#unless (eq selectedWorkTab "code")}}hidden{{/unless}}>
+              <div class="nexus-design-code-block">
+                <div class="nexus-design-code-label"><strong>HTML</strong><button type="button" data-design-copy="html">Copiar HTML</button></div>
+                <pre><code data-design-code="html">{{selectedSystemComponentCode.html}}</code></pre>
+              </div>
+              <div class="nexus-design-code-block">
+                <div class="nexus-design-code-label"><strong>CSS</strong><button type="button" data-design-copy="css">Copiar CSS</button></div>
+                <pre><code data-design-code="css">{{selectedSystemComponentCode.css}}</code></pre>
+              </div>
+              <p class="nexus-design-code-note">{{selectedSystemComponentCode.note}}</p>
+            </section>
+          {{/if}}
           <section class="nexus-design-work-panel nexus-design-component-examples" id="nexus-design-work-examples" data-design-work-panel="examples" role="tabpanel" aria-labelledby="nexus-design-work-tab-examples" {{#unless (eq selectedWorkTab "examples")}}hidden{{/unless}}>
             <ul>
               {{#each selectedSystemComponent.examples}}

@@ -1106,26 +1106,26 @@ html.nexus-design-system .nexus-design-button-demo-card {
   background: var(--nexus-panel-bg);
 }
 html.nexus-design-system .nexus-design-button-demo-heading,
-html.nexus-design-system .nexus-design-button-code-heading,
-html.nexus-design-system .nexus-design-button-code-label {
+html.nexus-design-system .nexus-design-code-heading,
+html.nexus-design-system .nexus-design-code-label {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 html.nexus-design-system .nexus-design-button-demo-heading > div,
-html.nexus-design-system .nexus-design-button-code-heading > div {
+html.nexus-design-system .nexus-design-code-heading > div {
   display: grid;
   gap: 2px;
 }
 html.nexus-design-system .nexus-design-button-demo-heading strong,
-html.nexus-design-system .nexus-design-button-code-heading strong {
+html.nexus-design-system .nexus-design-code-heading strong {
   color: var(--nexus-panel-text);
   font-size: 12px;
   font-weight: 650;
 }
 html.nexus-design-system .nexus-design-button-demo-heading span,
-html.nexus-design-system .nexus-design-button-code-heading span,
+html.nexus-design-system .nexus-design-code-heading span,
 html.nexus-design-system .nexus-design-button-demo-heading small {
   color: var(--nexus-panel-muted);
   font-size: 10px;
@@ -1140,26 +1140,26 @@ html.nexus-design-system .nexus-design-button-demo-stage {
   border-radius: var(--nexus-radius-small, 4px);
   background: var(--nexus-panel-input);
 }
-html.nexus-design-system .nexus-design-button-code {
+html.nexus-design-system .nexus-design-code {
   display: grid;
   gap: 10px;
   min-width: 0;
   padding-top: calc(var(--nexus-space, 8px) * 1.5);
   border-top: 1px solid var(--nexus-menu-divider);
 }
-html.nexus-design-system .nexus-design-button-code-block {
+html.nexus-design-system .nexus-design-code-block {
   display: grid;
   gap: 6px;
   min-width: 0;
 }
-html.nexus-design-system .nexus-design-button-code-label strong {
+html.nexus-design-system .nexus-design-code-label strong {
   color: var(--nexus-panel-muted);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .04em;
   text-transform: uppercase;
 }
-html.nexus-design-system .nexus-design-button-code-label button {
+html.nexus-design-system .nexus-design-code-label button {
   min-height: 26px;
   padding: calc(var(--nexus-space, 8px) * .375) var(--nexus-space, 8px);
   border: 1px solid var(--nexus-panel-border);
@@ -1168,7 +1168,7 @@ html.nexus-design-system .nexus-design-button-code-label button {
   color: var(--nexus-panel-text);
   font-size: 10px;
 }
-html.nexus-design-system .nexus-design-button-code-block pre {
+html.nexus-design-system .nexus-design-code-block pre {
   max-height: 190px;
   margin: 0;
   padding: var(--nexus-space, 8px);
@@ -1180,13 +1180,13 @@ html.nexus-design-system .nexus-design-button-code-block pre {
   white-space: pre;
   tab-size: 2;
 }
-html.nexus-design-system .nexus-design-button-code-block code {
+html.nexus-design-system .nexus-design-code-block code {
   color: inherit;
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 10px;
   line-height: 1.5;
 }
-html.nexus-design-system .nexus-design-button-code-note {
+html.nexus-design-system .nexus-design-code-note {
   margin: 0;
   color: var(--nexus-panel-muted);
   font-size: 10px;

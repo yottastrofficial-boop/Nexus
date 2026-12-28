@@ -31,7 +31,7 @@ export function getEffectiveSystemUIOptions(profile, type) {
   if (!legacy) return null;
   const resolved = resolveSystemUIComponent(profile.systemUI, type, {
     variant: legacy.variant,
-    globals: type === "button" ? getSystemUIGlobalTokens(profile) : {}
+    globals: getSystemUIGlobalTokens(profile)
   });
   return resolved ? { ...legacy, ...resolved.values } : { ...legacy };
 }
@@ -106,6 +106,8 @@ function applyPreviewControls({ node, options, type }) {
   if (control && has(options, "rows") && "rows" in control) control.rows = Number(options.rows);
   if (control && has(options, "resize") && control.style) control.style.resize = options.resize;
   if (control && has(options, "fullWidth") && node.style) node.style.width = options.fullWidth ? "100%" : "";
+  // The native field is the painted element; without this the radius control had no effect in the preview.
+  if (control?.style && has(options, "borderRadius") && ["text-field", "textarea", "select"].includes(type)) control.style.borderRadius = px(options.borderRadius);
   if (has(options, "clearable")) {
     node.dataset.clearable = String(options.clearable === true);
     if (type === "select" && control?.options?.[0]) control.options[0].textContent = options.clearable ? "Limpar seleção" : "Selecione uma opção";

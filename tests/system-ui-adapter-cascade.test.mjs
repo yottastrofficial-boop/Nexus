@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createDefaultDesignProfile, normalizeDesignProfile } from "../scripts/core/design-profile.js";
-import { setSystemUIOverride, clearSystemUIOverride, resetSystemUILevel, resolveSystemUIComponent } from "../scripts/core/system-ui-resolver.js";
+import { getSystemUIGlobalTokens, resolveSystemUIProp, setSystemUIOverride, clearSystemUIOverride, resetSystemUILevel, resolveSystemUIComponent } from "../scripts/core/system-ui-resolver.js";
 import { getEffectiveSystemUIOptions } from "../scripts/core/system-ui-adapter.js";
 import { installAdapter, createFakeNode } from "./helpers/system-ui-adapter-matrix.mjs";
 
@@ -21,10 +21,19 @@ test("1. só padrão do catálogo", withDesign(design => {
   assert.equal(node.style.minHeight, "36px");
 }));
 
-test("2. raio global é aplicado ao Button piloto, não aos outros componentes ainda", withDesign(design => {
-  const node = apply(design, profileWith(p => { p.layout.radius = "sharp"; }), "button");
-  assert.equal(node.style.borderRadius, "2px");
-  assert.equal(apply(design, profileWith(p => { p.layout.radius = "sharp"; }), "icon-button").style.borderRadius, "8px");
+test("2. raio global chega a todo componente que o herda e só a eles; a UI diz o mesmo que o DOM", withDesign(design => {
+  const sharp = profileWith(p => { p.layout.radius = "sharp"; });
+  const preview = { nexusSystemUiPreview: "true" };
+  const painted = node => node.style.borderRadius || node.style.custom.get("--nexus-system-ui-radius");
+  for (const type of ["button", "icon-button", "button-group", "card", "panel", "popover", "window", "floating-panel"]) {
+    assert.equal(painted(apply(design, sharp, type, preview)), "2px", `${type} herda o raio global`);
+    assert.equal(resolveSystemUIProp(sharp.systemUI, type, "borderRadius", { globals: getSystemUIGlobalTokens(sharp) }).origin, "global", `${type}: a UI informa herança global`);
+  }
+  // Padrão do catálogo diferente do token "rounded": não herdam, e a UI não finge que herdam.
+  for (const type of ["text-field", "textarea", "select", "chip"]) {
+    assert.notEqual(painted(apply(design, sharp, type, preview)), "2px", `${type} não herda`);
+    assert.notEqual(resolveSystemUIProp(sharp.systemUI, type, "borderRadius", { globals: getSystemUIGlobalTokens(sharp) }).origin, "global", `${type}: a UI não informa herança global`);
+  }
 }));
 
 test("3. valor de família atinge a família e só ela", withDesign(design => {

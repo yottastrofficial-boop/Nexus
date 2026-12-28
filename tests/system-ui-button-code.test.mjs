@@ -96,20 +96,21 @@ test("Button code clamps visual overrides to the schema bounds", () => {
 });
 console.log("NEXUS E3 Button code generator: OK");
 
-test("Studio exposes the HTML/CSS panel and copy actions only for Button", () => {
+test("Studio exposes one HTML/CSS panel with copy actions for every component (Button keeps its specialised generator)", () => {
   const template = readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8");
   const preview = readFileSync(new URL("../templates/apps/design-studio/previews/actions.hbs", import.meta.url), "utf8");
   const script = readFileSync(new URL("../scripts/apps/design-studio.js", import.meta.url), "utf8");
   const styles = readFileSync(new URL("../styles/nexus-actor-sheet-quality.css", import.meta.url), "utf8");
 
-  assert.match(preview, /\{\{#if \(eq selectedSystemComponent\.id "button"\)\}\}[\s\S]*?data-design-button-code="html"[\s\S]*?data-design-button-code="css"[\s\S]*?\{\{\/if\}\}/);
-  assert.match(preview, /data-design-copy="html"/);
-  assert.match(preview, /data-design-copy="css"/);
+  assert.match(template, /\{\{#if selectedSystemComponentCode\}\}[\s\S]*?data-design-code="html"[\s\S]*?data-design-code="css"[\s\S]*?\{\{\/if\}\}/);
+  assert.match(template, /data-design-copy="html"/);
+  assert.match(template, /data-design-copy="css"/);
+  assert.doesNotMatch(preview, /data-design-code=/, "o painel de código é único e vive na bancada, não na família");
   assert.match(preview, /nexus-design-button-demo-card/);
   assert.match(preview, /data-nexus-system-ui-preview="true"/);
   assert.match(preview, /data-nexus-system-ui-static="true"/);
-  assert.match(script, /generateSystemUIButtonCode\(this\._draft\)/);
+  assert.match(script, /generateSystemUIComponentCode\(this\._draft, this\._selectedComponentType\)/);
   assert.match(script, /navigator\?\.clipboard\?\.writeText/);
-  assert.match(script, /_refreshButtonCode\(\)/);
+  assert.match(script, /_refreshCode\(\)/);
   assert.match(styles, /E3 — Button demonstration card and generated implementation snippet/);
 });

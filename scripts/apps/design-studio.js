@@ -21,7 +21,7 @@ import {
 import { DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "../core/design-constants.js";
 import { validateDesignCss } from "../core/design-custom-css.js";
 import { validateSystemUIComponentCss } from "../core/system-ui-custom-css.js";
-import { generateSystemUIButtonCode } from "../core/system-ui-button-code.js";
+import { generateSystemUIComponentCode } from "../core/system-ui-component-code.js";
 import { SYSTEM_UI_COMPONENT_CATEGORIES, SYSTEM_UI_CASCADE_COMPONENT_IDS, listSystemUIComponents, getSystemUIComponent, getSystemUIPropLabel, getSystemUIChoiceLabel } from "../core/system-ui-components.js";
 import { getSystemUIGlobalTokens, resolveSystemUIProp, setSystemUIOverride, clearSystemUIOverride, resetSystemUILevel } from "../core/system-ui-resolver.js";
 
@@ -411,9 +411,8 @@ export function createDesignStudioApplicationClass({
           choices: (schema.values ?? []).map(value => ({ value, label: getSystemUIChoiceLabel(value), selected: value === ((this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.[key] ?? schema.default) }))
         })),
       }
-      prepared.selectedSystemComponentCode = prepared.selectedSystemComponent?.id === "button"
-        ? generateSystemUIButtonCode(this._draft) : null;
-      this._buttonCode = prepared.selectedSystemComponentCode;
+      prepared.selectedSystemComponentCode = this._generateCode();
+      this._componentCode = prepared.selectedSystemComponentCode;
       const workTabs = this._availableWorkTabs(prepared);
       const wanted = this._selectedWorkTab ?? this.constructor.lastSelectedWorkTab;
       this._selectedWorkTab = workTabs.some(tab => tab.id === wanted) ? wanted : workTabs[0].id;
@@ -429,7 +428,7 @@ export function createDesignStudioApplicationClass({
         }
         prepared.selectedSystemComponentPreview = await renderTemplate(previewTemplate, prepared);
         // Segunda passada: painéis de bancada (Comparar/Código) de componentes que os têm.
-        prepared.selectedSystemComponentPanels = workTabs.some(tab => tab.id === "compare" || tab.id === "code")
+        prepared.selectedSystemComponentPanels = workTabs.some(tab => tab.id === "compare")
           ? await renderTemplate(previewTemplate, { ...prepared, previewPanels: true }) : "";
         prepared.previewError = "";
       } catch (error) {
@@ -608,7 +607,7 @@ export function createDesignStudioApplicationClass({
         const copy = event.target?.closest?.("[data-design-copy]");
         if (!copy || !root.contains(copy)) return;
         event.preventDefault();
-        void this._copyButtonCode(copy.dataset.designCopy);
+        void this._copyCode(copy.dataset.designCopy);
       }, listenerOptions);
       root?.addEventListener("click", event => void this._onStudioAction(event), listenerOptions);
       root?.addEventListener("click", event => {
@@ -793,17 +792,26 @@ export function createDesignStudioApplicationClass({
       }
     }
 
-    _refreshButtonCode() {
-      this._buttonCode = this._selectedComponentType === "button"
-        ? generateSystemUIButtonCode(this._draft) : null;
-      const html = this.element?.querySelector?.('[data-design-button-code="html"]');
-      const css = this.element?.querySelector?.('[data-design-button-code="css"]');
-      if (html && this._buttonCode) html.textContent = this._buttonCode.html;
-      if (css && this._buttonCode) css.textContent = this._buttonCode.css;
+    // Code always comes from the real effective appearance of the selected component (catalog + resolver + adapter).
+    _generateCode() {
+      try {
+        return generateSystemUIComponentCode(this._draft, this._selectedComponentType);
+      } catch (error) {
+        console.warn("NEXUS | Não foi possível gerar o código do componente.", error);
+        return null;
+      }
     }
 
-    async _copyButtonCode(kind) {
-      const value = kind === "html" || kind === "css" ? this._buttonCode?.[kind] : null;
+    _refreshCode() {
+      this._componentCode = this._generateCode();
+      const html = this.element?.querySelector?.('[data-design-code="html"]');
+      const css = this.element?.querySelector?.('[data-design-code="css"]');
+      if (html && this._componentCode) html.textContent = this._componentCode.html;
+      if (css && this._componentCode) css.textContent = this._componentCode.css;
+    }
+
+    async _copyCode(kind) {
+      const value = kind === "html" || kind === "css" ? this._componentCode?.[kind] : null;
       if (!value) return;
       try {
         if (typeof globalThis.navigator?.clipboard?.writeText === "function") {
@@ -834,7 +842,7 @@ export function createDesignStudioApplicationClass({
       if (!this._draft) return;
       design.preview(this._draft);
       this._previewing = true;
-      this._refreshButtonCode();
+      this._refreshCode();
     }
 
     async _onStudioAction(event) {

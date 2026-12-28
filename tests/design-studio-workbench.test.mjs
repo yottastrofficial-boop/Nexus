@@ -43,14 +43,14 @@ test("as abas da bancada dependem do que o catálogo oferece ao componente", asy
   assert.deepEqual(button.calls, [false, true]);
 
   const checkbox = await prepare("checkbox");
-  assert.deepEqual(checkbox.context.workTabs.map(tab => tab.id), ["appearance", "behavior", "examples"]);
+  assert.deepEqual(checkbox.context.workTabs.map(tab => tab.id), ["appearance", "behavior", "code", "examples"]);
   assert.equal(checkbox.context.selectedSystemComponentPanels, "");
   assert.deepEqual(checkbox.calls, [false], "sem painéis extras não há segunda renderização");
 });
 
 test("a aba escolhida é lembrada e cai para a primeira quando o componente não a tem", async () => {
   assert.equal((await prepare("button", { workTab: "code" })).context.selectedWorkTab, "code");
-  assert.equal((await prepare("checkbox", { workTab: "code" })).context.selectedWorkTab, "appearance");
+  assert.equal((await prepare("checkbox", { workTab: "compare" })).context.selectedWorkTab, "appearance");
   assert.equal((await prepare("checkbox", { workTab: "behavior" })).context.selectedWorkTab, "behavior");
 });
 
@@ -65,11 +65,16 @@ test("o template renderiza só o painel da aba atual como visível", async () =>
   assert.match(html, /data-design-work-tab="appearance"[^>]*aria-selected="false"/);
 });
 
-test("o parcial de ações respeita a aba atual nos painéis Comparar e Código", async () => {
-  const render = (tab) => compileHandlebarsSubset(actionsPartial)({ previewPanels: true, selectedWorkTab: tab, selectedSystemComponent: { id: "button" }, selectedSystemComponentOptions: {}, selectedSystemComponentCode: { html: "", css: "" } });
-  const compare = render("compare");
-  assert.doesNotMatch(/<section[^>]*data-design-work-panel="compare"[^>]*>/.exec(compare)?.[0] ?? "", /\bhidden\b/);
-  assert.match(/<section[^>]*data-design-work-panel="code"[^>]*>/.exec(compare)?.[0] ?? "", /\bhidden\b/);
+test("os painéis Comparar (parcial) e Código (bancada) respeitam a aba atual", async () => {
+  const render = (tab) => compileHandlebarsSubset(actionsPartial)({ previewPanels: true, selectedWorkTab: tab, selectedSystemComponent: { id: "button" }, selectedSystemComponentOptions: {} });
+  const tag = (html, id) => new RegExp(`<section[^>]*data-design-work-panel="${id}"[^>]*>`).exec(html)?.[0] ?? "";
+  const open = (html, id) => tag(html, id) !== "" && !/\bhidden\b/.test(tag(html, id));
+  assert.equal(open(render("compare"), "compare"), true);
+  assert.equal(open(render("code"), "compare"), false);
+  const { context } = await prepare("checkbox", { workTab: "code" });
+  const html = compileHandlebarsSubset(template)(context);
+  assert.equal(open(html, "code"), true);
+  assert.match(html, /data-design-code="html"[^>]*>&lt;input|data-design-code="html"[^>]*>&lt;/, "o HTML gerado do Checkbox aparece no painel");
 });
 
 function wire(app, Studio) {

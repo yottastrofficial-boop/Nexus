@@ -4,7 +4,7 @@
  */
 import { getSystemUIComponent } from "./system-ui-components.js";
 import { getSystemUIGlobalTokens, resolveSystemUIComponent } from "./system-ui-resolver.js";
-import { validateSystemUIComponentCss } from "./system-ui-custom-css.js";
+import { compileSystemUIScopedCss, validateSystemUIComponentCss } from "./system-ui-custom-css.js";
 
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -39,6 +39,8 @@ function resolveButtonOptions(profile) {
   });
   return { ...legacy, ...(resolved?.values ?? {}) };
 }
+
+const BUTTON_NOTE = "O HTML usa os atributos públicos do componente NEXUS. O CSS gerado inclui os valores visuais efetivos deste perfil.";
 
 export function generateSystemUIButtonCode(profile) {
   const options = resolveButtonOptions(profile);
@@ -97,16 +99,8 @@ export function generateSystemUIButtonCode(profile) {
 
   const custom = validateSystemUIComponentCss("button", profile?.systemComponentStyles?.button ?? "");
   if (custom.valid && custom.css) {
-    const compiled = custom.css.replace(/([^{}]+)\{([^{}]*)\}/g, (_match, rawSelector, declarations) => {
-      const selector = rawSelector.trim()
-        .replace(/:scope/g, ".nexus-demo-button")
-        .replace(/:slot\(([a-z0-9-]+)\)/g, '.nexus-demo-button [data-nexus-ui-slot="$1"]')
-        .replace(/:state\(([a-z-]+)\)/g, '[data-state="$1"]')
-        .replace(/:variant\(([a-z-]+)\)/g, '[data-variant="$1"]')
-        .replace(/:size\((small|medium|large)\)/g, '[data-size="$1"]');
-      return selector + " { " + declarations.trim() + " }";
-    });
-    return Object.freeze({ html, css: css + "\n\n" + compiled, options: Object.freeze({ ...options }) });
+    const compiled = compileSystemUIScopedCss(custom.css, ".nexus-demo-button");
+    return Object.freeze({ html, css: css + "\n\n" + compiled, note: BUTTON_NOTE, options: Object.freeze({ ...options }) });
   }
-  return Object.freeze({ html, css, options: Object.freeze({ ...options }) });
+  return Object.freeze({ html, css, note: BUTTON_NOTE, options: Object.freeze({ ...options }) });
 }

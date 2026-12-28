@@ -121,10 +121,17 @@ const HTML_TAGS = {
   progress: "progress", divider: "hr", window: "div", "floating-panel": "div"
 };
 
+/**
+ * Value each global token resolves to for the default profile. A style prop only declares `global`
+ * when its catalog default equals it: following the token must never change how the default profile
+ * renders, and what the Studio reports as "inherited" must be what the adapter really paints.
+ */
+const GLOBAL_TOKEN_DEFAULTS = Object.freeze({ "layout.radius": 8 });
+
 const classifyProps = props => Object.fromEntries(Object.entries(props).map(([name, schema]) => {
   const meta = SYSTEM_UI_PROP_CLASSIFICATION[name] ?? { role: "behavior", group: "behavior" };
   const classified = { ...schema, role: meta.role, group: meta.group };
-  if (meta.global) classified.global = meta.global;
+  if (meta.global && schema.default === GLOBAL_TOKEN_DEFAULTS[meta.global]) classified.global = meta.global;
   return [name, classified];
 }));
 

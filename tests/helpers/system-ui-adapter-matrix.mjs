@@ -53,7 +53,8 @@ export function installAdapter() {
   const gameRef = { user: { isGM: true }, settings: { settings: new Map(), register(ns, key, config) { this.settings.set(ns + "." + key, config); }, values: new Map(), get(ns, key) { const k = ns + "." + key; return this.values.has(k) ? this.values.get(k) : this.settings.get(k)?.default; }, async set(ns, key, value) { this.values.set(ns + "." + key, structuredClone(value)); } } };
   const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
   hooks.ready();
-  return design;
+  // Exposed so integration tests can read the document-level tokens the live preview writes.
+  return Object.assign(design, { rootStyle: root.style });
 }
 
 const MODES = Object.freeze({

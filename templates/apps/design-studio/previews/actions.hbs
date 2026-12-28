@@ -43,22 +43,7 @@
                 <button type="button" class="nexus-system-button" data-nexus-system-ui="button" data-nexus-system-ui-static="true" data-variant="contained" data-size="medium" data-state="default" style="width:100%">Ação em largura total</button>
               </div>
             </section>
-            {{#if (eq selectedSystemComponent.id "button")}}
-              <section class="nexus-design-button-code" id="nexus-design-work-code" data-design-work-panel="code" role="tabpanel" aria-labelledby="nexus-design-work-tab-code" {{#unless (eq selectedWorkTab "code")}}hidden{{/unless}}>
-                <div class="nexus-design-button-code-heading">
-                  <div><strong>Implementação</strong><span>HTML e CSS derivados da aparência efetiva</span></div>
-                </div>
-                <div class="nexus-design-button-code-block">
-                  <div class="nexus-design-button-code-label"><strong>HTML</strong><button type="button" data-design-copy="html">Copiar HTML</button></div>
-                  <pre><code data-design-button-code="html">{{selectedSystemComponentCode.html}}</code></pre>
-                </div>
-                <div class="nexus-design-button-code-block">
-                  <div class="nexus-design-button-code-label"><strong>CSS</strong><button type="button" data-design-copy="css">Copiar CSS</button></div>
-                  <pre><code data-design-button-code="css">{{selectedSystemComponentCode.css}}</code></pre>
-                </div>
-                <p class="nexus-design-button-code-note">O HTML usa os atributos públicos do componente NEXUS. O CSS gerado inclui os valores visuais efetivos deste perfil.</p>
-              </section>
-            {{/if}}{{/if}}
+            {{/if}}
 
           {{/if}}
 
