@@ -2,7 +2,7 @@
  * Generates a portable Button example from the exact appearance cascade used by NEXUS.
  * The HTML uses the system's public data attributes; the CSS is self-contained.
  */
-import { getSystemUIComponent } from "./system-ui-components.js";
+import { getSystemUIComponent, resolveSystemUIButtonStructure } from "./system-ui-components.js";
 import { getSystemUIGlobalTokens, resolveSystemUIComponent } from "./system-ui-resolver.js";
 import { compileSystemUIScopedCss, validateSystemUIComponentCss } from "./system-ui-custom-css.js";
 
@@ -52,6 +52,7 @@ export function generateSystemUIButtonCode(profile) {
   const radius = Number.isFinite(Number(options.borderRadius)) ? Math.max(0, Math.min(32, Number(options.borderRadius))) : 8;
   const minWidth = Number.isFinite(Number(options.minWidth)) ? Math.max(0, Math.min(600, Number(options.minWidth))) : 0;
   const minHeight = Number.isFinite(Number(options.minHeight)) ? Math.max(24, Math.min(96, Number(options.minHeight))) : SIZE[size].height;
+  const structure = resolveSystemUIButtonStructure(options);
   const label = "Executar ação";
   const leading = escapeHtml(options.startIcon);
   const trailing = escapeHtml(options.endIcon);
@@ -61,7 +62,7 @@ export function generateSystemUIButtonCode(profile) {
   const html = [
     '<button type="button" class="nexus-demo-button"',
     '  data-nexus-system-ui="button"',
-    `  data-variant="${variant}" data-size="${size}" data-color="${options.color === "custom" && customColor ? "custom" : color}"`,
+    `  data-variant="${variant}" data-size="${size}" data-color="${options.color === "custom" && customColor ? "custom" : color}"${options.container && options.container !== "auto" ? ` data-container="${options.container}"` : ""}${options.border && options.border !== "auto" ? ` data-border="${options.border}"` : ""}`,
     `  data-state="${loading ? "loading" : disabled ? "disabled" : "default"}"`,
     `  data-disable-elevation="${options.disableElevation === true}" data-disable-ripple="${options.disableRipple === true}"`,
     `  aria-label="${escapeHtml(label)}"${disabled ? " disabled" : ""}${loading ? ' aria-busy="true"' : ""}`,
@@ -81,10 +82,10 @@ export function generateSystemUIButtonCode(profile) {
     `  min-width: ${minWidth}px;`,
     `  min-height: ${minHeight}px;`,
     `  padding: ${SIZE[size].padding};`,
-    `  border: ${variant === "text" ? "1px solid transparent" : "1px solid " + accent};`,
+    `  border: ${structure.solid ? "1px solid " + accent : "1px solid transparent"};`,
     `  border-radius: ${radius}px;`,
-    `  color: ${variant !== "contained" ? accent : ({ success: "#ffffff", warning: "#1d1a14", error: "#ffffff", inherit: "currentColor" }[color] ?? "#101820")};`,
-    `  background: ${variant === "contained" ? accent : "transparent"};`,
+    `  color: ${!structure.filled ? accent : ({ success: "#ffffff", warning: "#1d1a14", error: "#ffffff", inherit: "currentColor" }[color] ?? "#101820")};`,
+    `  background: ${structure.filled ? accent : "transparent"};`,
     `  font: 600 ${SIZE[size].fontSize}/1.2 system-ui, sans-serif;`,
     `  box-shadow: ${options.disableElevation === true ? "none" : "0 1px 3px rgb(0 0 0 / 18%)"};`,
     `  width: ${options.fullWidth === true ? "100%" : "auto"};`,

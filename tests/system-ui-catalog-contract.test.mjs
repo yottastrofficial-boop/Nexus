@@ -8,7 +8,7 @@ const EXPECTED_IDS = ["button", "icon-button", "slider", "button-group", "text-f
 test("catálogo mantém os 26 ids estáveis e nenhuma prop desaparece", () => {
   assert.deepEqual(Object.keys(SYSTEM_UI_COMPONENTS), EXPECTED_IDS);
   const names = new Set(Object.values(SYSTEM_UI_COMPONENTS).flatMap(def => Object.keys(def.props)));
-  assert.equal(names.size, 72);
+  assert.equal(names.size, 75, "72 originais + container, border e tabStyle (estrutura, aditivas)");
   assert.deepEqual([...names].sort(), Object.keys(SYSTEM_UI_PROP_CLASSIFICATION).sort());
 });
 
@@ -19,7 +19,7 @@ test("toda prop tem role, group e razão válidos; behavior não entra em grupos
       assert.ok(GROUPS.includes(schema.group), `${id}.${name} group`);
       assert.ok(SYSTEM_UI_PROP_CLASSIFICATION[name].reason.length > 5, `${name} reason`);
       if (schema.role === "behavior") assert.ok(["content", "structure", "state", "behavior"].includes(schema.group), `${id}.${name}`);
-      else assert.ok(["colors", "dimensions", "spacing", "borders", "effects"].includes(schema.group), `${id}.${name}`);
+      else assert.ok(["colors", "dimensions", "spacing", "borders", "effects", "structure"].includes(schema.group), `${id}.${name}`);
       assert.ok(schema.type && "default" in schema, `${id}.${name} schema preservado`);
     }
   }

@@ -364,7 +364,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-commandbar > 
   color: inherit;
   background: transparent;
   text-align: left;
-  font: 500 var(--nexus-popup-font-size, 12px)/1.35 var(--nexus-font-ui, system-ui, sans-serif);
+  font: 500 var(--nexus-popup-font-size, 12px)/1.35 var(--nexus-chrome-font-family, system-ui, sans-serif);
   cursor: pointer;
   transition: background-color .12s ease, color .12s ease;
 }
@@ -3005,7 +3005,7 @@ html.nexus-design-system .nexus-library-folder-root-label {
   min-width: 0 !important;
   margin: 0 !important;
   color: #dce9f7 !important;
-  font: 700 var(--nexus-secondary-font-size, 11px)/1 system-ui,sans-serif !important;
+  font: 700 var(--nexus-chrome-small-font-size, 11px)/1 system-ui,sans-serif !important;
   white-space: nowrap !important;
 }
 .nexus-sheet-resource-preview .nexus-sheet-resource-values b { font: inherit !important; }

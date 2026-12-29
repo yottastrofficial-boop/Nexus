@@ -71,11 +71,14 @@ function valuesFor(schema) {
   return ["Alterado", ""];
 }
 
+const STRUCTURE_PROPS = new Set(["container", "border", "tabStyle"]);
+
 /** Option sets for one component: defaults, every value of every prop, variant x size, all booleans on/off. */
 export function optionSets(id) {
   const definition = SYSTEM_UI_COMPONENTS[id];
   const sets = [["defaults", {}]];
   for (const [key, schema] of Object.entries(definition.props)) {
+    if (STRUCTURE_PROPS.has(key)) continue; // added after the E1b golden baseline; covered by system-ui-structure.test.mjs
     const base = key === "customColor" ? { color: "custom" } : key === "spacing" ? { attached: false } : {};
     for (const value of valuesFor(schema)) sets.push([key + "=" + JSON.stringify(value), { ...base, [key]: value }]);
   }

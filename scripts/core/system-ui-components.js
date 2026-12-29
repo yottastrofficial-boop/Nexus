@@ -55,6 +55,9 @@ export const SYSTEM_UI_PROP_CLASSIFICATION = Object.freeze({
   itemHeight: { role: "style", group: "dimensions", reason: "Row height of menu items." },
   fullWidth: { role: "style", group: "dimensions", reason: "Stretches the component to the container width." },
   resize: { role: "style", group: "dimensions", reason: "Resize handle of the text area (CSS resize)." },
+  container: { role: "style", group: "structure", reason: "Fill container behind the control; auto follows the variant, so structure needs no variant." },
+  border: { role: "style", group: "structure", reason: "Outline around the control; auto follows the variant." },
+  tabStyle: { role: "style", group: "structure", reason: "Visual structure of tabs: underline, pill, box or plain text." },
   elevation: { role: "style", group: "effects", reason: "Shadow depth." },
   disableElevation: { role: "style", group: "effects", reason: "Removes the shadow." },
   disableRipple: { role: "style", group: "effects", reason: "Turns the press feedback effect off." },
@@ -164,6 +167,8 @@ const button = define("button", "Button", "actions",
       customColor: color("#78b7e8"),
       size: option(["small", "medium", "large"], "medium"),
       variant: option(["text", "contained", "outlined"], "contained"),
+      container: option(["auto", "none", "filled"], "auto"),
+      border: option(["auto", "none", "solid"], "auto"),
       fullWidth: bool(false),
       disabled: bool(false),
       loading: bool(false),
@@ -197,7 +202,7 @@ const button = define("button", "Button", "actions",
 export const SYSTEM_UI_PROP_LABELS = Object.freeze({
   color: "Cor", customColor: "Cor personalizada", size: "Tamanho", variant: "Variante", fullWidth: "Largura total",
   disabled: "Desativado", loading: "Carregando", disableElevation: "Sem elevação", disableRipple: "Sem efeito de clique",
-  startIcon: "Ícone inicial", endIcon: "Ícone final", borderRadius: "Raio da borda", cornerRadius: "Raio dos cantos",
+  container: "Contêiner", border: "Borda", tabStyle: "Estilo das abas", startIcon: "Ícone inicial", endIcon: "Ícone final", borderRadius: "Raio da borda", cornerRadius: "Raio dos cantos",
   minWidth: "Largura mínima", minHeight: "Altura mínima", maxWidth: "Largura máxima", width: "Largura", height: "Altura",
   icon: "Ícone", ariaLabel: "Nome acessível", tooltip: "Dica de contexto", orientation: "Orientação",
   attached: "Botões conectados", spacing: "Espaçamento", thickness: "Espessura", padding: "Espaçamento interno",
@@ -218,7 +223,7 @@ export const SYSTEM_UI_CHOICE_LABELS = Object.freeze({
   primary: "Primária", secondary: "Secundária", success: "Sucesso", warning: "Aviso", error: "Erro", inherit: "Herdar",
   custom: "Personalizada", text: "Texto", contained: "Preenchido", outlined: "Contornado", filled: "Preenchido",
   standard: "Padrão", small: "Pequeno", medium: "Médio", large: "Grande", horizontal: "Horizontal", vertical: "Vertical",
-  flat: "Plano", elevated: "Elevado", none: "Nenhuma", low: "Baixa", high: "Alta", top: "Acima", right: "Direita",
+  flat: "Plano", elevated: "Elevado", auto: "Automático", solid: "Sólida", underline: "Sublinhado", pill: "Pílula", box: "Caixa", plain: "Só texto", none: "Nenhuma", low: "Baixa", high: "Alta", top: "Acima", right: "Direita",
   bottom: "Abaixo", left: "Esquerda", alert: "Alerta", menu: "Menu", dark: "Escuro", light: "Claro", full: "Total",
   info: "Informação", dot: "Ponto", "full-width": "Largura total", inset: "Recuado", middle: "Centralizado", free: "Livre",
   both: "Ambos", circle: "Círculo", rounded: "Arredondado", square: "Quadrado", separated: "Separado", compact: "Compacto",
@@ -227,6 +232,21 @@ export const SYSTEM_UI_CHOICE_LABELS = Object.freeze({
 
 export const getSystemUIPropLabel = name => SYSTEM_UI_PROP_LABELS[name] ?? name;
 export const getSystemUIChoiceLabel = value => SYSTEM_UI_CHOICE_LABELS[value] ?? value;
+
+/**
+ * Fill and outline of a button, independent of its variant. "auto" keeps what the variant means
+ * (contained = filled + solid border, outlined = solid border, text/standard = neither).
+ */
+export function resolveSystemUIButtonStructure({ variant, container = "auto", border = "auto" } = {}) {
+  const filled = container === "auto" ? variant === "contained" : container === "filled";
+  const solid = border === "auto" ? variant === "contained" || variant === "outlined" : border === "solid";
+  return Object.freeze({ filled, solid });
+}
+
+/** Family-wide structure controls shown by the Studio "Estrutura" tab: [familyId, prop]. They edit the family level. */
+export const SYSTEM_UI_STRUCTURE_CONTROLS = Object.freeze([
+  Object.freeze(["actions", "container"]), Object.freeze(["actions", "border"]), Object.freeze(["navigation", "tabStyle"])
+]);
 
 export const SYSTEM_UI_CASCADE_COMPONENT_IDS = Object.freeze([
   "button", "tabs",
@@ -260,6 +280,8 @@ export const SYSTEM_UI_COMPONENTS = freeze({
       customColor: color("#78b7e8"),
       size: option(["small", "medium", "large"], "medium"),
       variant: option(["standard", "contained", "outlined", "text"], "standard"),
+      container: option(["auto", "none", "filled"], "auto"),
+      border: option(["auto", "none", "solid"], "auto"),
       icon: text("＋"),
       ariaLabel: text("Adicionar"),
       tooltip: text("Adicionar"),
@@ -507,6 +529,7 @@ export const SYSTEM_UI_COMPONENTS = freeze({
       orientation: option(["horizontal", "vertical"], "horizontal"),
       selectedIndex: number(0, 3, 0),
       fullWidth: bool(false),
+      tabStyle: option(["underline", "pill", "box", "plain"], "underline"),
       showIndicator: bool(true)
     },
     defaults: { variant: "standard", orientation: "horizontal", selectedIndex: 0, fullWidth: false, showIndicator: true },

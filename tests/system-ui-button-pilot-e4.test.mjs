@@ -150,7 +150,7 @@ test("Tabs pilot edits only visual props through the cascade and keeps navigatio
 
   const { Studio, app, context } = await prepare(profile, "family", "tabs");
   assert.equal(context.selectedSystemUIEnabled, true);
-  assert.deepEqual(context.selectedSystemUIProperties.map(item => item.key), ["fullWidth"]);
+  assert.deepEqual(context.selectedSystemUIProperties.map(item => item.key), ["fullWidth", "tabStyle"]);
   assert.deepEqual(context.selectedSystemComponentProperties.map(item => item.key).sort(), ["orientation", "selectedIndex", "showIndicator", "variant"].sort());
   assert.equal(context.selectedSystemUIProperties[0].origin, "family");
   const html = compileHandlebarsSubset(template)(context);

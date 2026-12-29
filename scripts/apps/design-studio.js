@@ -22,7 +22,7 @@ import { DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "../core/design-consta
 import { validateDesignCss } from "../core/design-custom-css.js";
 import { validateSystemUIComponentCss } from "../core/system-ui-custom-css.js";
 import { generateSystemUIComponentCode } from "../core/system-ui-component-code.js";
-import { SYSTEM_UI_COMPONENT_CATEGORIES, SYSTEM_UI_CASCADE_COMPONENT_IDS, listSystemUIComponents, getSystemUIComponent, getSystemUIPropLabel, getSystemUIChoiceLabel } from "../core/system-ui-components.js";
+import { SYSTEM_UI_COMPONENT_CATEGORIES, SYSTEM_UI_CASCADE_COMPONENT_IDS, listSystemUIComponents, getSystemUIComponent, getSystemUIPropLabel, SYSTEM_UI_STRUCTURE_CONTROLS, getSystemUIChoiceLabel } from "../core/system-ui-components.js";
 import { getSystemUIGlobalTokens, resolveSystemUIProp, setSystemUIOverride, clearSystemUIOverride, resetSystemUILevel } from "../core/system-ui-resolver.js";
 
 // Foundry's deepClone may preserve non-extensible descriptors on frozen
@@ -76,7 +76,7 @@ const DESIGN_STUDIO_PREVIEW_TEMPLATES = Object.freeze({
 });
 
 const DESIGN_STUDIO_CUSTOMIZATION_IDS = Object.freeze([
-  "palette", "styles", "typography", "layout", "accessibility", "advanced", "preferences"
+  "palette", "styles", "structure", "typography", "layout", "accessibility", "advanced", "preferences"
 ]);
 
 export function createDesignStudioApplicationClass({
@@ -192,6 +192,42 @@ export function createDesignStudioApplicationClass({
       if (!tabs.some(tab => tab.id === value)) return false;
       this._selectedWorkTab = value;
       this.constructor.lastSelectedWorkTab = value;
+      return true;
+    }
+
+    // "Estrutura": controles de família (contêiner/borda dos botões, estilo das abas) sobre o nível família do cascade.
+    _structureGroups() {
+      const systemUI = this._draft?.systemUI;
+      const groups = new Map();
+      for (const [familyId, prop] of SYSTEM_UI_STRUCTURE_CONTROLS) {
+        const schema = this._structureSchema(familyId, prop);
+        if (!schema) continue;
+        const stored = systemUI?.families?.[familyId]?.[prop];
+        const group = groups.get(familyId) ?? { familyId, label: SYSTEM_UI_COMPONENT_CATEGORIES[familyId].label, controls: [] };
+        group.controls.push({
+          prop, familyId, label: getSystemUIPropLabel(prop), overridden: stored !== undefined,
+          choices: schema.values.map(value => ({ value, label: getSystemUIChoiceLabel(value), selected: value === (stored ?? schema.default) }))
+        });
+        groups.set(familyId, group);
+      }
+      return [...groups.values()];
+    }
+
+    _structureSchema(familyId, prop) {
+      return listSystemUIComponents({ category: familyId }).map(item => getSystemUIComponent(item.id)).find(def => def.props[prop])?.props[prop] ?? null;
+    }
+
+    _setStructure(familyId, prop, value) {
+      const pair = SYSTEM_UI_STRUCTURE_CONTROLS.find(([family, name]) => family === familyId && name === prop);
+      if (!pair || !this._draft) return false;
+      const schema = this._structureSchema(familyId, prop);
+      if (!schema?.values.includes(value)) return false;
+      const target = { level: "family", familyId };
+      this._draft.systemUI = value === schema.default
+        ? clearSystemUIOverride(this._draft.systemUI, target, prop)
+        : setSystemUIOverride(this._draft.systemUI, target, prop, value);
+      this._draft = normalizeDesignProfile(this._draft);
+      this._dirty = true;
       return true;
     }
 
@@ -333,6 +369,7 @@ export function createDesignStudioApplicationClass({
         profile: this._draft,
         target: this._target,
         selectedCustomization: this._selectedCustomization,
+        structureGroups: this._structureGroups(),
         componentSearchQuery: this._componentSearchQuery,
         preserveComponentOverrides: this._preserveComponentOverrides,
         libraryProfiles,
@@ -524,6 +561,17 @@ export function createDesignStudioApplicationClass({
         avatar.dataset.state = "fallback";
       }, { ...listenerOptions, capture: true });
       root?.addEventListener("click", event => {
+        const structure = event.target?.closest?.("[data-design-structure-prop]");
+        if (structure && root.contains(structure)) {
+          event.preventDefault();
+          const d = structure.dataset;
+          const value = d.designStructureRestore !== undefined
+            ? this._structureSchema(d.designStructureFamily, d.designStructureProp)?.default
+            : d.designStructureValue;
+          const changed = this._setStructure(d.designStructureFamily, d.designStructureProp, value);
+          if (changed) { void this.render({ force: true }); this._applyPreview(); }
+          return;
+        }
         const workTab = event.target?.closest?.("[data-design-work-tab]");
         if (workTab && root.contains(workTab)) {
           event.preventDefault();

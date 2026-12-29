@@ -55,6 +55,7 @@ const customAccent = (name, { remove = true } = {}) => ({ node, options }) => {
   if (options.color === "custom" && isHex(options.customColor)) node.style.setProperty?.(name, options.customColor);
   else if (remove) node.style?.removeProperty?.(name);
 };
+const STRUCTURE_DEFAULTS = Object.freeze({ container: "auto", border: "auto", tabStyle: "underline" });
 const run = (...rules) => context => { for (const rule of rules) rule(context); };
 
 const ACCENT = Object.freeze({
@@ -72,6 +73,12 @@ function applyCommonData({ node, options }) {
   node.dataset.disableElevation = String(options.disableElevation === true);
   node.dataset.disableRipple = String(options.disableRipple === true);
   node.dataset.fullWidth = String(options.fullWidth === true);
+  // Structure props are written only when they differ from their default, so untouched profiles render exactly as before.
+  for (const [prop, fallback] of Object.entries(STRUCTURE_DEFAULTS)) {
+    if (!has(options, prop)) continue;
+    if (options[prop] === fallback) delete node.dataset[prop];
+    else node.dataset[prop] = options[prop];
+  }
 }
 
 /** Real application controls: only presentation of native fields and accent colors. */
