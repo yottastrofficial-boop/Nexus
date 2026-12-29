@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { compileHandlebarsSubset } from "./helpers/handlebars-subset.mjs";
 import { createDesignStudioApplicationClass } from "../scripts/apps/design-studio.js";
-import { SYSTEM_UI_COMPONENTS, SYSTEM_UI_COMPONENT_CATEGORIES, SYSTEM_UI_CASCADE_COMPONENT_IDS } from "../scripts/core/system-ui-components.js";
+import { SYSTEM_UI_COMPONENTS, SYSTEM_UI_COMPONENT_CATEGORIES, SYSTEM_UI_NAV_GROUPS, SYSTEM_UI_CASCADE_COMPONENT_IDS } from "../scripts/core/system-ui-components.js";
 import { createDefaultDesignProfile, normalizeDesignProfile } from "../scripts/core/design-profile.js";
 import { installNexusDesignSystem } from "../scripts/core/design-system.js";
 import { THEME_TOKENS, applyThemeTokens } from "../scripts/core/theme.js";
@@ -225,9 +225,11 @@ for (const id of EXPECTED_COMPONENT_IDS) {
     const context = await buildContext(id);
     const owners = context.systemComponentGroups.filter(group => group.components.some(item => item.id === id));
     assert.equal(owners.length, 1);
-    assert.equal(owners[0].value, definition.category);
+    assert.equal(owners[0].id, SYSTEM_UI_NAV_GROUPS.find(group => group.components.includes(id)).id, "a navegação segue o agrupamento do Material UI");
     assert.equal(context.selectedSystemComponent.id, id);
-    assert.equal(owners[0].components.filter(item => item.selected).map(item => item.id).join(), id);
+    const selected = owners[0].components.filter(item => item.selected);
+    assert.equal(selected.map(item => item.id).join(), id);
+    assert.equal(selected[0].family.value, definition.category, "o escopo de família continua sendo a categoria do catálogo");
   });
 
   test("[" + id + "] renders a specific live preview and its title", async () => {

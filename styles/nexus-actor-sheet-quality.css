@@ -192,7 +192,7 @@
 
 /* Design Studio — isolated editor surface and live preview. */
 .nexus-design-studio {
-  min-width: min(92vw, 720px);
+  min-width: min(92vw, 480px);
   color: var(--nexus-panel-text, #e7edf5);
   background: var(--nexus-panel-bg, #182330);
   font-family: var(--nexus-chrome-font-family, system-ui, sans-serif);
@@ -498,7 +498,7 @@
 @media (prefers-reduced-motion: reduce){ .nexus-design-style-category > summary > i { transition:none; } }
 
 /* Estúdio: navegação compacta, editor central e catálogo de preview à direita. */
-.nexus-design-studio { min-width: min(96vw, 720px) !important; max-width: 96vw !important; }
+.nexus-design-studio { min-width: min(96vw, 480px) !important; max-width: 96vw !important; }
 .nexus-design-style-category {
   overflow: clip; border: 1px solid var(--nexus-panel-border); border-radius: var(--nexus-radius-surface, 8px);
   background: var(--nexus-panel-surface);
@@ -600,7 +600,7 @@ html.nexus-design-system .nexus-design-studio .nexus-design-preferences-note {
 .nexus-design-studio .nexus-ui-component[data-size="large"] { font-size: 1.125em; min-height: 42px; }
 
 /* Design Studio three-panel workspace */
-html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout{display:grid;grid-template-columns:minmax(170px,200px) minmax(300px,1fr) minmax(250px,290px);gap:0;min-height:0;height:100%;overflow:hidden}
+html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout{display:grid;grid-template-columns:minmax(168px,190px) minmax(320px,1fr) minmax(250px,310px);gap:0;min-height:0;height:100%;overflow:hidden}
 html.nexus-design-system .nexus-design-studio-components,html.nexus-design-system .nexus-design-studio-customizations{display:flex;flex-direction:column;min-width:0;min-height:0;padding:calc(var(--nexus-space, 8px) * 1.5);overflow:hidden}
 html.nexus-design-system .nexus-design-studio-components{border-inline-end:1px solid var(--nexus-menu-divider)}
 html.nexus-design-system .nexus-design-studio-customizations{border-inline-start:1px solid var(--nexus-menu-divider)}
@@ -857,10 +857,6 @@ html.nexus-design-system .nexus-design-palette-actions button:hover{color:var(--
               .nexus-system-divider-row{display:flex;align-items:center;gap:12px;min-height:80px}
 
 
-/* Stage 4 — workspace hierarchy: catalog | preview and editor | category navigation. */
-html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout {
-  grid-template-columns: minmax(168px, 190px) minmax(360px, 1fr) minmax(174px, 208px);
-}
 html.nexus-design-system .nexus-design-studio-toolbar {
   min-height: 58px;
   padding: var(--nexus-space, 8px) calc(var(--nexus-space, 8px) * 1.5);
@@ -976,13 +972,7 @@ html.nexus-design-system .nexus-design-style-category input[type="color"] {
 
 
 /* Stage F — category controls live in the right column, beside category navigation. */
-/* E2 — balanced three-column workspace with independent, predictable scrolling. */
-html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout {
-  grid-template-columns: minmax(168px, 190px) minmax(320px, 1fr) minmax(250px, 310px);
-  min-height: 0;
-  height: 100%;
-  overflow: hidden;
-}
+/* E2 — three-column workspace: the single column definition lives with the base layout rule above. */
 html.nexus-design-system .nexus-design-studio-components,
 html.nexus-design-system .nexus-design-studio-customizations {
   display: flex;
@@ -1078,7 +1068,8 @@ html.nexus-design-system .nexus-design-studio-footer {
     overflow: auto;
   }
   html.nexus-design-system .nexus-design-studio-components {
-    max-height: 160px;
+    min-height: 200px;
+    max-height: 240px;
     border-inline-end: 0;
     border-bottom: 1px solid var(--nexus-menu-divider);
   }

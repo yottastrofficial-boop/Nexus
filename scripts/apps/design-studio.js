@@ -22,7 +22,7 @@ import { DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "../core/design-consta
 import { validateDesignCss } from "../core/design-custom-css.js";
 import { validateSystemUIComponentCss } from "../core/system-ui-custom-css.js";
 import { generateSystemUIComponentCode } from "../core/system-ui-component-code.js";
-import { SYSTEM_UI_COMPONENT_CATEGORIES, SYSTEM_UI_CASCADE_COMPONENT_IDS, listSystemUIComponents, getSystemUIComponent, getSystemUIPropLabel, SYSTEM_UI_STRUCTURE_CONTROLS, getSystemUIChoiceLabel } from "../core/system-ui-components.js";
+import { SYSTEM_UI_COMPONENT_CATEGORIES, SYSTEM_UI_NAV_GROUPS, SYSTEM_UI_CASCADE_COMPONENT_IDS, listSystemUIComponents, getSystemUIComponent, getSystemUIPropLabel, SYSTEM_UI_STRUCTURE_CONTROLS, getSystemUIChoiceLabel } from "../core/system-ui-components.js";
 import { getSystemUIGlobalTokens, resolveSystemUIProp, setSystemUIOverride, clearSystemUIOverride, resetSystemUILevel } from "../core/system-ui-resolver.js";
 
 // Foundry's deepClone may preserve non-extensible descriptors on frozen
@@ -411,18 +411,20 @@ export function createDesignStudioApplicationClass({
         editState: this._editState,
         editStateLabel: DESIGN_EDIT_STATE_LABELS[this._editState],
         systemComponentCategories: Object.entries(SYSTEM_UI_COMPONENT_CATEGORIES).map(([value, category]) => ({ value, label: category.label, description: category.description })),
-        systemComponentGroups: Object.entries(SYSTEM_UI_COMPONENT_CATEGORIES).map(([value, category]) => ({
-          value, label: category.label,
-          scopeActive: this._systemUILevel === "family" && value === selectedFamilyId,
-          components: listSystemUIComponents({ category: value }).map(item => {
-            const isSelected = item.id === this._selectedComponentType;
+        systemComponentGroups: SYSTEM_UI_NAV_GROUPS.map(group => ({
+          id: group.id, label: group.label,
+          components: group.components.map(id => {
+            const item = getSystemUIComponent(id);
+            const isSelected = id === this._selectedComponentType;
+            const hasVariants = isSelected && selectedDefinition.variants.length > 1;
             return {
-              ...item,
+              id, label: item.label,
               selected: isSelected,
               scopeActive: isSelected && this._systemUILevel === "component",
-              // Variantes só aparecem sob o componente selecionado, para a árvore não crescer sem necessidade.
-              hasVariants: isSelected && selectedDefinition.variants.length > 1,
-              variants: isSelected && selectedDefinition.variants.length > 1
+              // Escopos filhos só aparecem sob o componente selecionado, para a árvore não crescer sem necessidade.
+              family: isSelected ? { value: selectedFamilyId, label: SYSTEM_UI_COMPONENT_CATEGORIES[selectedFamilyId]?.label, scopeActive: this._systemUILevel === "family" } : null,
+              hasVariants,
+              variants: hasVariants
                 ? selectedDefinition.variants.map(name => ({ value: name, label: getSystemUIChoiceLabel(name), active: this._systemUILevel === "variant" && name === variant, previewing: name === variant }))
                 : []
             };

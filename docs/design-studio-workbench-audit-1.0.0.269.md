@@ -19,8 +19,17 @@ Base: `main` @ 31c5d948 (NEXUS 1.0.0.269). Sem alteração de versão, manifest,
 6. Árvore à esquerda dirige o escopo: "Toda a família" › Componente › Variantes (as variantes aparecem sob o componente selecionado; a variante em edição é a exibida na prévia). Os selects "Escopo de edição" e "Variante da prévia" foram substituídos por "Editando: Família › Componente › Variante".
 7. Largura curta: as consultas de container existentes (≤720 px: 2 colunas; ≤520 px: empilhado) foram mantidas; as abas da bancada quebram linha.
 
+## Etapa 3 (mesma branch)
+8. Código gerado para todos os componentes (`scripts/core/system-ui-component-code.js`): roda o adapter real sobre um nó gravador montado a partir do catálogo e serializa HTML + CSS; Button mantém gerador próprio. Um único painel "Código" na bancada.
+9. Raio global coerente: só os 8 componentes cujo padrão do catálogo é o raio global (button, icon-button, button-group, card, panel, popover, window, floating-panel) declaram herdá-lo; a UI e o DOM concordam. Campos nativos (text-field/textarea/select) agora recebem `borderRadius` na prévia (baseline dourado regenerado só para essas três chaves).
+10. Tokens de chrome fixos (`--nexus-chrome-font-family/-font-size/-small-font-size/-control-height/-gap` em `nexus-design-system.css`): janelas e menus do NEXUS não variam com tema/perfil/densidade. Conteúdo de ficha e prévias de componentes continuam seguindo o perfil. `tests/chrome-size-independence.test.mjs` impede regressão (com exceções documentadas). Fonte monoespaçada para o chrome: **não aplicada**; é a troca de um token (`--nexus-chrome-font-family`), pendente de decisão.
+11. Aba "Estrutura" na coluna direita: `container`/`border` (button, icon-button) e `tabStyle` (tabs: sublinhado, pílula, caixa, só texto) como props de estilo no nível **família** do cascade, sem variantes e sem novo formato (schema 8). Componente/variante ainda sobrescrevem. O adapter só escreve `data-*` quando o valor foge do padrão.
+12. Árvore agrupada como a navegação do Material UI (`SYSTEM_UI_NAV_GROUPS`: Entradas, Exibição de dados, Feedback, Superfícies, Navegação, Utilitários). É só apresentação: a família do cascade continua sendo `category` (chave dos overrides salvos). "Toda a família <X>" e as variantes ficam sob o componente selecionado.
+13. Layout: as 5 definições de `grid-template-columns` viraram 1 (efetiva anterior: 168–190 / 320+ / 250–310 px); blocos `@container` ≤720/≤520 preservados. O piso `min-width` do Estúdio caiu de 720 para 480 px (antes impedia alcançar os layouts adaptativos); no ≤520 o catálogo ganhou altura mínima.
+
 ## Pendente / decisões
-- Coluna direita: já troca de conteúdo por categoria (Temas e cores, Estilos, Tipografia, Layout, Acessibilidade, CSS, Preferências); falta decidir se deve mostrar o efeito da categoria no componente selecionado.
-- Painel de código para componentes além do Button.
-- Consolidar as 5 redefinições de `grid-template-columns` no CSS.
-- Homologação manual no Foundry 14.360 não realizada.
+- Coluna direita: já troca de conteúdo por categoria; falta decidir se deve mostrar o efeito da categoria no componente selecionado.
+- Decidir fonte monoespaçada para o chrome.
+- Teste de integração global→prévia (paleta/tipografia/raio/densidade dirigidos pelo Estúdio).
+- Testes que leem fonte (`design-studio-preview`, `design-studio-component-library`) ainda são regex.
+- Homologação manual no Foundry 14.360 não realizada (renders locais são aproximação, não homologação).

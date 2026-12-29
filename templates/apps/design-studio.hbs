@@ -19,11 +19,13 @@
       <label class="nexus-design-component-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" aria-label="Buscar componentes" placeholder="Buscar componente…" value="{{componentSearchQuery}}" data-design-component-search></label>
       <div class="nexus-design-component-tree">
         {{#each systemComponentGroups}}
-          <section class="nexus-design-component-family"><h3>{{label}}</h3>
-            <button type="button" class="nexus-design-scope-row {{#if scopeActive}}is-active{{/if}}" data-design-scope-family="{{value}}" aria-pressed="{{#if scopeActive}}true{{else}}false{{/if}}">Toda a família</button>
+          <section class="nexus-design-component-family" data-design-nav-group="{{id}}"><h3>{{label}}</h3>
             {{#each components}}
               <button type="button" class="nexus-design-component-item {{#if selected}}is-selected{{/if}} {{#if scopeActive}}is-active{{/if}}" data-design-component-item="{{id}}" data-label="{{label}}" aria-pressed="{{#if scopeActive}}true{{else}}false{{/if}}" {{#if selected}}aria-current="true"{{/if}}><span>{{label}}</span></button>
-              {{#if hasVariants}}<div class="nexus-design-variant-list" role="group" aria-label="Variantes de {{label}}">{{#each variants}}<button type="button" class="nexus-design-variant-item {{#if active}}is-active{{/if}}" data-design-scope-variant="{{value}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}">{{label}}{{#if previewing}}<small aria-label="na prévia"> ●</small>{{/if}}</button>{{/each}}</div>{{/if}}
+              {{#if selected}}<div class="nexus-design-variant-list" role="group" aria-label="Escopos de {{label}}">
+                <button type="button" class="nexus-design-scope-row {{#if family.scopeActive}}is-active{{/if}}" data-design-scope-family="{{family.value}}" aria-pressed="{{#if family.scopeActive}}true{{else}}false{{/if}}">Toda a família {{family.label}}</button>
+                {{#each variants}}<button type="button" class="nexus-design-variant-item {{#if active}}is-active{{/if}}" data-design-scope-variant="{{value}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}">{{label}}{{#if previewing}}<small aria-label="na prévia"> ●</small>{{/if}}</button>{{/each}}
+              </div>{{/if}}
             {{/each}}
           </section>
         {{/each}}

@@ -271,6 +271,17 @@ export const SYSTEM_UI_COMPONENT_CATEGORIES = freeze({
   structure: { label: "Estrutura", description: "Divisores e elementos de organização visual." }
 });
 
+// Agrupamento da árvore do Estúdio, na ordem da navegação do Material UI.
+// É só apresentação: a família do cascade continua sendo `category` (chave dos overrides salvos).
+export const SYSTEM_UI_NAV_GROUPS = freeze([
+  { id: "inputs", label: "Entradas", components: ["button", "button-group", "icon-button", "checkbox", "radio", "select", "slider", "switch", "text-field", "textarea"] },
+  { id: "data-display", label: "Exibição de dados", components: ["avatar", "badge", "chip", "divider", "tooltip"] },
+  { id: "feedback", label: "Feedback", components: ["alert", "dialog", "progress"] },
+  { id: "surfaces", label: "Superfícies", components: ["accordion", "card", "panel", "floating-panel"] },
+  { id: "navigation", label: "Navegação", components: ["menu", "tabs"] },
+  { id: "utils", label: "Utilitários", components: ["popover", "window"] }
+]);
+
 export const SYSTEM_UI_COMPONENTS = freeze({
   button,
   "icon-button": define("icon-button", "Botão de ícone", "actions", "Botão compacto para ações representadas por ícone, com nome acessível e dica opcional.", {

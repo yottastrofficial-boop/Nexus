@@ -175,12 +175,88 @@ test("a árvore da esquerda dirige o escopo de edição: família, componente e 
   assert.equal(app._systemUIVariant, "outlined", "variante inválida é ignorada");
 });
 
-test("a árvore só mostra variantes sob o componente selecionado e marca o escopo ativo", async () => {
+test("a árvore só mostra escopos filhos sob o componente selecionado e marca o escopo ativo", async () => {
   const { context } = await prepare("button");
-  const actions = context.systemComponentGroups.find(group => group.value === "actions");
-  const button = actions.components.find(item => item.id === "button");
+  const inputs = context.systemComponentGroups.find(group => group.id === "inputs");
+  const button = inputs.components.find(item => item.id === "button");
   assert.ok(button.hasVariants && button.variants.length > 1);
-  assert.ok(actions.components.filter(item => item.id !== "button").every(item => !item.hasVariants));
+  assert.deepEqual({ value: button.family.value, label: button.family.label, scopeActive: button.family.scopeActive }, { value: "actions", label: "Ações", scopeActive: false });
+  const others = context.systemComponentGroups.flatMap(group => group.components).filter(item => item.id !== "button");
+  assert.ok(others.every(item => !item.hasVariants && item.family === null));
   assert.ok(button.scopeActive && button.selected);
   assert.equal(context.selectedSystemUIScopePath, "Ações › Button");
+});
+
+test("a árvore agrupa como o Material UI sem alterar a família do cascade", async () => {
+  const { SYSTEM_UI_COMPONENTS, SYSTEM_UI_NAV_GROUPS } = await import("../scripts/core/system-ui-components.js");
+  assert.deepEqual(SYSTEM_UI_NAV_GROUPS.map(group => group.label), ["Entradas", "Exibição de dados", "Feedback", "Superfícies", "Navegação", "Utilitários"]);
+  const listed = SYSTEM_UI_NAV_GROUPS.flatMap(group => group.components);
+  assert.deepEqual([...listed].sort(), Object.keys(SYSTEM_UI_COMPONENTS).sort(), "cada componente do catálogo aparece uma única vez");
+  assert.equal(new Set(listed).size, listed.length);
+
+  // O agrupamento é só de navegação: Button continua na família "actions" e Slider em "inputs".
+  const { context } = await prepare("slider");
+  assert.equal(context.systemComponentGroups.find(group => group.id === "inputs").components.find(item => item.id === "slider").family.value, "inputs");
+  const html = compileHandlebarsSubset(template)(context);
+  assert.match(html, /data-design-nav-group="data-display"/);
+  assert.match(html, /data-design-scope-family="inputs"/);
+  assert.match(html, /Toda a família Campos/);
+});
+
+test("a aba Estrutura lista controles por família e reflete o override salvo", async () => {
+  const { app, context } = await prepare("button");
+  assert.deepEqual(context.structureGroups.map(group => [group.familyId, group.controls.map(c => c.prop)]), [["actions", ["container", "border"]], ["navigation", ["tabStyle"]]]);
+  const container = context.structureGroups[0].controls[0];
+  assert.equal(container.overridden, false);
+  assert.deepEqual(container.choices.filter(c => c.selected).map(c => c.value), ["auto"]);
+
+  app._setStructure("actions", "container", "none");
+  const after = (await Studio_prepareFrom(app)).structureGroups[0].controls[0];
+  assert.equal(after.overridden, true);
+  assert.deepEqual(after.choices.filter(c => c.selected).map(c => c.value), ["none"]);
+
+  const html = compileHandlebarsSubset(template)({ ...context, structureGroups: (await Studio_prepareFrom(app)).structureGroups, selectedCustomization: "structure" });
+  assert.doesNotMatch(/<section[^>]*id="nexus-design-structure"[^>]*>/.exec(html)[0], /\bhidden\b/);
+  const pressed = [...html.matchAll(/<button[^>]*aria-pressed="true"[^>]*data-design-structure-prop="container"[^>]*data-design-structure-value="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(pressed, ["none"], "só a escolha salva aparece pressionada");
+  assert.match(html, /data-design-structure-restore="true"/);
+});
+
+async function Studio_prepareFrom(app) {
+  return app.constructor === Object ? {} : Object.getPrototypeOf(app).constructor.prototype._prepareContext.call(app, {});
+}
+
+test("clicar na aba Estrutura grava no nível família, volta ao padrão limpando e rejeita valores inválidos", async () => {
+  const { Studio, app } = await prepare("button");
+  app._applyPreview = () => {};
+  const { listeners, ready } = wire(app, Studio);
+  await ready;
+  const clickWith = dataset => click(listeners, { closest: selector => (selector.includes("data-design-structure-prop") ? { dataset } : null) });
+  const stored = () => app._draft.systemUI.families?.actions?.container;
+
+  clickWith({ designStructureFamily: "actions", designStructureProp: "container", designStructureValue: "filled" });
+  assert.equal(stored(), "filled");
+  assert.equal(app._dirty, true);
+
+  clickWith({ designStructureFamily: "actions", designStructureProp: "container", designStructureValue: "inexistente" });
+  assert.equal(stored(), "filled", "valor inválido é ignorado");
+  clickWith({ designStructureFamily: "actions", designStructureProp: "color", designStructureValue: "primary" });
+  assert.equal(app._draft.systemUI.families?.actions?.color, undefined, "só as props de estrutura são graváveis por aqui");
+
+  clickWith({ designStructureFamily: "actions", designStructureProp: "container", designStructureValue: "auto" });
+  assert.equal(stored(), undefined, "o valor padrão limpa o override");
+  clickWith({ designStructureFamily: "actions", designStructureProp: "border", designStructureValue: "solid" });
+  clickWith({ designStructureFamily: "actions", designStructureProp: "border", designStructureRestore: "true" });
+  assert.equal(app._draft.systemUI.families?.actions?.border, undefined, "Restaurar padrão limpa o override");
+});
+
+test("o layout de três colunas do Estúdio tem uma única definição base de colunas", () => {
+  const css = readFileSync(new URL("../styles/nexus-actor-sheet-quality.css", import.meta.url), "utf8");
+  // ^ sem indentação: só regras de nível raiz (os blocos @container são indentados e responsivos de propósito).
+  const base = css.match(/^html\.nexus-design-system [^\n{]*\.nexus-design-studio-body\.nexus-design-studio-layout\s*\{[^}]*grid-template-columns:[^;}]+/gm) ?? [];
+  assert.equal(base.length, 1, "colunas redefinidas em vários lugares escondem qual regra vale");
+  assert.match(base[0], /minmax\(168px,\s*190px\)\s+minmax\(320px,\s*1fr\)\s+minmax\(250px,\s*310px\)/);
+  // Responsividade preservada: duas colunas e empilhado nos blocos de container.
+  assert.match(css, /@container nexus-design-studio \(max-width: 720px\)[\s\S]*?grid-template-columns:\s*minmax\(145px,\s*172px\)\s+minmax\(0,\s*1fr\)/);
+  assert.match(css, /@container nexus-design-studio \(max-width: 520px\)[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/);
 });
