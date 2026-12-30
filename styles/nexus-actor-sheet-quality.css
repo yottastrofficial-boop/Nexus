@@ -1353,3 +1353,4 @@ html.nexus-design-system .nexus-design-segmented button {
 html.nexus-design-system .nexus-design-segmented button:hover { background: var(--nexus-menu-hover); color: var(--nexus-panel-text); }
 html.nexus-design-system .nexus-design-segmented button.is-active { background: var(--nexus-menu-selected); color: var(--nexus-panel-text); font-weight: 650; }
 html.nexus-design-system .nexus-design-structure-restore { justify-self: start; padding: 0; border: 0; background: transparent; color: var(--nexus-panel-muted); font-size: var(--nexus-chrome-small-font-size, 11px); text-decoration: underline; cursor: pointer; }
+html.nexus-design-system .nexus-design-system-ui-cascade-legend { margin: 0; color: var(--nexus-panel-muted); font-size: 11px; line-height: 1.4; }

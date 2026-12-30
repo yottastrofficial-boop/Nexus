@@ -83,7 +83,8 @@ test("raio: o controle global chega a todos os componentes que o herdam e não a
   assert.deepEqual(await radii(), { button: "8px", panel: "8px", card: "8px", field: "6px" });
   await input("layout.radius", "sharp");
   assert.equal(tokens()["--nexus-radius-panel"], "0px", "token do tema");
-  assert.deepEqual(await radii(), { button: "2px", panel: "2px", card: "2px", field: "6px" });
+  assert.equal(tokens()["--nexus-radius-small"], "0px", "painéis (tema) e componentes (catálogo) leem o mesmo valor para sharp");
+  assert.deepEqual(await radii(), { button: "0px", panel: "0px", card: "0px", field: "6px" });
   await input("layout.radius", "soft");
   assert.deepEqual(await radii(), { button: "5px", panel: "5px", card: "5px", field: "6px" });
 });

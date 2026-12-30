@@ -172,3 +172,58 @@ test("em todos os 26 componentes, cada slot citado no CSS exportado existe no HT
   assert.match(withIcons, /data-nexus-ui-slot="leading-icon"[^>]*>★</);
   assert.match(withIcons, /data-nexus-ui-slot="trailing-icon"[^>]*>→</);
 });
+
+// --- parseSystemUIMarkup: strict structure (unbalanced / invalid markup must throw, never be guessed) ---
+test("parser: balanced nested markup builds the expected tree", () => {
+  const [root] = parseSystemUIMarkup('<div class="a"><span>ok</span><p>x</p></div>');
+  assert.equal(root.tag, "div");
+  assert.deepEqual(root.children.map(child => child.tag), ["span", "p"]);
+  assert.equal(root.children[0].textContent, "ok");
+});
+
+test("parser: unclosed tags throw", () => {
+  assert.throws(() => parseSystemUIMarkup("<div><span>texto</div>"), /fechad|inesperad|aberta/i);
+  assert.throws(() => parseSystemUIMarkup("<div><span>"), /aberta|fechad/i);
+  assert.throws(() => parseSystemUIMarkup("<div>"), /aberta|fechad/i);
+});
+
+test("parser: closing tags that do not match throw", () => {
+  assert.throws(() => parseSystemUIMarkup("<div></span></div>"), /fechamento|inesperad/i);
+  assert.throws(() => parseSystemUIMarkup("<div><span></div></span>"), /fechamento|inesperad/i);
+  assert.throws(() => parseSystemUIMarkup("</div>"), /fechamento|inesperad/i);
+  assert.throws(() => parseSystemUIMarkup("<div></div></div>"), /fechamento|inesperad/i);
+});
+
+test("parser: void elements need no closing tag and a closing tag for them is invalid", () => {
+  const [root] = parseSystemUIMarkup('<label><input type="checkbox" checked><hr><br/><span>t</span></label>');
+  assert.deepEqual(root.children.map(child => child.tag), ["input", "hr", "br", "span"]);
+  assert.equal(root.children[0].attributes.type, "checkbox");
+  assert.throws(() => parseSystemUIMarkup('<div><input></input></div>'), /fechamento|inesperad/i);
+});
+
+test("parser: self-closing syntax closes non-void tags too", () => {
+  const [root] = parseSystemUIMarkup('<div><span data-x="1"/><b>t</b></div>');
+  assert.deepEqual(root.children.map(child => child.tag), ["span", "b"]);
+  assert.equal(root.children[0].children.length, 0);
+});
+
+test("parser: invalid or empty markup throws instead of returning an empty tree", () => {
+  assert.throws(() => parseSystemUIMarkup(""), /vazi|nenhum/i);
+  assert.throws(() => parseSystemUIMarkup("   \n  "), /vazi|nenhum/i);
+  assert.throws(() => parseSystemUIMarkup("só texto"), /vazi|nenhum|elemento/i);
+  assert.throws(() => parseSystemUIMarkup("<div <span>"), /inválid|aberta|fechad|malformad/i);
+  assert.throws(() => parseSystemUIMarkup('<div class="x'), /inválid|malformad|aberta|fechad/i);
+});
+
+test("parser: comments and attributes containing > or tag-like text do not confuse structure", () => {
+  const [root] = parseSystemUIMarkup('<div title="a > b" data-k=\'<i>\'><!-- <b> --><span>x</span></div>');
+  assert.equal(root.attributes.title, "a > b");
+  assert.deepEqual(root.children.map(child => child.tag), ["span"]);
+});
+
+test("parser: every real Studio preview of the 26 components parses strictly", async () => {
+  for (const id of IDS) {
+    const markup = await renderPreviewHtml(id, normalizeDesignProfile(createDefaultDesignProfile()));
+    assert.doesNotThrow(() => parseSystemUIMarkup(markup), id);
+  }
+});

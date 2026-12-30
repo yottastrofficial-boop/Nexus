@@ -379,3 +379,31 @@ test("opções estruturais re-renderizam uma vez ao confirmar e devolvem o foco;
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(renders, 1);
 });
+
+test("coluna direita: cada valor indica o nível exato de onde é herdado ou personalizado", async () => {
+  const { Studio, app } = await prepare("button");
+  const props = async () => Object.fromEntries((await Studio.prototype._prepareContext.call(app, {})).selectedSystemUIProperties.map(p => [p.key, p]));
+  assert.equal((await props()).borderRadius.originLabel, "Herdado das configurações globais");
+  assert.equal((await props()).borderRadius.origin, "global");
+  // família
+  app._draft.systemUI = setSystemUIOverride(app._draft.systemUI, { level: "family", familyId: "actions" }, "borderRadius", 3);
+  assert.equal((await props()).borderRadius.originLabel, "Herdado da família Ações");
+  // componente
+  app._draft.systemUI = setSystemUIOverride(app._draft.systemUI, { level: "component", componentId: "button" }, "borderRadius", 4);
+  assert.equal((await props()).borderRadius.originLabel, "Personalizado em Button");
+  // variante
+  app._draft.systemUI = setSystemUIOverride(app._draft.systemUI, { level: "variant", componentId: "button", variant: "contained" }, "borderRadius", 5);
+  assert.match((await props()).borderRadius.originLabel, /^Personalizado na variante \S+/);
+  assert.equal((await props()).borderRadius.value, 5);
+  // outra variante enxerga o valor do componente, não o da variante vizinha
+  app._systemUIVariant = "outlined"; app._previewVariants = { button: "outlined" };
+  assert.equal((await props()).borderRadius.originLabel, "Personalizado em Button");
+  assert.equal((await props()).borderRadius.value, 4);
+  // padrão do catálogo para uma propriedade sem nenhum override ou global
+  const plain = Object.values(await props()).find(p => p.origin === "default");
+  assert.ok(plain && plain.originLabel === "Padrão do catálogo");
+});
+
+test("coluna direita: a legenda da cascata aparece no template", () => {
+  assert.match(template, /Ordem de herança: variante › componente › família › configurações globais › padrão do catálogo/);
+});

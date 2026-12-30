@@ -26,12 +26,12 @@ test("2. raio global chega a todo componente que o herda e só a eles; a UI diz 
   const preview = { nexusSystemUiPreview: "true" };
   const painted = node => node.style.borderRadius || node.style.custom.get("--nexus-system-ui-radius");
   for (const type of ["button", "icon-button", "button-group", "card", "panel", "popover", "window", "floating-panel"]) {
-    assert.equal(painted(apply(design, sharp, type, preview)), "2px", `${type} herda o raio global`);
+    assert.equal(painted(apply(design, sharp, type, preview)), "0px", `${type} herda o raio global`);
     assert.equal(resolveSystemUIProp(sharp.systemUI, type, "borderRadius", { globals: getSystemUIGlobalTokens(sharp) }).origin, "global", `${type}: a UI informa herança global`);
   }
   // Padrão do catálogo diferente do token "rounded": não herdam, e a UI não finge que herdam.
   for (const type of ["text-field", "textarea", "select", "chip"]) {
-    assert.notEqual(painted(apply(design, sharp, type, preview)), "2px", `${type} não herda`);
+    assert.notEqual(painted(apply(design, sharp, type, preview)), "0px", `${type} não herda`);
     assert.notEqual(resolveSystemUIProp(sharp.systemUI, type, "borderRadius", { globals: getSystemUIGlobalTokens(sharp) }).origin, "global", `${type}: a UI não informa herança global`);
   }
 }));

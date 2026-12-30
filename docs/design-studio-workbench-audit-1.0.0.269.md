@@ -40,10 +40,16 @@ Testes novos/convertidos (Node + DOM mínimo, sem Playwright): `system-ui-generi
 
 Verificado: schema 8, `manifest.json`, `system.json` e versão inalterados.
 
+## Etapa 5 — última revisão técnica da PR #336 (mesma branch)
+20. **Parser estrito** (`parseSystemUIMarkup`): lança erro para tags abertas e não fechadas, fechamento que não corresponde à tag aberta, fechamento sem abertura, fechamento de elemento void (`</input>`), `<` solto, aspas de atributo sem fim e marcação vazia; void (`input, hr, img, br, source`) e `<x/>` fecham sozinhos. 8 testes novos (árvore balanceada, abertas, fechamentos incorretos, void, self-closing, inválidos/vazio, comentários/atributos com `>`, as 26 prévias reais).
+21. **Raio `sharp` unificado em 0px**: o catálogo (`RADIUS_TOKENS`) usava 2px enquanto tema, inspetor da Biblioteca e o rótulo "Angular" usavam 0px. Agora painéis (tokens do tema) e componentes (catálogo) leem o mesmo valor; `soft` 5px e `rounded` 8px inalterados. Testes que fixavam 2px foram atualizados (não enfraquecidos); novo assert cruza `--nexus-radius-small` com o raio dos componentes.
+22. **Alvo de checkbox/radio/switch ≥ 24px**: o `<label>` que envolve o controle ganhou `min-width/min-height: 24px` (o glifo nativo de 13/16/19px não muda). O clique no label aciona o controle. Teste verifica a regra CSS e que o controle está dentro do label. O verificador local ainda reporta o `<input>` de 16px porque mede o elemento nativo, não o label.
+23. **`nexus-demo-button` x `nexus-system-button`**: decisão = **manter separados**. A classe de prévia depende da folha de estilos e dos tokens do NEXUS; o código exportado precisa funcionar fora dele. Os *valores* já vêm da mesma fonte (resolver + `resolveSystemUIButtonStructure`); só a casca de apresentação difere. Teste novo garante que o CSS exportado não usa token NEXUS sem fallback literal nem a classe da prévia.
+24. **Coluna direita**: cada propriedade nomeia o nível exato da origem ("Herdado da família Ações", "Personalizado em Button", "Personalizado na variante Contained", "Herdado das configurações globais", "Padrão do catálogo") e há uma legenda da ordem da cascata. Teste cobre os 5 níveis e a leitura de outra variante.
+
 ## Pendente / decisões
-- Teto/piso: `button-group.spacing` só tem efeito com `attached: false` (documentado no teste).
-- Inconsistência conhecida: `layout.radius = sharp` vale 0px nos tokens do tema (painéis) e 2px nos componentes do catálogo; decidir se unifica.
-- O Button exportado usa a classe `nexus-demo-button` (gerador autocontido) e a prévia `nexus-system-button`.
-- Os `<input>` de 16px do Estúdio ficam abaixo de 24px de alvo (checkbox/radio nativos).
-- Coluna direita: decidir se mostra o efeito da categoria no componente selecionado; decidir fonte monoespaçada para o chrome.
+- `button-group.spacing` só tem efeito com `attached: false` (documentado no teste).
+- Fonte monoespaçada para o chrome: **não aplicada** (decisão do dono; é um token só).
+- O verificador local ainda marca o `<input>` nativo (16px) como alvo pequeno; a área clicável real é o label (24px por CSS + teste), **não medida no Foundry**.
 - Homologação manual no Foundry 14.360 **não realizada** (renders locais são aproximação).
+- Triagem das outras PRs/branches do repositório não feita (nada foi fechado ou excluído).

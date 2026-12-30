@@ -2156,6 +2156,9 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
   width: fit-content;
   color: var(--nexus-text, inherit);
   cursor: pointer;
+  /* The whole label toggles the control: keep that hit area at least 24x24 CSS px without enlarging the glyph. */
+  min-width: 24px;
+  min-height: 24px;
 }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-choice-preview input { accent-color: var(--nexus-accent, #78b7e8); width: 16px; height: 16px; margin: 0; }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-preview input { position: absolute; opacity: 0; pointer-events: none; }

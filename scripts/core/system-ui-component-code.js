@@ -96,27 +96,45 @@ class CodeElement {
   set textContent(value) { this.children = String(value ?? "") === "" ? [] : [String(value)]; }
 }
 
-/** Parses the Studio's preview markup into a CodeElement forest. Throws on unbalanced markup instead of guessing. */
+/**
+ * Parses the Studio's preview markup into a CodeElement forest. Strict: anything that is not well-formed throws
+ * (unclosed tags, closings that do not match the open tag, stray closings, closings of void elements, stray "<",
+ * unterminated attribute quotes, empty input) instead of being guessed at.
+ */
 export function parseSystemUIMarkup(html) {
+  const source = String(html ?? "");
+  const fail = (message, at) => { throw new Error(`Marcação inválida: ${message} (posição ${at}).`); };
   const root = new CodeElement("#root");
   const stack = [root];
-  for (const token of String(html ?? "").matchAll(/<!--[\s\S]*?-->|<\/([a-z0-9-]+)\s*>|<([a-z0-9-]+)((?:[^>"']|"[^"]*"|'[^']*')*)>|([^<]+)/gi)) {
+  let cursor = 0;
+  for (const token of source.matchAll(/<!--[\s\S]*?-->|<\/([a-z][a-z0-9-]*)\s*>|<([a-z][a-z0-9-]*)((?:[^<>"']|"[^"]*"|'[^']*')*)>|([^<]+)/gi)) {
+    if (token.index !== cursor) fail("trecho malformado ou '<' sem tag válida", cursor);
+    cursor = token.index + token[0].length;
     const top = stack.at(-1);
     if (token[1]) {
-      if (stack.length > 1 && top.tag === token[1].toLowerCase()) stack.pop();
+      const tag = token[1].toLowerCase();
+      if (VOID_TAGS.has(tag)) fail(`fechamento inesperado de elemento void </${tag}>`, token.index);
+      if (stack.length === 1) fail(`fechamento inesperado </${tag}> sem tag aberta`, token.index);
+      if (top.tag !== tag) fail(`fechamento </${tag}> não corresponde à tag aberta <${top.tag}>`, token.index);
+      stack.pop();
     } else if (token[2]) {
-      const raw = token[3].trim().replace(/\/$/, "");
+      const raw = token[3].trim();
+      const selfClosing = raw.endsWith("/");
       const attributes = {};
-      for (const match of raw.matchAll(/([^\s=\/"']+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) attributes[match[1].toLowerCase()] = unescapeHtml(match[2] ?? match[3] ?? match[4] ?? "");
+      for (const match of (selfClosing ? raw.slice(0, -1) : raw).matchAll(/([^\s=\/"']+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) attributes[match[1].toLowerCase()] = unescapeHtml(match[2] ?? match[3] ?? match[4] ?? "");
       const element = new CodeElement(token[2].toLowerCase(), attributes, top);
       top.children.push(element);
-      if (!VOID_TAGS.has(element.tag)) stack.push(element);
+      if (!VOID_TAGS.has(element.tag) && !selfClosing) stack.push(element);
     } else if (token[4] !== undefined) {
       const text = token[4];
       if (text.trim() !== "" || top.children.length) top.children.push(text.trim() === "" ? "" : text.replace(/\s+/g, " "));
     }
   }
-  return root.children.filter(child => child instanceof CodeElement);
+  if (cursor !== source.length) fail("trecho malformado ou '<' sem tag válida", cursor);
+  if (stack.length > 1) fail(`tag <${stack.at(-1).tag}> aberta e não fechada`, source.length);
+  const elements = root.children.filter(child => child instanceof CodeElement);
+  if (!elements.length) fail("nenhum elemento encontrado (marcação vazia)", 0);
+  return elements;
 }
 
 function findPreviewRoot(elements, componentId) {

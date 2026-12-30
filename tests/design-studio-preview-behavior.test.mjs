@@ -180,3 +180,17 @@ test("a lista de opções estruturais é exatamente o conjunto cuja edição sem
   const sorted = object => Object.fromEntries(Object.entries(object).sort().map(([id, keys]) => [id, [...keys].sort()]));
   assert.deepEqual(sorted(PREVIEW_STRUCTURAL_OPTIONS), sorted(stale));
 });
+
+// Checkbox, radio and switch: the clickable area is the wrapping <label>, which must stay >= 24x24 CSS px.
+test("checkbox, radio e switch: a área clicável (label) tem ao menos 24px e envolve o controle", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
+  const rule = css.match(/\.nexus-system-choice-preview,\s*html\.nexus-design-system[^{]*\.nexus-system-switch-preview\s*\{([^}]*)\}/);
+  assert.ok(rule, "regra base compartilhada das áreas de escolha");
+  assert.match(rule[1], /min-height:\s*24px/);
+  assert.match(rule[1], /min-width:\s*24px/);
+  for (const id of ["checkbox", "radio", "switch"]) {
+    const html = await renderPreviewHtml(id, normalizeDesignProfile(createDefaultDesignProfile()));
+    assert.match(html, new RegExp(`<label[^>]*data-nexus-system-ui="${id}"[\\s\\S]*<input`), `${id}: o controle está dentro do label clicável`);
+  }
+});

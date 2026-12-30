@@ -81,7 +81,7 @@ test("Button Studio exposes scope, variant, origin and per-property restoration 
   assert.match(html, /Editando: <strong>Ações › Button › Preenchido<\/strong>/);
   assert.doesNotMatch(html, /data-design-system-ui-level|data-design-system-ui-variant/, "os selects antigos de escopo foram substituídos pela árvore");
   assert.match(html, /data-design-system-ui-property="disableElevation"/);
-  assert.match(html, /Personalizado nesta variante/);
+  assert.match(html, /Personalizado na variante/);
   assert.match(html, /data-design-system-ui-restore-property="disableElevation"/);
   assert.match(html, /data-design-system-ui-reset-level/);
   assert.doesNotMatch(html, /data-design-system-component-option="button:(?:color|borderRadius|disableElevation)"/);
@@ -203,9 +203,9 @@ test("Button inherits the global radius only when no more specific override exis
   const normalized = normalizeDesignProfile(profile);
   const effective = getEffectiveSystemUIOptions(normalized, "button");
   const generated = generateSystemUIButtonCode(normalized);
-  assert.equal(resolveSystemUIProp(normalized.systemUI, "button", "borderRadius", { variant: "contained", globals: { "layout.radius": 2 } }).value, 2);
-  assert.equal(effective.borderRadius, 2);
-  assert.match(generated.css, /border-radius: 2px/);
+  assert.equal(resolveSystemUIProp(normalized.systemUI, "button", "borderRadius", { variant: "contained", globals: { "layout.radius": 0 } }).value, 0);
+  assert.equal(effective.borderRadius, 0);
+  assert.match(generated.css, /border-radius: 0px/);
 });
 
 test("saving and reopening world/user profiles preserves Button cascade data", async () => {

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { generateSystemUIButtonCode } from "../scripts/core/system-ui-button-code.js";
+import { createDefaultDesignProfile, normalizeDesignProfile } from "../scripts/core/design-profile.js";
 import { validateSystemUIComponentCss } from "../scripts/core/system-ui-custom-css.js";
 
 const baseProfile = {
@@ -113,4 +114,14 @@ test("Studio exposes one HTML/CSS panel with copy actions for every component (B
   assert.match(script, /navigator\?\.clipboard\?\.writeText/);
   assert.match(script, /_refreshCode\(\)/);
   assert.match(styles, /E3 — Button demonstration card and generated implementation snippet/);
+});
+
+// Decision (audit 1.0.0.269): the exported Button keeps its own `nexus-demo-button` class and a self-contained stylesheet.
+// The Studio preview uses `nexus-system-button`, which relies on the NEXUS stylesheet and tokens. Values come from the same
+// resolver/structure helpers, so only the presentation shell differs. The export must therefore never depend on NEXUS tokens.
+test("exported Button CSS is self-contained: NEXUS tokens only with literal fallbacks, no preview class", () => {
+  const generated = generateSystemUIButtonCode(normalizeDesignProfile(createDefaultDesignProfile()));
+  for (const use of generated.css.match(/var\(--nexus-[^)]*\)?\)/g) ?? []) assert.match(use, /,\s*(#[0-9a-f]{3,8}|\d)/i, `token sem fallback literal: ${use}`);
+  assert.doesNotMatch(generated.css + generated.html, /nexus-system-button/);
+  assert.match(generated.html, /class="nexus-demo-button"/);
 });

@@ -26,7 +26,7 @@ import { SYSTEM_UI_COMPONENTS, SYSTEM_UI_COMPONENT_CATEGORIES } from "./system-u
 
 export const SYSTEM_UI_LEVELS = Object.freeze(["variant", "component", "family", "global", "default"]);
 
-const RADIUS_TOKENS = Object.freeze({ sharp: 2, soft: 5, rounded: 8 });
+const RADIUS_TOKENS = Object.freeze({ sharp: 0, soft: 5, rounded: 8 });
 
 const isRecord = value => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const own = (object, key) => isRecord(object) && Object.hasOwn(object, key);

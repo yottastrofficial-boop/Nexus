@@ -87,6 +87,20 @@ export const PREVIEW_STRUCTURAL_OPTIONS = Object.freeze({
   dialog: ["showCloseButton"], "floating-panel": ["placement", "showCloseButton"]
 });
 
+/**
+ * Human-readable origin of a resolved visual value, naming the exact level it comes from.
+ * `names` = { family, component, variant } labels of the current selection.
+ */
+function describeSystemUIOrigin(origin, names = {}) {
+  switch (origin) {
+    case "variant": return `Personalizado na variante ${names.variant ?? ""}`.trim();
+    case "component": return `Personalizado em ${names.component ?? "este componente"}`;
+    case "family": return `Herdado da família ${names.family ?? ""}`.trim();
+    case "global": return "Herdado das configurações globais";
+    default: return "Padrão do catálogo";
+  }
+}
+
 export function createDesignStudioApplicationClass({
   ApplicationV2,
   HandlebarsApplicationMixin,
@@ -385,7 +399,7 @@ export function createDesignStudioApplicationClass({
               key, label: getSystemUIPropLabel(key), type: schema.type, value: resolved?.value ?? schema.default,
               min: schema.min, max: schema.max, choices,
               origin: resolved?.origin ?? "default",
-              originLabel: ({ variant: "Personalizado nesta variante", component: "Personalizado no componente", family: "Herdado da família", global: "Herdado das configurações globais", default: "Padrão do catálogo" })[resolved?.origin] ?? "Padrão do catálogo",
+              originLabel: describeSystemUIOrigin(resolved?.origin, { family: SYSTEM_UI_COMPONENT_CATEGORIES[selectedFamilyId]?.label, component: selectedDefinition.label, variant: getSystemUIChoiceLabel(variant) }),
               hasOverride: Boolean(bag && Object.hasOwn(bag, key))
             };
           });

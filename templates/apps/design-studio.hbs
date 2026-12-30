@@ -55,6 +55,7 @@
               <button type="button" class="nexus-design-subtle-action" data-design-system-ui-reset-level>{{selectedSystemUIResetLabel}}</button>
             </header>
             <p class="nexus-design-system-ui-scope" aria-live="polite">Editando: <strong>{{selectedSystemUIScopePath}}</strong> <small>({{selectedSystemUILevelLabel}})</small></p>
+            <p class="nexus-design-system-ui-cascade-legend">Ordem de herança: variante › componente › família › configurações globais › padrão do catálogo. Cada valor mostra de onde vem; "Restaurar herança" remove só a substituição deste nível.</p>
             <div class="nexus-design-system-ui-properties">
               {{#each selectedSystemUIProperties}}
                 <div class="nexus-design-system-ui-property">
@@ -69,7 +70,7 @@
                   {{else}}
                     <label class="nexus-design-field"><span>{{label}}</span><input type="text" value="{{value}}" data-design-system-ui-property="{{key}}"></label>
                   {{/if}}
-                  <div class="nexus-design-system-ui-property-meta"><small>{{originLabel}}</small>{{#if hasOverride}}<button type="button" data-design-system-ui-restore-property="{{key}}">Restaurar herança</button>{{/if}}</div>
+                  <div class="nexus-design-system-ui-property-meta" data-origin="{{origin}}"><small>{{originLabel}}</small>{{#if hasOverride}}<button type="button" data-design-system-ui-restore-property="{{key}}">Restaurar herança</button>{{/if}}</div>
                 </div>
               {{/each}}
             </div>
