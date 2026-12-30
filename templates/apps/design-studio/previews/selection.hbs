@@ -23,8 +23,8 @@
             <label class="nexus-system-choice-preview" data-nexus-system-ui="checkbox" data-nexus-system-ui-preview="true" data-variant="{{selectedSystemComponentOptions.variant}}" data-size="{{selectedSystemComponentOptions.size}}" data-color="{{selectedSystemComponentOptions.color}}" data-state="{{#if selectedSystemComponentOptions.checked}}checked{{else}}default{{/if}}">
               <input data-nexus-ui-slot="control" type="checkbox" {{#if selectedSystemComponentOptions.checked}}checked{{/if}} {{#if selectedSystemComponentOptions.disabled}}disabled{{/if}}>
               <span data-nexus-ui-slot="label">{{selectedSystemComponentOptions.label}}</span>
+              <small class="nexus-system-preview-helper" data-nexus-ui-slot="helper" {{#unless selectedSystemComponentOptions.helperText}}hidden{{/unless}}>{{selectedSystemComponentOptions.helperText}}</small>
             </label>
-            {{#if selectedSystemComponentOptions.helperText}}<small class="nexus-system-preview-helper" data-nexus-ui-slot="helper">{{selectedSystemComponentOptions.helperText}}</small>{{/if}}
           {{/if}}
 
 {{#if (eq selectedSystemComponent.id "radio")}}

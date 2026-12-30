@@ -109,7 +109,7 @@ test("Studio exposes one HTML/CSS panel with copy actions for every component (B
   assert.match(preview, /nexus-design-button-demo-card/);
   assert.match(preview, /data-nexus-system-ui-preview="true"/);
   assert.match(preview, /data-nexus-system-ui-static="true"/);
-  assert.match(script, /generateSystemUIComponentCode\(this\._draft, this\._selectedComponentType\)/);
+  assert.match(script, /generateSystemUIComponentCode\(this\._viewProfile\(\), this\._selectedComponentType/);
   assert.match(script, /navigator\?\.clipboard\?\.writeText/);
   assert.match(script, /_refreshCode\(\)/);
   assert.match(styles, /E3 — Button demonstration card and generated implementation snippet/);

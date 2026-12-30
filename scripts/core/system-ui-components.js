@@ -45,7 +45,7 @@ export const SYSTEM_UI_PROP_CLASSIFICATION = Object.freeze({
   cornerRadius: { role: "style", group: "borders", reason: "Corner shape specific to this component; does not inherit the global radius token." },
   shape: { role: "style", group: "borders", reason: "Avatar silhouette: circular, rounded or square." },
   thickness: { role: "style", group: "borders", reason: "Stroke thickness of progress, divider and slider track." },
-  padding: { role: "style", group: "spacing", reason: "Inner spacing of surfaces." },
+  padding: { role: "style", group: "spacing", scale: "layout.density", reason: "Inner spacing of surfaces; follows the global density." },
   spacing: { role: "style", group: "spacing", reason: "Gap between grouped items." },
   minWidth: { role: "style", group: "dimensions", reason: "Minimum visual width." },
   minHeight: { role: "style", group: "dimensions", reason: "Minimum visual height." },
@@ -135,6 +135,8 @@ const classifyProps = props => Object.fromEntries(Object.entries(props).map(([na
   const meta = SYSTEM_UI_PROP_CLASSIFICATION[name] ?? { role: "behavior", group: "behavior" };
   const classified = { ...schema, role: meta.role, group: meta.group };
   if (meta.global && schema.default === GLOBAL_TOKEN_DEFAULTS[meta.global]) classified.global = meta.global;
+  // Scale token (density): the catalog default is multiplied by it; at scale 1 nothing changes.
+  if (meta.scale) classified.globalScale = meta.scale;
   return [name, classified];
 }));
 

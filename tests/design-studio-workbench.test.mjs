@@ -12,7 +12,7 @@ const actionsPartial = readFileSync(new URL("../templates/apps/design-studio/pre
 
 class FakeBase { async _prepareContext() { return {}; } async _onRender() {} }
 
-// renderTemplate fake: devolve um marcador distinto para a prévia e para os painéis extras,
+// renderTemplate fake: renderiza o partial real na prévia e devolve um marcador para os painéis extras,
 // para provar que a segunda passada (previewPanels) só acontece quando há painéis.
 function createStudio(profile, calls) {
   const design = {
@@ -21,7 +21,12 @@ function createStudio(profile, calls) {
   };
   return createDesignStudioApplicationClass({
     ApplicationV2: FakeBase, HandlebarsApplicationMixin: Base => Base, design,
-    renderTemplate: async (path, ctx) => { calls.push(Boolean(ctx.previewPanels)); return ctx.previewPanels ? "<i>panels</i>" : "<i>preview</i>"; }
+    // Primeira passada: o partial REAL (o código exportado parte dessa estrutura). Segunda: marcador dos painéis.
+    renderTemplate: async (path, ctx) => {
+      calls.push(Boolean(ctx.previewPanels));
+      if (ctx.previewPanels) return "<i>panels</i>";
+      return compileHandlebarsSubset(readFileSync(new URL("../templates/apps/design-studio/previews/" + path.split("/").at(-1), import.meta.url), "utf8"))(ctx);
+    }
   });
 }
 
@@ -168,7 +173,8 @@ test("a árvore da esquerda dirige o escopo de edição: família, componente e 
 
   clickWith({ designScopeVariant: "outlined" });
   assert.deepEqual([app._systemUILevel, app._systemUIVariant], ["variant", "outlined"]);
-  assert.equal(app._draft.systemComponentOptions.button.variant, "outlined", "a variante editada é a exibida na prévia");
+  assert.equal(app._effectiveVariant("button"), "outlined", "a variante editada é a exibida na prévia");
+  assert.notEqual(app._draft.systemComponentOptions.button.variant, "outlined", "mas não é gravada no perfil");
   assert.equal(Studio.lastSystemUILevel, "variant");
 
   clickWith({ designScopeVariant: "inexistente" });
@@ -259,4 +265,117 @@ test("o layout de três colunas do Estúdio tem uma única definição base de c
   // Responsividade preservada: duas colunas e empilhado nos blocos de container.
   assert.match(css, /@container nexus-design-studio \(max-width: 720px\)[\s\S]*?grid-template-columns:\s*minmax\(145px,\s*172px\)\s+minmax\(0,\s*1fr\)/);
   assert.match(css, /@container nexus-design-studio \(max-width: 520px\)[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+});
+
+// ---- A. Variante configurada x variante de prévia ----------------------------------------------
+const snapshot = app => JSON.stringify(app._draft);
+
+test("escolher uma variante de prévia não altera o perfil nem o marca como modificado", async () => {
+  const { Studio, app } = await prepare("button");
+  app._applyPreview = () => {};
+  app._dirty = false;
+  const before = snapshot(app);
+  assert.equal(app._selectScope({ level: "variant", componentId: "button", variant: "outlined" }), true);
+  assert.equal(snapshot(app), before, "o perfil persistido continua idêntico");
+  assert.equal(app._dirty, false);
+  assert.equal(app._effectiveVariant("button"), "outlined");
+  assert.notEqual(app._viewProfile(), app._draft, "a prévia usa um perfil de visualização");
+  assert.equal(app._viewProfile().systemComponentOptions.button.variant, "outlined");
+  assert.equal(snapshot(app), before, "montar o perfil de visualização também não muta o rascunho");
+});
+
+test("prévia e código usam a variante temporária e o painel de comportamento mostra a configurada", async () => {
+  const { app } = await prepare("button");
+  app._applyPreview = () => {};
+  const persisted = app._draft.systemComponentOptions.button.variant;
+  app._selectScope({ level: "variant", componentId: "button", variant: persisted === "text" ? "outlined" : "text" });
+  const temporary = app._effectiveVariant("button");
+  assert.match(app._generateCode().html, new RegExp(`data-variant="${temporary}"`));
+  const context = await Studio_prepareFrom(app);
+  assert.equal(context.selectedSystemUIVariant, temporary);
+  const behaviorVariant = context.selectedSystemComponentProperties.find(item => item.key === "variant");
+  assert.equal(behaviorVariant.value, persisted, "comportamento mostra o valor persistido");
+  assert.match(context.selectedSystemComponentCode.html, new RegExp(`data-variant="${temporary}"`));
+});
+
+test("seleção inválida não altera o contexto parcialmente", async () => {
+  const { app } = await prepare("button");
+  app._applyPreview = () => {};
+  const state = () => JSON.stringify([app._selectedComponentType, app._systemUILevel, app._systemUIVariant, app._previewVariants, app._draft]);
+  const before = state();
+  assert.equal(app._selectScope({ level: "variant", componentId: "checkbox", variant: "contained" }), false, "variante inexistente no componente");
+  assert.equal(app._selectScope({ level: "variant", componentId: "button", variant: "inexistente" }), false);
+  assert.equal(app._selectScope({ level: "variant", componentId: "inexistente", variant: "text" }), false);
+  assert.equal(app._selectScope({ level: "galáxia", componentId: "button" }), false);
+  assert.equal(state(), before);
+});
+
+test("trocar de componente e voltar preserva a prévia temporária sem tocar no perfil", async () => {
+  const { app } = await prepare("button");
+  app._applyPreview = () => {};
+  app._dirty = false;
+  const before = snapshot(app);
+  app._selectScope({ level: "variant", componentId: "button", variant: "text" });
+  app._selectScope({ level: "component", componentId: "tabs" });
+  assert.equal(app._systemUILevel, "component");
+  app._selectScope({ level: "variant", componentId: "tabs", variant: app._draft.systemComponentOptions.tabs ? getSystemUIComponent("tabs").variants.at(-1) : "standard" });
+  app._selectScope({ level: "component", componentId: "button" });
+  assert.equal(app._effectiveVariant("button"), "text");
+  assert.equal(app._systemUIVariant, "text");
+  assert.equal(snapshot(app), before);
+  assert.equal(app._dirty, false);
+});
+
+test("mudar a variante configurada pelo comportamento vale na prévia e descarta a temporária", async () => {
+  const { app } = await prepare("button");
+  app._applyPreview = () => {};
+  app._selectScope({ level: "variant", componentId: "button", variant: "text" });
+  app._onProfileInput({ target: { closest: selector => (selector.includes("data-design-system-component-option") ? { dataset: { designSystemComponentOption: "button:variant" }, value: "outlined" } : null) } });
+  assert.equal(app._draft.systemComponentOptions.button.variant, "outlined");
+  assert.equal(app._effectiveVariant("button"), "outlined");
+  assert.equal(app._systemUIVariant, "outlined");
+  assert.equal(app._dirty, true);
+});
+
+test("restaurar herança e restaurar nível atuam na variante em prévia e mantêm o perfil coerente", async () => {
+  const { Studio, app } = await prepare("button");
+  app._applyPreview = () => {};
+  const { listeners, ready } = wire(app, Studio);
+  await ready;
+  app._selectScope({ level: "variant", componentId: "button", variant: "outlined" });
+  const target = { level: "variant", componentId: "button", variant: "outlined" };
+  const resolved = () => resolveSystemUIProp(app._draft.systemUI, "button", "size", { variant: "outlined" });
+  app._draft.systemUI = setSystemUIOverride(app._draft.systemUI, target, "size", "large");
+  assert.deepEqual([resolved().value, resolved().origin], ["large", "variant"]);
+  click(listeners, { closest: selector => (selector === "[data-design-system-ui-restore-property]" ? { dataset: { designSystemUiRestoreProperty: "size" } } : null) });
+  assert.notEqual(resolved().origin, "variant", "restaurar herança remove o override da variante em prévia");
+  app._draft.systemUI = setSystemUIOverride(app._draft.systemUI, target, "size", "small");
+  click(listeners, { closest: selector => (selector === "[data-design-system-ui-reset-level]" ? { dataset: {} } : null) });
+  assert.notEqual(resolved().origin, "variant", "restaurar nível limpa a variante em prévia");
+});
+
+test("opções estruturais re-renderizam uma vez ao confirmar e devolvem o foco; as demais não re-renderizam", async () => {
+  const { app } = await prepare("select");
+  app._applyPreview = () => {};
+  let renders = 0;
+  app.render = async () => { renders += 1; };
+  const focused = [];
+  app.element = { querySelector: selector => ({ focus: () => focused.push(selector) }) };
+  const control = key => ({ dataset: { designSystemComponentOption: `select:${key}` }, checked: true, value: "" });
+  const event = key => ({ target: { closest: selector => (selector.includes("data-design-system-component-option") ? control(key) : null) } });
+
+  app._onProfileInput(event("clearable"));
+  assert.equal(renders, 0, "enquanto edita não re-renderiza (não perde o foco)");
+  assert.equal(app._markupStale, true);
+  app._onProfileChange(event("clearable"));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(renders, 1);
+  assert.deepEqual(focused, ['[data-design-system-component-option="select:clearable"]']);
+  assert.equal(app._markupStale, false);
+
+  // Opção que o adapter já reescreve sozinho: nunca re-renderiza.
+  app._onProfileInput(event("disabled"));
+  app._onProfileChange(event("disabled"));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(renders, 1);
 });

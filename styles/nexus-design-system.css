@@ -2144,6 +2144,10 @@ html.nexus-design-system :is(.application.nexus-themed-application,.window-app.n
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview [aria-invalid="true"] { border-color: var(--nexus-state-danger, #c45b62); }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-control-preview small,
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-preview-helper { color: var(--nexus-panel-muted); font-size: .82em; }
+/* O texto auxiliar do checkbox vive dentro da raiz do componente (slot "helper") e ocupa uma linha própria. */
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-choice-preview { flex-wrap: wrap; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-choice-preview > .nexus-system-preview-helper { flex: 1 0 100%; }
+html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-choice-preview > .nexus-system-preview-helper[hidden] { display: none; }
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-choice-preview,
 html.nexus-design-system :is(.application.nexus-themed-application,.window-app.nexus-themed-application,.nexus-design-studio) .nexus-system-switch-preview {
   display: inline-flex;

@@ -67,9 +67,9 @@ export function generateSystemUIButtonCode(profile) {
     `  data-disable-elevation="${options.disableElevation === true}" data-disable-ripple="${options.disableRipple === true}"`,
     `  aria-label="${escapeHtml(label)}"${disabled ? " disabled" : ""}${loading ? ' aria-busy="true"' : ""}`,
     ">",
-    leading ? `  <span aria-hidden="true">${leading}</span>` : "",
-    `  <span>${escapeHtml(loading ? "Carregando…" : label)}</span>`,
-    trailing ? `  <span aria-hidden="true">${trailing}</span>` : "",
+    leading ? `  <span data-nexus-ui-slot="leading-icon" aria-hidden="true">${leading}</span>` : "",
+    `  <span data-nexus-ui-slot="label">${escapeHtml(loading ? "Carregando…" : label)}</span>`,
+    trailing ? `  <span data-nexus-ui-slot="trailing-icon" aria-hidden="true">${trailing}</span>` : "",
     "</button>"
   ].filter(Boolean).join("\n");
 

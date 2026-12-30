@@ -1,4 +1,5 @@
 // Structure (container, border, tab style): family-level defaults that need no variant.
+import { renderPreviewHtml } from "./helpers/preview-structure.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createDefaultDesignProfile, normalizeDesignProfile } from "../scripts/core/design-profile.js";
@@ -51,18 +52,16 @@ test("o código do Button reflete contêiner e borda independentemente da varian
   assert.match(generateSystemUIButtonCode(noBorder).html, /data-border="none"/);
 });
 
-test("o adaptador só escreve estrutura quando difere do padrão e remove ao restaurar", () => {
+test("o adaptador só escreve estrutura quando difere do padrão e remove ao restaurar", async () => {
   const design = installAdapter();
-  const attr = (profile, id) => {
-    const code = generateSystemUIComponentCode(profile, id);
-    return code.html;
-  };
+  // O código genérico parte da prévia real do componente.
+  const attr = async (profile, id) => generateSystemUIComponentCode(profile, id, { markup: await renderPreviewHtml(id, profile) }).html;
   try {
     const base = normalizeDesignProfile(createDefaultDesignProfile());
-    assert.doesNotMatch(attr(base, "icon-button"), /data-container|data-border/);
-    assert.doesNotMatch(attr(base, "tabs"), /data-tab-style/);
-    assert.match(attr(withFamily("actions", "border", "solid"), "icon-button"), /data-border="solid"/);
-    for (const style of ["pill", "box", "plain"]) assert.match(attr(withFamily("navigation", "tabStyle", style), "tabs"), new RegExp(`data-tab-style="${style}"`));
-    assert.doesNotMatch(attr(withFamily("navigation", "tabStyle", "underline"), "tabs"), /data-tab-style/);
+    assert.doesNotMatch(await attr(base, "icon-button"), /data-container|data-border/);
+    assert.doesNotMatch(await attr(base, "tabs"), /data-tab-style/);
+    assert.match(await attr(withFamily("actions", "border", "solid"), "icon-button"), /data-border="solid"/);
+    for (const style of ["pill", "box", "plain"]) assert.match(await attr(withFamily("navigation", "tabStyle", style), "tabs"), new RegExp(`data-tab-style="${style}"`));
+    assert.doesNotMatch(await attr(withFamily("navigation", "tabStyle", "underline"), "tabs"), /data-tab-style/);
   } finally { design.uninstall(); }
 });

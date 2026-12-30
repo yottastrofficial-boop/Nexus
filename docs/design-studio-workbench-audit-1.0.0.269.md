@@ -27,9 +27,23 @@ Base: `main` @ 31c5d948 (NEXUS 1.0.0.269). Sem alteração de versão, manifest,
 12. Árvore agrupada como a navegação do Material UI (`SYSTEM_UI_NAV_GROUPS`: Entradas, Exibição de dados, Feedback, Superfícies, Navegação, Utilitários). É só apresentação: a família do cascade continua sendo `category` (chave dos overrides salvos). "Toda a família <X>" e as variantes ficam sob o componente selecionado.
 13. Layout: as 5 definições de `grid-template-columns` viraram 1 (efetiva anterior: 168–190 / 320+ / 250–310 px); blocos `@container` ≤720/≤520 preservados. O piso `min-width` do Estúdio caiu de 720 para 480 px (antes impedia alcançar os layouts adaptativos); no ≤520 o catálogo ganhou altura mínima.
 
+## Etapa 4 — revisão geral da PR #336 (mesma branch)
+Problemas encontrados e correções:
+14. **Variante de prévia gravada no perfil.** Escolher uma variante na árvore gravava `systemComponentOptions.<c>.variant` e marcava o perfil como modificado. Agora há `_previewVariants` (por componente, só em sessão), `_effectiveVariant()` e `_viewProfile()` (cópia usada só por prévia e código; o rascunho nunca é mutado). O painel de comportamento mostra a variante persistida; mudar a variante configurada descarta a temporária; `_selectScope()` valida tudo antes de alterar qualquer estado.
+15. **Gerador genérico não representava a prévia.** Emitia `<input type="checkbox">` para qualquer input, perdia `value/min/max/step/type/rows`, `<option>`, aninhamento (track>thumb) e raízes `<label>`. Reescrito: o HTML parte da **marcação real da prévia** (fonte única, sem tabela paralela de estrutura), o adapter real roda sobre essa árvore e o resultado é serializado; atributos nativos são atributos reais. `_prepareContext` renderiza a prévia antes e passa o HTML ao gerador.
+16. **Button exportado sem slots.** Os `<span>` não tinham `data-nexus-ui-slot`, então `:slot(label)` não tinha alvo. Corrigido (ícones vazios continuam omitidos).
+17. **Densidade não chegava aos componentes.** `layout.density`/`layout.spacing` só geravam tokens sem consumidores. Agora `layout.density` é um token global de **escala** (mesmo fator do tema) aplicado ao `padding` herdado dos componentes (override explícito vence; escala 1 não muda nada, baseline dourado intacto).
+18. **Texto auxiliar do checkbox fora da raiz** (não atualizava nem exportava). Movido para dentro da raiz, oculto quando vazio.
+19. **Prévia/código obsoletos ao editar opções estruturais** (`error`, `clearable`, `selected`, `defaultExpanded`, `showCloseButton`, `placement`, chip `selectable/label`). `PREVIEW_STRUCTURAL_OPTIONS` marca a prévia como obsoleta; ao confirmar (`change`) o Studio re-renderiza uma vez e devolve o foco. Um teste deriva a lista do comportamento real (falha se surgir uma opção nova obsoleta).
+
+Testes novos/convertidos (Node + DOM mínimo, sem Playwright): `system-ui-generic-code` (estrutura = prévia nos 25 genéricos, atributos nativos, CSS por slot nos 26), `design-studio-preview-behavior` (26 raízes, nenhum controle morto, ARIA, estado nativo, abas, menu, classes sem CSS), `design-studio-global-preview` (paleta, tipografia, raio, densidade e limpeza; verificado por mutação), `design-studio-component-library` (reescrito de regex para comportamento), `design-studio-workbench` (variante de prévia, estrutura, re-render). 9 testes de leitura de fonte do `design-studio-preview` foram substituídos pelos comportamentais equivalentes.
+
+Verificado: schema 8, `manifest.json`, `system.json` e versão inalterados.
+
 ## Pendente / decisões
-- Coluna direita: já troca de conteúdo por categoria; falta decidir se deve mostrar o efeito da categoria no componente selecionado.
-- Decidir fonte monoespaçada para o chrome.
-- Teste de integração global→prévia (paleta/tipografia/raio/densidade dirigidos pelo Estúdio).
-- Testes que leem fonte (`design-studio-preview`, `design-studio-component-library`) ainda são regex.
-- Homologação manual no Foundry 14.360 não realizada (renders locais são aproximação, não homologação).
+- Teto/piso: `button-group.spacing` só tem efeito com `attached: false` (documentado no teste).
+- Inconsistência conhecida: `layout.radius = sharp` vale 0px nos tokens do tema (painéis) e 2px nos componentes do catálogo; decidir se unifica.
+- O Button exportado usa a classe `nexus-demo-button` (gerador autocontido) e a prévia `nexus-system-button`.
+- Os `<input>` de 16px do Estúdio ficam abaixo de 24px de alvo (checkbox/radio nativos).
+- Coluna direita: decidir se mostra o efeito da categoria no componente selecionado; decidir fonte monoespaçada para o chrome.
+- Homologação manual no Foundry 14.360 **não realizada** (renders locais são aproximação).

@@ -13,7 +13,7 @@ test("sem override: valor padrão do catálogo, origem default", () => {
 });
 test("global: borderRadius herda layout.radius; props sem mapeamento não herdam", () => {
   const globals = getSystemUIGlobalTokens({ layout: { radius: "sharp" } });
-  assert.deepEqual(globals, { "layout.radius": 2 });
+  assert.deepEqual(globals, { "layout.radius": 2, "layout.density": 1 });
   const ui = createEmptySystemUI();
   assert.equal(R(ui, "button", "borderRadius", { globals }).origin, "global");
   assert.equal(R(ui, "button", "borderRadius", { globals }).value, 2);

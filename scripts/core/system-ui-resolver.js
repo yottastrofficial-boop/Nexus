@@ -68,6 +68,10 @@ export function getSystemUIGlobalTokens(profile) {
   const layout = isRecord(profile?.layout) ? profile.layout : {};
   const tokens = {};
   if (Object.hasOwn(RADIUS_TOKENS, layout.radius)) tokens["layout.radius"] = RADIUS_TOKENS[layout.radius];
+  // Same factor theme.js uses for --nexus-density-scale x --nexus-spacing-unit, so tokens and components agree.
+  const density = layout.density === "compact" ? 0.88 : layout.density === "spacious" ? 1.14 : 1;
+  const spacing = typeof layout.spacing === "number" && Number.isFinite(layout.spacing) ? Math.min(1.5, Math.max(0.75, layout.spacing)) : 1;
+  tokens["layout.density"] = Math.round(density * spacing * 1000) / 1000;
   return tokens;
 }
 
@@ -105,6 +109,11 @@ export function resolveSystemUIProp(systemUI, componentId, prop, { variant = nul
   if (schema.global && Object.hasOwn(globals, schema.global)) {
     const global = coerceSystemUIValue(schema, globals[schema.global]);
     if (global.valid) return { prop, role: "style", cascaded: true, value: global.value, origin: "global" };
+  }
+  const scale = schema.globalScale ? globals[schema.globalScale] : 1;
+  if (schema.type === "number" && Number.isFinite(scale) && scale !== 1) {
+    const scaled = coerceSystemUIValue(schema, Math.round(schema.default * scale));
+    if (scaled.valid) return { prop, role: "style", cascaded: true, value: scaled.value, origin: "global" };
   }
   return { prop, role: "style", cascaded: true, value: schema.default, origin: "default" };
 }
