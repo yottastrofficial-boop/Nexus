@@ -1,3 +1,10 @@
+## Versão 1.0.0.270 — bancada do Estúdio de Aparência
+
+- Integra a PR #336, com bancada central, visualizador fixo, abas contextuais e navegação por família, componente e variante.
+- Consolida restauração de herança, origem explícita das propriedades, prévias temporárias e exportação HTML/CSS baseada na marcação real.
+- Mantém os 26 componentes System UI e o schema 8, sem alterar os contratos persistidos.
+- **Validação:** workflows da PR aprovados; a CI pós-merge e a publicação do pacote 1.0.0.270 são gates desta etapa. Homologação manual no Foundry VTT 14.360 continua pendente.
+
 ## Versão 1.0.0.269 — integração E1–E7 e System UI
 
 - Integra as PRs #330–#335 à `main`, concluindo a sequência E1–E7.
