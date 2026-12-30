@@ -75,6 +75,31 @@ export function getSystemUIGlobalTokens(profile) {
   return tokens;
 }
 
+/**
+ * Bridge from the customization cascade to the GLOBAL controls (Foundry windows, sheets, panels, sidebar).
+ * token -> [component, prop, unit]. Only the family/component levels apply (a variant is a per-element style, never
+ * a global one). Without a customization the token is `initial`, so `var(token, fallback)` keeps today's look.
+ */
+export const SYSTEM_UI_THEME_TOKENS = Object.freeze({
+  "--nexus-ui-button-radius": ["button", "borderRadius"],
+  "--nexus-ui-button-height": ["button", "minHeight"],
+  "--nexus-ui-field-radius": ["text-field", "borderRadius"],
+  "--nexus-ui-select-radius": ["select", "borderRadius"],
+  "--nexus-ui-panel-radius": ["panel", "borderRadius"],
+  "--nexus-menu-item-height": ["menu", "itemHeight"],
+  "--nexus-menu-min-width": ["menu", "minWidth"]
+});
+
+export function getSystemUIThemeTokens(profile) {
+  const systemUI = profile?.systemUI;
+  const tokens = {};
+  for (const [token, [componentId, prop]] of Object.entries(SYSTEM_UI_THEME_TOKENS)) {
+    const resolved = resolveSystemUIProp(systemUI, componentId, prop);
+    tokens[token] = resolved && ["component", "family"].includes(resolved.origin) ? `${resolved.value}px` : "initial";
+  }
+  return tokens;
+}
+
 /** Family of a component = its catalog category. */
 export function getSystemUIFamilyId(componentId) {
   return SYSTEM_UI_COMPONENTS[componentId]?.category ?? null;

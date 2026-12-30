@@ -4,7 +4,7 @@ import { validateDesignCss, validateSheetUIComponentCss } from "./design-custom-
 import { SHEET_UI_COMPONENTS, SHEET_UI_COMPONENT_RUNTIME_TYPES } from "./sheet-ui-components.js";
 import { SYSTEM_UI_COMPONENTS } from "./system-ui-components.js";
 import { validateSystemUIComponentCss } from "./system-ui-custom-css.js";
-import { createEmptySystemUI } from "./system-ui-resolver.js";
+import { createEmptySystemUI, getSystemUIThemeTokens } from "./system-ui-resolver.js";
 import { normalizeSystemUI } from "./system-ui-profile.js";
 
 export const DESIGN_PROFILE_SCHEMA_VERSION = 8;
@@ -435,6 +435,7 @@ export function profileToThemeLayout(raw) {
     contrast: accessibility.contrast,
     reducedMotion: accessibility.reducedMotion,
     palette,
-    components: profile.components
+    components: profile.components,
+    systemUITokens: getSystemUIThemeTokens(profile)
   };
 }
