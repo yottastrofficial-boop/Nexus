@@ -1,3 +1,12 @@
+## 1.0.0.270 — bancada do Estúdio de Aparência e consolidação do System UI
+
+- **Design Studio:** integra a bancada central com abas contextuais, visualizador fixo e navegação por família, componente e variante.
+- **Edição e cascata:** restauração de herança e de nível disponível para todos os componentes; origem de cada propriedade identificada na interface.
+- **Prévia e exportação:** variantes temporárias não alteram o perfil salvo; geração HTML/CSS parte da marcação real da prévia e preserva atributos nativos e slots.
+- **Catálogo:** consolida os 26 componentes, ajustes de estrutura, densidade, raio e controles de prévia.
+- **Validação automatizada:** PR #336 integrada após os workflows do GitHub aprovados (213/213 testes informados no HEAD da PR; a validação pós-merge será executada nesta publicação).
+- **Homologação:** a validação visual e funcional manual no Foundry VTT 14.360 continua pendente; CI e renderizações locais não substituem essa etapa.
+
 ## 1.0.0.269 — integração E1–E7 e expansão do System UI
 
 - **Editor e Estúdio:** integra a sequência de PRs #330–#335, concluindo E1–E7 na linha principal.
