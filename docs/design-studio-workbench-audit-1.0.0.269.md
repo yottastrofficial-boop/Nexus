@@ -53,3 +53,10 @@ Verificado: schema 8, `manifest.json`, `system.json` e versão inalterados.
 - O verificador local ainda marca o `<input>` nativo (16px) como alvo pequeno; a área clicável real é o label (24px por CSS + teste), **não medida no Foundry**.
 - Homologação manual no Foundry 14.360 **não realizada** (renders locais são aproximação).
 - Triagem das outras PRs/branches do repositório não feita (nada foi fechado ou excluído).
+
+## Etapa 6 — Estúdio compacto, linguagem do protótipo "Estilos de menu" (branch `design-studio/visual-refresh-1.0.0.270`)
+25. A árvore de componentes lista só componentes; as variantes (Texto/Preenchido/Contornado) deixaram de ser itens de navegação e viraram estilos internos, escolhidos num seletor segmentado compacto no topo da prévia (Família · Componente · variantes).
+26. Painel de propriedades sem texto explicativo: só o caminho do escopo, "Restaurar" e os campos. A origem de cada valor é um ponto (preenchido = definido; anel = herdado da família/global; apagado = padrão) com o nome no `title`; restaurar herança é um botão ↺.
+27. Cabeçalho redundante da prévia do Button removido; coluna direita estreitada (190–220px).
+28. Lógica, cascata e gerador de código inalterados; testes de estrutura atualizados para a nova interface.
+Pendente: homologação visual no Foundry 14.360. `tests/validate-package.mjs` falha na `main` (README ainda cita 1.0.0.269 como estável com o pacote em 1.0.0.270), independente desta branch.

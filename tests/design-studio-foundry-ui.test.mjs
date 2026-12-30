@@ -34,7 +34,7 @@ assert.doesNotMatch(studioLoader, /^@import\s/i);
 assert.equal(systemManifest.styles.at(-1), "styles/nexus-actor-sheet-quality.css",
   "The scoped Studio layer must not require a new stylesheet entry or reorder the stable manifest.");
 // O painel direito contém a navegação e os controles da categoria selecionada.
-assert.match(studioCss, /grid-template-columns:\s*minmax\(168px,\s*190px\)\s+minmax\(320px,\s*1fr\)\s+minmax\(250px,\s*310px\)/);
+assert.match(studioCss, /grid-template-columns:\s*minmax\(168px,\s*190px\)\s+minmax\(320px,\s*1fr\)\s+minmax\(190px,\s*220px\)/);
 assert.match(studioCss, /nexus-design-customization-body \{[\s\S]*overflow: auto/);
 assert.match(template, /<main class="nexus-design-studio-editor"[\s\S]*nexus-design-live-preview[\s\S]*nexus-design-system-component-controls[\s\S]*<\/main>/);
 assert.match(template, /<aside class="nexus-design-studio-customizations"[\s\S]*data-design-customization="palette"[\s\S]*data-design-section-panel="palette"[\s\S]*<\/aside>/);

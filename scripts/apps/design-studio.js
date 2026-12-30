@@ -469,6 +469,13 @@ export function createDesignStudioApplicationClass({
             };
           })
         })),
+        scopeBar: {
+          family: { value: selectedFamilyId, label: SYSTEM_UI_COMPONENT_CATEGORIES[selectedFamilyId]?.label, active: this._systemUILevel === "family" },
+          componentActive: this._systemUILevel === "component",
+          variants: selectedDefinition.variants.length > 1
+            ? selectedDefinition.variants.map(name => ({ value: name, label: getSystemUIChoiceLabel(name), active: this._systemUILevel === "variant" && name === variant, previewing: name === variant }))
+            : []
+        },
         selectedSystemComponent: selectedDefinition,
         selectedSystemUILevel: this._systemUILevel,
         selectedSystemUILevelLabel: ({ family: "Família", component: "Componente", variant: "Variante" })[this._systemUILevel],
@@ -650,7 +657,7 @@ export function createDesignStudioApplicationClass({
           });
           return;
         }
-        const scope = event.target?.closest?.("[data-design-scope-family],[data-design-scope-variant],[data-design-component-item]");
+        const scope = event.target?.closest?.("[data-design-scope-family],[data-design-scope-component],[data-design-scope-variant],[data-design-component-item]");
         if (scope && root.contains(scope)) {
           const scrolls = () => {
             this._componentSearchQuery = root.querySelector("[data-design-component-search]")?.value ?? "";
@@ -662,7 +669,7 @@ export function createDesignStudioApplicationClass({
           const d = scope.dataset;
           const changed = d.designScopeFamily !== undefined ? this._selectScope({ level: "family", familyId: d.designScopeFamily })
             : d.designScopeVariant !== undefined ? this._selectScope({ level: "variant", componentId: this._selectedComponentType, variant: d.designScopeVariant })
-              : this._selectScope({ level: "component", componentId: d.designComponentItem });
+              : this._selectScope({ level: "component", componentId: d.designScopeComponent ?? d.designComponentItem });
           if (changed) {
             scrolls();
             void this.render({ force: true });
