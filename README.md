@@ -17,11 +17,10 @@ O NEXUS utiliza o Foundry VTT como plataforma e busca respeitar suas APIs públi
 
 ## Estado do projeto
 
-- **Versão estável publicada:** Versão 1.0.0.270 (release `v1.0.0.270` com o asset `nexus.zip`); a homologação manual no Foundry 14.360 ainda está pendente.
-- **Versão 1.0.0.270:** integra E1–E7 e a bancada central do Estúdio, amplia o catálogo System UI para 26 componentes e consolida o schema 8 e a separação entre aparência e comportamento.
+- **Versão estável publicada:** 1.0.0.269 (release `v1.0.0.269`, asset `nexus.zip`).
+- **Próxima versão em preparação:** 1.0.0.270 integra E1–E7 e a bancada central do Estúdio, amplia o catálogo System UI para 26 componentes e consolida o schema 8 e a separação entre aparência e comportamento. A publicação depende da validação final do pacote.
 - **Personalização separada:** estilos e opções da interface global não se misturam às propriedades dos componentes de ficha.
 - **Editor seguro:** HTML validado, CSS escopado, prévia isolada e eventos declarativos sem execução de JavaScript arbitrário.
-- **Validação automatizada:** 213/213 arquivos de teste aprovados; validação do pacote e build Foundry concluídos. Homologação manual no Foundry VTT 14.360 ainda pendente.
 - **Compatibilidade:** Foundry VTT 14, build 360.
 - **Idioma da interface:** português (Brasil).
 
@@ -33,7 +32,7 @@ Para instalar a última versão estável, use o manifesto:
 
 https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json
 
-O manifesto aponta para a release estável confirmada do projeto.
+O manifesto aponta somente para uma release estável cujo pacote já foi publicado e confirmado.
 
 ## Desenvolvimento e contribuições
 
