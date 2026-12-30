@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { generateSystemUIButtonCode } from "../scripts/core/system-ui-button-code.js";
+import { createDefaultDesignProfile, normalizeDesignProfile } from "../scripts/core/design-profile.js";
 import { validateSystemUIComponentCss } from "../scripts/core/system-ui-custom-css.js";
 
 const baseProfile = {
@@ -96,20 +97,31 @@ test("Button code clamps visual overrides to the schema bounds", () => {
 });
 console.log("NEXUS E3 Button code generator: OK");
 
-test("Studio exposes the HTML/CSS panel and copy actions only for Button", () => {
+test("Studio exposes one HTML/CSS panel with copy actions for every component (Button keeps its specialised generator)", () => {
   const template = readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8");
   const preview = readFileSync(new URL("../templates/apps/design-studio/previews/actions.hbs", import.meta.url), "utf8");
   const script = readFileSync(new URL("../scripts/apps/design-studio.js", import.meta.url), "utf8");
   const styles = readFileSync(new URL("../styles/nexus-actor-sheet-quality.css", import.meta.url), "utf8");
 
-  assert.match(preview, /\{\{#if \(eq selectedSystemComponent\.id "button"\)\}\}[\s\S]*?data-design-button-code="html"[\s\S]*?data-design-button-code="css"[\s\S]*?\{\{\/if\}\}/);
-  assert.match(preview, /data-design-copy="html"/);
-  assert.match(preview, /data-design-copy="css"/);
+  assert.match(template, /\{\{#if selectedSystemComponentCode\}\}[\s\S]*?data-design-code="html"[\s\S]*?data-design-code="css"[\s\S]*?\{\{\/if\}\}/);
+  assert.match(template, /data-design-copy="html"/);
+  assert.match(template, /data-design-copy="css"/);
+  assert.doesNotMatch(preview, /data-design-code=/, "o painel de código é único e vive na bancada, não na família");
   assert.match(preview, /nexus-design-button-demo-card/);
   assert.match(preview, /data-nexus-system-ui-preview="true"/);
   assert.match(preview, /data-nexus-system-ui-static="true"/);
-  assert.match(script, /generateSystemUIButtonCode\(this\._draft\)/);
+  assert.match(script, /generateSystemUIComponentCode\(this\._viewProfile\(\), this\._selectedComponentType/);
   assert.match(script, /navigator\?\.clipboard\?\.writeText/);
-  assert.match(script, /_refreshButtonCode\(\)/);
+  assert.match(script, /_refreshCode\(\)/);
   assert.match(styles, /E3 — Button demonstration card and generated implementation snippet/);
+});
+
+// Decision (audit 1.0.0.269): the exported Button keeps its own `nexus-demo-button` class and a self-contained stylesheet.
+// The Studio preview uses `nexus-system-button`, which relies on the NEXUS stylesheet and tokens. Values come from the same
+// resolver/structure helpers, so only the presentation shell differs. The export must therefore never depend on NEXUS tokens.
+test("exported Button CSS is self-contained: NEXUS tokens only with literal fallbacks, no preview class", () => {
+  const generated = generateSystemUIButtonCode(normalizeDesignProfile(createDefaultDesignProfile()));
+  for (const use of generated.css.match(/var\(--nexus-[^)]*\)?\)/g) ?? []) assert.match(use, /,\s*(#[0-9a-f]{3,8}|\d)/i, `token sem fallback literal: ${use}`);
+  assert.doesNotMatch(generated.css + generated.html, /nexus-system-button/);
+  assert.match(generated.html, /class="nexus-demo-button"/);
 });

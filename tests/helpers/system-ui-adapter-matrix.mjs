@@ -53,7 +53,8 @@ export function installAdapter() {
   const gameRef = { user: { isGM: true }, settings: { settings: new Map(), register(ns, key, config) { this.settings.set(ns + "." + key, config); }, values: new Map(), get(ns, key) { const k = ns + "." + key; return this.values.has(k) ? this.values.get(k) : this.settings.get(k)?.default; }, async set(ns, key, value) { this.values.set(ns + "." + key, structuredClone(value)); } } };
   const design = installNexusDesignSystem({ gameRef, documentRef, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
   hooks.ready();
-  return design;
+  // Exposed so integration tests can read the document-level tokens the live preview writes.
+  return Object.assign(design, { rootStyle: root.style });
 }
 
 const MODES = Object.freeze({
@@ -70,11 +71,14 @@ function valuesFor(schema) {
   return ["Alterado", ""];
 }
 
+const STRUCTURE_PROPS = new Set(["container", "border", "tabStyle"]);
+
 /** Option sets for one component: defaults, every value of every prop, variant x size, all booleans on/off. */
 export function optionSets(id) {
   const definition = SYSTEM_UI_COMPONENTS[id];
   const sets = [["defaults", {}]];
   for (const [key, schema] of Object.entries(definition.props)) {
+    if (STRUCTURE_PROPS.has(key)) continue; // added after the E1b golden baseline; covered by system-ui-structure.test.mjs
     const base = key === "customColor" ? { color: "custom" } : key === "spacing" ? { attached: false } : {};
     for (const value of valuesFor(schema)) sets.push([key + "=" + JSON.stringify(value), { ...base, [key]: value }]);
   }

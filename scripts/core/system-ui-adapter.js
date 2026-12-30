@@ -31,7 +31,7 @@ export function getEffectiveSystemUIOptions(profile, type) {
   if (!legacy) return null;
   const resolved = resolveSystemUIComponent(profile.systemUI, type, {
     variant: legacy.variant,
-    globals: type === "button" ? getSystemUIGlobalTokens(profile) : {}
+    globals: getSystemUIGlobalTokens(profile)
   });
   return resolved ? { ...legacy, ...resolved.values } : { ...legacy };
 }
@@ -55,6 +55,7 @@ const customAccent = (name, { remove = true } = {}) => ({ node, options }) => {
   if (options.color === "custom" && isHex(options.customColor)) node.style.setProperty?.(name, options.customColor);
   else if (remove) node.style?.removeProperty?.(name);
 };
+const STRUCTURE_DEFAULTS = Object.freeze({ container: "auto", border: "auto", tabStyle: "underline" });
 const run = (...rules) => context => { for (const rule of rules) rule(context); };
 
 const ACCENT = Object.freeze({
@@ -72,6 +73,12 @@ function applyCommonData({ node, options }) {
   node.dataset.disableElevation = String(options.disableElevation === true);
   node.dataset.disableRipple = String(options.disableRipple === true);
   node.dataset.fullWidth = String(options.fullWidth === true);
+  // Structure props are written only when they differ from their default, so untouched profiles render exactly as before.
+  for (const [prop, fallback] of Object.entries(STRUCTURE_DEFAULTS)) {
+    if (!has(options, prop)) continue;
+    if (options[prop] === fallback) delete node.dataset[prop];
+    else node.dataset[prop] = options[prop];
+  }
 }
 
 /** Real application controls: only presentation of native fields and accent colors. */
@@ -106,6 +113,8 @@ function applyPreviewControls({ node, options, type }) {
   if (control && has(options, "rows") && "rows" in control) control.rows = Number(options.rows);
   if (control && has(options, "resize") && control.style) control.style.resize = options.resize;
   if (control && has(options, "fullWidth") && node.style) node.style.width = options.fullWidth ? "100%" : "";
+  // The native field is the painted element; without this the radius control had no effect in the preview.
+  if (control?.style && has(options, "borderRadius") && ["text-field", "textarea", "select"].includes(type)) control.style.borderRadius = px(options.borderRadius);
   if (has(options, "clearable")) {
     node.dataset.clearable = String(options.clearable === true);
     if (type === "select" && control?.options?.[0]) control.options[0].textContent = options.clearable ? "Limpar seleção" : "Selecione uma opção";

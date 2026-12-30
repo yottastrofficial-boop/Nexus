@@ -21,8 +21,8 @@ import {
 import { DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "../core/design-constants.js";
 import { validateDesignCss } from "../core/design-custom-css.js";
 import { validateSystemUIComponentCss } from "../core/system-ui-custom-css.js";
-import { generateSystemUIButtonCode } from "../core/system-ui-button-code.js";
-import { SYSTEM_UI_COMPONENT_CATEGORIES, SYSTEM_UI_CASCADE_COMPONENT_IDS, listSystemUIComponents, getSystemUIComponent } from "../core/system-ui-components.js";
+import { generateSystemUIComponentCode } from "../core/system-ui-component-code.js";
+import { SYSTEM_UI_COMPONENT_CATEGORIES, SYSTEM_UI_NAV_GROUPS, SYSTEM_UI_CASCADE_COMPONENT_IDS, listSystemUIComponents, getSystemUIComponent, getSystemUIPropLabel, SYSTEM_UI_STRUCTURE_CONTROLS, getSystemUIChoiceLabel } from "../core/system-ui-components.js";
 import { getSystemUIGlobalTokens, resolveSystemUIProp, setSystemUIOverride, clearSystemUIOverride, resetSystemUILevel } from "../core/system-ui-resolver.js";
 
 // Foundry's deepClone may preserve non-extensible descriptors on frozen
@@ -76,8 +76,30 @@ const DESIGN_STUDIO_PREVIEW_TEMPLATES = Object.freeze({
 });
 
 const DESIGN_STUDIO_CUSTOMIZATION_IDS = Object.freeze([
-  "palette", "styles", "typography", "layout", "accessibility", "advanced", "preferences"
+  "palette", "styles", "structure", "typography", "layout", "accessibility", "advanced", "preferences"
 ]);
+
+// Opções cujo valor muda a MARCAÇÃO da prévia (não só atributos que o adapter reescreve). Editá-las exige
+// renderizar o partial de novo; tests/design-studio-preview-behavior.test.mjs deriva esta lista do comportamento real.
+export const PREVIEW_STRUCTURAL_OPTIONS = Object.freeze({
+  "text-field": ["error"], textarea: ["error"], select: ["clearable", "error"],
+  chip: ["selectable", "selected", "label"], accordion: ["defaultExpanded"],
+  dialog: ["showCloseButton"], "floating-panel": ["placement", "showCloseButton"]
+});
+
+/**
+ * Human-readable origin of a resolved visual value, naming the exact level it comes from.
+ * `names` = { family, component, variant } labels of the current selection.
+ */
+function describeSystemUIOrigin(origin, names = {}) {
+  switch (origin) {
+    case "variant": return `Personalizado na variante ${names.variant ?? ""}`.trim();
+    case "component": return `Personalizado em ${names.component ?? "este componente"}`;
+    case "family": return `Herdado da família ${names.family ?? ""}`.trim();
+    case "global": return "Herdado das configurações globais";
+    default: return "Padrão do catálogo";
+  }
+}
 
 export function createDesignStudioApplicationClass({
   ApplicationV2,
@@ -98,10 +120,13 @@ export function createDesignStudioApplicationClass({
   // Settings submenu option bags. V14 merges nested position settings during
   // ApplicationV2 construction; minWidth/minHeight can trigger mutation of a
   // non-extensible position object in the native Settings flow.
+  // The Studio owns its geometry (three columns need more room than the Library).
+  // The initial size is capped to the viewport; the window stays freely resizable.
+  const DESIGN_STUDIO_WINDOW = Object.freeze({ width: 1200, height: 760, margin: 32 });
   const defaultOptions = {
     id: "nexus-design-studio",
     classes: ["nexus", "nexus-design-studio"],
-    position: { width: 900, height: 600 },
+    position: { width: 1200, height: 760 },
     window: {
       title: "Estúdio de Aparência NEXUS",
       icon: "fa-solid fa-palette",
@@ -117,11 +142,19 @@ export function createDesignStudioApplicationClass({
     draft: "Rascunho · CSS inválido não aplicado"
   });
 
+  const getDesignStudioInitialSize = () => {
+    const viewport = globalThis.window ?? globalThis;
+    const fit = (wanted, available) => Number.isFinite(available) && available > 0
+      ? Math.max(1, Math.min(wanted, Math.floor(available - DESIGN_STUDIO_WINDOW.margin))) : wanted;
+    return { width: fit(DESIGN_STUDIO_WINDOW.width, viewport.innerWidth), height: fit(DESIGN_STUDIO_WINDOW.height, viewport.innerHeight) };
+  };
+
   return class NexusDesignStudio extends BaseApplication {
     // UI selection is session state, not profile data or a Foundry setting.
     // Reopening the Studio in the same page session restores the last workspace.
     static lastSelectedComponentType = "button";
     static lastSelectedCustomization = "palette";
+    static lastSelectedWorkTab = "appearance";
     static lastSystemUILevel = "component";
     static lastSystemUIVariant = "contained";
 
@@ -137,7 +170,7 @@ export function createDesignStudioApplicationClass({
       // the registered ApplicationV2 class. This studio owns its window
       // geometry, so intentionally discard those injected options rather than
       // forwarding a non-extensible position object into ApplicationV2.
-      super({});
+      super({ position: getDesignStudioInitialSize() });
       design.application = this;
       this._target = globalThis.game?.user?.isGM ? "world" : "user";
       this._library = library;
@@ -157,6 +190,27 @@ export function createDesignStudioApplicationClass({
       this._preserveComponentOverrides = true;
       this._systemUILevel = ["family", "component", "variant"].includes(this.constructor.lastSystemUILevel) ? this.constructor.lastSystemUILevel : "component";
       this._systemUIVariant = this.constructor.lastSystemUIVariant || "contained";
+      // Variante de PRÉVIA por componente: escolha temporária de sessão, nunca persistida (o perfil guarda a variante configurada).
+      this._previewVariants = {};
+    }
+
+    // Variante exibida na prévia: a temporária, se válida; senão a configurada no perfil; senão a primeira do catálogo.
+    _effectiveVariant(type) {
+      const definition = getSystemUIComponent(type);
+      if (!definition) return null;
+      const preview = this._previewVariants?.[type];
+      const configured = this._draft?.systemComponentOptions?.[type]?.variant;
+      return [preview, configured].find(value => definition.variants.includes(value)) ?? definition.variants[0];
+    }
+
+    // Perfil usado SÓ para prévia e código: o rascunho com as variantes temporárias aplicadas. O rascunho nunca é alterado.
+    _viewProfile() {
+      const draft = this._draft;
+      const entries = Object.entries(this._previewVariants ?? {}).filter(([type, value]) => getSystemUIComponent(type)?.variants.includes(value) && draft?.systemComponentOptions?.[type]?.variant !== value);
+      if (!draft || !entries.length) return draft;
+      const options = { ...(draft.systemComponentOptions ?? {}) };
+      for (const [type, value] of entries) options[type] = { ...(options[type] ?? {}), variant: value };
+      return { ...draft, systemComponentOptions: options };
     }
 
     _setSelectedComponentType(value) {
@@ -164,6 +218,81 @@ export function createDesignStudioApplicationClass({
       this._selectedComponentType = value;
       this.constructor.lastSelectedComponentType = value;
       return true;
+    }
+
+    // Abas da bancada: só existem as que o componente selecionado suporta.
+    _availableWorkTabs(prepared) {
+      const tabs = [];
+      if (prepared.selectedSystemUIEnabled) tabs.push({ id: "appearance", label: "Aparência" });
+      tabs.push({ id: "behavior", label: "Comportamento" });
+      if (prepared.selectedSystemComponent?.id === "button") tabs.push({ id: "compare", label: "Comparar" });
+      if (prepared.selectedSystemComponentCode) tabs.push({ id: "code", label: "Código" });
+      if (prepared.selectedSystemComponent?.examples?.length) tabs.push({ id: "examples", label: "Exemplos" });
+      return tabs;
+    }
+
+    _setSelectedWorkTab(value, tabs) {
+      if (!tabs.some(tab => tab.id === value)) return false;
+      this._selectedWorkTab = value;
+      this.constructor.lastSelectedWorkTab = value;
+      return true;
+    }
+
+    // "Estrutura": controles de família (contêiner/borda dos botões, estilo das abas) sobre o nível família do cascade.
+    _structureGroups() {
+      const systemUI = this._draft?.systemUI;
+      const groups = new Map();
+      for (const [familyId, prop] of SYSTEM_UI_STRUCTURE_CONTROLS) {
+        const schema = this._structureSchema(familyId, prop);
+        if (!schema) continue;
+        const stored = systemUI?.families?.[familyId]?.[prop];
+        const group = groups.get(familyId) ?? { familyId, label: SYSTEM_UI_COMPONENT_CATEGORIES[familyId].label, controls: [] };
+        group.controls.push({
+          prop, familyId, label: getSystemUIPropLabel(prop), overridden: stored !== undefined,
+          choices: schema.values.map(value => ({ value, label: getSystemUIChoiceLabel(value), selected: value === (stored ?? schema.default) }))
+        });
+        groups.set(familyId, group);
+      }
+      return [...groups.values()];
+    }
+
+    _structureSchema(familyId, prop) {
+      return listSystemUIComponents({ category: familyId }).map(item => getSystemUIComponent(item.id)).find(def => def.props[prop])?.props[prop] ?? null;
+    }
+
+    _setStructure(familyId, prop, value) {
+      const pair = SYSTEM_UI_STRUCTURE_CONTROLS.find(([family, name]) => family === familyId && name === prop);
+      if (!pair || !this._draft) return false;
+      const schema = this._structureSchema(familyId, prop);
+      if (!schema?.values.includes(value)) return false;
+      const target = { level: "family", familyId };
+      this._draft.systemUI = value === schema.default
+        ? clearSystemUIOverride(this._draft.systemUI, target, prop)
+        : setSystemUIOverride(this._draft.systemUI, target, prop, value);
+      this._draft = normalizeDesignProfile(this._draft);
+      this._dirty = true;
+      return true;
+    }
+
+    // Escopo de edição dirigido pela árvore: família, componente ou variante.
+    _selectScope({ level, familyId, componentId, variant }) {
+      const previous = [this._selectedComponentType, this._systemUILevel, this._effectiveVariant(this._selectedComponentType)].join("|");
+      const type = componentId ?? (familyId && getSystemUIComponent(this._selectedComponentType)?.category !== familyId
+        ? listSystemUIComponents({ category: familyId })[0]?.id : this._selectedComponentType);
+      // Valida tudo antes de mudar qualquer estado: uma seleção inválida não altera o contexto parcialmente.
+      const definition = type ? getSystemUIComponent(type) : null;
+      if (!definition || !["family", "component", "variant"].includes(level)) return false;
+      if (level === "variant" && !(variant && definition.variants.includes(variant))) return false;
+      this._setSelectedComponentType(type);
+      this._systemUILevel = level;
+      this.constructor.lastSystemUILevel = level;
+      if (level === "variant") {
+        // Escolher a variante é só uma escolha de visualização: o perfil e o estado "modificado" não mudam.
+        (this._previewVariants ??= {})[type] = variant;
+      }
+      this._systemUIVariant = this._effectiveVariant(type);
+      this.constructor.lastSystemUIVariant = this._systemUIVariant;
+      return previous !== [this._selectedComponentType, this._systemUILevel, this._systemUIVariant].join("|");
     }
 
     _setSelectedCustomization(value) {
@@ -252,9 +381,7 @@ export function createDesignStudioApplicationClass({
       }
       const selectedDefinition = getSystemUIComponent(this._selectedComponentType) ?? getSystemUIComponent("button");
       if (this._systemUILevel === "variant" && selectedDefinition.variants.length <= 1) this._systemUILevel = "component";
-      const selectedLegacyOptions = (this._draft.systemComponentOptions ?? {})[selectedDefinition.id] ?? {};
-      const variant = selectedDefinition.variants.includes(selectedLegacyOptions.variant) ? selectedLegacyOptions.variant
-        : (selectedDefinition.variants.includes(this._systemUIVariant) ? this._systemUIVariant : selectedDefinition.variants[0]);
+      const variant = this._effectiveVariant(selectedDefinition.id);
       this._systemUIVariant = variant;
       const systemUI = this._draft.systemUI ?? { families: {}, components: {}, orphans: {}, unknown: {} };
       const globalTokens = getSystemUIGlobalTokens(this._draft);
@@ -267,13 +394,12 @@ export function createDesignStudioApplicationClass({
             const bag = this._systemUILevel === "family" ? systemUI.families?.[selectedFamilyId]
               : this._systemUILevel === "variant" ? systemUI.components?.[selectedDefinition.id]?.variants?.[variant]?.props
               : systemUI.components?.[selectedDefinition.id]?.props;
-            const labels = { color: "Cor", customColor: "Cor personalizada", size: "Tamanho", borderRadius: "Raio da borda", thickness: "Espessura", padding: "Espaçamento interno", spacing: "Espaçamento", minWidth: "Largura mínima", minHeight: "Altura mínima", maxWidth: "Largura máxima", width: "Largura", height: "Altura", itemHeight: "Altura dos itens", fullWidth: "Largura total", resize: "Redimensionamento", elevation: "Elevação", disableElevation: "Sem elevação", disableRipple: "Sem efeito de clique" };
-            const choices = (schema.values ?? []).map(value => ({ value, label: ({ primary: "Primária", secondary: "Secundária", success: "Sucesso", warning: "Aviso", error: "Erro", inherit: "Herdar", custom: "Personalizada", text: "Texto", contained: "Preenchido", outlined: "Contornado", small: "Pequeno", medium: "Médio", large: "Grande" })[value] ?? value, selected: value === resolved?.value }));
+            const choices = (schema.values ?? []).map(value => ({ value, label: getSystemUIChoiceLabel(value), selected: value === resolved?.value }));
             return {
-              key, label: labels[key] ?? key, type: schema.type, value: resolved?.value ?? schema.default,
+              key, label: getSystemUIPropLabel(key), type: schema.type, value: resolved?.value ?? schema.default,
               min: schema.min, max: schema.max, choices,
               origin: resolved?.origin ?? "default",
-              originLabel: ({ variant: "Personalizado nesta variante", component: "Personalizado no componente", family: "Herdado da família", global: "Herdado das configurações globais", default: "Padrão do catálogo" })[resolved?.origin] ?? "Padrão do catálogo",
+              originLabel: describeSystemUIOrigin(resolved?.origin, { family: SYSTEM_UI_COMPONENT_CATEGORIES[selectedFamilyId]?.label, component: selectedDefinition.label, variant: getSystemUIChoiceLabel(variant) }),
               hasOverride: Boolean(bag && Object.hasOwn(bag, key))
             };
           });
@@ -282,6 +408,7 @@ export function createDesignStudioApplicationClass({
         profile: this._draft,
         target: this._target,
         selectedCustomization: this._selectedCustomization,
+        structureGroups: this._structureGroups(),
         componentSearchQuery: this._componentSearchQuery,
         preserveComponentOverrides: this._preserveComponentOverrides,
         libraryProfiles,
@@ -323,20 +450,30 @@ export function createDesignStudioApplicationClass({
         editState: this._editState,
         editStateLabel: DESIGN_EDIT_STATE_LABELS[this._editState],
         systemComponentCategories: Object.entries(SYSTEM_UI_COMPONENT_CATEGORIES).map(([value, category]) => ({ value, label: category.label, description: category.description })),
-        systemComponentGroups: Object.entries(SYSTEM_UI_COMPONENT_CATEGORIES).map(([value, category]) => ({
-          value, label: category.label,
-          components: listSystemUIComponents({ category: value }).map(item => ({ ...item, selected: item.id === this._selectedComponentType }))
+        systemComponentGroups: SYSTEM_UI_NAV_GROUPS.map(group => ({
+          id: group.id, label: group.label,
+          components: group.components.map(id => {
+            const item = getSystemUIComponent(id);
+            const isSelected = id === this._selectedComponentType;
+            const hasVariants = isSelected && selectedDefinition.variants.length > 1;
+            return {
+              id, label: item.label,
+              selected: isSelected,
+              scopeActive: isSelected && this._systemUILevel === "component",
+              // Escopos filhos só aparecem sob o componente selecionado, para a árvore não crescer sem necessidade.
+              family: isSelected ? { value: selectedFamilyId, label: SYSTEM_UI_COMPONENT_CATEGORIES[selectedFamilyId]?.label, scopeActive: this._systemUILevel === "family" } : null,
+              hasVariants,
+              variants: hasVariants
+                ? selectedDefinition.variants.map(name => ({ value: name, label: getSystemUIChoiceLabel(name), active: this._systemUILevel === "variant" && name === variant, previewing: name === variant }))
+                : []
+            };
+          })
         })),
         selectedSystemComponent: selectedDefinition,
         selectedSystemUILevel: this._systemUILevel,
         selectedSystemUILevelLabel: ({ family: "Família", component: "Componente", variant: "Variante" })[this._systemUILevel],
         selectedSystemUIVariant: variant,
-        selectedSystemUIVariantChoices: selectedDefinition.variants.map(value => ({ value, label: ({ text: "Texto", contained: "Preenchido", outlined: "Contornado" })[value] ?? value, selected: value === variant })),
-        selectedSystemUILevelChoices: [
-          { value: "family", label: "Família", selected: this._systemUILevel === "family" },
-          { value: "component", label: "Componente", selected: this._systemUILevel === "component" },
-          ...(selectedDefinition.variants.length > 1 ? [{ value: "variant", label: "Variante", selected: this._systemUILevel === "variant" }] : [])
-        ],
+        selectedSystemUIScopePath: [SYSTEM_UI_COMPONENT_CATEGORIES[selectedFamilyId]?.label, ...(this._systemUILevel === "family" ? [] : [selectedDefinition.label]), ...(this._systemUILevel === "variant" ? [getSystemUIChoiceLabel(variant)] : [])].filter(Boolean).join(" › "),
         selectedSystemUIEnabled: SYSTEM_UI_CASCADE_COMPONENT_IDS.includes(selectedDefinition.id),
         selectedSystemUIProperties,
         selectedSystemUIResetLabel: ({ family: "Restaurar família", component: "Restaurar componente", variant: "Restaurar variante" })[this._systemUILevel],
@@ -344,17 +481,15 @@ export function createDesignStudioApplicationClass({
         selectedSystemComponentCss: (this._draft.systemComponentStyles ?? {})[this._selectedComponentType] ?? "",
         selectedSystemComponentProperties: Object.entries(selectedDefinition.props).filter(([key, schema]) => SYSTEM_UI_CASCADE_COMPONENT_IDS.includes(this._selectedComponentType) ? schema.role === "behavior" : (key !== "customColor" || (this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.color === "custom")).map(([key, schema]) => ({
           key,
-          label: ({ color: "Cor", customColor: "Cor personalizada", size: "Tamanho", variant: "Variante", fullWidth: "Largura total", disabled: "Desativado", loading: "Carregando", disableElevation: "Sem elevação", disableRipple: "Sem efeito de clique", startIcon: "Ícone inicial", endIcon: "Ícone final", borderRadius: "Raio da borda", minWidth: "Largura mínima", minHeight: "Altura mínima", icon: "Ícone", ariaLabel: "Nome acessível", tooltip: "Dica de contexto", orientation: "Orientação", attached: "Botões conectados", spacing: "Espaçamento", showHeader: "Exibir cabeçalho", showFooter: "Exibir rodapé", showMedia: "Exibir mídia", showActions: "Exibir ações", showIcons: "Exibir ícones", showDividers: "Exibir divisórias", showIndicator: "Exibir indicador", showBackdrop: "Exibir fundo", showCloseButton: "Exibir botão fechar", showArrow: "Exibir seta", showIcon: "Exibir ícone", showAction: "Exibir ação", showClose: "Exibir fechamento", value: "Progresso", indeterminate: "Indeterminado", showLabel: "Exibir valor", placement: "Posicionamento", delay: "Atraso", maxWidth: "Largura máxima", width: "Largura", height: "Altura", resizable: "Redimensionável", selectedIndex: "Índice selecionado", itemHeight: "Altura dos itens", clickable: "Cartão acionável", padding: "Espaçamento interno", elevation: "Elevação", checked: "Selecionado", indeterminate: "Indeterminado", error: "Estado de erro", placeholder: "Texto de exemplo", rows: "Linhas", resize: "Redimensionamento", clearable: "Permitir limpar", label: "Rótulo", helperText: "Texto auxiliar" })[key] ?? key,
+          label: getSystemUIPropLabel(key),
           type: schema.type,
           value: (this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.[key] ?? schema.default,
           min: schema.min,
           max: schema.max,
-          choices: (schema.values ?? []).map(value => ({ value, label: ({ primary: "Primária", secondary: "Secundária", success: "Sucesso", warning: "Aviso", error: "Erro", inherit: "Herdar", custom: "Personalizada", text: "Texto", contained: "Preenchido", outlined: "Contornado", filled: "Preenchido", standard: "Padrão", small: "Pequeno", medium: "Médio", large: "Grande", horizontal: "Horizontal", vertical: "Vertical", flat: "Plano", elevated: "Elevado", none: "Nenhuma", low: "Baixa", high: "Alta", top: "Acima", right: "Direita", bottom: "Abaixo", left: "Esquerda", alert: "Alerta", menu: "Menu", dark: "Escuro", light: "Claro", full: "Total", info: "Informação", dot: "Ponto", "full-width": "Largura total", inset: "Recuado", middle: "Centralizado", free: "Livre" })[value] ?? value, selected: value === ((this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.[key] ?? schema.default) }))
+          choices: (schema.values ?? []).map(value => ({ value, label: getSystemUIChoiceLabel(value), selected: value === ((this._draft.systemComponentOptions ?? {})[this._selectedComponentType]?.[key] ?? schema.default) }))
         })),
       }
-      prepared.selectedSystemComponentCode = prepared.selectedSystemComponent?.id === "button"
-        ? generateSystemUIButtonCode(this._draft) : null;
-      this._buttonCode = prepared.selectedSystemComponentCode;
+      // A prévia é renderizada primeiro: o código exportado parte dessa mesma estrutura (fonte única).
       const previewTemplate = DESIGN_STUDIO_PREVIEW_TEMPLATES[prepared.selectedSystemComponent?.category];
       try {
         if (typeof renderTemplate !== "function") {
@@ -369,6 +504,22 @@ export function createDesignStudioApplicationClass({
         prepared.selectedSystemComponentPreview = "";
         prepared.previewError = "Não foi possível carregar a prévia deste componente. Verifique a instalação dos templates e o console do Foundry.";
         globalThis.console?.error?.("NEXUS | Falha ao renderizar a prévia do Estúdio de Aparência.", error);
+      }
+      this._previewMarkup = { id: this._selectedComponentType, html: prepared.selectedSystemComponentPreview };
+      prepared.selectedSystemComponentCode = this._generateCode();
+      this._componentCode = prepared.selectedSystemComponentCode;
+      const workTabs = this._availableWorkTabs(prepared);
+      const wanted = this._selectedWorkTab ?? this.constructor.lastSelectedWorkTab;
+      this._selectedWorkTab = workTabs.some(tab => tab.id === wanted) ? wanted : workTabs[0].id;
+      prepared.workTabs = workTabs.map(tab => ({ ...tab, current: tab.id === this._selectedWorkTab }));
+      prepared.selectedWorkTab = this._selectedWorkTab;
+      try {
+        // Segunda passada: painéis de bancada (Comparar/Código) de componentes que os têm.
+        prepared.selectedSystemComponentPanels = previewTemplate && workTabs.some(tab => tab.id === "compare")
+          ? await renderTemplate(previewTemplate, { ...prepared, previewPanels: true }) : "";
+      } catch (error) {
+        prepared.selectedSystemComponentPanels = "";
+        globalThis.console?.error?.("NEXUS | Falha ao renderizar os painéis de bancada do Estúdio.", error);
       }
       return prepared;
     }
@@ -415,31 +566,6 @@ export function createDesignStudioApplicationClass({
         }
       }, { ...listenerOptions, capture: true });
       root?.addEventListener("input", event => this._onProfileInput(event), listenerOptions);
-      root?.addEventListener("change", event => {
-        const level = event.target?.closest?.("[data-design-system-ui-level]");
-        if (level && root.contains(level)) {
-          if (!["family", "component", "variant"].includes(level.value)) return;
-          this._systemUILevel = level.value;
-          this.constructor.lastSystemUILevel = level.value;
-          void this.render({ force: true });
-          return;
-        }
-        const variant = event.target?.closest?.("[data-design-system-ui-variant]");
-        if (variant && root.contains(variant)) {
-          const definition = getSystemUIComponent(this._selectedComponentType);
-          if (!definition?.variants.includes(variant.value)) return;
-          this._systemUIVariant = variant.value;
-          this.constructor.lastSystemUIVariant = variant.value;
-          this._draft.systemComponentOptions ??= {};
-          this._draft.systemComponentOptions[this._selectedComponentType] ??= {};
-          this._draft.systemComponentOptions[this._selectedComponentType].variant = variant.value;
-          this._draft = normalizeDesignProfile(this._draft);
-          this._dirty = true;
-          void this.render({ force: true });
-          this._applyPreview();
-          return;
-        }
-      }, listenerOptions);
       root?.addEventListener("change", event => this._onProfileChange(event), listenerOptions);
       root?.addEventListener("change", async event => {
         const control = event.target?.closest?.("[data-design-setting]");
@@ -482,6 +608,32 @@ export function createDesignStudioApplicationClass({
         avatar.dataset.state = "fallback";
       }, { ...listenerOptions, capture: true });
       root?.addEventListener("click", event => {
+        const structure = event.target?.closest?.("[data-design-structure-prop]");
+        if (structure && root.contains(structure)) {
+          event.preventDefault();
+          const d = structure.dataset;
+          const value = d.designStructureRestore !== undefined
+            ? this._structureSchema(d.designStructureFamily, d.designStructureProp)?.default
+            : d.designStructureValue;
+          const changed = this._setStructure(d.designStructureFamily, d.designStructureProp, value);
+          if (changed) { void this.render({ force: true }); this._applyPreview(); }
+          return;
+        }
+        const workTab = event.target?.closest?.("[data-design-work-tab]");
+        if (workTab && root.contains(workTab)) {
+          event.preventDefault();
+          const tabs = [...root.querySelectorAll("[data-design-work-tab]")].map(item => ({ id: item.dataset.designWorkTab }));
+          if (!this._setSelectedWorkTab(workTab.dataset.designWorkTab, tabs)) return;
+          root.querySelectorAll("[data-design-work-tab]").forEach(item => {
+            const active = item === workTab;
+            item.classList.toggle("is-active", active);
+            item.setAttribute("aria-selected", String(active));
+          });
+          root.querySelectorAll("[data-design-work-panel]").forEach(panel => {
+            panel.hidden = panel.dataset.designWorkPanel !== this._selectedWorkTab;
+          });
+          return;
+        }
         const category = event.target?.closest?.("[data-design-customization]");
         if (category && root.contains(category)) {
           event.preventDefault();
@@ -498,17 +650,23 @@ export function createDesignStudioApplicationClass({
           });
           return;
         }
-        const item = event.target?.closest?.("[data-design-component-item]");
-        if (item && root.contains(item)) {
-          const nextType = item.dataset.designComponentItem;
-          if (nextType !== this._selectedComponentType && this._setSelectedComponentType(nextType)) {
+        const scope = event.target?.closest?.("[data-design-scope-family],[data-design-scope-variant],[data-design-component-item]");
+        if (scope && root.contains(scope)) {
+          const scrolls = () => {
             this._componentSearchQuery = root.querySelector("[data-design-component-search]")?.value ?? "";
             this._componentTreeScrollTop = root.querySelector(".nexus-design-component-tree")?.scrollTop ?? 0;
             this._customizationScrollTop = root.querySelector(".nexus-design-customization-body")?.scrollTop ?? 0;
             this._editorScrollTop = root.querySelector(".nexus-design-studio-editor")?.scrollTop ?? 0;
-            this._selectedComponentType = nextType;
             this._restoreComponentFocus = true;
+          };
+          const d = scope.dataset;
+          const changed = d.designScopeFamily !== undefined ? this._selectScope({ level: "family", familyId: d.designScopeFamily })
+            : d.designScopeVariant !== undefined ? this._selectScope({ level: "variant", componentId: this._selectedComponentType, variant: d.designScopeVariant })
+              : this._selectScope({ level: "component", componentId: d.designComponentItem });
+          if (changed) {
+            scrolls();
             void this.render({ force: true });
+            if (d.designScopeVariant !== undefined) this._applyPreview();
           }
         }
       }, listenerOptions);
@@ -529,7 +687,7 @@ export function createDesignStudioApplicationClass({
       root?.addEventListener("click", event => {
         const restore = event.target?.closest?.("[data-design-system-ui-restore-property]");
         const reset = event.target?.closest?.("[data-design-system-ui-reset-level]");
-        if ((!restore && !reset) || !root.contains(restore ?? reset) || !this._draft || this._selectedComponentType !== "button") return;
+        if ((!restore && !reset) || !root.contains(restore ?? reset) || !this._draft || !SYSTEM_UI_CASCADE_COMPONENT_IDS.includes(this._selectedComponentType)) return;
         event.preventDefault();
         const definition = getSystemUIComponent(this._selectedComponentType);
         const target = { level: this._systemUILevel, componentId: this._selectedComponentType, familyId: definition.category, variant: this._systemUIVariant };
@@ -544,7 +702,7 @@ export function createDesignStudioApplicationClass({
         const copy = event.target?.closest?.("[data-design-copy]");
         if (!copy || !root.contains(copy)) return;
         event.preventDefault();
-        void this._copyButtonCode(copy.dataset.designCopy);
+        void this._copyCode(copy.dataset.designCopy);
       }, listenerOptions);
       root?.addEventListener("click", event => void this._onStudioAction(event), listenerOptions);
       root?.addEventListener("click", event => {
@@ -599,7 +757,8 @@ export function createDesignStudioApplicationClass({
         try { selectedItem?.focus?.({ preventScroll: true }); }
         catch { selectedItem?.focus?.(); }
       }
-      if (this._dirty) this._applyPreview();
+      // A variante de prévia também precisa chegar à prévia ao voltar a um componente, mesmo sem alterações no rascunho.
+      if (this._dirty || this._viewProfile() !== this._draft) this._applyPreview();
     }
 
     _onProfileInput(event) {
@@ -652,8 +811,11 @@ export function createDesignStudioApplicationClass({
         this._draft.systemComponentOptions ??= {};
         this._draft.systemComponentOptions[type] ??= {};
         this._draft.systemComponentOptions[type][key] = value;
+        // Mudar a variante configurada passa a valer na prévia: descarta a escolha temporária daquele componente.
+        if (key === "variant") { delete this._previewVariants[type]; this._systemUIVariant = this._effectiveVariant(type); }
         this._draft = normalizeDesignProfile(this._draft);
         this._dirty = true;
+        if (PREVIEW_STRUCTURAL_OPTIONS[type]?.includes(key)) this._markupStale = true;
         this._applyPreview();
         return;
       }
@@ -693,6 +855,18 @@ export function createDesignStudioApplicationClass({
     }
 
     _onProfileChange(event) {
+      const optionControl = event.target?.closest?.("[data-design-system-component-option]");
+      if (optionControl && this._markupStale) {
+        // A opção mudou a estrutura da prévia: renderiza de novo (uma vez, ao confirmar) e devolve o foco ao controle.
+        this._markupStale = false;
+        const id = optionControl.dataset.designSystemComponentOption;
+        void Promise.resolve(this.render({ force: true })).then(() => {
+          const again = this.element?.querySelector?.(`[data-design-system-component-option="${id}"]`);
+          try { again?.focus?.({ preventScroll: true }); } catch { again?.focus?.(); }
+          this._applyPreview();
+        });
+        return;
+      }
       const preserveOverrides = event.target?.closest?.("[data-design-preserve-component-overrides]");
       if (preserveOverrides) {
         this._preserveComponentOverrides = Boolean(preserveOverrides.checked);
@@ -729,17 +903,29 @@ export function createDesignStudioApplicationClass({
       }
     }
 
-    _refreshButtonCode() {
-      this._buttonCode = this._selectedComponentType === "button"
-        ? generateSystemUIButtonCode(this._draft) : null;
-      const html = this.element?.querySelector?.('[data-design-button-code="html"]');
-      const css = this.element?.querySelector?.('[data-design-button-code="css"]');
-      if (html && this._buttonCode) html.textContent = this._buttonCode.html;
-      if (css && this._buttonCode) css.textContent = this._buttonCode.css;
+    // Code always comes from the real effective appearance of the selected component (catalog + resolver + adapter).
+    _generateCode() {
+      try {
+        const markup = this._previewMarkup?.id === this._selectedComponentType ? this._previewMarkup.html : "";
+        return markup || this._selectedComponentType === "button"
+          ? generateSystemUIComponentCode(this._viewProfile(), this._selectedComponentType, { markup })
+          : null;
+      } catch (error) {
+        console.warn("NEXUS | Não foi possível gerar o código do componente.", error);
+        return null;
+      }
     }
 
-    async _copyButtonCode(kind) {
-      const value = kind === "html" || kind === "css" ? this._buttonCode?.[kind] : null;
+    _refreshCode() {
+      this._componentCode = this._generateCode();
+      const html = this.element?.querySelector?.('[data-design-code="html"]');
+      const css = this.element?.querySelector?.('[data-design-code="css"]');
+      if (html && this._componentCode) html.textContent = this._componentCode.html;
+      if (css && this._componentCode) css.textContent = this._componentCode.css;
+    }
+
+    async _copyCode(kind) {
+      const value = kind === "html" || kind === "css" ? this._componentCode?.[kind] : null;
       if (!value) return;
       try {
         if (typeof globalThis.navigator?.clipboard?.writeText === "function") {
@@ -768,9 +954,9 @@ export function createDesignStudioApplicationClass({
 
     _applyPreview() {
       if (!this._draft) return;
-      design.preview(this._draft);
+      design.preview(this._viewProfile());
       this._previewing = true;
-      this._refreshButtonCode();
+      this._refreshCode();
     }
 
     async _onStudioAction(event) {

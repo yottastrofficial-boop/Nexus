@@ -8,7 +8,7 @@ const EXPECTED_IDS = ["button", "icon-button", "slider", "button-group", "text-f
 test("catálogo mantém os 26 ids estáveis e nenhuma prop desaparece", () => {
   assert.deepEqual(Object.keys(SYSTEM_UI_COMPONENTS), EXPECTED_IDS);
   const names = new Set(Object.values(SYSTEM_UI_COMPONENTS).flatMap(def => Object.keys(def.props)));
-  assert.equal(names.size, 72);
+  assert.equal(names.size, 75, "72 originais + container, border e tabStyle (estrutura, aditivas)");
   assert.deepEqual([...names].sort(), Object.keys(SYSTEM_UI_PROP_CLASSIFICATION).sort());
 });
 
@@ -19,7 +19,7 @@ test("toda prop tem role, group e razão válidos; behavior não entra em grupos
       assert.ok(GROUPS.includes(schema.group), `${id}.${name} group`);
       assert.ok(SYSTEM_UI_PROP_CLASSIFICATION[name].reason.length > 5, `${name} reason`);
       if (schema.role === "behavior") assert.ok(["content", "structure", "state", "behavior"].includes(schema.group), `${id}.${name}`);
-      else assert.ok(["colors", "dimensions", "spacing", "borders", "effects"].includes(schema.group), `${id}.${name}`);
+      else assert.ok(["colors", "dimensions", "spacing", "borders", "effects", "structure"].includes(schema.group), `${id}.${name}`);
       assert.ok(schema.type && "default" in schema, `${id}.${name} schema preservado`);
     }
   }
@@ -56,4 +56,15 @@ test("somente props style com global declaram token global", () => {
   for (const key of ["min", "max", "step", "showValue"]) assert.equal(SYSTEM_UI_COMPONENTS.slider.props[key].role, "behavior");
   assert.equal(SYSTEM_UI_COMPONENTS.slider.props.thickness.role, "style");
   for (const key of ["src", "alt", "initials"]) assert.equal(SYSTEM_UI_COMPONENTS.avatar.props[key].role, "behavior");
+});
+
+test("o catálogo é dono dos rótulos: toda prop e todo valor de enum tem rótulo em português", async () => {
+  const { SYSTEM_UI_PROP_LABELS, SYSTEM_UI_CHOICE_LABELS } = await import("../scripts/core/system-ui-components.js");
+  const missingProps = new Set(), missingValues = new Set();
+  for (const [id, def] of Object.entries(SYSTEM_UI_COMPONENTS)) for (const [name, schema] of Object.entries(def.props)) {
+    if (!SYSTEM_UI_PROP_LABELS[name]) missingProps.add(`${id}.${name}`);
+    for (const value of schema.values ?? []) if (!SYSTEM_UI_CHOICE_LABELS[value]) missingValues.add(`${id}.${name}=${value}`);
+  }
+  assert.deepEqual([...missingProps], []);
+  assert.deepEqual([...missingValues], []);
 });

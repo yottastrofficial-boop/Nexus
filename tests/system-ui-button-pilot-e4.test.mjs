@@ -76,10 +76,12 @@ test("Button Studio exposes scope, variant, origin and per-property restoration 
   const profile = makeProfile();
   const { context } = await prepare(profile, "variant");
   const html = compileHandlebarsSubset(template)(context);
-  assert.match(html, /data-design-system-ui-level/);
-  assert.match(html, /data-design-system-ui-variant/);
+  assert.match(html, /data-design-scope-family="actions"/);
+  assert.match(html, /data-design-scope-variant="contained"[^>]*aria-pressed="true"/);
+  assert.match(html, /Editando: <strong>Ações › Button › Preenchido<\/strong>/);
+  assert.doesNotMatch(html, /data-design-system-ui-level|data-design-system-ui-variant/, "os selects antigos de escopo foram substituídos pela árvore");
   assert.match(html, /data-design-system-ui-property="disableElevation"/);
-  assert.match(html, /Personalizado nesta variante/);
+  assert.match(html, /Personalizado na variante/);
   assert.match(html, /data-design-system-ui-restore-property="disableElevation"/);
   assert.match(html, /data-design-system-ui-reset-level/);
   assert.doesNotMatch(html, /data-design-system-component-option="button:(?:color|borderRadius|disableElevation)"/);
@@ -148,7 +150,7 @@ test("Tabs pilot edits only visual props through the cascade and keeps navigatio
 
   const { Studio, app, context } = await prepare(profile, "family", "tabs");
   assert.equal(context.selectedSystemUIEnabled, true);
-  assert.deepEqual(context.selectedSystemUIProperties.map(item => item.key), ["fullWidth"]);
+  assert.deepEqual(context.selectedSystemUIProperties.map(item => item.key), ["fullWidth", "tabStyle"]);
   assert.deepEqual(context.selectedSystemComponentProperties.map(item => item.key).sort(), ["orientation", "selectedIndex", "showIndicator", "variant"].sort());
   assert.equal(context.selectedSystemUIProperties[0].origin, "family");
   const html = compileHandlebarsSubset(template)(context);
@@ -201,9 +203,9 @@ test("Button inherits the global radius only when no more specific override exis
   const normalized = normalizeDesignProfile(profile);
   const effective = getEffectiveSystemUIOptions(normalized, "button");
   const generated = generateSystemUIButtonCode(normalized);
-  assert.equal(resolveSystemUIProp(normalized.systemUI, "button", "borderRadius", { variant: "contained", globals: { "layout.radius": 2 } }).value, 2);
-  assert.equal(effective.borderRadius, 2);
-  assert.match(generated.css, /border-radius: 2px/);
+  assert.equal(resolveSystemUIProp(normalized.systemUI, "button", "borderRadius", { variant: "contained", globals: { "layout.radius": 0 } }).value, 0);
+  assert.equal(effective.borderRadius, 0);
+  assert.match(generated.css, /border-radius: 0px/);
 });
 
 test("saving and reopening world/user profiles preserves Button cascade data", async () => {

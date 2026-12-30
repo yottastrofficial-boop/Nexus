@@ -2,9 +2,9 @@
  * Generates a portable Button example from the exact appearance cascade used by NEXUS.
  * The HTML uses the system's public data attributes; the CSS is self-contained.
  */
-import { getSystemUIComponent } from "./system-ui-components.js";
+import { getSystemUIComponent, resolveSystemUIButtonStructure } from "./system-ui-components.js";
 import { getSystemUIGlobalTokens, resolveSystemUIComponent } from "./system-ui-resolver.js";
-import { validateSystemUIComponentCss } from "./system-ui-custom-css.js";
+import { compileSystemUIScopedCss, validateSystemUIComponentCss } from "./system-ui-custom-css.js";
 
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -40,6 +40,8 @@ function resolveButtonOptions(profile) {
   return { ...legacy, ...(resolved?.values ?? {}) };
 }
 
+const BUTTON_NOTE = "O HTML usa os atributos públicos do componente NEXUS. O CSS gerado inclui os valores visuais efetivos deste perfil.";
+
 export function generateSystemUIButtonCode(profile) {
   const options = resolveButtonOptions(profile);
   const variant = ["text", "contained", "outlined"].includes(options.variant) ? options.variant : "contained";
@@ -50,6 +52,7 @@ export function generateSystemUIButtonCode(profile) {
   const radius = Number.isFinite(Number(options.borderRadius)) ? Math.max(0, Math.min(32, Number(options.borderRadius))) : 8;
   const minWidth = Number.isFinite(Number(options.minWidth)) ? Math.max(0, Math.min(600, Number(options.minWidth))) : 0;
   const minHeight = Number.isFinite(Number(options.minHeight)) ? Math.max(24, Math.min(96, Number(options.minHeight))) : SIZE[size].height;
+  const structure = resolveSystemUIButtonStructure(options);
   const label = "Executar ação";
   const leading = escapeHtml(options.startIcon);
   const trailing = escapeHtml(options.endIcon);
@@ -59,14 +62,14 @@ export function generateSystemUIButtonCode(profile) {
   const html = [
     '<button type="button" class="nexus-demo-button"',
     '  data-nexus-system-ui="button"',
-    `  data-variant="${variant}" data-size="${size}" data-color="${options.color === "custom" && customColor ? "custom" : color}"`,
+    `  data-variant="${variant}" data-size="${size}" data-color="${options.color === "custom" && customColor ? "custom" : color}"${options.container && options.container !== "auto" ? ` data-container="${options.container}"` : ""}${options.border && options.border !== "auto" ? ` data-border="${options.border}"` : ""}`,
     `  data-state="${loading ? "loading" : disabled ? "disabled" : "default"}"`,
     `  data-disable-elevation="${options.disableElevation === true}" data-disable-ripple="${options.disableRipple === true}"`,
     `  aria-label="${escapeHtml(label)}"${disabled ? " disabled" : ""}${loading ? ' aria-busy="true"' : ""}`,
     ">",
-    leading ? `  <span aria-hidden="true">${leading}</span>` : "",
-    `  <span>${escapeHtml(loading ? "Carregando…" : label)}</span>`,
-    trailing ? `  <span aria-hidden="true">${trailing}</span>` : "",
+    leading ? `  <span data-nexus-ui-slot="leading-icon" aria-hidden="true">${leading}</span>` : "",
+    `  <span data-nexus-ui-slot="label">${escapeHtml(loading ? "Carregando…" : label)}</span>`,
+    trailing ? `  <span data-nexus-ui-slot="trailing-icon" aria-hidden="true">${trailing}</span>` : "",
     "</button>"
   ].filter(Boolean).join("\n");
 
@@ -79,10 +82,10 @@ export function generateSystemUIButtonCode(profile) {
     `  min-width: ${minWidth}px;`,
     `  min-height: ${minHeight}px;`,
     `  padding: ${SIZE[size].padding};`,
-    `  border: ${variant === "text" ? "1px solid transparent" : "1px solid " + accent};`,
+    `  border: ${structure.solid ? "1px solid " + accent : "1px solid transparent"};`,
     `  border-radius: ${radius}px;`,
-    `  color: ${variant !== "contained" ? accent : ({ success: "#ffffff", warning: "#1d1a14", error: "#ffffff", inherit: "currentColor" }[color] ?? "#101820")};`,
-    `  background: ${variant === "contained" ? accent : "transparent"};`,
+    `  color: ${!structure.filled ? accent : ({ success: "#ffffff", warning: "#1d1a14", error: "#ffffff", inherit: "currentColor" }[color] ?? "#101820")};`,
+    `  background: ${structure.filled ? accent : "transparent"};`,
     `  font: 600 ${SIZE[size].fontSize}/1.2 system-ui, sans-serif;`,
     `  box-shadow: ${options.disableElevation === true ? "none" : "0 1px 3px rgb(0 0 0 / 18%)"};`,
     `  width: ${options.fullWidth === true ? "100%" : "auto"};`,
@@ -97,16 +100,8 @@ export function generateSystemUIButtonCode(profile) {
 
   const custom = validateSystemUIComponentCss("button", profile?.systemComponentStyles?.button ?? "");
   if (custom.valid && custom.css) {
-    const compiled = custom.css.replace(/([^{}]+)\{([^{}]*)\}/g, (_match, rawSelector, declarations) => {
-      const selector = rawSelector.trim()
-        .replace(/:scope/g, ".nexus-demo-button")
-        .replace(/:slot\(([a-z0-9-]+)\)/g, '.nexus-demo-button [data-nexus-ui-slot="$1"]')
-        .replace(/:state\(([a-z-]+)\)/g, '[data-state="$1"]')
-        .replace(/:variant\(([a-z-]+)\)/g, '[data-variant="$1"]')
-        .replace(/:size\((small|medium|large)\)/g, '[data-size="$1"]');
-      return selector + " { " + declarations.trim() + " }";
-    });
-    return Object.freeze({ html, css: css + "\n\n" + compiled, options: Object.freeze({ ...options }) });
+    const compiled = compileSystemUIScopedCss(custom.css, ".nexus-demo-button");
+    return Object.freeze({ html, css: css + "\n\n" + compiled, note: BUTTON_NOTE, options: Object.freeze({ ...options }) });
   }
-  return Object.freeze({ html, css, options: Object.freeze({ ...options }) });
+  return Object.freeze({ html, css, note: BUTTON_NOTE, options: Object.freeze({ ...options }) });
 }

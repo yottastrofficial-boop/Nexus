@@ -192,10 +192,10 @@
 
 /* Design Studio — isolated editor surface and live preview. */
 .nexus-design-studio {
-  min-width: min(92vw, 720px);
+  min-width: min(92vw, 480px);
   color: var(--nexus-panel-text, #e7edf5);
   background: var(--nexus-panel-bg, #182330);
-  font-family: var(--nexus-font-family, system-ui, sans-serif);
+  font-family: var(--nexus-chrome-font-family, system-ui, sans-serif);
 }
 .nexus-design-studio .window-content {
   padding: 0;
@@ -209,7 +209,7 @@
   height: 100%;
   color: var(--nexus-panel-text);
   background: var(--nexus-panel-bg);
-  font-size: var(--nexus-font-size, 13px);
+  font-size: var(--nexus-chrome-font-size, 13px);
 }
 .nexus-design-studio-toolbar,
 .nexus-design-studio-footer {
@@ -238,7 +238,7 @@
 .nexus-design-studio-target label { width: 100%; text-align: right; }
 .nexus-design-studio select,
 .nexus-design-studio input:not([type="color"]):not([type="range"]):not([type="checkbox"]) {
-  min-height: var(--nexus-control-height, 34px);
+  min-height: var(--nexus-chrome-control-height, 34px);
   color: var(--nexus-panel-text);
   background: var(--nexus-panel-input);
   border:var(--nexus-contrast-border-width, 1px) solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b));
@@ -498,7 +498,7 @@
 @media (prefers-reduced-motion: reduce){ .nexus-design-style-category > summary > i { transition:none; } }
 
 /* Estúdio: navegação compacta, editor central e catálogo de preview à direita. */
-.nexus-design-studio { min-width: min(96vw, 720px) !important; max-width: 96vw !important; }
+.nexus-design-studio { min-width: min(96vw, 480px) !important; max-width: 96vw !important; }
 .nexus-design-style-category {
   overflow: clip; border: 1px solid var(--nexus-panel-border); border-radius: var(--nexus-radius-surface, 8px);
   background: var(--nexus-panel-surface);
@@ -600,7 +600,7 @@ html.nexus-design-system .nexus-design-studio .nexus-design-preferences-note {
 .nexus-design-studio .nexus-ui-component[data-size="large"] { font-size: 1.125em; min-height: 42px; }
 
 /* Design Studio three-panel workspace */
-html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout{display:grid;grid-template-columns:minmax(170px,200px) minmax(300px,1fr) minmax(250px,290px);gap:0;min-height:0;height:100%;overflow:hidden}
+html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout{display:grid;grid-template-columns:minmax(168px,190px) minmax(320px,1fr) minmax(250px,310px);gap:0;min-height:0;height:100%;overflow:hidden}
 html.nexus-design-system .nexus-design-studio-components,html.nexus-design-system .nexus-design-studio-customizations{display:flex;flex-direction:column;min-width:0;min-height:0;padding:calc(var(--nexus-space, 8px) * 1.5);overflow:hidden}
 html.nexus-design-system .nexus-design-studio-components{border-inline-end:1px solid var(--nexus-menu-divider)}
 html.nexus-design-system .nexus-design-studio-customizations{border-inline-start:1px solid var(--nexus-menu-divider)}
@@ -857,10 +857,6 @@ html.nexus-design-system .nexus-design-palette-actions button:hover{color:var(--
               .nexus-system-divider-row{display:flex;align-items:center;gap:12px;min-height:80px}
 
 
-/* Stage 4 — workspace hierarchy: catalog | preview and editor | category navigation. */
-html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout {
-  grid-template-columns: minmax(168px, 190px) minmax(360px, 1fr) minmax(174px, 208px);
-}
 html.nexus-design-system .nexus-design-studio-toolbar {
   min-height: 58px;
   padding: var(--nexus-space, 8px) calc(var(--nexus-space, 8px) * 1.5);
@@ -976,13 +972,7 @@ html.nexus-design-system .nexus-design-style-category input[type="color"] {
 
 
 /* Stage F — category controls live in the right column, beside category navigation. */
-/* E2 — balanced three-column workspace with independent, predictable scrolling. */
-html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout {
-  grid-template-columns: minmax(168px, 190px) minmax(320px, 1fr) minmax(250px, 310px);
-  min-height: 0;
-  height: 100%;
-  overflow: hidden;
-}
+/* E2 — three-column workspace: the single column definition lives with the base layout rule above. */
 html.nexus-design-system .nexus-design-studio-components,
 html.nexus-design-system .nexus-design-studio-customizations {
   display: flex;
@@ -1078,7 +1068,8 @@ html.nexus-design-system .nexus-design-studio-footer {
     overflow: auto;
   }
   html.nexus-design-system .nexus-design-studio-components {
-    max-height: 160px;
+    min-height: 200px;
+    max-height: 240px;
     border-inline-end: 0;
     border-bottom: 1px solid var(--nexus-menu-divider);
   }
@@ -1106,26 +1097,26 @@ html.nexus-design-system .nexus-design-button-demo-card {
   background: var(--nexus-panel-bg);
 }
 html.nexus-design-system .nexus-design-button-demo-heading,
-html.nexus-design-system .nexus-design-button-code-heading,
-html.nexus-design-system .nexus-design-button-code-label {
+html.nexus-design-system .nexus-design-code-heading,
+html.nexus-design-system .nexus-design-code-label {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 html.nexus-design-system .nexus-design-button-demo-heading > div,
-html.nexus-design-system .nexus-design-button-code-heading > div {
+html.nexus-design-system .nexus-design-code-heading > div {
   display: grid;
   gap: 2px;
 }
 html.nexus-design-system .nexus-design-button-demo-heading strong,
-html.nexus-design-system .nexus-design-button-code-heading strong {
+html.nexus-design-system .nexus-design-code-heading strong {
   color: var(--nexus-panel-text);
   font-size: 12px;
   font-weight: 650;
 }
 html.nexus-design-system .nexus-design-button-demo-heading span,
-html.nexus-design-system .nexus-design-button-code-heading span,
+html.nexus-design-system .nexus-design-code-heading span,
 html.nexus-design-system .nexus-design-button-demo-heading small {
   color: var(--nexus-panel-muted);
   font-size: 10px;
@@ -1140,26 +1131,26 @@ html.nexus-design-system .nexus-design-button-demo-stage {
   border-radius: var(--nexus-radius-small, 4px);
   background: var(--nexus-panel-input);
 }
-html.nexus-design-system .nexus-design-button-code {
+html.nexus-design-system .nexus-design-code {
   display: grid;
   gap: 10px;
   min-width: 0;
   padding-top: calc(var(--nexus-space, 8px) * 1.5);
   border-top: 1px solid var(--nexus-menu-divider);
 }
-html.nexus-design-system .nexus-design-button-code-block {
+html.nexus-design-system .nexus-design-code-block {
   display: grid;
   gap: 6px;
   min-width: 0;
 }
-html.nexus-design-system .nexus-design-button-code-label strong {
+html.nexus-design-system .nexus-design-code-label strong {
   color: var(--nexus-panel-muted);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .04em;
   text-transform: uppercase;
 }
-html.nexus-design-system .nexus-design-button-code-label button {
+html.nexus-design-system .nexus-design-code-label button {
   min-height: 26px;
   padding: calc(var(--nexus-space, 8px) * .375) var(--nexus-space, 8px);
   border: 1px solid var(--nexus-panel-border);
@@ -1168,7 +1159,7 @@ html.nexus-design-system .nexus-design-button-code-label button {
   color: var(--nexus-panel-text);
   font-size: 10px;
 }
-html.nexus-design-system .nexus-design-button-code-block pre {
+html.nexus-design-system .nexus-design-code-block pre {
   max-height: 190px;
   margin: 0;
   padding: var(--nexus-space, 8px);
@@ -1180,13 +1171,13 @@ html.nexus-design-system .nexus-design-button-code-block pre {
   white-space: pre;
   tab-size: 2;
 }
-html.nexus-design-system .nexus-design-button-code-block code {
+html.nexus-design-system .nexus-design-code-block code {
   color: inherit;
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 10px;
   line-height: 1.5;
 }
-html.nexus-design-system .nexus-design-button-code-note {
+html.nexus-design-system .nexus-design-code-note {
   margin: 0;
   color: var(--nexus-panel-muted);
   font-size: 10px;
@@ -1239,3 +1230,127 @@ html.nexus-design-system .nexus-design-subtle-action {
 }
 html.nexus-design-system .nexus-design-system-ui-property-meta button:hover,
 html.nexus-design-system .nexus-design-subtle-action:hover { color: var(--nexus-panel-text); }
+
+/* Design Studio — bancada central: visualizador fixo no topo, abas e painel com rolagem própria. */
+html.nexus-design-system .nexus-design-studio .nexus-design-studio-editor {
+  overflow: hidden;
+  padding-bottom: 0;
+}
+html.nexus-design-system .nexus-design-live-preview { flex: 0 0 auto; max-height: 42%; overflow: auto; }
+html.nexus-design-system .nexus-design-workbench {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+html.nexus-design-system .nexus-design-work-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 2px;
+  border-bottom: 1px solid var(--nexus-menu-divider);
+}
+html.nexus-design-system .nexus-design-work-tabs button {
+  padding: calc(var(--nexus-space, 8px) * 0.875) calc(var(--nexus-space, 8px) * 1.5);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--nexus-panel-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+html.nexus-design-system .nexus-design-work-tabs button:hover { color: var(--nexus-panel-text); }
+html.nexus-design-system .nexus-design-work-tabs button.is-active {
+  border-bottom-color: var(--nexus-accent, currentColor);
+  color: var(--nexus-panel-text);
+  font-weight: 650;
+}
+html.nexus-design-system .nexus-design-work-panels {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: calc(var(--nexus-space, 8px) * 1.5) 0 calc(var(--nexus-space, 8px) * 2);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+html.nexus-design-system .nexus-design-work-panel[hidden] { display: none; }
+
+/* Design Studio — árvore de escopos: família › componente › variante. */
+html.nexus-design-system .nexus-design-scope-row,
+html.nexus-design-system .nexus-design-variant-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 24px;
+  border: 0;
+  border-radius: var(--nexus-menu-radius);
+  background: transparent;
+  color: var(--nexus-panel-muted);
+  font-size: 11px;
+  text-align: start;
+  cursor: pointer;
+}
+html.nexus-design-system .nexus-design-scope-row { padding: 0 var(--nexus-space, 8px); }
+html.nexus-design-system .nexus-design-variant-list {
+  display: grid;
+  gap: 1px;
+  margin-inline-start: calc(var(--nexus-space, 8px) * 1.5);
+  padding-inline-start: var(--nexus-space, 8px);
+  border-inline-start: 1px solid var(--nexus-menu-divider);
+}
+html.nexus-design-system .nexus-design-variant-item { padding: 0 var(--nexus-space, 8px); }
+html.nexus-design-system .nexus-design-scope-row:hover,
+html.nexus-design-system .nexus-design-variant-item:hover { background: var(--nexus-menu-hover); color: var(--nexus-panel-text); }
+html.nexus-design-system .nexus-design-scope-row.is-active,
+html.nexus-design-system .nexus-design-variant-item.is-active {
+  background: var(--nexus-menu-selected);
+  color: var(--nexus-panel-text);
+  box-shadow: inset 2px 0 var(--nexus-highlight-color);
+}
+html.nexus-design-system .nexus-design-component-item.is-selected:not(.is-active) { color: var(--nexus-panel-text); font-weight: 650; }
+html.nexus-design-system .nexus-design-system-ui-scope { display: block; grid-column: 1 / -1; margin: 0 0 var(--nexus-space, 8px); font-size: 12px; color: var(--nexus-panel-muted); }
+html.nexus-design-system .nexus-design-system-ui-scope strong { color: var(--nexus-panel-text); }
+
+/* Design Studio — a prévia mostra a tipografia real do perfil; o restante da janela usa a escala fixa do cromo. */
+html.nexus-design-system .nexus-design-component-preview,
+html.nexus-design-system .nexus-design-component-preview [data-nexus-system-ui] {
+  font-family: var(--nexus-font-ui, inherit);
+  font-size: var(--nexus-font-size, 13px);
+  line-height: var(--nexus-line-height, 1.45);
+}
+
+/* System UI — estrutura (contêiner, borda, estilo das abas): independente da variante; "auto" não escreve atributo. */
+.nexus-system-button.nexus-system-button[data-container="none"] { background: transparent; color: var(--nexus-button-color); }
+.nexus-system-button.nexus-system-button[data-container="filled"] { background: var(--nexus-button-bg); color: var(--nexus-button-text); }
+.nexus-system-button.nexus-system-button[data-border="none"],
+.nexus-system-icon-button.nexus-system-icon-button[data-border="none"] { border-color: transparent; }
+.nexus-system-button.nexus-system-button[data-border="solid"] { border-color: var(--nexus-button-color, var(--nexus-button-border, var(--nexus-panel-border))); }
+.nexus-system-icon-button.nexus-system-icon-button[data-container="none"] { background: transparent; }
+.nexus-system-icon-button.nexus-system-icon-button[data-container="filled"] { background: var(--nexus-button-bg); color: var(--nexus-button-text); }
+.nexus-system-icon-button.nexus-system-icon-button[data-border="solid"] { border-color: var(--nexus-button-border, var(--nexus-panel-border)); }
+
+.nexus-system-tabs-preview[data-tab-style="pill"] { gap: 6px; border-bottom: 0; }
+.nexus-system-tabs-preview[data-tab-style="pill"] [role="tab"] { border-radius: 999px; padding-inline: calc(var(--nexus-space, 8px) * 1.75); }
+.nexus-system-tabs-preview[data-tab-style="pill"] [role="tab"][aria-selected="true"] { background: color-mix(in srgb, var(--nexus-accent) 22%, transparent); }
+.nexus-system-tabs-preview[data-tab-style="box"] { gap: 0; border-bottom: 0; }
+.nexus-system-tabs-preview[data-tab-style="box"] [role="tab"] { border: 1px solid var(--nexus-panel-border); padding-inline: calc(var(--nexus-space, 8px) * 1.75); }
+.nexus-system-tabs-preview[data-tab-style="box"] [role="tab"] + [role="tab"] { margin-inline-start: -1px; }
+.nexus-system-tabs-preview[data-tab-style="box"] [role="tab"][aria-selected="true"] { border-color: var(--nexus-accent); background: var(--nexus-panel-surface); z-index: 1; }
+.nexus-system-tabs-preview[data-tab-style="plain"] { border-bottom: 0; }
+.nexus-system-tabs-preview[data-tab-style]:not([data-tab-style="underline"])[data-indicator] [role="tab"][aria-selected="true"]::after { content: none; }
+
+/* Design Studio — aba Estrutura: controles segmentados (mesma linguagem das abas da bancada). */
+html.nexus-design-system .nexus-design-structure-group { display: grid; gap: var(--nexus-space, 8px); margin-top: calc(var(--nexus-space, 8px) * 1.5); }
+html.nexus-design-system .nexus-design-structure-group h4 { margin: 0; color: var(--nexus-panel-muted); font-size: var(--nexus-chrome-small-font-size, 11px); font-weight: 600; }
+html.nexus-design-system .nexus-design-structure-control { display: grid; gap: 4px; }
+html.nexus-design-system .nexus-design-structure-control > span { font-size: var(--nexus-chrome-small-font-size, 11px); color: var(--nexus-panel-muted); }
+html.nexus-design-system .nexus-design-segmented { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--nexus-menu-divider); border-radius: var(--nexus-menu-radius); }
+html.nexus-design-system .nexus-design-segmented button {
+  flex: 1 1 auto; min-height: 24px; padding: 0 var(--nexus-space, 8px); border: 0; border-radius: calc(var(--nexus-menu-radius) - 2px);
+  background: transparent; color: var(--nexus-panel-muted); font-size: var(--nexus-chrome-small-font-size, 11px); cursor: pointer;
+}
+html.nexus-design-system .nexus-design-segmented button:hover { background: var(--nexus-menu-hover); color: var(--nexus-panel-text); }
+html.nexus-design-system .nexus-design-segmented button.is-active { background: var(--nexus-menu-selected); color: var(--nexus-panel-text); font-weight: 650; }
+html.nexus-design-system .nexus-design-structure-restore { justify-self: start; padding: 0; border: 0; background: transparent; color: var(--nexus-panel-muted); font-size: var(--nexus-chrome-small-font-size, 11px); text-decoration: underline; cursor: pointer; }
+html.nexus-design-system .nexus-design-system-ui-cascade-legend { margin: 0; color: var(--nexus-panel-muted); font-size: 11px; line-height: 1.4; }

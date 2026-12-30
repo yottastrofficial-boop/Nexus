@@ -34,7 +34,7 @@ assert.doesNotMatch(studioLoader, /^@import\s/i);
 assert.equal(systemManifest.styles.at(-1), "styles/nexus-actor-sheet-quality.css",
   "The scoped Studio layer must not require a new stylesheet entry or reorder the stable manifest.");
 // O painel direito contém a navegação e os controles da categoria selecionada.
-assert.match(studioCss, /grid-template-columns: minmax\(168px, 190px\) minmax\(320px, 1fr\) minmax\(250px, 310px\)/);
+assert.match(studioCss, /grid-template-columns:\s*minmax\(168px,\s*190px\)\s+minmax\(320px,\s*1fr\)\s+minmax\(250px,\s*310px\)/);
 assert.match(studioCss, /nexus-design-customization-body \{[\s\S]*overflow: auto/);
 assert.match(template, /<main class="nexus-design-studio-editor"[\s\S]*nexus-design-live-preview[\s\S]*nexus-design-system-component-controls[\s\S]*<\/main>/);
 assert.match(template, /<aside class="nexus-design-studio-customizations"[\s\S]*data-design-customization="palette"[\s\S]*data-design-section-panel="palette"[\s\S]*<\/aside>/);
@@ -52,14 +52,16 @@ assert.match(template, /data-design-system-component-option=/);
 assert.match(template, /data-design-system-component-css=/);
 assert.match(template, /nexus-design-component-preview/);
 assert.doesNotMatch(app, /minWidth: 360|minHeight: 420/);
-assert.ok(app.includes("position: { width: 900, height: 600 }"));
+assert.ok(app.includes("position: { width: 1200, height: 760 }"), "o Estúdio tem geometria própria");
+assert.ok(app.includes("getDesignStudioInitialSize()"), "o tamanho inicial é limitado à tela");
 assert.ok(app.includes("const defaultOptions = {"));
 assert.ok(app.includes("static get DEFAULT_OPTIONS()"));
 assert.ok(app.includes("return clone(defaultOptions);"));
 assert.ok(app.includes("constructor(_submenuOptions = {})"));
-assert.ok(app.includes("super({});"),
-  "The Settings submenu's frozen options must not be forwarded into ApplicationV2.");
-assert.match(studioCss, /\.nexus-design-studio \{ min-width: min\(96vw, 720px\) !important; max-width: 96vw !important; \}/);
+assert.ok(app.includes("super({ position: getDesignStudioInitialSize() });") && !/super\([^)]*_submenuOptions/.test(app),
+  "The Settings submenu's frozen options must not be forwarded into ApplicationV2; the Studio passes only its own fresh geometry.");
+// Piso reduzido de 720 para 480px: os layouts adaptativos (<=720 e <=520) precisam ser alcançáveis ao redimensionar.
+assert.match(studioCss, /\.nexus-design-studio \{ min-width: min\(96vw, 480px\) !important; max-width: 96vw !important; \}/);
 assert.match(bootstrap, /DesignStudioMenuApplication = DesignStudioApplication/);
 assert.match(bootstrap, /registerStudio\(DesignStudioMenuApplication\)/);
 assert.match(bootstrap, /game\.nexus\.design\.openStudio = \(\) =>/);

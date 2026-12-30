@@ -176,7 +176,7 @@ test("Design Studio uses ApplicationV2, exposes allowed scopes and blocks unauth
   assert.equal(context.profile.preset, "color-indigo");
   assert.equal(context.targetOptions.length, 1);
   assert.equal(context.targetOptions[0].value, "user");
-  assert.equal(context.systemComponentGroups.length, 8);
+  assert.equal(context.systemComponentGroups.length, 6, "grupos de navegação no estilo Material UI");
   assert.equal(context.selectedSystemComponent.id, "button");
   assert.deepEqual(context.selectedSystemComponentProperties.map(property => property.key).sort(), ["disabled", "endIcon", "loading", "startIcon", "variant"].sort());
   assert.equal(context.selectedSystemComponentOptions.variant, "contained");

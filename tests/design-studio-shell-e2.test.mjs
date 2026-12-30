@@ -30,12 +30,12 @@ test("E2 workspace keeps catalog, editor and customization regions in semantic o
 });
 
 test("E2 uses balanced three-column sizing and independent scroll regions", () => {
-  const marker = "/* E2 — balanced three-column workspace with independent, predictable scrolling. */";
+  const marker = "/* E2 — three-column workspace: the single column definition lives with the base layout rule above. */";
   const start = css.indexOf(marker);
   assert.notEqual(start, -1, "E2 layout rules are present");
   const block = css.slice(start);
 
-  assert.match(block, /grid-template-columns:\s*minmax\(168px,\s*190px\)\s+minmax\(320px,\s*1fr\)\s+minmax\(250px,\s*310px\)/);
+  assert.match(css, /grid-template-columns:\s*minmax\(168px,\s*190px\)\s+minmax\(320px,\s*1fr\)\s+minmax\(250px,\s*310px\)/);
   assert.match(block, /\.nexus-design-component-tree\s*\{[^}]*overflow:\s*auto/s);
   assert.match(block, /\.nexus-design-studio-editor\s*\{[^}]*overflow:\s*auto/s);
   assert.match(block, /\.nexus-design-studio-customizations\s*\{[^}]*overflow:\s*hidden/s);
