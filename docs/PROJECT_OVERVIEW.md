@@ -1,3 +1,7 @@
+## Build 1.0.0.270 — bancada do Estúdio de Aparência
+
+A build 1.0.0.270 integra a PR #336: bancada central com abas contextuais, visualizador fixo, navegação por família/componente/variante, restauração de herança em todos os componentes, origem explícita das propriedades, prévias temporárias e geração HTML/CSS a partir da marcação real. Mantém os 26 componentes System UI e o schema 8. A homologação visual e funcional manual no Foundry VTT 14.360 continua pendente.
+ 
 ## Build 1.0.0.269 — integração E1–E7 e System UI
 
 A build 1.0.0.269 integra as PRs #330–#335 à main. A sequência E1–E7 amplia o catálogo System UI para 26 componentes, incluindo Accordion, Chip, Avatar e Slider, e consolida `systemUI` como fonte visual e `systemComponentOptions` como configuração comportamental. O schema 8 migra os perfis anteriores e preserva os dados existentes. A validação pós-merge encontrou divergências documentais/metadados que estão sendo corrigidas; a homologação visual e funcional manual em Foundry VTT 14.360 continua pendente.
