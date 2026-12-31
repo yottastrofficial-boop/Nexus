@@ -1311,3 +1311,60 @@ html.nexus-design-system .nexus-design-seg button:first-child { border-inline-st
 html.nexus-design-system .nexus-design-seg button:hover { color: var(--nexus-panel-text); background: var(--nexus-menu-hover); }
 html.nexus-design-system .nexus-design-seg button[aria-pressed="true"] { background: var(--nexus-menu-selected); color: var(--nexus-panel-text); font-weight: 600; }
 html.nexus-design-system .nexus-design-seg .nexus-design-seg-variant[aria-current="true"]:not([aria-pressed="true"]) { box-shadow: inset 0 -2px var(--nexus-highlight-color); }
+
+/* ===== Estúdio de Aparência — chrome compacto "Grafite" (lista plana, abas com sublinhado, controles de 28px) =====
+   Prefixo duplicado de propósito: vence a regra global de botões das janelas NEXUS apenas por especificidade. */
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio button { font: inherit; text-align: start; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-studio-toolbar { justify-content: flex-end; min-height: 40px; padding: 0 calc(var(--nexus-space, 8px) * 1.5); gap: var(--nexus-space, 8px); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-studio-target { display: flex; align-items: center; gap: var(--nexus-space, 8px); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-studio-target label { color: var(--nexus-panel-muted); font-size: var(--nexus-chrome-small-font-size, 12px); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio :is(select, input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]), textarea) { min-height: 28px; padding: 0 calc(var(--nexus-space, 8px) * 1); font-size: var(--nexus-chrome-font-size, 13px); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio textarea { padding-block: calc(var(--nexus-space, 8px) * .75); }
+
+/* Botões de interface: planos, transparentes, alinhados à esquerda. */
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio :is(.nexus-design-component-item, .nexus-design-customization-nav button, .nexus-design-work-tabs button, .nexus-design-seg button, .nexus-design-subtle-action, .nexus-design-studio-footer button, .nexus-design-studio-target button) {
+  min-height: 28px; padding: 0 calc(var(--nexus-space, 8px) * 1.25); border: 0; border-radius: var(--nexus-menu-radius, 5px);
+  background: transparent; color: var(--nexus-panel-text); box-shadow: none; font-size: var(--nexus-chrome-font-size, 13px); line-height: 1.2; cursor: pointer;
+}
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio :is(.nexus-design-component-item, .nexus-design-customization-nav button, .nexus-design-work-tabs button, .nexus-design-seg button, .nexus-design-studio-footer button, .nexus-design-studio-target button):hover { background: var(--nexus-menu-hover); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio :is(.nexus-design-component-item.is-selected, .nexus-design-component-item[aria-pressed="true"], .nexus-design-customization-nav button.is-active, .nexus-design-customization-nav button[aria-pressed="true"]) { background: var(--nexus-menu-selected); font-weight: 600; }
+
+/* Colunas: lista da esquerda e navegação da direita são listas verticais simples. */
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-panel-heading { margin: 0; padding: calc(var(--nexus-space, 8px) * 1.25) calc(var(--nexus-space, 8px) * 1.5) var(--nexus-space, 8px); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-panel-heading strong { font-size: var(--nexus-chrome-font-size, 13px); font-weight: 600; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-component-search { margin: 0 var(--nexus-space, 8px) var(--nexus-space, 8px); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-component-tree { display: grid; gap: calc(var(--nexus-space, 8px) * 1.5); padding: 0 var(--nexus-space, 8px) var(--nexus-space, 8px); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-component-family { display: grid; gap: 1px; align-content: start; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-component-family h3 { margin: 0; padding: 0 calc(var(--nexus-space, 8px) * 1.25) calc(var(--nexus-space, 8px) * .5); color: var(--nexus-panel-muted); font-size: var(--nexus-chrome-small-font-size, 11px); font-weight: 600; border: 0; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-component-item { display: flex; align-items: center; justify-content: flex-start; width: 100%; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-customization-nav [role="group"] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; padding: 0 var(--nexus-space, 8px) var(--nexus-space, 8px); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-customization-nav button { display: flex; align-items: center; justify-content: flex-start; gap: var(--nexus-space, 8px); width: 100%; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-customization-nav button i { width: 16px; color: var(--nexus-panel-muted); text-align: center; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-customization-body { padding: var(--nexus-space, 8px) calc(var(--nexus-space, 8px) * 1.5); border-top: 1px solid var(--nexus-menu-divider); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-section-heading h3, html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-system-component-controls h3 { margin: 0 0 var(--nexus-space, 8px); font-size: var(--nexus-chrome-font-size, 13px); font-weight: 600; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-style-category-heading h4 { margin: 0 0 calc(var(--nexus-space, 8px) * .5); font-size: var(--nexus-chrome-small-font-size, 12px); color: var(--nexus-panel-muted); font-weight: 600; }
+
+/* Centro: título + seletor, prévia sóbria, abas com sublinhado, propriedades em grade compacta. */
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-studio-editor { gap: calc(var(--nexus-space, 8px) * 1.5); padding: calc(var(--nexus-space, 8px) * 1.5); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-live-preview-heading strong { font-size: calc(var(--nexus-chrome-font-size, 13px) + 1px); font-weight: 600; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-studio-components, html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-studio-customizations { padding: 0; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-work-tabs { display: flex; gap: 2px; padding: 0; border: 0; border-bottom: 1px solid var(--nexus-menu-divider); background: transparent; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-work-tabs button { position: relative; border-radius: 0; color: var(--nexus-panel-muted); background: transparent; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-work-tabs button[aria-selected="true"] { color: var(--nexus-panel-text); background: transparent; font-weight: 600; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-work-tabs button[aria-selected="true"]::after { content: ""; position: absolute; inset-inline: calc(var(--nexus-space, 8px) * .75); inset-block-end: -1px; height: 2px; background: var(--nexus-highlight-color); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-system-ui-cascade-heading { padding: 0; border: 0; background: transparent; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-system-ui-scope { color: var(--nexus-panel-muted); font-size: var(--nexus-chrome-small-font-size, 12px); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-subtle-action { min-height: 24px; padding: 0 calc(var(--nexus-space, 8px) * .75); color: var(--nexus-panel-muted); font-size: var(--nexus-chrome-small-font-size, 12px); text-decoration: none; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-subtle-action:hover { color: var(--nexus-panel-text); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-system-ui-properties { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: calc(var(--nexus-space, 8px) * 1.5) calc(var(--nexus-space, 8px) * 2); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-system-ui-property { display: grid; align-content: start; gap: calc(var(--nexus-space, 8px) * .5); min-width: 0; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-field { display: grid; gap: calc(var(--nexus-space, 8px) * .5); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-field > span { color: var(--nexus-panel-muted); font-size: var(--nexus-chrome-small-font-size, 12px); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-field output { display: none; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-check { display: flex; align-items: center; gap: var(--nexus-space, 8px); min-height: 28px; font-size: var(--nexus-chrome-font-size, 13px); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-system-ui-property-meta { inset-block-start: 0; }
+
+/* Rodapé: ações secundárias planas, Salvar como única ação preenchida. */
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-studio-footer { min-height: 44px; padding: 0 calc(var(--nexus-space, 8px) * 1.5); gap: var(--nexus-space, 8px); }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-studio-footer button.nexus-design-save { background: var(--nexus-highlight-color); color: var(--nexus-on-highlight, #0e141b); font-weight: 600; }
+html.nexus-design-system .nexus-design-studio-shell.nexus-design-studio .nexus-design-studio-footer button:disabled { opacity: .45; cursor: default; background: transparent; }

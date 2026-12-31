@@ -1,9 +1,5 @@
 <section class="nexus-design-studio-shell nexus-design-studio" data-design-studio>
   <header class="nexus-design-studio-toolbar">
-    <div class="nexus-design-studio-identity">
-      <strong>Estúdio de Aparência</strong>
-      <small>Personalização global do sistema</small>
-    </div>
     <div class="nexus-design-studio-target">
       <label for="nexus-design-target">Aplicar em</label>
       <select id="nexus-design-target" data-design-target>
@@ -141,7 +137,7 @@
 
       <div class="nexus-design-customization-body">
       <section class="nexus-design-studio-section {{#if (eq selectedCustomization "palette")}}is-current{{/if}}" id="nexus-design-palette" data-design-section-panel="palette" role="region" aria-label="Temas e cores" {{#unless (eq selectedCustomization "palette")}}hidden{{/unless}}>
-        <div class="nexus-design-section-heading"><div><h3>Paleta de cores</h3><p>O preset define a base global do perfil; a paleta ajusta as cores usadas por todos os componentes.</p></div></div>
+        <div class="nexus-design-section-heading"><div><h3>Paleta de cores</h3></div></div>
         <label class="nexus-design-field nexus-design-preset"><span>Tema base</span><select data-design-preset>{{#each presetChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
         <label class="nexus-design-field"><span>Nome do perfil</span><input type="text" maxlength="64" value="{{profile.name}}" data-design-path="name"></label>
         <label class="nexus-design-preserve-overrides">
@@ -191,11 +187,11 @@
       </section>
 
       <section class="nexus-design-studio-section {{#if (eq selectedCustomization "styles")}}is-current{{/if}}" id="nexus-design-styles" data-design-section-panel="styles" role="region" aria-label="Estilos globais" {{#unless (eq selectedCustomization "styles")}}hidden{{/unless}}>
-        <div class="nexus-design-section-heading"><div><h3>Estilos globais</h3><p>Defina a aparência-base das famílias de interface. Componentes individuais podem manter exceções próprias.</p></div></div>
+        <div class="nexus-design-section-heading"><div><h3>Estilos globais</h3></div></div>
         <div class="nexus-design-style-categories">
           {{#each componentStyleCategories}}
             <section class="nexus-design-style-category">
-              <div class="nexus-design-style-category-heading"><h4>{{label}}</h4><p>{{description}}</p></div>
+              <div class="nexus-design-style-category-heading"><h4>{{label}}</h4></div>
               <div class="nexus-design-settings-grid">
                 <label class="nexus-design-field"><span>Fundo</span><input type="color" value="{{background}}" data-design-path="components.{{key}}.background"></label>
                 <label class="nexus-design-field"><span>Texto</span><input type="color" value="{{text}}" data-design-path="components.{{key}}.text"></label>
@@ -209,7 +205,7 @@
         </div>
       </section>
       <section class="nexus-design-studio-section {{#if (eq selectedCustomization "typography")}}is-current{{/if}}" id="nexus-design-typography" data-design-section-panel="typography" role="region" aria-label="Tipografia" {{#unless (eq selectedCustomization "typography")}}hidden{{/unless}}>
-        <div class="nexus-design-section-heading"><div><h3>Tipografia</h3><p>Controle a família tipográfica e a hierarquia de leitura.</p></div></div>
+        <div class="nexus-design-section-heading"><div><h3>Tipografia</h3></div></div>
         <div class="nexus-design-settings-grid">
           <label class="nexus-design-field"><span>Família tipográfica</span><select data-design-path="typography.family">{{#each fontChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
           <label class="nexus-design-field"><span>Tamanho principal <output data-design-output="typography.baseSize">{{profile.typography.baseSize}}</output> px</span><input type="range" min="11" max="18" step="1" value="{{profile.typography.baseSize}}" data-design-path="typography.baseSize"></label>
@@ -221,7 +217,7 @@
       </section>
 
       <section class="nexus-design-studio-section {{#if (eq selectedCustomization "structure")}}is-current{{/if}}" id="nexus-design-structure" data-design-section-panel="structure" role="region" aria-label="Estrutura dos componentes" {{#unless (eq selectedCustomization "structure")}}hidden{{/unless}}>
-        <div class="nexus-design-section-heading"><div><h3>Estrutura</h3><p>Contêiner, borda e formato por família, sem depender de variantes. Vale como padrão da família; um componente ou variante ainda pode sobrescrever.</p></div></div>
+        <div class="nexus-design-section-heading"><div><h3>Estrutura</h3></div></div>
         {{#each structureGroups}}
           <div class="nexus-design-structure-group">
             <h4>{{label}}</h4>
@@ -239,7 +235,7 @@
       </section>
 
       <section class="nexus-design-studio-section {{#if (eq selectedCustomization "layout")}}is-current{{/if}}" id="nexus-design-layout" data-design-section-panel="layout" role="region" aria-label="Layout e densidade" {{#unless (eq selectedCustomization "layout")}}hidden{{/unless}}>
-        <div class="nexus-design-section-heading"><div><h3>Layout e densidade</h3><p>Ajuste o ritmo visual e o tamanho dos controles.</p></div></div>
+        <div class="nexus-design-section-heading"><div><h3>Layout e densidade</h3></div></div>
         <div class="nexus-design-settings-grid">
           <label class="nexus-design-field"><span>Densidade</span><select data-design-path="layout.density">{{#each densityChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
           <label class="nexus-design-field"><span>Formato dos cantos</span><select data-design-path="layout.radius">{{#each radiusChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
@@ -249,7 +245,7 @@
       </section>
 
       <section class="nexus-design-studio-section {{#if (eq selectedCustomization "advanced")}}is-current{{/if}}" id="nexus-design-advanced" data-design-section-panel="advanced" role="region" aria-label="CSS avançado" {{#unless (eq selectedCustomization "advanced")}}hidden{{/unless}}>
-<div class="nexus-design-section-heading"><div><h3>Personalização avançada por CSS</h3><p>Edite cada categoria com regras escopadas. A prévia atualiza ao digitar; salvar o perfil persiste as alterações.</p></div></div>
+<div class="nexus-design-section-heading"><div><h3>Personalização avançada por CSS</h3></div></div>
 <div class="nexus-design-css-guidance"><strong>Como funciona</strong><p>Use <code>:scope</code>, <code>:scope:hover</code> e <code>:scope:focus-visible</code>. Há suporte a sombras, transformações, transições e animações NEXUS.</p><small>Seletores globais, URLs externas, imports e código executável são bloqueados. O CSS fica limitado à categoria escolhida.</small></div>
 
 <div class="nexus-design-css-editors">{{#each componentStyleCategories}}<details class="nexus-design-css-editor"><summary><strong>{{label}}</strong><span>CSS personalizado</span></summary><label><span>Regras CSS para {{label}}</span><textarea rows="9" spellcheck="false" autocomplete="off" data-design-css-path="{{key}}" aria-label="CSS avançado para {{label}}">{{customCss}}</textarea></label><p class="nexus-design-css-error" data-design-css-error="{{key}}" aria-live="polite">Use :scope { ... } para definir o estilo base.</p></details>{{/each}}</div>
@@ -262,7 +258,7 @@
   box-shadow: 0 8px 22px #0007;
 }</code></pre></section>
 <section class="nexus-design-studio-section {{#if (eq selectedCustomization "accessibility")}}is-current{{/if}}" id="nexus-design-accessibility" data-design-section-panel="accessibility" role="region" aria-label="Acessibilidade" {{#unless (eq selectedCustomization "accessibility")}}hidden{{/unless}}>
-        <div class="nexus-design-section-heading"><div><h3>Acessibilidade</h3><p>Verificações de contraste são recomendações; o perfil continua editável.</p></div></div>
+        <div class="nexus-design-section-heading"><div><h3>Acessibilidade</h3></div></div>
         <div class="nexus-design-settings-grid">
           <label class="nexus-design-field"><span>Nível de contraste</span><select data-design-path="accessibility.contrast">{{#each contrastChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
           <label class="nexus-design-check"><input type="checkbox" data-design-path="accessibility.reducedMotion" {{#if profile.accessibility.reducedMotion}}checked{{/if}}><span>Reduzir animações e transições</span></label>
@@ -273,7 +269,7 @@
         <p class="{{#if warnings.length}}nexus-design-warning{{else}}nexus-design-success{{/if}}" data-design-diagnostics-message>{{#if warnings.length}}<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Alguns pares de cores precisam de mais contraste. Revise a paleta antes de compartilhar.{{else}}<i class="fa-solid fa-check" aria-hidden="true"></i> Os pares de texto avaliados atendem ao contraste selecionado.{{/if}}</p>
       </section>
       <section class="nexus-design-studio-section {{#if (eq selectedCustomization "preferences")}}is-current{{/if}}" id="nexus-design-preferences" data-design-section-panel="preferences" role="region" aria-label="Preferências" {{#unless (eq selectedCustomization "preferences")}}hidden{{/unless}}>
-        <div class="nexus-design-section-heading"><div><h3>Preferências de aparência</h3><p>As opções de aparência e personalização ficam reunidas neste estúdio.</p></div></div>
+        <div class="nexus-design-section-heading"><div><h3>Preferências de aparência</h3></div></div>
         {{#if canEditWorld}}
         <label class="nexus-design-check"><input type="checkbox" data-design-setting="designAllowPlayerOverrides" {{#if worldAllowPlayerOverrides}}checked{{/if}}><span>Permitir temas e perfis individuais</span></label>
         {{/if}}
