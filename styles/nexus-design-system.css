@@ -70,7 +70,7 @@ html.nexus-design-system :is(
   justify-content: center;
   gap: 7px;
   min-width: 0;
-  min-height: var(--nexus-ui-button-height, var(--nexus-ui-control-height));
+  min-height: var(--nexus-ui-control-height);
   padding: var(--nexus-space, 8px);
   border: 1px solid var(--nexus-ui-border);
   border-radius: var(--nexus-ui-button-radius, var(--nexus-ui-radius));

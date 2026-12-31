@@ -82,7 +82,6 @@ export function getSystemUIGlobalTokens(profile) {
  */
 export const SYSTEM_UI_THEME_TOKENS = Object.freeze({
   "--nexus-ui-button-radius": ["button", "borderRadius"],
-  "--nexus-ui-button-height": ["button", "minHeight"],
   "--nexus-ui-field-radius": ["text-field", "borderRadius"],
   "--nexus-ui-select-radius": ["select", "borderRadius"],
   "--nexus-ui-panel-radius": ["panel", "borderRadius"],

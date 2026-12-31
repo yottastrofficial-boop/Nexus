@@ -17,10 +17,12 @@ test("sem personalização, nenhum token muda a aparência atual (todos caem no 
   for (const [name, value] of Object.entries(tokens)) assert.equal(value, "initial", name);
 });
 
-test("o raio e a altura do Button definidos na família Ações chegam aos botões globais", () => {
+test("o raio do Button definido na família Ações chega aos botões globais; a altura não é um token global", () => {
   const profile = withOverride({ level: "family", familyId: "actions" }, "borderRadius", 3);
   assert.equal(getSystemUIThemeTokens(profile)["--nexus-ui-button-radius"], "3px");
-  assert.equal(getSystemUIThemeTokens(withOverride({ level: "family", familyId: "actions" }, "minHeight", 44))["--nexus-ui-button-height"], "44px");
+  // A altura do Button não é global: botões de ícone e controles especializados têm dimensões próprias (etapa própria).
+  assert.equal(Object.hasOwn(getSystemUIThemeTokens(withOverride({ level: "family", familyId: "actions" }, "minHeight", 44)), "--nexus-ui-button-height"), false);
+  assert.doesNotMatch(readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8"), /--nexus-ui-button-height/);
 });
 
 test("o componente vence a família e a variante nunca altera botões globais", () => {
