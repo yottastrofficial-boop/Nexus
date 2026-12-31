@@ -1,3 +1,7 @@
+## Build 1.0.0.271 — Estúdio compacto e cascata global
+
+A build 1.0.0.271 integra a PR #337. O Estúdio de Aparência passa a listar somente componentes na árvore e reúne família, componente e variantes num seletor segmentado junto à prévia. O painel de propriedades fica mais compacto, os indicadores de origem substituem textos repetitivos e a cascata System UI alcança botões, campos, seletores, painéis, menus e controles globais da barra lateral. A altura global de botões não foi adotada; será estudada separadamente para Button, Icon Button e controles especializados. A homologação visual e funcional manual no Foundry VTT 14.360 continua pendente.
+
 ## Build 1.0.0.270 — bancada do Estúdio de Aparência
 
 A build 1.0.0.270 integra a PR #336: bancada central com abas contextuais, visualizador fixo, navegação por família/componente/variante, restauração de herança em todos os componentes, origem explícita das propriedades, prévias temporárias e geração HTML/CSS a partir da marcação real. Mantém os 26 componentes System UI e o schema 8. A homologação visual e funcional manual no Foundry VTT 14.360 continua pendente.
