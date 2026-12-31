@@ -17,7 +17,7 @@ O NEXUS utiliza o Foundry VTT como plataforma e busca respeitar suas APIs públi
 
 ## Estado do projeto
 
-- **Versão 1.0.0.270 — estável publicada:** release `v1.0.0.270`, asset `nexus.zip`. Integra E1–E7 e a bancada central do Estúdio, amplia o catálogo System UI para 26 componentes e consolida o schema 8 e a separação entre aparência e comportamento.
+- **Versão 1.0.0.271 — em publicação:** integra a atualização compacta do Estúdio de Aparência, a seleção de variantes na prévia e a aplicação da cascata de personalização aos controles globais. Mantém E1–E7, 26 componentes System UI e schema 8.
 - **Personalização separada:** estilos e opções da interface global não se misturam às propriedades dos componentes de ficha.
 - **Editor seguro:** HTML validado, CSS escopado, prévia isolada e eventos declarativos sem execução de JavaScript arbitrário.
 - **Compatibilidade:** Foundry VTT 14, build 360.
