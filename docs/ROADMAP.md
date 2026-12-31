@@ -1,3 +1,12 @@
+## Versão 1.0.0.271 — Estúdio compacto e cascata global
+
+- Integra a PR #337: árvore de componentes simplificada, seletor segmentado de família/componente/variante junto à prévia e indicadores compactos de origem dos valores.
+- Reduz o painel de propriedades para 190–220px e remove o cabeçalho redundante da prévia do Button.
+- Conecta a cascata System UI aos botões, campos, seletores, painéis, menus e controles globais da barra lateral.
+- Mantém o raio como propriedade global personalizável; a altura de botões fica para estudo próprio, distinguindo Button, Icon Button e controles especializados.
+- **Validação:** CI pós-merge, construção do ZIP, publicação e sincronização do manifesto pelo workflow oficial.
+- **Homologação:** inspeção visual e funcional manual no Foundry VTT 14.360 continua pendente.
+
 ## Versão 1.0.0.270 — bancada do Estúdio de Aparência
 
 - Integra a PR #336, com bancada central, visualizador fixo, abas contextuais e navegação por família, componente e variante.
