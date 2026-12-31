@@ -26,7 +26,7 @@ test("Design Studio keeps the component preview persistent while customization c
   assert.match(template, /nexus-design-live-preview/);
   assert.match(script, /this\._setSelectedCustomization\(category\.dataset\.designCustomization\)/);
   assert.match(script, /panel\.dataset\.designSectionPanel === this\._selectedCustomization/);
-  assert.ok(script.includes("_selectScope({ level: \"component\", componentId: d.designComponentItem })"), "clicar num componente passa pelo escopo da árvore");
+  assert.ok(script.includes("_selectScope({ level: \"component\", componentId: d.designScopeComponent ?? d.designComponentItem })"), "clicar num componente passa pelo escopo da árvore");
   assert.doesNotMatch(template, /nexus-design-studio-preview/);
   assert.doesNotMatch(script, /\[data-design-section\]/);
 });
@@ -76,7 +76,7 @@ test("Stage F keeps category navigation and its active editor together in the ri
   assert.match(right, /data-design-preset/);
   assert.match(right, /data-design-section-panel="styles"/);
   assert.match(styles, /Stage F — category controls live in the right column/);
-  assert.match(styles, /grid-template-columns:\s*minmax\(168px,\s*190px\)\s+minmax\(320px,\s*1fr\)\s+minmax\(250px,\s*310px\)/);
+  assert.match(styles, /grid-template-columns:\s*minmax\(168px,\s*190px\)\s+minmax\(320px,\s*1fr\)\s+minmax\(190px,\s*220px\)/);
   assert.match(styles, /\.nexus-design-customization-body \{[\s\S]*overflow: auto/);
 });
 

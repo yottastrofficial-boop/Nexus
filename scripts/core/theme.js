@@ -373,6 +373,10 @@ export const applyThemeTokens = (element, layout = {}, beforeApply = null) => {
   values["--nexus-motion-duration"] = layout.reducedMotion ? "0ms" : "140ms";
   values["--nexus-theme-id"] = layout.theme ?? "nexus-dark";
   if (typeof beforeApply === "function") beforeApply(values);
+  // Tokens derived from the customization cascade (see SYSTEM_UI_THEME_TOKENS): strict name and value shape.
+  for (const [key, value] of Object.entries(layout.systemUITokens ?? {})) {
+    if (/^--nexus-(ui-(button|field|select|panel)-radius|menu-(item-height|min-width))$/.test(key) && /^(initial|\d{1,3}(\.\d+)?px)$/.test(String(value))) values[key] = String(value);
+  }
   for (const [key, value] of Object.entries(values)) element.style.setProperty(key, value);
   element.dataset.theme = layout.theme ?? "nexus-dark";
   return Object.keys(values);

@@ -53,3 +53,18 @@ Verificado: schema 8, `manifest.json`, `system.json` e versão inalterados.
 - O verificador local ainda marca o `<input>` nativo (16px) como alvo pequeno; a área clicável real é o label (24px por CSS + teste), **não medida no Foundry**.
 - Homologação manual no Foundry 14.360 **não realizada** (renders locais são aproximação).
 - Triagem das outras PRs/branches do repositório não feita (nada foi fechado ou excluído).
+
+## Etapa 6 — Estúdio compacto, linguagem do protótipo "Estilos de menu" (branch `design-studio/visual-refresh-1.0.0.270`)
+25. A árvore de componentes lista só componentes; as variantes (Texto/Preenchido/Contornado) deixaram de ser itens de navegação e viraram estilos internos, escolhidos num seletor segmentado compacto no topo da prévia (Família · Componente · variantes).
+26. Painel de propriedades sem texto explicativo: só o caminho do escopo, "Restaurar" e os campos. A origem de cada valor é um ponto (preenchido = definido; anel = herdado da família/global; apagado = padrão) com o nome no `title`; restaurar herança é um botão ↺.
+27. Cabeçalho redundante da prévia do Button removido; coluna direita estreitada (190–220px).
+28. Lógica, cascata e gerador de código inalterados; testes de estrutura atualizados para a nova interface.
+Pendente: homologação visual no Foundry 14.360. `tests/validate-package.mjs` falha na `main` (README ainda cita 1.0.0.269 como estável com o pacote em 1.0.0.270), independente desta branch.
+
+## Etapa 7 — botões e menus globais seguem a cascata de personalização
+Diagnóstico: botões, campos e menus dos painéis, das janelas do Foundry e da barra lateral usavam só `--nexus-ui-*` e as 5 categorias legadas (`components.buttons/panels/…`); a cascata nova (família › componente) só atingia elementos `data-nexus-system-ui` (Estúdio/Biblioteca).
+29. `getSystemUIThemeTokens(profile)` (resolver) → `--nexus-ui-button-radius`, `--nexus-ui-field-radius`, `--nexus-ui-select-radius`, `--nexus-ui-panel-radius`, `--nexus-menu-item-height/-min-width`, lidos de Button, Text Field, Select, Panel e Menu nos níveis componente/família (variante nunca vira global). Sem personalização o token é `initial` e o `var(token, fallback)` mantém a aparência atual.
+30. `profileToThemeLayout` entrega os tokens; `applyThemeTokens` os grava (nome e valor validados) e os devolve a `initial` ao remover a personalização.
+31. CSS: regra global de botões, campos, selects, cadeias legadas de botões/painéis/campos, mensagens do chat da barra lateral e menus/popups consomem os tokens; as abas da barra lateral (aplicações NEXUS) entram pela regra global de botões. O token da cascata tem prioridade sobre a categoria legada só quando foi personalizado.
+Decisão: a **altura** do Button não é token global nesta etapa (botões de ícone, ações de recurso, trilhos, abas, controles de janela e Biblioteca têm dimensões próprias); será estudada à parte, separando Button, Icon Button e componentes especializados. O raio segue global.
+Pendente: o restyle visual "Grafite" dos painéis do editor, da barra lateral e da Biblioteca ainda não foi feito; nada foi validado no Foundry 14.360.

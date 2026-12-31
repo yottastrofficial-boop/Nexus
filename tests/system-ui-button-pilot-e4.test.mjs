@@ -78,7 +78,7 @@ test("Button Studio exposes scope, variant, origin and per-property restoration 
   const html = compileHandlebarsSubset(template)(context);
   assert.match(html, /data-design-scope-family="actions"/);
   assert.match(html, /data-design-scope-variant="contained"[^>]*aria-pressed="true"/);
-  assert.match(html, /Editando: <strong>Ações › Button › Preenchido<\/strong>/);
+  assert.match(html, /nexus-design-system-ui-scope[^>]*>Ações › Button › Preenchido</);
   assert.doesNotMatch(html, /data-design-system-ui-level|data-design-system-ui-variant/, "os selects antigos de escopo foram substituídos pela árvore");
   assert.match(html, /data-design-system-ui-property="disableElevation"/);
   assert.match(html, /Personalizado na variante/);
@@ -154,7 +154,7 @@ test("Tabs pilot edits only visual props through the cascade and keeps navigatio
   assert.deepEqual(context.selectedSystemComponentProperties.map(item => item.key).sort(), ["orientation", "selectedIndex", "showIndicator", "variant"].sort());
   assert.equal(context.selectedSystemUIProperties[0].origin, "family");
   const html = compileHandlebarsSubset(template)(context);
-  assert.match(html, /Aparência de Abas/);
+  assert.match(html, /nexus-design-system-ui-scope[^>]*>Navegação</);
   assert.match(html, /data-design-system-ui-property="fullWidth"/);
   assert.match(html, /data-design-system-component-option="tabs:orientation"/);
 

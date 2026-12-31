@@ -261,7 +261,7 @@ test("o layout de três colunas do Estúdio tem uma única definição base de c
   // ^ sem indentação: só regras de nível raiz (os blocos @container são indentados e responsivos de propósito).
   const base = css.match(/^html\.nexus-design-system [^\n{]*\.nexus-design-studio-body\.nexus-design-studio-layout\s*\{[^}]*grid-template-columns:[^;}]+/gm) ?? [];
   assert.equal(base.length, 1, "colunas redefinidas em vários lugares escondem qual regra vale");
-  assert.match(base[0], /minmax\(168px,\s*190px\)\s+minmax\(320px,\s*1fr\)\s+minmax\(250px,\s*310px\)/);
+  assert.match(base[0], /minmax\(168px,\s*190px\)\s+minmax\(320px,\s*1fr\)\s+minmax\(190px,\s*220px\)/);
   // Responsividade preservada: duas colunas e empilhado nos blocos de container.
   assert.match(css, /@container nexus-design-studio \(max-width: 720px\)[\s\S]*?grid-template-columns:\s*minmax\(145px,\s*172px\)\s+minmax\(0,\s*1fr\)/);
   assert.match(css, /@container nexus-design-studio \(max-width: 520px\)[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/);
@@ -404,6 +404,19 @@ test("coluna direita: cada valor indica o nível exato de onde é herdado ou per
   assert.ok(plain && plain.originLabel === "Padrão do catálogo");
 });
 
-test("coluna direita: a legenda da cascata aparece no template", () => {
-  assert.match(template, /Ordem de herança: variante › componente › família › configurações globais › padrão do catálogo/);
+test("coluna direita: origem vira ponto com nome no title, sem texto explicativo por campo", () => {
+  assert.match(template, /<i class="nexus-design-origin" data-origin="\{\{origin\}\}" title="\{\{originLabel\}\}"/);
+  assert.doesNotMatch(template, /<small>\{\{originLabel\}\}<\/small>/);
+  assert.doesNotMatch(template, /Ordem de herança|Edite somente as propriedades/);
+});
+
+test("escopo e estilo ficam num seletor compacto da prévia, não na árvore de componentes", async () => {
+  const { context } = await prepare("button");
+  const html = compileHandlebarsSubset(template)({ ...context, selectedSystemComponentPreview: "" });
+  const tree = html.slice(html.indexOf("nexus-design-component-tree"), html.indexOf("nexus-design-studio-editor"));
+  assert.doesNotMatch(tree, /data-design-scope-(family|variant|component)/, "a árvore só lista componentes");
+  const seg = html.slice(html.indexOf("nexus-design-seg"), html.indexOf("nexus-design-component-preview"));
+  assert.match(seg, /data-design-scope-family="actions"/);
+  assert.match(seg, /data-design-scope-component="button"/);
+  for (const variant of getSystemUIComponent("button").variants) assert.match(seg, new RegExp(`data-design-scope-variant="${variant}"`));
 });

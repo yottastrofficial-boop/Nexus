@@ -73,7 +73,7 @@ html.nexus-design-system :is(
   min-height: var(--nexus-ui-control-height);
   padding: var(--nexus-space, 8px);
   border: 1px solid var(--nexus-ui-border);
-  border-radius: var(--nexus-ui-radius);
+  border-radius: var(--nexus-ui-button-radius, var(--nexus-ui-radius));
   color: var(--nexus-ui-text);
   background: var(--nexus-ui-surface);
   box-shadow: none;
@@ -150,13 +150,24 @@ html.nexus-design-system :is(
 ) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
   min-width: 0;
   border: 1px solid var(--nexus-ui-border);
-  border-radius: var(--nexus-ui-radius);
+  border-radius: var(--nexus-ui-field-radius, var(--nexus-ui-radius));
   color: var(--nexus-ui-text);
   background: var(--nexus-ui-field);
   box-shadow: none;
   font: inherit;
   text-shadow: none !important;
 }
+
+/* Seletores seguem o componente Select da personalização (fora dela, herdam o raio dos campos). */
+html.nexus-design-system :is(
+  .application.nexus-themed-application,
+  .window-app.nexus-themed-application,
+  .nexus-sheet,
+  .nexus-panel-window,
+  .nexus-library-application,
+  .nexus-design-surface
+) select { border-radius: var(--nexus-ui-select-radius, var(--nexus-ui-field-radius, var(--nexus-ui-radius))); }
+
 
 html.nexus-design-system :is(
   .application.nexus-themed-application,
@@ -931,7 +942,7 @@ html.nexus-design-system .nexus-design-surface :is(button,.button,.ui-control,.c
   border-color:var(--nexus-component-buttons-border,var(--nexus-ui-border));
   border-style:var(--nexus-component-buttons-border-style,solid);
   border-width:var(--nexus-component-buttons-border-width,1px);
-  border-radius:var(--nexus-component-buttons-radius,var(--nexus-ui-radius));
+  border-radius:var(--nexus-ui-button-radius,var(--nexus-component-buttons-radius,var(--nexus-ui-radius)));
 }
 html.nexus-design-system .nexus-design-surface :is(button,.button,.ui-control,.control-tool):hover:where(:not(:disabled, [aria-disabled="true"])) { filter:brightness(1.08); }
 html.nexus-design-system .nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-sidebar,.nexus-sidebar-right,.nexus-side-section,.nexus-library-panel) {
@@ -940,7 +951,7 @@ html.nexus-design-system .nexus-design-surface :is(.nexus-panel-window,.nexus-to
   border-color:var(--nexus-component-panels-border,var(--nexus-ui-border));
   border-style:var(--nexus-component-panels-border-style,solid);
   border-width:var(--nexus-component-panels-border-width,1px);
-  border-radius:var(--nexus-component-panels-radius,var(--nexus-ui-radius));
+  border-radius:var(--nexus-ui-panel-radius,var(--nexus-component-panels-radius,var(--nexus-ui-radius)));
 }
 html.nexus-design-system .nexus-design-surface :is(.nexus-component:not(.is-group-member),.nexus-sheet-element,.nexus-library-card) {
   color:var(--nexus-component-containers-text,var(--nexus-ui-text));
@@ -976,7 +987,7 @@ html.nexus-design-system .nexus-design-surface :is(input:not([type="checkbox"]):
   border-color:var(--nexus-component-fields-border,var(--nexus-ui-border));
   border-style:var(--nexus-component-fields-border-style,solid);
   border-width:var(--nexus-component-fields-border-width,1px);
-  border-radius:var(--nexus-component-fields-radius,var(--nexus-ui-radius));
+  border-radius:var(--nexus-ui-field-radius,var(--nexus-component-fields-radius,var(--nexus-ui-radius)));
 }
 
 /* Foundry V14 owns the native sidebar layout, vertical orientation and tab controller.
@@ -1028,7 +1039,7 @@ html.nexus-design-system #sidebar #chat .chat-log :is(.chat-message, .message) {
   max-width: none !important;
   margin: 5px 2px !important;
   padding: 0 !important;
-  border-radius: 6px !important;
+  border-radius: var(--nexus-ui-panel-radius, 6px) !important;
   box-sizing: border-box !important;
   box-shadow: none !important;
 }
@@ -1665,9 +1676,9 @@ html.nexus-design-system :is(
   --nexus-popup-radius: var(--nexus-radius-panel, 8px);
   --nexus-popup-item-radius: var(--nexus-radius-small, 6px);
   --nexus-popup-width: 248px;
-  --nexus-popup-min-width: 220px;
+  --nexus-popup-min-width: var(--nexus-menu-min-width, 220px);
   --nexus-popup-max-width: min(280px, calc(100vw - 16px));
-  --nexus-popup-item-height: 34px;
+  --nexus-popup-item-height: var(--nexus-menu-item-height, 34px);
   --nexus-popup-item-gap: 8px;
   --nexus-popup-gap: 2px;
   --nexus-popup-font-size: 12px;
