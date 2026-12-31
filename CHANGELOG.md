@@ -6,6 +6,7 @@
 - **Personalização global:** conecta a cascata System UI aos botões, campos, seletores, painéis, menus e áreas NEXUS da barra lateral, preservando o fallback visual quando não há personalização.
 - **Dimensões:** não aplica altura global aos botões; a altura será estudada separadamente para Button, Icon Button e controles especializados. O raio permanece personalizável.
 - **Validação:** PR #337 integrada; os workflows da PR passaram. O workflow oficial valida a integração pós-merge, constrói o ZIP e publica a release antes de sincronizar o manifesto.
+- **Contrato de publicação:** o README identifica explicitamente a versão estável anterior (1.0.0.270) enquanto a 1.0.0.271 permanece candidata; o manifesto só avança após o ZIP ser publicado e confirmado.
 - **Homologação:** a inspeção visual e funcional em instalação real do Foundry VTT 14.360 continua pendente e não é substituída pela CI ou por renderizações locais.
 
 ## 1.0.0.270 — bancada do Estúdio de Aparência e consolidação do System UI
