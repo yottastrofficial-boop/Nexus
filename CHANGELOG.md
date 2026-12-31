@@ -1,3 +1,13 @@
+## 1.0.0.271 — Estúdio compacto e cascata global de personalização
+
+- **Estúdio de Aparência:** simplifica a árvore para listar somente componentes; família, componente e variantes passam a ser escolhidos num seletor segmentado junto à prévia.
+- **Painel de propriedades:** remove textos redundantes, representa a origem dos valores por indicadores compactos com descrição acessível e mantém a restauração de herança.
+- **Layout:** reduz a largura do painel direito para 190–220px e remove o cabeçalho redundante da prévia do Button.
+- **Personalização global:** conecta a cascata System UI aos botões, campos, seletores, painéis, menus e áreas NEXUS da barra lateral, preservando o fallback visual quando não há personalização.
+- **Dimensões:** não aplica altura global aos botões; a altura será estudada separadamente para Button, Icon Button e controles especializados. O raio permanece personalizável.
+- **Validação:** PR #337 integrada; os workflows da PR passaram. A validação pós-merge e a construção/publicação do pacote são executadas pelo workflow oficial.
+- **Homologação:** a inspeção visual e funcional em instalação real do Foundry VTT 14.360 continua pendente e não é substituída pela CI ou por renderizações locais.
+
 ## 1.0.0.270 — bancada do Estúdio de Aparência e consolidação do System UI
 
 - **Design Studio:** integra a bancada central com abas contextuais, visualizador fixo e navegação por família, componente e variante.
