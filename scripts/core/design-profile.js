@@ -1,5 +1,5 @@
 import { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES } from "./design-constants.js";
-import { THEME_TOKENS } from "./theme.js";
+import { THEME_TOKENS, LEGACY_NEXUS_DARK_PALETTE } from "./theme.js";
 import { validateDesignCss, validateSheetUIComponentCss } from "./design-custom-css.js";
 import { SHEET_UI_COMPONENTS, SHEET_UI_COMPONENT_RUNTIME_TYPES } from "./sheet-ui-components.js";
 import { SYSTEM_UI_COMPONENTS } from "./system-ui-components.js";
@@ -64,6 +64,15 @@ const normalizeColor = (value, fallback) => {
   if (!COLOR_PATTERN.test(color)) return fallback;
   return color.length === 4 ? "#" + [...color.slice(1)].map(channel => channel + channel).join("") : color;
 };
+
+// True when every stored field of a component category equals the given defaults (missing fields count as default).
+function matchesComponentStyle(current, defaults) {
+  return Object.entries(defaults).every(([field, value]) => {
+    const stored = current[field];
+    if (stored === undefined) return true;
+    return typeof value === "string" ? String(stored).toLowerCase() === value : Number(stored) === value;
+  });
+}
 
 function createDefaultComponentStyles(theme) {
   return {
@@ -147,12 +156,19 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
   const layoutSource = !legacyProfile && isRecord(source.layout) ? source.layout : {};
   const accessibilitySource = isRecord(source.accessibility) ? source.accessibility : {};
   const componentsSource = !legacyProfile && isRecord(source.components) ? source.components : {};
-  const palette = Object.fromEntries(DESIGN_PROFILE_PALETTE_KEYS.map(key => [
+  const sourcePalette = Object.fromEntries(DESIGN_PROFILE_PALETTE_KEYS.map(key => [
     key, normalizeColor(paletteSource[key], defaults.palette[key])
   ]));
+  // Perfil salvo com exatamente o padrão antigo do nexus-dark = nunca personalizado: recebe a identidade atual.
+  // Qualquer cor diferente conta como personalização e o perfil é preservado como está.
+  const usesLegacyDefault = preset === "nexus-dark" && !legacyProfile && isRecord(source.palette)
+    && DESIGN_PROFILE_PALETTE_KEYS.every(key => sourcePalette[key] === LEGACY_NEXUS_DARK_PALETTE[key]);
+  const palette = usesLegacyDefault ? { ...defaults.palette } : sourcePalette;
+  const legacyComponents = usesLegacyDefault ? createDefaultComponentStyles(LEGACY_NEXUS_DARK_PALETTE) : null;
   const components = Object.fromEntries(Object.entries(DESIGN_COMPONENT_CATEGORIES).map(([key]) => {
     const fallback = defaults.components[key];
-    const current = isRecord(componentsSource[key]) ? componentsSource[key] : {};
+    let current = isRecord(componentsSource[key]) ? componentsSource[key] : {};
+    if (legacyComponents && matchesComponentStyle(current, legacyComponents[key])) current = {};
     return [key, {
       background: normalizeColor(current.background, fallback.background),
       text: normalizeColor(current.text, fallback.text),

@@ -50,7 +50,7 @@ const generated = async (app, id) => {
 test("paleta: o controle global muda o token do botão e a cor que o código/prévia do Button resolvem", async () => {
   const { app, input, tokens, real } = setup();
   const before = (await generated(app, "button")).css;
-  assert.equal(resolveVars(declaration(before, "background"), tokens()).trim(), "#315b7d", "cor padrão do perfil");
+  assert.equal(resolveVars(declaration(before, "background"), tokens()).trim(), "#2b3743", "cor padrão do perfil");
   await input("palette.button", "#00ff00", "color");
   assert.equal(app._dirty, true);
   assert.equal(tokens()["--nexus-button-color"], "#00ff00");
@@ -58,7 +58,7 @@ test("paleta: o controle global muda o token do botão e a cor que o código/pr�
   assert.equal(resolveVars(declaration(after, "background"), tokens()).trim(), "#00ff00", "o fundo renderizado do botão é a nova cor");
   assert.equal(resolveVars(declaration(after, "border"), tokens()).includes("#00ff00"), true);
   real.clearPreview();
-  assert.equal(tokens()["--nexus-button-color"], "#315b7d", "cancelar a prévia devolve a paleta salva");
+  assert.equal(tokens()["--nexus-button-color"], "#2b3743", "cancelar a prévia devolve a paleta salva");
 });
 
 test("tipografia: o tamanho base chega à fonte renderizada da prévia", async () => {
@@ -116,5 +116,5 @@ test("fechar o Estúdio limpa a prévia global", async () => {
   assert.equal(tokens()["--nexus-button-color"], "#ff00ff");
   app._previewing = true;
   await Studio.prototype._onClose.call(app, {}).catch(() => {});
-  assert.equal(tokens()["--nexus-button-color"], "#315b7d");
+  assert.equal(tokens()["--nexus-button-color"], "#2b3743");
 });
