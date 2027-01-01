@@ -12,8 +12,8 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character =>
 
 
 const COLORS = Object.freeze({
-  primary: "var(--nexus-button-color, var(--nexus-highlight-color, #8da9c8))",
-  secondary: "var(--nexus-panel-muted, #8797aa)",
+  primary: "var(--nexus-highlight-color, #68c5d8)",
+  secondary: "var(--nexus-button-color, #2b3743)",
   success: "var(--nexus-state-success, #3d9b78)",
   warning: "var(--nexus-state-warning, #c58a38)",
   error: "var(--nexus-state-danger, #c45b62)",
@@ -84,7 +84,7 @@ export function generateSystemUIButtonCode(profile) {
     `  padding: ${SIZE[size].padding};`,
     `  border: ${structure.solid ? "1px solid " + accent : "1px solid transparent"};`,
     `  border-radius: ${radius}px;`,
-    `  color: ${!structure.filled ? accent : ({ success: "#ffffff", warning: "#1d1a14", error: "#ffffff", inherit: "currentColor" }[color] ?? "#101820")};`,
+    `  color: ${!structure.filled ? accent : ({ secondary: "var(--nexus-panel-text, #e5ebf0)", success: "#ffffff", warning: "#1d1a14", error: "#ffffff", inherit: "currentColor" }[color] ?? "#101820")};`,
     `  background: ${structure.filled ? accent : "transparent"};`,
     `  font: 600 ${SIZE[size].fontSize}/1.2 system-ui, sans-serif;`,
     `  box-shadow: ${options.disableElevation === true ? "none" : "0 1px 3px rgb(0 0 0 / 18%)"};`,

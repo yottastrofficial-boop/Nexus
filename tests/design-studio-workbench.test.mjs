@@ -420,3 +420,30 @@ test("escopo e estilo ficam num seletor compacto da prévia, não na árvore de 
   assert.match(seg, /data-design-scope-component="button"/);
   for (const variant of getSystemUIComponent("button").variants) assert.match(seg, new RegExp(`data-design-scope-variant="${variant}"`));
 });
+
+test("a árvore nasce recolhida, exceto o grupo do componente selecionado, e nenhum componente some", async () => {
+  const { SYSTEM_UI_NAV_GROUPS } = await import("../scripts/core/system-ui-components.js");
+  const { app, context } = await prepare("slider");
+  const groups = context.systemComponentGroups;
+  assert.deepEqual(groups.filter(group => group.expanded).map(group => group.id), ["inputs"]);
+  assert.deepEqual(groups.map(group => group.count), SYSTEM_UI_NAV_GROUPS.map(group => group.components.length));
+  const html = compileHandlebarsSubset(template)(context);
+  assert.equal([...html.matchAll(/data-design-group-toggle="[^"]+" aria-expanded="true"/g)].length, 1);
+  assert.equal([...html.matchAll(/class="nexus-design-component-group-items" id="[^"]+" hidden/g)].length, SYSTEM_UI_NAV_GROUPS.length - 1);
+  // Itens de grupos recolhidos continuam no DOM (a busca precisa encontrá-los) e o grupo do item escolhido abre.
+  assert.equal([...html.matchAll(/data-design-component-item="/g)].length, SYSTEM_UI_NAV_GROUPS.flatMap(group => group.components).length);
+  app._revealGroupOf("tabs");
+  assert.ok(app._groups().has("navigation"));
+});
+
+test("o topo mostra perfil, predefinição e estado de edição; o escopo descreve o efeito real", async () => {
+  const { context } = await prepare("button");
+  const html = compileHandlebarsSubset(template)(context);
+  assert.match(html, /nexus-design-studio-profile">\s*<strong>[^<]+<\/strong>\s*<small data-design-edit-state/, "nome do perfil sem repetir a predefinição quando ela tem o mesmo nome");
+  assert.equal([...html.matchAll(/data-design-edit-state/g)].length, 1, "um único indicador de alterações");
+  assert.match(html, /data-design-target/);
+  assert.match(html, />Todos em Ações<\/button>/);
+  assert.match(html, /data-design-scope-component="button"[^>]*>Button<\/button>/);
+  assert.doesNotMatch(html, />Família<\/button>|>Componente<\/button>/);
+  assert.match(html, /Toda a família Ações: [^"]*Button/);
+});
