@@ -419,6 +419,8 @@ export function createDesignStudioApplicationClass({
         worldAllowPlayerOverrides,
         userAppearanceMode,
         userModeChoices: Object.entries(DESIGN_MODE_CHOICES).map(([value, label]) => ({ value, label, selected: value === userAppearanceMode })),
+        profileName: this._draft.name,
+        presetLabel: DESIGN_THEME_CHOICES[this._draft.preset] && DESIGN_THEME_CHOICES[this._draft.preset] !== this._draft.name ? DESIGN_THEME_CHOICES[this._draft.preset] : "",
         targetOptions: [
           ...(design.canEditScope("world") ? [{ value: "world", label: "Campanha", selected: this._target === "world" }] : []),
           ...(design.canEditScope("user") ? [{ value: "user", label: "Meu usuário", selected: this._target === "user" }] : [])
@@ -451,7 +453,7 @@ export function createDesignStudioApplicationClass({
         editStateLabel: DESIGN_EDIT_STATE_LABELS[this._editState],
         systemComponentCategories: Object.entries(SYSTEM_UI_COMPONENT_CATEGORIES).map(([value, category]) => ({ value, label: category.label, description: category.description })),
         systemComponentGroups: SYSTEM_UI_NAV_GROUPS.map(group => ({
-          id: group.id, label: group.label,
+          id: group.id, label: group.label, count: group.components.length, expanded: this._groups().has(group.id),
           components: group.components.map(id => {
             const item = getSystemUIComponent(id);
             const isSelected = id === this._selectedComponentType;
@@ -470,7 +472,12 @@ export function createDesignStudioApplicationClass({
           })
         })),
         scopeBar: {
-          family: { value: selectedFamilyId, label: SYSTEM_UI_COMPONENT_CATEGORIES[selectedFamilyId]?.label, active: this._systemUILevel === "family" },
+          family: {
+            value: selectedFamilyId, label: SYSTEM_UI_COMPONENT_CATEGORIES[selectedFamilyId]?.label, active: this._systemUILevel === "family",
+            // Texto do botão descreve o efeito (todos os componentes da família); a dica lista quais são.
+            buttonLabel: `Todos em ${SYSTEM_UI_COMPONENT_CATEGORIES[selectedFamilyId]?.label}`,
+            members: listSystemUIComponents({ category: selectedFamilyId }).map(entry => entry.label).join(", ")
+          },
           componentActive: this._systemUILevel === "component",
           variants: selectedDefinition.variants.length > 1
             ? selectedDefinition.variants.map(name => ({ value: name, label: getSystemUIChoiceLabel(name), active: this._systemUILevel === "variant" && name === variant, previewing: name === variant }))
@@ -531,6 +538,28 @@ export function createDesignStudioApplicationClass({
       return prepared;
     }
 
+    /** Garante que o grupo de navegação do componente esteja aberto (seleção nunca fica escondida). */
+    _revealGroupOf(componentId) {
+      const group = SYSTEM_UI_NAV_GROUPS.find(entry => entry.components.includes(componentId));
+      if (group) this._groups().add(group.id);
+    }
+
+    /** Grupos abertos na árvore; criado no primeiro uso, já com o grupo do componente selecionado aberto. */
+    _groups() {
+      if (!this._expandedGroups) {
+        this._expandedGroups = new Set();
+        this._revealGroupOf(this._selectedComponentType);
+      }
+      return this._expandedGroups;
+    }
+
+    _setGroupState(family, open) {
+      const toggle = family.querySelector("[data-design-group-toggle]");
+      const items = family.querySelector(".nexus-design-component-group-items");
+      toggle?.setAttribute("aria-expanded", String(open));
+      if (items) items.hidden = !open;
+    }
+
     _applyComponentSearch(root = this.element) {
       const search = root?.querySelector?.("[data-design-component-search]");
       const query = String(search?.value ?? "").trim().toLocaleLowerCase("pt-BR");
@@ -544,6 +573,8 @@ export function createDesignStudioApplicationClass({
           visible ||= matches;
         });
         family.hidden = !visible;
+        // Com busca, grupos com resultado abrem sem alterar o estado salvo; sem busca, volta ao estado do usuário.
+        this._setGroupState(family, query ? visible : this._groups().has(family.dataset.designNavGroup));
       });
     }
 
@@ -657,6 +688,13 @@ export function createDesignStudioApplicationClass({
           });
           return;
         }
+        const groupToggle = event.target?.closest?.("[data-design-group-toggle]");
+        if (groupToggle && root.contains(groupToggle)) {
+          const id = groupToggle.dataset.designGroupToggle;
+          const open = this._groups(); if (open.has(id)) open.delete(id); else open.add(id);
+          this._applyComponentSearch(root);
+          return;
+        }
         const scope = event.target?.closest?.("[data-design-scope-family],[data-design-scope-component],[data-design-scope-variant],[data-design-component-item]");
         if (scope && root.contains(scope)) {
           const scrolls = () => {
@@ -671,6 +709,7 @@ export function createDesignStudioApplicationClass({
             : d.designScopeVariant !== undefined ? this._selectScope({ level: "variant", componentId: this._selectedComponentType, variant: d.designScopeVariant })
               : this._selectScope({ level: "component", componentId: d.designScopeComponent ?? d.designComponentItem });
           if (changed) {
+            this._revealGroupOf(this._selectedComponentType);
             scrolls();
             void this.render({ force: true });
             if (d.designScopeVariant !== undefined) this._applyPreview();

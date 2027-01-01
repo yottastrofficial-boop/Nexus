@@ -68,3 +68,26 @@ Diagnóstico: botões, campos e menus dos painéis, das janelas do Foundry e da 
 31. CSS: regra global de botões, campos, selects, cadeias legadas de botões/painéis/campos, mensagens do chat da barra lateral e menus/popups consomem os tokens; as abas da barra lateral (aplicações NEXUS) entram pela regra global de botões. O token da cascata tem prioridade sobre a categoria legada só quando foi personalizado.
 Decisão: a **altura** do Button não é token global nesta etapa (botões de ícone, ações de recurso, trilhos, abas, controles de janela e Biblioteca têm dimensões próprias); será estudada à parte, separando Button, Icon Button e componentes especializados. O raio segue global.
 Pendente: o restyle visual "Grafite" dos painéis do editor, da barra lateral e da Biblioteca ainda não foi feito; nada foi validado no Foundry 14.360.
+
+## Etapa 8 — chrome do Estúdio no estilo "Grafite" (PR empilhado sobre #337)
+Captura real do Foundry mostrou botões largos e preenchidos em todas as listas, texto centralizado, abas em blocos, texto explicativo e título duplicado. Agora: listas planas (28px, texto à esquerda, seleção em tinta), navegação direita em lista vertical, abas do centro com sublinhado, propriedades em grade compacta (rótulo pequeno + controle de 28px, valor só no campo), rodapé com ações planas e "Salvar" como única ação preenchida; removidos título duplicado e parágrafos descritivos. Só template/CSS; lógica, cascata e testes de comportamento intactos. Pendente: conferir no Foundry 14.360 (o renderizador local só aproxima o CSS base do Foundry).
+
+## Etapa 9 — identidade padrão Grafite + ciano, árvore recolhível e topo útil (PR #338, sobre `main` 1.0.0.271)
+
+**Diagnóstico.** O aspecto "azulado" vinha do único preset `nexus-dark` em `THEME_TOKENS` (`scripts/core/theme.js`), que alimenta `createDefaultDesignProfile`, `DEFAULT_LAYOUT` e, por cópia, todo perfil salvo (`normalizeDesignProfile` grava a paleta completa). O CSS não usa os hexes antigos fora de fallbacks `var(--x, #hex)`; portanto a fonte correta é o preset, não exceções no CSS.
+
+**Padrão novo.** `nexus-dark`: painel `#1d252e`, superfície/cartão/menu `#242e39`, campo/canvas `#171c22`, elevado/hover/botão `#2b3743`, borda `#35424e`, texto `#e5ebf0`, secundário `#a0adb9`, destaque ciano `#68c5d8`. Botões comuns passam a ser grafite neutro; o ciano fica para seleção, foco, Salvar e o Button primário.
+
+**Migração.** `LEGACY_NEXUS_DARK_PALETTE` (congelada) só reconhece perfis `nexus-dark` cuja paleta é *exatamente* o padrão antigo (e categorias de `components` ainda iguais ao padrão antigo derivado): recebem a nova identidade. Qualquer cor diferente = personalização e o perfil fica intacto. Idempotente, sem mudança de `schemaVersion`. Outros presets não mudam.
+
+**Hierarquia do Button.** `primary` = `--nexus-highlight-color` (texto escuro); `secondary` = `--nexus-button-color` (grafite) com texto claro. Efeito colateral declarado: quem personalizou a cor de botões vê essa cor no `secondary` (antes, no `primary`) do componente Button.
+
+**Família, Componente, Variante (implementação real).** *Família* = `category` do catálogo (Ações, Campos, Seleção…): é um nível real da cascata (`familyOverrides`), vale para todos os componentes daquela categoria. Não é o agrupamento da árvore (`SYSTEM_UI_NAV_GROUPS`: Entradas, Feedback…), que é só navegação e tem ids que coincidem por acaso (`inputs`). Decisão: manter os três níveis, mas nomear pelo efeito: "Todos em Ações" (dica lista os componentes afetados), nome do componente, e as variantes.
+
+**Árvore.** Grupos recolhíveis (botão com `aria-expanded`); nasce aberto só o grupo do componente selecionado; a busca revela grupos com resultado sem alterar o estado escolhido pelo usuário; selecionar um componente abre seu grupo.
+
+**Topo.** Nome do perfil + predefinição (só se diferente do nome) + indicador único de estado (antes no rodapé), seletor "Aplicar em" (Campanha / Meu usuário).
+
+**Limpeza.** Removidas regras antigas da árvore (`h3` de família, aparência de item sobreposta pelo bloco Grafite).
+
+**Não feito / pendente.** Fallbacks `var(--x, #hex)` legados (~640 linhas em 6 CSS, além de `scripts/`) **não** foram remapeados: vários testes fixam os literais e os tokens são sempre aplicados em runtime. Homologação manual no Foundry 14.360 **não** realizada. Altura global de Button segue como etapa própria.

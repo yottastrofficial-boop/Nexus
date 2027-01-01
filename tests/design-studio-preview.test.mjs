@@ -142,9 +142,13 @@ test("catalog search helper filters component items and hides empty families", (
     { dataset: { label: "Botão", designComponentItem: "button" }, hidden: false },
     { dataset: { label: "Campo de texto", designComponentItem: "text-field" }, hidden: false }
   ];
+  const toggle = { attrs: {}, setAttribute(name, value) { this.attrs[name] = value; } };
+  const list = { hidden: true };
   const family = {
     hidden: false,
-    querySelectorAll: selector => selector === "[data-design-component-item]" ? items : []
+    dataset: { designNavGroup: "surfaces" },
+    querySelectorAll: selector => selector === "[data-design-component-item]" ? items : [],
+    querySelector: selector => selector === "[data-design-group-toggle]" ? toggle : selector === ".nexus-design-component-group-items" ? list : null
   };
   const search = { value: "campo" };
   const root = {
@@ -156,6 +160,15 @@ test("catalog search helper filters component items and hides empty families", (
   assert.equal(items[0].hidden, true);
   assert.equal(items[1].hidden, false);
   assert.equal(family.hidden, false);
+  assert.equal(list.hidden, false, "a busca revela o grupo que estava recolhido");
+  assert.equal(toggle.attrs["aria-expanded"], "true");
+  assert.equal(app._groups().has("surfaces"), false, "a busca não altera o estado salvo pelo usuário");
+
+  search.value = "";
+  app._applyComponentSearch(root);
+  assert.equal(list.hidden, true, "sem busca, o grupo volta a recolhido");
+  assert.equal(toggle.attrs["aria-expanded"], "false");
+  assert.equal(items[0].hidden, false);
 
   search.value = "não existe";
   app._applyComponentSearch(root);

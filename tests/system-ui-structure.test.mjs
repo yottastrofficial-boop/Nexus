@@ -44,7 +44,7 @@ test("o padrão de família vale para Button e Botão de ícone; componente e va
 test("o código do Button reflete contêiner e borda independentemente da variante", () => {
   const css = profile => generateSystemUIButtonCode(profile).css;
   const textButton = normalizeDesignProfile({ ...withFamily("actions", "container", "filled"), systemComponentOptions: { button: { variant: "text" } } });
-  assert.match(css(textButton), /background: var\(--nexus-button-color[^;]*;/, "text + contêiner preenchido ganha fundo");
+  assert.match(css(textButton), /background: var\(--nexus-highlight-color[^;]*;/, "text + contêiner preenchido ganha fundo (primário = destaque)");
   const contained = normalizeDesignProfile({ ...withFamily("actions", "container", "none"), systemComponentOptions: { button: { variant: "contained" } } });
   assert.match(css(contained), /background: transparent;/);
   const noBorder = normalizeDesignProfile({ ...withFamily("actions", "border", "none"), systemComponentOptions: { button: { variant: "outlined" } } });

@@ -1,7 +1,7 @@
 export const DEFAULT_LAYOUT = {
   id: "principal", name: "Principal", width: 800, height: 800,
   gridSize: 20, gridEnabled: true, snapEnabled: true, guidesEnabled: true, fontSize: 13, secondaryFontSize: 11, valueFontSize: 20,
-  canvasColor: "#171f2a", cardColor: "#273443", accentColor: "#52647b", highlightColor: "#78b7e8", buttonColor: "#315b7d", theme: "nexus-dark", fontFamily: "Inter",
+  canvasColor: "#171c22", cardColor: "#242e39", accentColor: "#4e7f8c", highlightColor: "#68c5d8", buttonColor: "#2b3743", theme: "nexus-dark", fontFamily: "Inter",
   components: [], links: []
 };
 
@@ -10,13 +10,24 @@ const createColorTheme = ({ panel, surface, input, border, text, muted, hover, s
   menu, placeholder, resourceButton, canvas, card, accent, highlight, button
 });
 
+// Paleta padrão anterior do tema "nexus-dark". Só existe para reconhecer perfis salvos que nunca foram personalizados
+// (ver normalizeDesignProfile); não é usada como cor de interface.
+export const LEGACY_NEXUS_DARK_PALETTE = Object.freeze({
+  panel: "#182330", surface: "#202e3e", input: "#111b27", border: "#3c5067",
+  text: "#e7edf5", muted: "#9aadc2", hover: "#2a3d52", scroll: "#111923",
+  windowHeader: "#223246", windowContent: "#192431", menu: "#202f40",
+  placeholder: "#91a6bd", resourceButton: "#315b7d", canvas: "#171f2a",
+  card: "#273443", accent: "#52647b", highlight: "#78b7e8", button: "#315b7d"
+});
+
 export const THEME_TOKENS = {
+  // Identidade padrão: grafite neutro, com ciano discreto reservado a seleção, foco e ação principal.
   "nexus-dark": createColorTheme({
-    panel: "#182330", surface: "#202e3e", input: "#111b27", border: "#3c5067",
-    text: "#e7edf5", muted: "#9aadc2", hover: "#2a3d52", scroll: "#111923",
-    windowHeader: "#223246", windowContent: "#192431", menu: "#202f40",
-    placeholder: "#91a6bd", resourceButton: "#315b7d", canvas: "#171f2a",
-    card: "#273443", accent: "#52647b", highlight: "#78b7e8", button: "#315b7d"
+    panel: "#1d252e", surface: "#242e39", input: "#171c22", border: "#35424e",
+    text: "#e5ebf0", muted: "#a0adb9", hover: "#2b3743", scroll: "#171c22",
+    windowHeader: "#242e39", windowContent: "#1d252e", menu: "#242e39",
+    placeholder: "#7f8d99", resourceButton: "#2b3743", canvas: "#171c22",
+    card: "#242e39", accent: "#4e7f8c", highlight: "#68c5d8", button: "#2b3743"
   }),
   "color-red": createColorTheme({
     panel: "#251a21", surface: "#33232d", input: "#19131a", border: "#60404e",
